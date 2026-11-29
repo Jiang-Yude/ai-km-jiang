@@ -42,6 +42,25 @@ window.ARTICLES = [
   },
 
   {
+    id: "why-ai-employees-burn-quota",
+    url: "articles/why-ai-employees-burn-quota/",
+    date: "2026-11-30",
+    updated: "2026-11-30",
+    title: "AI 員工為什麼這麼燒額度？｜花錢的是定時醒來巡查的心跳機制，排好節奏就省",
+    problem: "AI 員工明明沒幫我做什麼，額度卻一直少，幾天就用完；想讓它更主動，又怕帳單失控。",
+    audience: "用了 ChatGPT 的 Dot、Grok Bot 這類 AI 員工，或要幫公司導入 AI 員工、得先講清楚錢花在哪的人。",
+    summary: "整理自 2026-11-29 免費線上講座「AI 員工是什麼？」。AI 員工＝更主動的 AI。一天一次和每秒一次差 86,400 倍只是類比：你傳訊息它馬上回靠事件觸發，等待時不花 token；真正燒額度的是心跳機制的主動巡查，每次醒來都要重讀系統說明、工具、記憶和對話紀錄。附五個省額度做法（拉長間隔、限時段、沒事安靜、少讀一點、換便宜模型）、Anthropic 與 OpenAI 提示快取官方折數與時效，我給 AI 員工 Coco 排的節奏，和一段可複製的排節奏提示詞。",
+    tags: {
+      topic: ["AIAgent", "AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["cheap-model-for-chores", "auto-compact-mod", "ai-usage-audit", "ai-employees-manage-agents"],
+    cover: { wide: "images/articles/why-ai-employees-burn-quota-cover.jpg" }
+  },
+
+  {
     id: "ai-live-chat-analysis-election-night",
     url: "articles/ai-live-chat-analysis-election-night/",
     date: "2026-11-28",
@@ -244,7 +263,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["agent-model-and-effort", "opus-luna-model-division", "dual-track-planning-loop", "ai-memory-not-shared-agents-md", "ai-model-token-efficiency", "token-money-worth-doing"],
+    related: ["agent-model-and-effort", "opus-luna-model-division", "dual-track-planning-loop", "ai-memory-not-shared-agents-md", "ai-model-token-efficiency", "token-money-worth-doing", "why-ai-employees-burn-quota"],
     cover: { wide: "images/articles/cheap-model-for-chores-cover.jpg" }
   },
 
@@ -982,7 +1001,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["token-money-worth-doing", "pii-shield", "codex-log-health-check", "task-queue-mod", "claude-code-slash-commands", "last-question-mod"],
+    related: ["token-money-worth-doing", "pii-shield", "codex-log-health-check", "task-queue-mod", "claude-code-slash-commands", "last-question-mod", "why-ai-employees-burn-quota"],
     cover: { wide: "images/articles/auto-compact-mod-cover.jpg" }
   },
 
@@ -1419,7 +1438,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["new-models-retest-dispatch", "dont-learn-ai-tools", "harness-to-loop", "parallel-site-editing", "what-is-loop-engineering", "cathay-tech-conference-2026", "chatgpt-web-codex-console", "ai-manages-ai-focus", "ai-employee-tests-new-tools", "open-source-ai-agent-24h-compare"],
+    related: ["new-models-retest-dispatch", "dont-learn-ai-tools", "harness-to-loop", "parallel-site-editing", "what-is-loop-engineering", "cathay-tech-conference-2026", "chatgpt-web-codex-console", "ai-manages-ai-focus", "ai-employee-tests-new-tools", "open-source-ai-agent-24h-compare", "why-ai-employees-burn-quota"],
     cover: { wide: "images/articles/ai-employees-manage-agents-cover.jpg" }
   },
 
@@ -2407,7 +2426,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-cp-value-calculus", "copied-mechanism-is-no-mechanism", "program-vs-ai-skill-library", "cognitive-debt", "loop-round-limit", "ai-data-red-lines"],
+    related: ["ai-cp-value-calculus", "copied-mechanism-is-no-mechanism", "program-vs-ai-skill-library", "cognitive-debt", "loop-round-limit", "ai-data-red-lines", "why-ai-employees-burn-quota"],
     cover: { wide: "images/articles/ai-usage-audit-cover.jpg" }
   },
 
