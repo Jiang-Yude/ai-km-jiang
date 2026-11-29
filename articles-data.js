@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "when-ai-says-it-cannot",
+    url: "articles/when-ai-says-it-cannot/",
+    date: "2026-11-30",
+    updated: "2026-11-30",
+    title: "AI 說做不到，怎麼問才找得到方法？｜AI 剪輯實戰：透過追問，讓影片轉出快五倍",
+    problem: "問 AI 能不能做某件事，它說「做不到」「只能這樣」，聽起來還有數字當根據，不知道還能不能再追問。",
+    audience: "用 AI 做影片、做網頁、跑自動化，覺得 AI 太快說做不到、或做得很慢的人。",
+    summary: "問 AI 能不能做，它說做不到、只能這樣？我的剪輯台轉出一支五分鐘影片要十幾二十分鐘，AI 說背景瀏覽器 1080P 畫不動。我拿自己錄螢幕的經驗一句一句追問：AI 動手試了另一種做法，每秒錄到 30.1 格；拿掉它自己加的對時條碼，錄完直接用；把校稿版定成每秒 10 格、最長邊 720，52 秒的片 31 秒轉完、3.1 MB。整理成八個追問的問法，和 AI 自己檢討的錯：把一種做法試出來的數字當成上限。附誠實邊界與一段 AI 說做不到時可以直接貼給它的話。",
+    tags: {
+      topic: ["AI工作流", "AI應用", "隱性知識"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["how-i-teach-ai-to-edit-video", "why-ai-sounds-smart-but-gets-it-wrong", "ai-said-it-watched-the-video", "how-to-train-your-ai-employee", "ai-vs-script-four-situations", "ai-video-more-ways"],
+    cover: { wide: "images/articles/when-ai-says-it-cannot-cover.jpg" }
+  },
+
+  {
     id: "ai-live-chat-analysis-election-night",
     url: "articles/ai-live-chat-analysis-election-night/",
     date: "2026-11-28",
@@ -112,7 +131,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null, youtube: "https://youtu.be/bszs6ftH0kw" },
-    related: ["llm-rag-agent-mcp", "ai-vs-script-four-situations", "let-ai-review-itself", "fixed-test-set-for-ai", "teach-ai-not-learn-ai"],
+    related: ["when-ai-says-it-cannot", "llm-rag-agent-mcp", "ai-vs-script-four-situations", "let-ai-review-itself", "fixed-test-set-for-ai", "teach-ai-not-learn-ai"],
     cover: { wide: "images/articles/why-ai-sounds-smart-but-gets-it-wrong-cover.jpg" }
   },
 
@@ -244,7 +263,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-vs-script-four-situations", "rules-need-an-engine", "let-ai-review-itself", "claude-beat-synced-video", "ai-said-it-watched-the-video", "how-to-train-your-ai-employee", "ai-employee-four-levels", "knowledge-as-employee"],
+    related: ["when-ai-says-it-cannot", "ai-vs-script-four-situations", "rules-need-an-engine", "let-ai-review-itself", "claude-beat-synced-video", "ai-said-it-watched-the-video", "how-to-train-your-ai-employee", "ai-employee-four-levels", "knowledge-as-employee"],
     cover: { wide: "images/articles/how-i-teach-ai-to-edit-video-cover.jpg" }
   },
 
