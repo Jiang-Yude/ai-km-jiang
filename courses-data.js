@@ -67,7 +67,11 @@ window.COURSES = [
       url: "https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ",
       label: "加入 LINE 社群 ↗",
       note: "免費。上課連結在課前半小時公布在 LINE 社群"
-    }
+    },
+    detail_url: "courses/2026-11-29-ai-employee/",
+    materials: [
+      { label: "講座簡報（課後實錄版）｜AI 員工是什麼？ ↗", url: "https://jiangyude.com/courses/2026-11-29-ai-employee/" }
+    ]
   },
   {
     id: "2026-11-21-wear-tamsui",
