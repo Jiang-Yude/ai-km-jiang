@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "influencer-dead-professionals",
+    url: "articles/influencer-dead-professionals/",
+    date: "2026-11-30",
+    updated: "2026-11-30",
+    title: "粉絲少也能接案嗎？｜網紅已死，專業工作者當道：Dan Koe 重點整理",
+    problem: "粉絲不多、不想當網紅，不知道還能不能靠社群接到案子。",
+    audience: "有一門專業的接案者、講師、顧問，以及在想要不要找網紅做流量的老闆。",
+    summary: "網紅的事業就是流量；專業工作者有自己的事業，流量只是輔助加成。我分三點講我的看法，再整理 Dan Koe 電子報〈網紅已死〉的重點：網紅、個人品牌、工匠三種創作者，觀點是最後的護城河，以及他建議的 30 天做法。",
+    tags: {
+      topic: ["品牌資產", "一人公司", "AI趨勢"],
+      level: ["基礎"],
+      content_type: ["觀點文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["dan-koe-ai-consultant-site-audit"],
+    cover: { wide: "images/articles/influencer-dead-professionals-cover.jpg" }
+  },
+
+  {
     id: "when-ai-says-it-cannot",
     url: "articles/when-ai-says-it-cannot/",
     date: "2026-11-30",
