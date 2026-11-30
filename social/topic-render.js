@@ -39,12 +39,8 @@
   }
   featured.forEach(function (p) { p.featured = true; });
 
-  /* 成效只留一排：最近一次抓到的數字（江江 11-30：兩天後那排看不懂，拿掉） */
-  function metricRow(m) {
-    if (!m) return '<div class="ta-m ta-m-none">這則留言分析的成效：還沒抓到數字</div>';
-    return '<div class="ta-mwrap"><div class="ta-ml">這則留言分析的成效（' + md(m.at.slice(0, 10)) + " " + m.at.slice(11, 16) + ' 抓）</div><div class="ta-m"><span>瀏覽 <b>' + num(m.views) + '</b></span><span>讚 <b>' + num(m.likes) + '</b></span><span>留言 <b>' + num(m.replies) + '</b></span><span>分享 <b>' + num(m.shares) + "</b></span></div></div>";
-  }
-
+  /* 卡片左右兩欄（江江 11-30：太長，截圖小小的點了再放大，資訊放旁邊）
+     左＝第一張圖卡縮圖（角標共 N 張）＋案例截圖小縮圖；右＝文字、成效、連結 */
   function card(p) {
     var badges = "";
     if (p.featured) badges += '<span class="ta-badge ta-b-feat">每週精選</span>';
@@ -53,34 +49,35 @@
     var main = p.replies[0] || {};
     var links = '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">原文 ↗</a>';
     p.replies.forEach(function (r, i) {
-      links += '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + (i === 0 ? "江江的留言分析" : "二刷" + (p.replies.length > 2 ? " " + i : "")) + " ↗</a>";
+      links += '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + (i === 0 ? "我的留言分析" : "二刷" + (p.replies.length > 2 ? " " + i : "")) + " ↗</a>";
     });
-    var thumbs = "";
-    if (p.images.length) {
-      var shown = (p.cards || []).slice(0, 4);
-      if (!shown.length) shown = p.images.slice(0, 4);
-      thumbs = '<div class="ta-thumbs">' + shown.map(function (src) {
-        var i = p.images.indexOf(src);
-        return '<button class="ta-th" data-post="' + p.code + '" data-i="' + i + '" aria-label="放大看圖卡"><img src="' + src + '" loading="lazy" alt="@' + esc(p.author) + " 留言分析圖卡 " + (i + 1) + '"></button>';
-      }).join("") + (p.images.length > shown.length ? '<button class="ta-th ta-more" data-post="' + p.code + '" data-i="' + shown.length + '">共 ' + p.images.length + " 張</button>" : "") + "</div>";
+    var left = "";
+    var cover = (p.cards || [])[0] || p.images[0];
+    if (cover) {
+      left += '<button class="ta-cover" data-post="' + p.code + '" data-i="' + p.images.indexOf(cover) + '" aria-label="放大看圖卡"><img src="' + cover + '" loading="lazy" alt="@' + esc(p.author) + ' 留言分析圖卡">' +
+        (p.images.length > 1 ? '<span class="ta-count">共 ' + p.images.length + " 張</span>" : "") + "</button>";
     } else {
-      thumbs = '<div class="ta-noimg">圖卡未存檔，請看江江的留言分析連結</div>';
+      left += '<div class="ta-noimg">圖卡未存檔</div>';
     }
-    var extra = "";
-    if ((p.recheck || []).length) extra += '<div class="ta-sub">二刷追抓 ' + p.recheck.length + " 張</div>";
-    if ((p.cases || []).length) {
-      extra += '<div class="ta-cases"><div class="ta-sub">案例截圖</div>' + p.cases.map(function (c) {
-        var i = p.images.indexOf(c.src);
-        return '<button class="ta-case" data-post="' + p.code + '" data-i="' + i + '"><img src="' + c.src + '" loading="lazy" alt="' + esc(c.label) + '"><span>' + esc(c.label) + "</span></button>";
-      }).join("") + "</div>";
-    }
+    (p.cases || []).forEach(function (c) {
+      left += '<button class="ta-case" data-post="' + p.code + '" data-i="' + p.images.indexOf(c.src) + '" title="' + esc(c.label) + '"><img src="' + c.src + '" loading="lazy" alt="' + esc(c.label) + '"><span>案例截圖</span></button>';
+    });
+    var sub = [];
+    if ((p.recheck || []).length) sub.push("二刷追抓 " + p.recheck.length + " 張");
+    sub.push("原文 讚 " + num(p.postLikes) + "・回覆 " + num(p.postReplies) + (p.total ? "・整理 " + num(p.total) + " 則" : ""));
+    var m = main.latest;
+    var mline = m
+      ? '<div class="ta-m"><span class="ta-ml">成效（' + md(m.at.slice(0, 10)) + ' 抓）</span><span>瀏覽 <b>' + num(m.views) + '</b></span><span>讚 <b>' + num(m.likes) + '</b></span><span>留言 <b>' + num(m.replies) + '</b></span><span>分享 <b>' + num(m.shares) + "</b></span></div>"
+      : '<div class="ta-m ta-m-none">成效還沒抓到</div>';
     return '<article class="ta-card" id="p-' + p.code + '">' +
+      '<div class="ta-left">' + left + "</div>" +
+      '<div class="ta-right">' +
       '<div class="ta-head"><span class="ta-author">@' + esc(p.author) + '</span><span class="ta-date">' + md(p.date) + "</span>" + badges + "</div>" +
       (p.text ? '<p class="ta-text">' + esc(p.text) + "</p>" : "") +
       (p.headline ? '<p class="ta-headline">' + esc(p.headline) + "</p>" : "") +
-      '<div class="ta-orig">原文（爬留言當時）讚 ' + num(p.postLikes) + "・回覆 " + num(p.postReplies) + (p.total ? "・整理 " + num(p.total) + " 則留言" : "") + "</div>" +
-      thumbs + extra + metricRow(main.latest) +
-      '<div class="ta-links">' + links + "</div></article>";
+      mline +
+      '<div class="ta-orig">' + sub.join("｜") + "</div>" +
+      '<div class="ta-links">' + links + "</div></div></article>";
   }
 
   function put(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
