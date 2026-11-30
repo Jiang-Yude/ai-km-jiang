@@ -39,9 +39,10 @@
   }
   featured.forEach(function (p) { p.featured = true; });
 
-  function metricRow(m, label) {
-    if (!m) return '<div class="ta-m ta-m-none">' + label + "：還沒抓到數字</div>";
-    return '<div class="ta-m"><span class="ta-ml">' + label + '</span><span>瀏覽 <b>' + num(m.views) + '</b></span><span>讚 <b>' + num(m.likes) + '</b></span><span>留言 <b>' + num(m.replies) + '</b></span><span>分享 <b>' + num(m.shares) + "</b></span></div>";
+  /* 成效只留一排：最近一次抓到的數字（江江 11-30：兩天後那排看不懂，拿掉） */
+  function metricRow(m) {
+    if (!m) return '<div class="ta-m ta-m-none">這則留言分析的成效：還沒抓到數字</div>';
+    return '<div class="ta-mwrap"><div class="ta-ml">這則留言分析的成效（' + md(m.at.slice(0, 10)) + " " + m.at.slice(11, 16) + ' 抓）</div><div class="ta-m"><span>瀏覽 <b>' + num(m.views) + '</b></span><span>讚 <b>' + num(m.likes) + '</b></span><span>留言 <b>' + num(m.replies) + '</b></span><span>分享 <b>' + num(m.shares) + "</b></span></div></div>";
   }
 
   function card(p) {
@@ -73,13 +74,12 @@
         return '<button class="ta-case" data-post="' + p.code + '" data-i="' + i + '"><img src="' + c.src + '" loading="lazy" alt="' + esc(c.label) + '"><span>' + esc(c.label) + "</span></button>";
       }).join("") + "</div>";
     }
-    var two = p.replies.length && main.after48 ? metricRow(main.after48, "兩天後") : "";
     return '<article class="ta-card" id="p-' + p.code + '">' +
       '<div class="ta-head"><span class="ta-author">@' + esc(p.author) + '</span><span class="ta-date">' + md(p.date) + "</span>" + badges + "</div>" +
       (p.text ? '<p class="ta-text">' + esc(p.text) + "</p>" : "") +
       (p.headline ? '<p class="ta-headline">' + esc(p.headline) + "</p>" : "") +
-      '<div class="ta-orig">原文 讚 ' + num(p.postLikes) + "・回覆 " + num(p.postReplies) + (p.total ? "・整理 " + num(p.total) + " 則留言" : "") + "</div>" +
-      thumbs + extra + metricRow(main.latest, "江江這則") + two +
+      '<div class="ta-orig">原文（爬留言當時）讚 ' + num(p.postLikes) + "・回覆 " + num(p.postReplies) + (p.total ? "・整理 " + num(p.total) + " 則留言" : "") + "</div>" +
+      thumbs + extra + metricRow(main.latest) +
       '<div class="ta-links">' + links + "</div></article>";
   }
 
