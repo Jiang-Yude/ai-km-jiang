@@ -97,12 +97,13 @@
     }).join("");
     var si = g.findIndex(function (x) { return x.d >= C.growthSplit; });
     var line = si >= 0 ? '<line x1="' + (pad + si * bw).toFixed(1) + '" x2="' + (pad + si * bw).toFixed(1) + '" y1="8" y2="' + (H - 20) + '" class="gb-split"/><text x="' + (pad + si * bw + 6).toFixed(1) + '" y="20" class="gb-label">' + esc(C.growthSplitLabel) + "</text>" : "";
-    var ticks = g.map(function (x, i) { return x.d.slice(8) === "01" ? '<text x="' + (pad + i * bw).toFixed(1) + '" y="' + (H - 4) + '" class="gb-tick">' + Number(x.d.slice(5, 7)) + " 月</text>" : ""; }).join("");
+    var ticks = g.map(function (x, i) { return ["01", "08", "15", "22", "29"].indexOf(x.d.slice(8)) >= 0 ? '<text x="' + (pad + i * bw).toFixed(1) + '" y="' + (H - 4) + '" class="gb-tick">' + md(x.d) + "</text>" : ""; }).join("");
     function avg(a) { return a.length ? Math.round(a.reduce(function (s, x) { return s + x.v; }, 0) / a.length) : 0; }
     var monthStart = C.growthSplit.slice(0, 8) + "01";
     var before = g.filter(function (x) { return x.d >= monthStart && x.d < C.growthSplit; });
     var after = g.filter(function (x) { return x.d >= C.growthSplit; });
-    var last30 = g.slice(-30).reduce(function (s, x) { return s + x.v; }, 0);
+    var smin = C.steadyMin || 10000;
+    function steady(a) { return a.filter(function (x) { return x.v >= smin; }).length; }
     var a = avg(before), b = avg(after);
     var eff = D.posts.filter(function (p) { return p.effective; }).length;
     var views = D.posts.reduce(function (s, p) { return s + (p.best ? p.best.views : 0); }, 0);
@@ -110,11 +111,11 @@
       '<div class="ta-stats">' +
       '<div class="ta-stat"><small>' + md(before.length ? before[0].d : "") + "～" + md(before.length ? before[before.length - 1].d : "") + ' 每日平均檢視</small><b>' + num(a) + "</b></div>" +
       '<div class="ta-stat"><small>' + md(after.length ? after[0].d : "") + "～" + md(after.length ? after[after.length - 1].d : "") + ' 每日平均檢視</small><b>' + num(b) + "</b>" + (a ? '<em>約 ' + (b / a).toFixed(1) + " 倍</em>" : "") + "</div>" +
-      '<div class="ta-stat"><small>最近 30 天檢視</small><b>' + num(last30) + "</b></div>" +
+      '<div class="ta-stat"><small>每日檢視破 ' + num(smin) + ' 的天數</small><b>' + steady(after) + " / " + after.length + ' 天</b><em>之前 ' + steady(before) + " / " + before.length + " 天</em></div>" +
       '<div class="ta-stat"><small>已做留言分析</small><b>' + D.posts.length + ' 篇</b><em>有效 ' + eff + " 篇・留言分析瀏覽 " + num(views) + "</em></div>" +
       "</div>" +
       '<svg class="ta-chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Threads 帳號每日檢視次數，從 ' + g[0].d + " 到 " + g[g.length - 1].d + '">' + bars + line + ticks + "</svg>" +
-      '<p class="ta-note">資料：Threads 官方 API 的帳號每日檢視次數（@jiang_yude_coach），' + md(g[0].d) + " 到 " + md(g[g.length - 1].d) + "。10 月也有幾天高峰，整段放進來一起看。資料更新：" + esc(D.generated) + "。</p>");
+      '<p class="ta-note">資料：Threads 官方 API 的帳號每日檢視次數（@jiang_yude_coach），' + md(g[0].d) + " 到 " + md(g[g.length - 1].d) + "。資料更新：" + esc(D.generated) + "。</p>");
   }
 
   function lists() {
