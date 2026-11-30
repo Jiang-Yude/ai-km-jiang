@@ -8,7 +8,7 @@ window.TOPIC_CONFIG = {
   collapseAfterDays: 7,   // 發出滿這麼多天仍沒達有效門檻：自動收進「已收起」
   featuredPerWeek: 3,     // 每週精選幾篇
   growthStart: "2026-11-01", // 成長圖從哪天開始畫（江江 11-30：從 11 月開始）
-  growthSplit: "2026-11-15", // 「11 月中開始做」的分界線（前後比較每日平均）
-  growthSplitLabel: "11 月中開始做",
+  growthSplit: "2026-11-10", // 「11/10 開始做」的分界線（江江 12-01：差不多 11 月 10 號開始）（前後比較每日平均）
+  growthSplitLabel: "11/10 開始做",
   steadyMin: 10000         // 「穩定」的算法：每日檢視破這個數的天數
 };
