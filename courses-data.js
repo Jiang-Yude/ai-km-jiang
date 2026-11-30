@@ -74,6 +74,29 @@ window.COURSES = [
     ]
   },
   {
+    id: "2026-11-28-yongli-anniversary",
+    date: "2026-11-28",
+    date_label: "11-28 (六) 晚上",
+    time: null,
+    duration_min: 16,
+    title: "從記錄故事，到創造故事：永力扶輪社二週年社慶合講",
+    type_label: "外部授課（社慶晚會合講）",
+    image: "images/courses/2026-11-28-yongli-anniversary.jpg",
+    venue_mode: "physical",
+    venue_label: "實體",
+    host: "江江教練",
+    tags: ["永續", "公益", "在地故事", "女性培力", "旅學堂", "扶輪社"],
+    summary: "永力扶輪社二週年社慶晚會，旅學堂李琪 Vicky 與江江合講：同一條淡水的路，從記錄故事、說出故事、傳下故事，走到用 AI 陪每個人創造自己的故事。",
+    detail_url: "courses/2026-11-28-yongli-anniversary/",
+    detail_label: "簡報 ↗",
+    materials: [],
+    registration: {
+      status: "ended",
+      host_org: "永力扶輪社",
+      note: "已結束"
+    }
+  },
+  {
     id: "2026-11-21-wear-tamsui",
     date: "2026-11-21",
     date_label: "11-21 (六) 下午",
