@@ -3,6 +3,7 @@
    維護：新文章上稿時補一條；訪客搜尋 log 發現沒接住的問法，第一線修法＝來這裡補別名。
    key＝articles-data.js 的文章 id。 */
 window.SEARCH_ALIASES = {
+  "ai-waiting-or-stuck": ["AI說它在等","AI說會等結果沒回來","AI等另一個AI","AI等反重力","AI等Codex跑完","AI卡住了怎麼知道","AI是不是卡住了","AI裝死","AI沒回應","AI一直沒回應","AI任務跑多久算正常","AI跑太久","AI跑太快","AI三十秒就說完成","AI任務計時","等待時間 報錯","超過三倍時間","AI等待提示","AI計時器","Antigravity等待","AI自己檢查","AI報錯","AI逾時","AI任務timeout","AI等待時間設定","AI評量標準","AI怎麼知道它在工作"],
   "tacit-knowledge-to-your-own-ai": ["AI 時代我們該怎麼做","AI 時代該學什麼","在職場 AI 怎麼辦","找工作 AI 取代","AI 取代 年輕人","年輕人 AI 就業","史丹佛 AI 就業研究","史丹佛 19%","資工科系人數下滑","隱性知識","隱性知識 AI","標準化知識 隱性知識","帶新人 錄音 AI","新人手冊 技能包","提煉經驗給 AI"],
   "ai-memory-not-shared-agents-md": ["換一家AI規則要重教","換AI規則重教","AI記憶不共用","AI的記憶不是共用的","ChatGPT的記憶Claude看得到嗎","ChatGPT換Claude規則要重講","ChatGPT Claude記憶不共用","Codex Claude規則共用","不同AI共用同一份規則","怎麼讓不同AI都記得我的規則","AI工作規則放哪裡","AGENTS.md是什麼","AGENTS.md怎麼用","AGENTS.md怎麼寫","AI操作手冊","AI基礎公約","AI開工先讀的檔案","Claude Code讀AGENTS.md","CLAUDE.md加@AGENTS.md","Gemini CLI讀AGENTS.md","context.fileName","反重力AGENTS.md","Antigravity規則檔","Cursor AGENTS.md","AGENTS.md跟技能包怎麼分","請AI記住規則的提示詞","不只是你自己記","規則同步到不同AI工具"],
   "claude-multiple-google-accounts": ["Claude Code可以串雲端硬碟嗎", "Claude五個社團雲端硬碟", "社團Google帳號共用Claude", "Claude多帳號", "Claude連多個Google帳號", "Claude可以同時連好幾個Google帳號嗎", "Claude只能連一個Google帳號", "Claude換Google帳號", "好幾個Google帳號怎麼管", "五個Google帳號", "行政秘書多個Google帳號", "一個人管好幾個社團", "雲端硬碟共用資料夾給另一個帳號", "共用資料夾AI讀得到嗎", "Google Drive多帳號", "電腦版雲端硬碟最多幾個帳號", "秘書離職檔案會不見嗎", "共用雲端硬碟", "Google Workspace非營利版", "客戶資料隔離", "Claude放錯資料夾","主帳號加共用資料夾","連多帳號的三種做法","多個帳號共用給一個主帳號","Google帳號多帳號管理"],
