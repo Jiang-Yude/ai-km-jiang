@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "event-photos-ai-dedupe",
+    url: "articles/event-photos-ai-dedupe/",
+    date: "2026-12-01",
+    updated: "2026-12-01",
+    title: "AI 幫活動花絮挑掉重複照片，怎樣才算重複？｜把隱性知識講清楚，AI 就做得到",
+    problem: "活動照片交給 AI 整理成花絮，有人說照片重複了，可是自己也說不清楚怎樣才算重複。",
+    audience: "辦活動、帶社團、幫客戶做活動紀錄，想把挑照片交給 AI 的人。",
+    summary: "大家把照片、影片丟進 LINE 群組，AI 收照片、整理花絮、做網頁、剪影片，上線後有人說照片重複。我把挑照片的眼光講成三條規則：同一個人、同一個角度、同一刻才算重複，十位嘉賓輪流致詞再像也不算；分組前對拍攝時間、流程表、傳檔時間；一組留沒閉眼的，大合照連拍先看第 3、4 張，沒有再看第 7、8 張。附可直接貼給 AI 的提示詞、朵拉講解的影片版，與台北永續影響力扶輪社社慶 106 張花絮挑掉 11 張的案例。",
+    tags: {
+      topic: ["隱性知識", "AI工作流", "AI應用"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null, youtube: "https://youtu.be/CPGIe7A4H7c" },
+    related: ["ai-vs-script-four-situations", "when-ai-says-it-cannot", "teach-ai-not-learn-ai", "knowledge-as-employee", "tacit-knowledge-to-your-own-ai", "line-group-ai-workflow", "how-i-teach-ai-to-edit-video"],
+    cover: { wide: "images/articles/event-photos-ai-dedupe-cover.jpg" }
+  },
+
+  {
     id: "line-web-agent-risk",
     url: "articles/line-web-agent-risk/",
     date: "2026-12-01",
@@ -113,7 +132,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["how-i-teach-ai-to-edit-video", "why-ai-sounds-smart-but-gets-it-wrong", "ai-said-it-watched-the-video", "how-to-train-your-ai-employee", "ai-vs-script-four-situations", "ai-video-more-ways"],
+    related: ["how-i-teach-ai-to-edit-video", "why-ai-sounds-smart-but-gets-it-wrong", "ai-said-it-watched-the-video", "how-to-train-your-ai-employee", "ai-vs-script-four-situations", "ai-video-more-ways", "event-photos-ai-dedupe"],
     cover: { wide: "images/articles/when-ai-says-it-cannot-cover.jpg" }
   },
 
@@ -339,7 +358,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["when-ai-says-it-cannot", "ai-vs-script-four-situations", "rules-need-an-engine", "let-ai-review-itself", "claude-beat-synced-video", "ai-said-it-watched-the-video", "how-to-train-your-ai-employee", "ai-employee-four-levels", "knowledge-as-employee"],
+    related: ["when-ai-says-it-cannot", "ai-vs-script-four-situations", "rules-need-an-engine", "let-ai-review-itself", "claude-beat-synced-video", "ai-said-it-watched-the-video", "how-to-train-your-ai-employee", "ai-employee-four-levels", "knowledge-as-employee", "event-photos-ai-dedupe"],
     cover: { wide: "images/articles/how-i-teach-ai-to-edit-video-cover.jpg" }
   },
 
@@ -451,7 +470,7 @@ window.ARTICLES = [
       content_type: ["趨勢文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-adoption-start-with-one-workflow", "intangible-assets-grow-by-sharing", "claude-skills-knowledge-assets", "ai-hell-15-years-taiwan", "ai-delegators-optimism", "ai-employee-experienced-managers", "ai-mvp-validation-before-product"],
+    related: ["ai-adoption-start-with-one-workflow", "intangible-assets-grow-by-sharing", "claude-skills-knowledge-assets", "ai-hell-15-years-taiwan", "ai-delegators-optimism", "ai-employee-experienced-managers", "ai-mvp-validation-before-product", "event-photos-ai-dedupe"],
     cover: { wide: "images/articles/tacit-knowledge-to-your-own-ai-cover-v2.jpg" }
   },
 
@@ -2027,7 +2046,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["agent-workflow-builds-automation", "claude-skills-knowledge-assets", "loop-engineering-guardrails", "my-three-loops", "liberal-arts-agent-framework", "ai-schedule-wake-interval", "delete-before-automate", "ai-adoption-start-with-one-workflow", "ai-batch-work-without-seeing-data", "ai-random-true-random", "run-with-ai-first-then-script", "claude-beat-synced-video", "knowledge-worker-automation", "how-i-teach-ai-to-edit-video", "why-ai-sounds-smart-but-gets-it-wrong"],
+    related: ["agent-workflow-builds-automation", "claude-skills-knowledge-assets", "loop-engineering-guardrails", "my-three-loops", "liberal-arts-agent-framework", "ai-schedule-wake-interval", "delete-before-automate", "ai-adoption-start-with-one-workflow", "ai-batch-work-without-seeing-data", "ai-random-true-random", "run-with-ai-first-then-script", "claude-beat-synced-video", "knowledge-worker-automation", "how-i-teach-ai-to-edit-video", "why-ai-sounds-smart-but-gets-it-wrong", "event-photos-ai-dedupe"],
     cover: { wide: "images/articles/ai-vs-script-four-situations-summary.jpg" }
   },
 
@@ -3180,7 +3199,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["ten-year-anchor", "ai-native-not-transformation", "timing-and-forecast", "one-on-one-questions", "how-to-train-your-ai-employee", "cognitive-debt", "build-your-own-dictionary", "slides-by-audience-sop", "why-ai-sounds-smart-but-gets-it-wrong"]
+    related: ["ten-year-anchor", "ai-native-not-transformation", "timing-and-forecast", "one-on-one-questions", "how-to-train-your-ai-employee", "cognitive-debt", "build-your-own-dictionary", "slides-by-audience-sop", "why-ai-sounds-smart-but-gets-it-wrong", "event-photos-ai-dedupe"]
   },
 
   {
@@ -3676,7 +3695,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["knowledge-os-master-map", "how-to-train-your-ai-employee", "docs-as-system-design-agent", "strong-ai-models-knowledge-workflow-road", "intangible-assets-grow-by-sharing", "talent-vs-expertise", "ai-employee-four-levels", "how-i-teach-ai-to-edit-video"]
+    related: ["knowledge-os-master-map", "how-to-train-your-ai-employee", "docs-as-system-design-agent", "strong-ai-models-knowledge-workflow-road", "intangible-assets-grow-by-sharing", "talent-vs-expertise", "ai-employee-four-levels", "how-i-teach-ai-to-edit-video", "event-photos-ai-dedupe"]
   },
 
   {
@@ -4245,7 +4264,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["agent-workflow-builds-automation", "codex-only-auto-worklog", "how-to-train-your-ai-employee", "mika-to-laika-product-character-design", "messaging-apps-ai-friendliness", "ai-schedule-wake-interval", "line-backup-who-can-see-it", "line-web-agent-risk"],
+    related: ["agent-workflow-builds-automation", "codex-only-auto-worklog", "how-to-train-your-ai-employee", "mika-to-laika-product-character-design", "messaging-apps-ai-friendliness", "ai-schedule-wake-interval", "line-backup-who-can-see-it", "line-web-agent-risk", "event-photos-ai-dedupe"],
     cover: { tall: "images/articles/line-group-ai-workflow-summary.jpg" }
   },
 
