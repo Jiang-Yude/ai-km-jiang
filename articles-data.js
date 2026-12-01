@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "line-web-agent-risk",
+    url: "articles/line-web-agent-risk/",
+    date: "2026-12-01",
+    updated: "2026-12-01",
+    title: "用 AI 操作 LINE 會被停權嗎？｜Chrome 版 LINE 2027/1/26 結束服務，先看條款禁止哪三件事",
+    problem: "想讓 AI Agent 幫忙操作 LINE，又怕被當成機器人停權；聽說網頁版也要收掉了。",
+    audience: "已經或打算讓 AI 幫自己、公司或客戶操作 LINE 的人。",
+    summary: "LINE 官方公告 Chrome 版 LINE 2027 年 1 月 26 日結束服務。朋友問我用 AI Agent 透過網頁版操作 LINE，會不會被當成電腦操作停權。這篇翻出官方公告與使用條款：條款明寫禁止的三件事、違反的處置、我只走官方網頁版的做法，以及條款沒講清楚的灰色地帶。",
+    tags: {
+      topic: ["AIAgent", "AI工作流", "工具操作"],
+      level: ["基礎"],
+      content_type: ["案例文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-checks-line-oa-inbox", "claude-in-chrome-upload-video", "line-backup-who-can-see-it", "line-group-ai-workflow"],
+    cover: { wide: "images/articles/line-web-agent-risk/hero-16x9.jpg" }
+  },
+
+  {
     id: "team-codex-quota-allocation",
     url: "articles/team-codex-quota-allocation/",
     date: "2026-12-01",
@@ -282,7 +301,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["make-your-ai-secretary", "claude-in-chrome-upload-video", "loop-engineering-guardrails", "ai-agent-when-computer-off", "ai-data-red-lines"],
+    related: ["make-your-ai-secretary", "claude-in-chrome-upload-video", "loop-engineering-guardrails", "ai-agent-when-computer-off", "ai-data-red-lines", "line-web-agent-risk"],
     cover: { wide: "images/articles/ai-checks-line-oa-inbox-cover.jpg" }
   },
 
@@ -698,7 +717,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["agent-web-turning-point", "how-ai-connects-software", "agent-workflow-builds-automation", "ai-era-websites-for-agents", "claude-beat-synced-video", "ai-checks-line-oa-inbox"],
+    related: ["agent-web-turning-point", "how-ai-connects-software", "agent-workflow-builds-automation", "ai-era-websites-for-agents", "claude-beat-synced-video", "ai-checks-line-oa-inbox", "line-web-agent-risk"],
     cover: { wide: "images/articles/claude-in-chrome-upload-video-cover.jpg" }
   },
 
@@ -1989,7 +2008,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["messaging-apps-ai-friendliness", "openrouter-deepseek-data-routing", "line-group-ai-workflow", "ai-data-organization-usable-system"],
+    related: ["messaging-apps-ai-friendliness", "openrouter-deepseek-data-routing", "line-group-ai-workflow", "ai-data-organization-usable-system", "line-web-agent-risk"],
     cover: { wide: "images/ai-office/lyca/lyca-cover-hd.webp" }
   },
 
@@ -4226,7 +4245,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["agent-workflow-builds-automation", "codex-only-auto-worklog", "how-to-train-your-ai-employee", "mika-to-laika-product-character-design", "messaging-apps-ai-friendliness", "ai-schedule-wake-interval", "line-backup-who-can-see-it"],
+    related: ["agent-workflow-builds-automation", "codex-only-auto-worklog", "how-to-train-your-ai-employee", "mika-to-laika-product-character-design", "messaging-apps-ai-friendliness", "ai-schedule-wake-interval", "line-backup-who-can-see-it", "line-web-agent-risk"],
     cover: { tall: "images/articles/line-group-ai-workflow-summary.jpg" }
   },
 
