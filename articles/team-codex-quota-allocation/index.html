@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>公司的 Codex 額度，有人不夠用、有人用不完，老闆可以怎麼調？｜商務版額度不能互撥：升級席位、開共用點數、做派工台</title>
+<meta name="description" content="老闆幫員工開了 ChatGPT 商務版，大家用 Codex 做事，結果有人天天不夠用、有人額度用不完。商務版每個人內含的額度不能從後台互撥。這篇用兩個企業陪跑現場，整理老闆的三條路：把重度使用者升級成進階席位、開公司共用點數並設上限、不加錢做一個雲端派工台讓用不完的人接單，附派工台欄位範例、接單提示詞與三個代價。">
+<link rel="canonical" href="https://jiangyude.com/articles/team-codex-quota-allocation/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="公司的 Codex 額度，有人不夠用、有人用不完，老闆可以怎麼調？｜商務版額度不能互撥：升級席位、開共用點數、做派工台｜江江教練">
+<!-- 分享封面：hero 文字填好後在 repo 根目錄跑 `node scripts/og-shot.mjs team-codex-quota-allocation` 自動截 1200×630 到 images/og/team-codex-quota-allocation.jpg（見 README「文章分享封面（OG 圖）機制」）。別退回 intro-jiang.png 直式人像，會被裁成只剩脖子。 -->
+<meta property="og:image" content="https://jiangyude.com/images/og/team-codex-quota-allocation.jpg">
+<meta property="og:description" content="老闆幫員工開了 ChatGPT 商務版，大家用 Codex 做事，結果有人天天不夠用、有人額度用不完。商務版每個人內含的額度不能從後台互撥。這篇用兩個企業陪跑現場，整理老闆的三條路：把重度使用者升級成進階席位、開公司共用點數並設上限、不加錢做一個雲端派工台讓用不完的人接單，附派工台欄位範例、接單提示詞與三個代價。">
+<meta property="og:url" content="https://jiangyude.com/articles/team-codex-quota-allocation/">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="江江教練 · AI 知識管理">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="公司的 Codex 額度，有人不夠用、有人用不完，老闆可以怎麼調？｜商務版額度不能互撥：升級席位、開共用點數、做派工台｜江江教練">
+<meta name="twitter:image" content="https://jiangyude.com/images/og/team-codex-quota-allocation.jpg">
+<meta name="twitter:description" content="老闆幫員工開了 ChatGPT 商務版，大家用 Codex 做事，結果有人天天不夠用、有人額度用不完。商務版每個人內含的額度不能從後台互撥。這篇用兩個企業陪跑現場，整理老闆的三條路：把重度使用者升級成進階席位、開公司共用點數並設上限、不加錢做一個雲端派工台讓用不完的人接單，附派工台欄位範例、接單提示詞與三個代價。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"公司的 Codex 額度，有人不夠用、有人用不完，老闆可以怎麼調？｜商務版額度不能互撥：升級席位、開共用點數、做派工台","description":"老闆幫員工開了 ChatGPT 商務版，大家用 Codex 做事，結果有人天天不夠用、有人額度用不完。商務版每個人內含的額度不能從後台互撥。這篇用兩個企業陪跑現場，整理老闆的三條路：把重度使用者升級成進階席位、開公司共用點數並設上限、不加錢做一個雲端派工台讓用不完的人接單，附派工台欄位範例、接單提示詞與三個代價。","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@aipkmcc","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練 · AI 知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/articles/team-codex-quota-allocation/"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--ink:#1a1612;--paper:#fefcf8;--muted:#6a635a;--line:#d8cdb8;--green:#5f7553;--blue:#5689b8;--orange:#e85a4f;--soft:#faf5ec;--dark:#2a2018;--shadow:0 18px 45px rgba(107,74,42,.14);--sp-shadow:hsla(35,50%,60%,.15);--sp-shadow-edge:hsla(35,50%,68%,.03);--sp-radius:400px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Segoe UI",sans-serif}
+a{color:inherit}
+/* 官網共用導航列 nav.top（與首頁/文章總站同一條） */
+nav.top{position:sticky;top:0;background:rgba(254,252,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #d8cdb8;z-index:100}
+nav.top .container{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;padding:14px 32px}
+.nav-brand-img{justify-self:start;display:flex;align-items:center;text-decoration:none;flex-shrink:0;transition:opacity .2s}
+.nav-brand-img:hover{opacity:.8}.nav-brand-img img{height:40px;width:auto;display:block}
+nav.top ul.nav-menu{justify-self:end;display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:.95rem;white-space:nowrap}
+nav.top ul.nav-menu a{color:#3a342d;text-decoration:none;transition:color .2s;font-weight:500;white-space:nowrap}
+nav.top ul.nav-menu a:hover{color:#1a1612}nav.top ul.nav-menu a.active{color:#1a1612;font-weight:700}
+.nav-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative}
+.nav-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:#1a1612;border-radius:2px;transition:transform .25s,opacity .25s,top .25s}
+.nav-toggle span:nth-child(1){top:11px}.nav-toggle span:nth-child(2){top:17px}.nav-toggle span:nth-child(3){top:23px}
+.nav-toggle.open span:nth-child(1){top:17px;transform:rotate(45deg)}.nav-toggle.open span:nth-child(2){opacity:0}.nav-toggle.open span:nth-child(3){top:17px;transform:rotate(-45deg)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:22px 0;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.tablewrap table{border-collapse:collapse;width:100%;min-width:600px;font-size:18px;line-height:1.65}
+.tablewrap .zh{display:block;margin-top:5px;font-size:16px;line-height:1.55;color:var(--muted);font-weight:400}
+.tablewrap th,.tablewrap td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;color:#3a342d}
+.tablewrap thead th{background:var(--soft);font-weight:900;font-size:18px;color:#1a1612;white-space:nowrap}
+.tablewrap tbody tr:last-child td{border-bottom:none}
+.tablewrap td code,.section code{background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font:500 15px/1.5 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.inline-figure.wide{max-width:1000px}
+.inline-figure.portrait{max-width:430px}
+.toc{margin:26px 0 0;padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.toc>b{display:block;font-size:15px;letter-spacing:.05em;color:var(--green);margin-bottom:10px}
+.toc ol{margin:0;padding-left:1.35em;font-size:18px;line-height:1.7}
+.toc li{margin-bottom:7px;color:#3a342d}
+.toc a{color:var(--blue);font-weight:700;text-decoration:none}.toc a:hover{text-decoration:underline}
+.toc-hint{margin:12px 0 0!important;font-size:18px!important;color:var(--muted)!important;border-top:1px solid var(--line);padding-top:12px}
+.readmore{margin-top:24px;padding:20px 22px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.readmore.near{margin:26px 0 6px;background:rgba(86,137,184,.07);border-color:#bcd0e2}
+.readmore.near b{color:var(--blue);font-size:18px}
+.readmore.near li{font-size:17px;line-height:1.7;margin-bottom:10px}
+.readmore b{display:block;margin-bottom:10px;font-size:19px}
+.readmore ul{margin:0;padding-left:1.25em}
+.readmore a{color:var(--blue);font-weight:700;text-decoration:none}
+.readmore a:hover{text-decoration:underline}
+@media(max-width:820px){.tablewrap table{min-width:560px;font-size:18px}.tablewrap{position:relative}.tablewrap::after{content:"表格可左右滑動 →";position:sticky;left:0;display:block;font-size:15px;color:var(--muted);background:var(--soft);border-top:1px solid var(--line);padding:7px 12px;width:100%}}
+@media(max-width:860px){
+ nav.top .container{grid-template-columns:auto 1fr auto;padding:10px 16px;gap:12px}
+ .nav-brand-img img{height:32px}
+ .nav-toggle{display:block;justify-self:end}
+ nav.top ul.nav-menu{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(254,252,248,.98);backdrop-filter:blur(14px);border-bottom:1px solid #d8cdb8;flex-direction:column;gap:0;padding:8px 0;box-shadow:0 10px 24px rgba(107,74,42,.08)}
+ nav.top ul.nav-menu.open{display:flex}
+ nav.top ul.nav-menu li{border-bottom:1px solid #e8dfc9}
+ nav.top ul.nav-menu li:last-child{border-bottom:none}
+ nav.top ul.nav-menu a{display:block;padding:14px 20px;font-size:1.06rem}
+}
+/* 滑鼠暖光暈（與首頁同一支 spotlight.js） */
+body.spotlight::after{content:'';position:fixed;inset:0;background:radial-gradient(var(--sp-radius) circle at var(--mx,50%) var(--my,50%),var(--sp-shadow) 0%,var(--sp-shadow-edge) 45%,transparent 75%);pointer-events:none;z-index:9999;mix-blend-mode:multiply;transition:background .06s linear}
+.hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:72px;padding:96px clamp(20px,6vw,88px) 80px;background:linear-gradient(180deg,#fffcf0 0%,#f9e9d2 100%);color:#1a1612;border-bottom:1px solid #d8cdb8}
+.hero .wc{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}
+.hero .wc1{width:420px;height:360px;top:-120px;right:-80px;background:#e8884b;opacity:.15}
+.hero .wc2{width:360px;height:300px;bottom:-110px;left:-70px;background:#5f7553;opacity:.13}
+.hero .wc3{width:280px;height:260px;top:34%;left:14%;background:#a08144;opacity:.10}
+.hero>div{flex:none;width:860px;max-width:100%;position:relative;z-index:2}
+.hero-figure{margin:0;width:620px;flex:none;position:relative;z-index:2}
+.hero-figure img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid #d8cdb8;box-shadow:0 18px 45px rgba(107,74,42,.16);cursor:zoom-in}
+.hero-figure figcaption{margin-top:10px;font-size:14px;line-height:1.6;color:#6a635a}
+.inline-figure{margin:30px auto 8px;max-width:820px}
+.inline-figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff;cursor:zoom-in}
+.inline-figure figcaption{font-size:14px;line-height:1.6;color:var(--muted);margin-top:10px}
+.lightbox{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:56px 16px 14px;background:#111;touch-action:pan-x pinch-zoom;overscroll-behavior:contain}
+.lightbox.open{display:flex}
+.lightbox #lightbox-img{max-width:min(96vw,1400px);max-height:calc(100vh - 160px);max-height:calc(100svh - 160px);object-fit:contain;border-radius:10px}
+.lightbox.single #lightbox-img{max-height:calc(100vh - 90px);max-height:calc(100svh - 90px)}
+.lightbox button{border:none;color:#fff;cursor:pointer;font-family:inherit;line-height:1}
+.lightbox-close{position:fixed;top:14px;right:18px;background:none;font-size:34px;font-weight:700;opacity:.85;padding:4px 10px}
+.lb-count{position:fixed;top:22px;left:24px;color:#ddd;font-size:18px}
+.lb-nav{position:fixed;top:45%;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.6);font-size:34px}
+.lb-nav.prev{left:10px}.lb-nav.next{right:10px}
+.lb-thumbs{display:flex;flex:none;gap:8px;max-width:100%;overflow-x:auto;padding:4px}
+.lightbox .lb-thumbs img{width:76px;height:54px;flex:none;object-fit:cover;border-radius:4px;border:2px solid transparent;opacity:.5;cursor:pointer}
+.lightbox .lb-thumbs img.on{opacity:1;border-color:#f2b24c}
+.lightbox.single .lb-nav,.lightbox.single .lb-count,.lightbox.single .lb-thumbs{display:none}
+.kicker{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.55rem;color:#7a5c3a;font-weight:500}
+.hero h1{max-width:none;margin:16px 0 18px;font-size:clamp(36px,6vw,72px);line-height:1.08;overflow-wrap:anywhere}
+.hero p{max-width:none;font-size:clamp(18px,2vw,23px);line-height:1.62;color:#3a342d}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.cta a{display:inline-flex;align-items:center;text-decoration:none;border-radius:8px;padding:12px 16px;font-weight:900}
+.cta .primary{background:#fff;color:#1a1612}.cta .ghost{border:1px solid rgba(255,255,255,.32);color:#fff;background:rgba(255,255,255,.08)}
+.section{padding:54px clamp(20px,6vw,88px);border-top:1px solid var(--line)}
+.inner{width:min(1000px,100%);margin:0 auto}
+.section h2{font-size:clamp(26px,4.2vw,48px);line-height:1.12;margin:0 0 18px}
+.section h3{font-size:clamp(21px,3vw,30px);line-height:1.2;margin:30px 0 12px}
+.lead{font-size:clamp(18px,1.6vw,22px);line-height:1.7;color:#3a342d;max-width:900px}
+.section p{font-size:18px;line-height:1.74;color:#3a342d}.section p+p{margin-top:14px}
+.section ul,.section ol{padding-left:1.4em;font-size:18px;line-height:1.74;color:#3a342d}.section li{margin-bottom:8px}
+.meaning{margin:22px 0;padding:16px 18px;border-left:5px solid var(--blue);background:rgba(86,137,184,.12);border-radius:6px;line-height:1.7;font-size:19px}
+.meaning b{display:block;color:var(--blue);margin-bottom:4px}
+.caveat{margin:0 0 8px;padding:16px 18px;border-left:5px solid var(--orange);background:rgba(232,90,79,.1);border-radius:6px;line-height:1.7;font-size:18px;color:#3a342d}
+.caveat b{display:block;color:var(--orange);margin-bottom:4px}
+.infocard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 24px 22px;box-shadow:0 8px 22px rgba(107,74,42,.08);margin-top:8px}
+.infocard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.info-item{padding:18px 14px 0}
+.info-item b{display:block;font-size:14px;font-weight:900;letter-spacing:.04em;margin-bottom:7px;text-transform:uppercase}
+.info-item:nth-child(1) b{color:var(--green)}.info-item:nth-child(2) b{color:var(--orange)}.info-item:nth-child(3) b{color:var(--blue)}
+.info-item p{margin:0;font-size:17px;line-height:1.6;color:#3a342d}
+.tagrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.tag{font-size:14px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.duo.stack{grid-template-columns:1fr}
+.duo .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.duo .card.a{border-color:var(--orange)}.duo .card.b{border-color:var(--green);box-shadow:0 8px 24px rgba(95,117,83,.16)}
+.duo .card small{display:block;font:900 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;margin-bottom:9px}
+.duo .card.a small{color:var(--orange)}.duo .card.b small{color:var(--green)}
+.duo .card b{display:block;font-size:22px;line-height:1.3;margin-bottom:12px}.duo .card.a b{color:#c0512f}.duo .card.b b{color:#4a7a59}
+.duo .card p{margin:0;color:#3a342d;line-height:1.75;font-size:18px}
+.workflow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.workflow-step{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.workflow-step small{display:block;color:var(--orange);font:900 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:9px}
+.workflow-step b{display:block;font-size:18px;line-height:1.3;margin-bottom:9px}
+.workflow-step p{margin:0;color:#3a342d;line-height:1.6;font-size:16px}
+.codeblock{background:var(--dark);color:#f3ead9;border-radius:8px;padding:18px 20px;font:500 14px/1.65 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:pre-wrap;margin:20px 0;box-shadow:0 8px 22px rgba(107,74,42,.12)}
+.codeblock .c{color:#f6d7a6;font-weight:600}
+.skillcard{background:#fff;border:1px solid var(--green);border-radius:12px;padding:24px;box-shadow:0 10px 26px rgba(95,117,83,.16);margin-top:8px}
+.skillcard b{display:block;font-size:21px;margin-bottom:8px}
+.skillcard p{margin:0 0 16px;font-size:17px;line-height:1.65;color:#3a342d}
+.cta-band{background:#e6f0e5;color:#3a342d}.cta-band .section{border-top:none}
+.cta-band .inner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:26px;align-items:start}
+.cta-band h2{font-size:clamp(26px,4vw,44px);margin:0 0 16px}.cta-band p,.cta-band .lead{color:rgba(58,52,45,.9);font-size:18px;line-height:1.72}
+.cta-card{border:1px solid #cfe0d2;background:#fbfdfa;border-radius:8px;padding:22px}
+.cta-card b{display:block;color:#48b178;margin-bottom:10px;font-size:18px}.cta-card p{margin:0 0 14px}
+.footer{padding:30px clamp(20px,6vw,88px);font-size:14px;color:var(--muted);background:#fff;border-top:1px solid var(--line)}
+.footer-inner{width:min(1000px,100%);margin:0 auto}
+.footer-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:14px}.footer-links a{color:var(--blue);font-weight:900;text-decoration:none;font-size:14px}
+.footer-brand{font-weight:900;font-size:15px;margin-bottom:10px}.footer-note{font-size:13px;line-height:1.6}
+@media(max-width:820px){.inline-figure.portrait{max-width:340px}.infocard-grid{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.workflow-grid{grid-template-columns:1fr}.cta-band .inner{grid-template-columns:1fr}.section{padding:40px 20px}.hero{min-height:52vh;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:24px}.hero>div{width:100%}.hero-figure{width:100%;max-width:560px}}
+@media(max-width:820px){html,body{overflow-x:hidden}.hero h1{word-break:break-word}}
+/* 直式圖左右排（02-design-system「直式圖在桌機的左右排版」）：輪播卡上官網預設用 .media-row，圖左圖右看段落交替；連續兩張用 .figure-pair */
+.figure-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:30px auto 8px;max-width:820px}.figure-pair .inline-figure{margin:0;max-width:none}@media(max-width:640px){.figure-pair{grid-template-columns:1fr}.figure-pair .inline-figure{max-width:340px;margin:0 auto}}
+.media-row{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:36px;align-items:center;margin:28px 0}.media-row.img-right{grid-template-columns:minmax(0,1fr) minmax(0,340px)}.media-row .inline-figure{margin:0;max-width:none}.media-row .media-text>*:first-child{margin-top:0}.media-row .media-text>*:last-child{margin-bottom:0}@media(max-width:820px){.media-row,.media-row.img-right{grid-template-columns:1fr;gap:18px}.media-row.img-right .media-fig{order:-1}.media-row .inline-figure{max-width:340px;margin:0 auto}}
+.hero h1{font-size:clamp(32px,4.4vw,56px);line-height:1.15}
+</style>
+</head>
+<body class="spotlight">
+<!-- 官網共用導航列 nav.top：與首頁/總站同一條，文章不要自己另做極簡 topbar（江江 2026-06-25：要同一個框架、同一條導航列）。把對應頁面的 class="active" 標在自己那欄。
+     ⚠️ 下面 ul.nav-menu 整塊由 preflight 第 5 關 check-bilingual-nav.mjs 做「逐字比對」，
+        塞任何註解、多一個空白、換行位置不同都會被判導航不一致而擋下發布。要說明就寫在 <ul> 外面（像這裡）。
+        2026-08-16 修：原本的 EN 那行說明註解就夾在 <ul> 裡面，導致照範本起手的新文章一律卡第 5 關
+        （llm-rag-agent-mcp 與 rag-three-retrieval-modes 兩篇同時中招）。註解已移出來，<ul> 內保持乾淨。
+        萬一還是被擋，直接跑：node scripts/check-bilingual-nav.mjs --write --only=<你的檔案路徑> -->
+<nav class="top">
+  <div class="container">
+    <a class="nav-brand-img" href="../../index.html"><img src="../../images/footer-signature.png" alt="江江教練 | 江昱德"></a>
+    <button class="nav-toggle" aria-label="選單"><span></span><span></span><span></span></button>
+    <ul class="nav-menu">
+      <li><a href="../../index.html">首頁</a></li>
+      <li><a href="../../offers.html">付費服務</a></li>
+      <li><a href="../../social-marketing.html">社群行銷</a></li>
+      <li><a href="../../courses.html">各式講座</a></li>
+      <li><a href="../../articles.html" class="active">教學文章</a></li>
+      <li><a href="../../knowledge-architecture.html">知識架構</a></li>
+      <li><a href="../../skills.html">小工具</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wc wc1"></div>
+  <div class="wc wc2"></div>
+  <div class="wc wc3"></div>
+  <div>
+    <div class="kicker">企業陪跑 / AI 額度</div>
+    <h1>公司的 Codex 額度，有人不夠用、有人用不完，老闆可以怎麼調？｜商務版額度不能互撥：升級席位、開共用點數、做派工台</h1>
+    <p>商務版每個人內含的額度只能自己用，後台沒辦法撥給別人。加錢之前先查是不是用得太花，再從三條路裡選：升級席位、開共用點數、做派工台。</p>
+  </div>
+</section>
+
+<main>
+
+<section class="section" id="start"><div class="inner">
+<p class="lead">公司幫員工開了 ChatGPT 商務版，大家用 Codex 做事。用一陣子會出現一種狀況：有人天天不夠用，有人額度用不完。</p>
+<p class="lead">老闆第一個想法通常是從後台把額度撥過去，但商務版做不到，每個人內含的額度只能那個人自己用。這篇整理我在企業陪跑遇到的兩個現場，講清楚額度為什麼不能互撥，以及老闆可以走的三條路：把重度使用者升級成進階席位、開公司共用的點數、不加錢做一個派工台，讓用不完的人接手不夠用的人的任務。</p>
+<div class="duo stack">
+  <div class="card a"><b>適合誰</b>
+    <ul>
+      <li>你幫員工開了 ChatGPT 商務版，有人一直跟你說「額度又用完了」</li>
+      <li>你看得出來有些同事根本用不到一半，覺得錢浪費了</li>
+      <li>你自己就是老闆，也是公司裡用 Codex 用最兇的那個人</li>
+      <li>你在幫客戶導入 AI，客戶問你「額度能不能從後台調」</li>
+    </ul>
+  </div>
+  <div class="card b"><b>你可以帶走什麼</b>
+    <ul>
+      <li>一句話搞懂：商務版的額度能調什麼、不能調什麼</li>
+      <li>三條路各自要不要加錢、適合什麼情況的對照表</li>
+      <li>一個派工台的欄位範例，加上一段可以直接貼給 AI 的接單提示詞</li>
+      <li>派工台的三個代價，先知道再決定要不要做</li>
+    </ul>
+  </div>
+</div>
+<figure class="inline-figure portrait"><img src="../../images/articles/team-codex-quota-allocation-summary.jpg" alt="一頁總結圖：Codex 商務版有人不夠用有人用不完，老闆照順序選這三條。每個帳號內含的額度不能互相撥。一、升級席位，要加錢、固定月費。二、共用點數，要加錢、用多少算多少，記得幫每個人設上限。三、派工台，不加錢、分工，雲端 Google 文件或 Notion 當任務台，用不完的人設定時任務去讀。" width="1080" height="1350" loading="lazy"><figcaption>一頁看完三條路，下面逐條講。</figcaption></figure>
+</div></section>
+
+<section class="section" id="scene"><div class="inner">
+<h2>陪跑現場：老闆自己的額度就不夠用</h2>
+<p>有一天中午，一位老闆在 LINE 問我：公司用 Codex 商務版開了三個帳號，他自己的不夠用，但同事的應該剩滿多的。他想問：</p>
+<blockquote>有可能由我的 Codex 分配工作給同事的 Codex，去用他們的算力？</blockquote>
+<p>我第一個反應是：</p>
+<blockquote>不是。你該叫老闆分工，或者加錢給你。否則就是能吃苦的，就是吃苦到死。</blockquote>
+<p>他回我：</p>
+<blockquote>我就老闆……</blockquote>
+<p>那就好辦了。他手上有兩個選擇：加錢，或者分工。下面這三條路，前兩條是加錢，第三條是分工。</p>
+<p>類似的問題，上個月另一家設計公司的陪跑也問過。他們回報額度用很快，聊下來最可能的原因是資料沒清理：丟給 AI 的檔案很多是 PPT 這種 AI 很難讀的格式；他們自己後來也發現，有開了加速模式沒注意到。所以在談加錢或分工之前，先多做一步檢查。</p>
+</div></section>
+
+<section class="section" id="check-first"><div class="inner">
+<h2>加錢之前，先查是不是用得太花</h2>
+<p>額度不夠，不一定是真的不夠，可能是用法太花。加錢之前先看這三件：</p>
+<ol>
+  <li><b>資料有沒有清理。</b>把 PPT、掃描檔轉成 AI 好讀的文字，再叫它做事，會省很多。我在陪跑第一堂一定講資料清理，因為資料不清理，大家一用就噴了。</li>
+  <li><b>是不是每件事都叫最貴的模型。</b>查資料、整理文件這種雜事，派給便宜的模型就好；要做決定、要審稿才用貴的。</li>
+  <li><b>有沒有開了加速模式自己不知道。</b></li>
+</ol>
+<div class="readmore near"><b>就近延伸閱讀</b><ul><li><a href="../cheap-model-for-chores/">每件事都叫最貴的 AI，額度很快就沒了？</a>：給了一段分工提示詞，雜事派便宜模型，可以直接複製。</li></ul></div>
+<p>這些都做了還是不夠，才是真的不夠。</p>
+</div></section>
+
+<section class="section" id="why-not-transfer"><div class="inner">
+<h2>商務版的額度為什麼不能從後台撥</h2>
+<p>OpenAI 的官方說明寫得很清楚：每個付費席位有自己的內含用量，先扣自己的。後台沒有「把 A 剩下的額度轉給 B」這個功能。</p>
+<p>後台能調的是另外三件事：</p>
+<div class="tablewrap"><table>
+<thead><tr><th>後台能做的</th><th>能不能讓額度變多</th></tr></thead>
+<tbody>
+<tr><td>換席位類型（標準、進階）</td><td>能，進階席位的內含用量比較多</td></tr>
+<tr><td>買公司共用的點數（只有擁有者能買）</td><td>能，用完內含用量的人接著扣點數</td></tr>
+<tr><td>設定每種席位、每個人能用多少點數（擁有者與管理員都能設）</td><td>不能，只管點數怎麼分</td></tr>
+</tbody></table></div>
+<p>「席位」是一個員工用一個位子。另外，多加一個員工，不會讓公司的點數變多。</p>
+</div></section>
+
+<section class="section" id="premium-seat"><div class="inner">
+<h2>第一條路：把重度使用者升級成進階席位（Premium）</h2>
+<p>商務版的席位分兩種：標準席位和進階席位，兩種都有 Codex。依官方說明，進階席位的用量是標準席位的 5 倍，而且沒有五小時的用量上限。</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>標準席位</th><th>進階席位</th></tr></thead>
+<tbody>
+<tr><td>月付</td><td>每人 25 美元</td><td>每人 125 美元</td></tr>
+<tr><td>年繳折合每月</td><td>每人 20 美元</td><td>每人 100 美元</td></tr>
+<tr><td>用量</td><td>基準</td><td>標準席位的 5 倍</td></tr>
+</tbody></table></div>
+<p>同一個公司可以混著買，但每一種席位都至少要買 2 席。例如要開進階席位，就至少開 2 席進階（老闆和最常用的主管），其他人用標準。</p>
+<p>席位類型之後可以改。哪個人變成重度使用者，就把進階席位改給他；原本那個人用得少了，就改回標準。</p>
+<p>這條路的好處是固定月費，好抓預算。適合「固定那一兩個人天天不夠用」的公司。</p>
+<p>價格會調整，訂之前以官網為準。</p>
+</div></section>
+
+<section class="section" id="credits"><div class="inner">
+<h2>第二條路：開公司共用的點數</h2>
+<p>如果不想升級整個席位，或是不夠用的人不固定，可以開點數。</p>
+<p>做法是擁有者在後台的 Billing（帳務）頁買點數。點數是全公司共用的一個池子：誰的內含用量用完了，就接著扣這個池子。</p>
+<p>這裡的點數是 ChatGPT 商務版自己的點數，跟開發者用的 API 分開計費。員工不用改任何設定，照原本登入 Codex 用就好。</p>
+<p>用多少扣多少，官方的費率表依用掉的 token 計算，任務越大扣越多。一點多少錢，官方說明頁查不到，請看你自己後台的 Billing 頁。</p>
+<div class="caveat"><b>一定要做的一件事：幫每個人設上限</b>後台可以依席位類型設上限，也可以單獨給某個人例外，例如老闆自己不設限、其他人照一般上限。不設上限，月底帳單會嚇到你。</div>
+</div></section>
+
+<section class="section" id="dispatch-board"><div class="inner">
+<h2>第三條路：不加錢，做一個派工台</h2>
+<p>前兩條都要加錢。第三條不加錢，靠分工：讓用不完的人的 Codex，接手不夠用的人的任務。</p>
+<p>原理很簡單。開一個大家都看得到的地方當任務台，不夠用的人把任務寫上去，用不完的人的 Codex 定時去看，有任務就做，沒任務就算。</p>
+<p>我當時在 LINE 上是這樣講的：</p>
+<blockquote>這個派工區最簡單就是一份共用的 Google 文件就可以。A 電腦是老闆電腦，在上面寫：希望下午三點前，B 電腦要幫我完成 XXX 任務。然後 B 電腦每十分鐘巡一次，比如下次時間剛好就是 13:00 整點。做完後，比如下午 1 點 39 分，回報完成。你 Codex 也去巡，13:40 看到完成，收工這樣。</blockquote>
+<blockquote>當然用 Google 文件不夠效率，尤其內容一多還容易出錯，但大概就是這個原理。這個發布任務的任務台很多方式替代，比如 Notion 會好一些，或者 Google 試算表。</blockquote>
+<p>任務台放在雲端，派工的人寫完就可以關電腦：</p>
+<blockquote>不需要一台電腦開著，設定一個 Google 文件，或者是像一個 Notion，總之有一個地方可以記錄文件跟派工就好了。雲端這樣就不用開著，然後大家有一個定時任務，然後定時去讀那一份文件，這樣就行了。</blockquote>
+
+<h3>任務台長這樣</h3>
+<p>用 Google 試算表或 Notion 的表格，一列一個任務：</p>
+<div class="tablewrap"><table>
+<thead><tr><th>任務</th><th>派工的人</th><th>指派給</th><th>期限</th><th>狀態</th><th>回報</th></tr></thead>
+<tbody>
+<tr><td>把 11 月報價單整理成一張比較表</td><td>老闆</td><td>任何人</td><td>今天 15:00</td><td>待接</td><td></td></tr>
+<tr><td>讀三份會議記錄，列出待辦</td><td>老闆</td><td>小美</td><td>明天 12:00</td><td>完成</td><td>待辦清單已存在共用資料夾</td></tr>
+</tbody></table></div>
+<p>狀態只用四種：待接、進行中、完成、卡住。</p>
+<p>不只一個人接單時，「指派給」直接寫人名，或把每台巡查的時間錯開，免得兩台同時接到同一件。</p>
+
+<h3>接單的那台要設的定時任務</h3>
+<p>這一步分兩件事做：</p>
+<ol>
+  <li><b>先讓它讀寫得到任務台。</b>任務台用 Google 試算表或 Notion，要先幫接單那台的 Codex 接好讀寫權限；接不上的話，就把任務台改成公司共用資料夾裡的一份表格檔。不知道怎麼接，直接把這段需求丟給 Codex，請它一步一步教你。</li>
+  <li><b>再設定時任務。</b>在用不完額度的那個人的 Codex 新增一個定時任務，設好多久跑一次，把下面這段貼進那個定時任務的指令裡，方括號換成你自己的：</li>
+</ol>
+<div class="codeblock">你是派工台的接單員。每次被叫醒時：
+1. 打開 [任務台網址]，只看「狀態＝待接」而且「指派給＝[我的名字] 或 任何人」的列。
+2. 沒有就直接結束，不要做別的事。
+3. 有的話，先把狀態改成「進行中」，一次只接一件。
+4. 照任務說明做。檔案只讀寫 [公司共用資料夾]，不碰我的個人資料夾。
+5. 做完把狀態改成「完成」，在「回報」欄寫一行結果和檔案位置。
+   做不完就改成「卡住」，寫原因。</div>
+<p>提示詞的第 2 點很重要：沒任務就結束，每次巡才不會花太多。另外，這段要貼在定時任務的指令裡；貼在一般對話框，它只會做一次，不會自己定時跑。</p>
+
+<h3>派工台的三個代價</h3>
+<ol>
+  <li><b>接單的那台，排程時間到要醒著。</b>任務台在雲端，派工的人可以關機；但定時任務如果跑在同事自己的電腦上，排到的時間電腦不能關機或睡眠。設計公司那次陪跑，我舉的例子是：五點下班，就約定 4 點 50 分讓 Codex 啟動排程，把成果存進共用資料夾，「所以請你不要在 4 點 49 分的時候就關機」。要完全不用管電腦，定時任務就得放在能雲端執行的地方。</li>
+  <li><b>每巡一次都會花額度。</b>每十分鐘巡一次，一天就是 144 次，沒任務也照樣叫醒 AI 讀一遍。急的任務才需要巡得密，不急的一小時巡一次就夠；排程只設在上班時間，下班後不用空巡。</li>
+  <li><b>接單的人要讀得到檔案。</b>同事的 Codex 只讀得到它工作的資料夾。任務要用的檔案，要先放進公司共用的資料夾；客戶個資、薪資這類不該讓每個人看到的，不要放上任務台。</li>
+</ol>
+<div class="readmore near"><b>就近延伸閱讀</b><ul>
+<li><a href="../why-ai-employees-burn-quota/">AI 員工為什麼這麼燒額度？</a>：講定時醒來巡查為什麼花錢，附五個省額度做法和一段排節奏的提示詞。</li>
+<li><a href="../team-ai-plan-hook/">公司訂了 ChatGPT 商務版或 Claude Team，員工用 AI 做的東西就會留在公司嗎？</a>：講為什麼公司的事要在公司的資料夾裡做，派工台的檔案也是一樣的道理。</li>
+</ul></div>
+</div></section>
+
+<section class="section" id="choose"><div class="inner">
+<h2>三條路怎麼選</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>你的情況</th><th>走哪條</th><th>要不要加錢</th></tr></thead>
+<tbody>
+<tr><td>固定那一兩個人天天不夠用</td><td>第一條：升級成進階席位</td><td>要，固定月費</td></tr>
+<tr><td>不夠用的人不固定，偶爾爆量</td><td>第二條：開共用點數，記得設上限</td><td>要，用多少算多少</td></tr>
+<tr><td>有人明顯用不完，任務可以拆出去</td><td>第三條：做派工台</td><td>不用，靠分工</td></tr>
+</tbody></table></div>
+<p>三條可以一起用。例如老闆和主管升級成 2 席進階，其他人共用點數設上限，同時開一個派工台，把雜事派給用不完的人。</p>
+</div></section>
+
+<section class="section" id="takeaway"><div class="inner">
+<h2>整理：三句話帶走</h2>
+<ol>
+  <li><b>額度不能從後台互撥。</b>每個人內含的額度只能自己用；後台能做的是換席位、買點數、設上限。</li>
+  <li><b>加錢之前，先查是不是用得太花。</b>資料先清理、雜事派便宜模型、檢查有沒有開加速模式。</li>
+  <li><b>不想加錢就分工。</b>雲端開一個任務台，用不完的人設定時任務去接單，沒任務就結束。</li>
+</ol>
+<div class="readmore"><b>這篇提到過的</b><ul>
+<li><a href="../team-ai-plan-hook/">公司訂了 ChatGPT 商務版或 Claude Team，員工用 AI 做的東西就會留在公司嗎？</a></li>
+<li><a href="../cheap-model-for-chores/">每件事都叫最貴的 AI，額度很快就沒了？</a></li>
+<li><a href="../why-ai-employees-burn-quota/">AI 員工為什麼這麼燒額度？</a></li>
+</ul>
+<b style="margin-top:16px">再往前後延伸</b><ul>
+<li><a href="../agent-model-and-effort/">AI Agent 的模型和思考深度怎麼選？</a>：模型和思考深度怎麼配，也會影響額度用多快。</li>
+</ul></div>
+<p style="font-size:15px;color:var(--muted);margin-top:22px">官方出處：<a href="https://help.openai.com/en/articles/20001155" target="_blank" rel="noopener">點數與上限</a>、<a href="https://help.openai.com/en/articles/11487671" target="_blank" rel="noopener">彈性計費</a>、<a href="https://help.openai.com/en/articles/11481834" target="_blank" rel="noopener">點數費率表</a>、<a href="https://help.openai.com/en/articles/8792828" target="_blank" rel="noopener">商務版席位與價格</a>、<a href="https://help.openai.com/en/articles/20001492" target="_blank" rel="noopener">席位類型</a>（2026 年 12 月查證）。</p>
+</div></section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">江江教練 · AI 知識管理</div>
+    <div class="footer-links">
+      <a href="../../articles.html">← 回深度文章總站</a>
+      <a href="../../index.html">首頁</a>
+      <a href="../../learn.html">自學資源</a>
+      <a href="../../skills.html">小工具</a>
+      <a href="https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ" target="_blank" rel="noopener">LINE 社群 ↗</a>
+      <a href="https://www.threads.com/@jiang_yude_coach" target="_blank" rel="noopener">Threads ↗</a>
+      <a href="https://vocus.cc/salon/Jiang_Coach" target="_blank" rel="noopener">方格子 ↗</a>
+    </div>
+    <div class="footer-note">這是一篇教學文章，整理我對「公司的 Codex 額度，有人不夠用、有人用不完，老闆可以怎麼調？｜商務版額度不能互撥：升級席位、開共用點數、做派工台」的看法，供你參考。</div>
+  </div>
+</footer>
+
+<!-- 點圖放大相簿（hero 與內文圖通用，已內建，不用每篇重加）：深色底、左右鍵與手機左右滑、下方小縮圖、第幾張；全頁只有一張圖時只做放大 -->
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="看圖片">
+  <button type="button" class="lightbox-close" aria-label="關閉">×</button>
+  <span class="lb-count" aria-live="polite"></span>
+  <button type="button" class="lb-nav prev" aria-label="上一張">‹</button>
+  <img id="lightbox-img" alt="放大檢視">
+  <button type="button" class="lb-nav next" aria-label="下一張">›</button>
+  <div class="lb-thumbs"></div>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('lightbox'),boxImg=document.getElementById('lightbox-img'),
+      count=box.querySelector('.lb-count'),thumbs=box.querySelector('.lb-thumbs'),
+      set=[].slice.call(document.querySelectorAll('.hero-figure img,.inline-figure img')),
+      many=set.length>1,idx=0,x0=null,y0=null,pageOverflow='';
+  box.classList.toggle('single',!many);
+  function show(i){
+    idx=(i+set.length)%set.length;
+    var img=set[idx];boxImg.src=img.currentSrc||img.src;boxImg.alt=img.alt||'放大檢視';
+    count.textContent=(idx+1)+' / '+set.length;
+    [].forEach.call(thumbs.children,function(t,k){t.classList.toggle('on',k===idx);});
+    var on=thumbs.children[idx];
+    if(on)thumbs.scrollLeft=on.offsetLeft-thumbs.offsetLeft-(thumbs.clientWidth-on.offsetWidth)/2;
+  }
+  // 縮圖第一次打開才建，不影響頁面的圖片延後載入
+  function buildThumbs(){
+    if(!many||thumbs.children.length)return;
+    set.forEach(function(img,k){
+      var t=document.createElement('img');t.src=img.currentSrc||img.src;t.alt='第 '+(k+1)+' 張';
+      t.addEventListener('click',function(){show(k);});thumbs.appendChild(t);
+    });
+  }
+  set.forEach(function(img,k){
+    img.addEventListener('click',function(){buildThumbs();open();show(k);});
+  });
+  // 打開時鎖住背後文章的捲動，關閉後讀者停在原位置
+  function open(){
+    if(box.classList.contains('open'))return;
+    pageOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+    box.classList.add('open');box.setAttribute('aria-hidden','false');
+  }
+  function close(){
+    if(!box.classList.contains('open'))return;
+    if(box.contains(document.activeElement))document.activeElement.blur();
+    box.classList.remove('open');box.setAttribute('aria-hidden','true');boxImg.removeAttribute('src');
+    document.documentElement.style.overflow=pageOverflow;
+  }
+  box.querySelector('.lightbox-close').addEventListener('click',close);
+  box.querySelector('.prev').addEventListener('click',function(){show(idx-1);});
+  box.querySelector('.next').addEventListener('click',function(){show(idx+1);});
+  box.addEventListener('click',function(e){if(e.target===box)close();});
+  box.addEventListener('touchstart',function(e){
+    // 兩指縮放、滑縮圖列都不算換張
+    var ok=e.touches.length===1&&!thumbs.contains(e.target);
+    x0=ok?e.touches[0].clientX:null;y0=ok?e.touches[0].clientY:null;
+  },{passive:true});
+  box.addEventListener('touchcancel',function(){x0=null;},{passive:true});
+  box.addEventListener('touchend',function(e){
+    if(x0===null||!many)return;
+    var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(window.visualViewport&&window.visualViewport.scale>1.05)return;  // 放大看細節時拖曳是在移動畫面
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))show(idx+(dx<0?1:-1));
+  },{passive:true});
+  document.addEventListener('keydown',function(e){
+    if(!box.classList.contains('open'))return;
+    if(e.key==='Escape')close();
+    else if(many&&e.key==='ArrowLeft')show(idx-1);
+    else if(many&&e.key==='ArrowRight')show(idx+1);
+  });
+})();
+</script>
+
+<script src="../../image-interactions.js"></script>
+
+<!-- 官網共用：滑鼠暖光暈 + 導航列漢堡選單 -->
+<script src="../../spotlight.js"></script>
+
+<!-- 文章自動互聯（相關文章）：兩支已內建，順序不可顛倒，不用再另外加 -->
+<script src="../../articles-data.js"></script>
+<script src="../../related-render.js"></script>
+  <script src="/mika-chat-widget.js" defer></script>
+  <script src="/member-comments.js" defer></script>
+<!-- tracking:cloudflare -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3e3c857121d416ab405270557d017d3"}'></script>
+<!-- tracking:views-counter -->
+<script src="/views.js"></script>
+</body>
+</html>

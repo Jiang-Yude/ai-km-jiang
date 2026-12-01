@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "team-codex-quota-allocation",
+    url: "articles/team-codex-quota-allocation/",
+    date: "2026-12-01",
+    updated: "2026-12-01",
+    title: "公司的 Codex 額度，有人不夠用、有人用不完，老闆可以怎麼調？｜商務版額度不能互撥：升級席位、開共用點數、做派工台",
+    problem: "老闆幫員工開了 ChatGPT 商務版，有人天天說 Codex 額度不夠，有人用不到一半，想從後台把額度撥過去卻做不到。",
+    audience: "幫員工開了 ChatGPT 商務版、用 Codex 做事的老闆，以及幫客戶導入 AI 的顧問。",
+    summary: "商務版每個付費席位的內含額度只能自己用，後台沒有轉移功能。這篇用兩個企業陪跑現場，先教你檢查是不是用得太花（資料沒清理、雜事叫貴模型、開了加速模式），再整理三條路：把重度使用者升級成進階席位（用量 5 倍、固定月費）、開公司共用點數並幫每個人設上限、不加錢做一個雲端派工台，讓用不完的人的 Codex 定時接單。附任務台欄位範例、可直接貼的接單提示詞，以及派工台的三個代價。",
+    tags: {
+      topic: ["AI工作流", "AIAgent", "輔助決策"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["team-ai-plan-hook", "cheap-model-for-chores", "why-ai-employees-burn-quota", "agent-model-and-effort"],
+    cover: { wide: "images/articles/team-codex-quota-allocation-summary.jpg" }
+  },
+
+  {
     id: "why-ai-employees-burn-quota",
     url: "articles/why-ai-employees-burn-quota/",
     date: "2026-11-30",
@@ -37,7 +56,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["cheap-model-for-chores", "auto-compact-mod", "run-with-ai-first-then-script", "ai-usage-audit", "ai-employees-manage-agents"],
+    related: ["cheap-model-for-chores", "auto-compact-mod", "run-with-ai-first-then-script", "ai-usage-audit", "ai-employees-manage-agents", "team-codex-quota-allocation"],
     cover: { wide: "images/articles/why-ai-employees-burn-quota-cover.jpg" }
   },
 
@@ -282,7 +301,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["agent-model-and-effort", "opus-luna-model-division", "dual-track-planning-loop", "ai-memory-not-shared-agents-md", "ai-model-token-efficiency", "token-money-worth-doing", "why-ai-employees-burn-quota"],
+    related: ["agent-model-and-effort", "opus-luna-model-division", "dual-track-planning-loop", "ai-memory-not-shared-agents-md", "ai-model-token-efficiency", "token-money-worth-doing", "why-ai-employees-burn-quota", "team-codex-quota-allocation"],
     cover: { wide: "images/articles/cheap-model-for-chores-cover.jpg" }
   },
 
@@ -622,7 +641,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["claude-or-chatgpt-rules-first", "ai-data-red-lines", "chatgpt-work-codex-choice", "rules-need-an-engine", "ai-adoption-start-with-one-workflow", "harness-mindset-for-bosses"],
+    related: ["claude-or-chatgpt-rules-first", "ai-data-red-lines", "chatgpt-work-codex-choice", "rules-need-an-engine", "ai-adoption-start-with-one-workflow", "harness-mindset-for-bosses", "team-codex-quota-allocation"],
     cover: { wide: "images/articles/team-ai-plan-hook-cover.jpg" }
   },
 
