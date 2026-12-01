@@ -913,9 +913,9 @@ window.COURSES = [
     host: "江江教練",
     tags: ["關係", "情緒", "AI輔助", "練習課"],
     summary: "用 AI 輔助練習處理人際關係內耗的線上講座。",
-    detail_url: "https://jiang-yude.github.io/my-poll-relation-0520/",
+    detail_url: null,
     materials: [],
-    registration: { status: "ended", note: "已結束，可看課後落點分析與內容" }
+    registration: { status: "ended", note: "已結束" }
   },
   {
     id: "2026-05-05-mvp-validation",
