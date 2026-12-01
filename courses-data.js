@@ -420,7 +420,7 @@ window.COURSES = [
     host: "永力智庫顧問團隊",
     tags: ["永力智庫", "社會影響力", "永續報告書", "AI工作流", "工作坊"],
     summary: "兩天實體工作坊加兩場線上跟進，帶著真實資料上課，做出可用的永續影響力報告書 1.0。",
-    detail_url: "https://jiang-yude.github.io/yongli-thinktank-site/",
+    detail_url: "https://www.impactsdgs.com/",
     detail_label: "查看課程資訊 ↗",
     materials: [],
     registration: {
