@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "why-ai-employees-burn-quota",
+    url: "articles/why-ai-employees-burn-quota/",
+    date: "2026-11-30",
+    updated: "2026-12-01",
+    title: "AI 員工為什麼這麼燒額度？｜花錢的是定時醒來巡查的心跳機制，排好節奏就省",
+    problem: "AI 員工明明沒幫我做什麼，額度卻一直少，幾天就用完；想讓它更主動，又怕帳單失控。",
+    audience: "用了 ChatGPT 的 Dot、Grok Bot 這類 AI 員工，或要幫公司導入 AI 員工、得先講清楚錢花在哪的人。",
+    summary: "整理自 2026-11-29 免費線上講座「AI 員工是什麼？」。AI 員工＝更主動的 AI。一天一次和每秒一次差 86,400 倍只是類比：你傳訊息它馬上回靠事件觸發，等待時不花 token；真正燒額度的是心跳機制的主動巡查，每次醒來都要重讀系統說明、工具、記憶和對話紀錄。附五個省額度做法（拉長間隔、限時段、沒事安靜、少讀一點、換便宜模型）、Anthropic 與 OpenAI 提示快取官方折數與時效，我給 AI 員工 Coco 排的節奏，和一段可複製的排節奏提示詞。",
+    tags: {
+      topic: ["AIAgent", "AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["cheap-model-for-chores", "auto-compact-mod", "run-with-ai-first-then-script", "ai-usage-audit", "ai-employees-manage-agents"],
+    cover: { wide: "images/articles/why-ai-employees-burn-quota-cover.jpg" }
+  },
+
+  {
     id: "influencer-dead-professionals",
     url: "articles/influencer-dead-professionals/",
     date: "2026-11-30",
@@ -58,25 +77,6 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["how-i-teach-ai-to-edit-video", "why-ai-sounds-smart-but-gets-it-wrong", "ai-said-it-watched-the-video", "how-to-train-your-ai-employee", "ai-vs-script-four-situations", "ai-video-more-ways"],
     cover: { wide: "images/articles/when-ai-says-it-cannot-cover.jpg" }
-  },
-
-  {
-    id: "why-ai-employees-burn-quota",
-    url: "articles/why-ai-employees-burn-quota/",
-    date: "2026-11-30",
-    updated: "2026-11-30",
-    title: "AI 員工為什麼這麼燒額度？｜花錢的是定時醒來巡查的心跳機制，排好節奏就省",
-    problem: "AI 員工明明沒幫我做什麼，額度卻一直少，幾天就用完；想讓它更主動，又怕帳單失控。",
-    audience: "用了 ChatGPT 的 Dot、Grok Bot 這類 AI 員工，或要幫公司導入 AI 員工、得先講清楚錢花在哪的人。",
-    summary: "整理自 2026-11-29 免費線上講座「AI 員工是什麼？」。AI 員工＝更主動的 AI。一天一次和每秒一次差 86,400 倍只是類比：你傳訊息它馬上回靠事件觸發，等待時不花 token；真正燒額度的是心跳機制的主動巡查，每次醒來都要重讀系統說明、工具、記憶和對話紀錄。附五個省額度做法（拉長間隔、限時段、沒事安靜、少讀一點、換便宜模型）、Anthropic 與 OpenAI 提示快取官方折數與時效，我給 AI 員工 Coco 排的節奏，和一段可複製的排節奏提示詞。",
-    tags: {
-      topic: ["AIAgent", "AI工作流"],
-      level: ["基礎"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["cheap-model-for-chores", "auto-compact-mod", "ai-usage-audit", "ai-employees-manage-agents"],
-    cover: { wide: "images/articles/why-ai-employees-burn-quota-cover.jpg" }
   },
 
   {
