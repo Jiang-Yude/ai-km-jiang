@@ -233,7 +233,7 @@
     target.style.display = '';
     target.innerHTML = `
       <div class="pinned-banner">
-        <a class="pb-poster" href="${escapeHtml(c.detail_url || '#')}">
+        <a class="pb-poster" href="${escapeHtml(b.poster_zoom ? b.poster : (c.detail_url || '#'))}"${b.poster_zoom ? ' data-zoom="1"' : ''}>
           <img src="${escapeHtml(b.poster)}" alt="${escapeHtml(c.title)}" loading="eager" />
         </a>
         <div class="pb-body">
@@ -247,6 +247,18 @@
         </div>
       </div>`;
     if (window.attachLocalSpotlight) target.querySelectorAll('.pinned-banner').forEach(window.attachLocalSpotlight);
+    // 海報點了放大看（banner.poster_zoom；2026-12-02 江江：封面點進去應該是課表放大）
+    const z = target.querySelector('.pb-poster[data-zoom]');
+    if (z) z.addEventListener('click', function (e) {
+      e.preventDefault();
+      const o = document.createElement('div');
+      o.style.cssText = 'position:fixed;inset:0;background:rgba(10,8,6,.92);display:flex;align-items:center;justify-content:center;z-index:9999;cursor:zoom-out';
+      o.innerHTML = '<img src="' + z.getAttribute('href') + '" alt="" style="max-width:94vw;max-height:92vh;border-radius:10px">';
+      const close = function () { o.remove(); document.removeEventListener('keydown', esc); };
+      const esc = function (ev) { if (ev.key === 'Escape') close(); };
+      o.addEventListener('click', close); document.addEventListener('keydown', esc);
+      document.body.appendChild(o);
+    });
   };
 
   // ─── 首頁：最近的課（未來 N 場） ───

@@ -73,10 +73,11 @@ window.COURSES = [
         "Claude 101 → Claude Cowork 入門 → Claude Code 101",
         "通過每門課的測驗，拿官方完課徽章"
       ],
-      buy_label: "訂閱 YouTube 開小鈴鐺 ↗"
+      buy_label: "訂閱 YouTube 開小鈴鐺 ↗",
+      poster_zoom: true
     },
-    detail_url: "https://academy.claude.com/",
-    detail_label: "Claude Academy 官方課程 ↗",
+    detail_url: "courses/2026-12-10-claude-academy-reading/",
+    detail_label: "讀書會介紹與課表 ↗",
     materials: [],
     registration: {
       status: "open",
