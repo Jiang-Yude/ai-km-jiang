@@ -225,7 +225,7 @@
       ? `<a class="pb-btn primary" href="${escapeHtml(c.detail_url)}">看完整課程內容 →</a>`
       : '';
     const buy = reg.url
-      ? `<a class="pb-btn buy" href="${escapeHtml(reg.url)}" target="_blank" rel="noopener">點我報名 ↗</a>`
+      ? `<a class="pb-btn buy" href="${escapeHtml(reg.url)}" target="_blank" rel="noopener">${escapeHtml(b.buy_label || '點我報名 ↗')}</a>`
       : '';
     const second = b.secondary
       ? `<a class="pb-btn ghost" href="${escapeHtml(b.secondary.url)}">${escapeHtml(b.secondary.label)}</a>`

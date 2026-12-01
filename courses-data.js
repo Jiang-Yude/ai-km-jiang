@@ -50,6 +50,42 @@
 
 window.COURSES = [
   {
+    id: "2026-12-10-claude-academy-reading",
+    date: "2026-12-10",
+    date_label: "12/10 起每週四晚上",
+    time: "20:00～21:00",
+    duration_min: null,
+    title: "Claude 官方免費課直播讀書會：一起讀完拿官方完課徽章",
+    type_label: "免費線上直播讀書會",
+    image: "images/courses/2026-12-10-claude-academy-reading.jpg",
+    venue_mode: "online",
+    venue_label: "線上（YouTube 直播）",
+    host: "江江教練",
+    tags: ["Claude", "Claude Academy", "Claude Cowork", "Claude Code", "讀書會", "AI工作流"],
+    summary: "江江的直播讀書會，一起讀 Anthropic 在 Claude Academy 上的官方免費課，通過測驗拿完課徽章。適合想用 Claude 做 AI 工作流、知識工作流的人，免費帳號就能跟",
+    pinned: true,
+    banner: {
+      poster: "images/courses/2026-12-10-claude-academy-reading.jpg",
+      kicker: "第一季 8 週 · 免費直播讀書會",
+      lead: "官方認證個人報不了名，那就先把官方免費課讀完。我讀書，你們來陪讀。",
+      points: [
+        "讀 Anthropic 在 Claude Academy 上的官方免費課，免費帳號就能上",
+        "Claude 101 → Claude Cowork 入門 → Claude Code 101",
+        "通過每門課的測驗，拿官方完課徽章"
+      ],
+      buy_label: "訂閱 YouTube 開小鈴鐺 ↗"
+    },
+    detail_url: "https://academy.claude.com/",
+    detail_label: "Claude Academy 官方課程 ↗",
+    materials: [],
+    registration: {
+      status: "open",
+      url: "https://www.youtube.com/@jiangyude",
+      label: "訂閱 YouTube 開小鈴鐺 ↗",
+      note: "免費，不用報名。直播在江江的 YouTube 頻道"
+    }
+  },
+  {
     id: "2026-11-29-ai-employee",
     date: "2026-11-29",
     time: "20:00",
