@@ -325,6 +325,25 @@ window.ARTICLES = [
   },
 
   {
+    id: "ai-waiting-or-stuck",
+    url: "articles/ai-waiting-or-stuck/",
+    date: "2026-11-22",
+    updated: "2026-11-22",
+    title: "AI 說它在等，是真的在等還是卡住了？｜等待要有提示，記下每種任務要跑多久，太久或太快都要報錯",
+    problem: "叫 AI 等另一個 AI 或工具跑完，畫面停住像對話結束了，分不出它是真的在等還是已經卡住。",
+    audience: "會叫 AI 等另一個 AI 或工具跑完、交給 AI 的任務越來越長的知識工作者。",
+    summary: "AI 說它在等另一個 AI 跑完，畫面卻像對話已經結束。這篇用一次陪跑現場講兩個解法：請 AI 說會等的時候給提示或圖示、過一陣子回去確認；請 AI 記下每種任務要跑多久，超過平常三倍時間要報錯，平常五六分鐘的任務三十秒就說完成也要回報。附一段可以直接複製的提示詞，與初期先回報時間、做熟了再交代等待時間的做法。",
+    tags: {
+      topic: ["AI工作流", "AIAgent", "提示詞設計"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["loop-round-limit", "caught-ai-slacking-into-rules", "ai-memory-not-shared-agents-md", "agent-three-layer-triage", "let-ai-review-itself"],
+    cover: { wide: "images/articles/ai-waiting-or-stuck-cover.jpg" }
+  },
+
+  {
     id: "cheap-model-for-chores",
     url: "articles/cheap-model-for-chores/",
     date: "2026-11-22",
@@ -414,7 +433,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-understands-ei-ha", "after-ai-says-remembered", "claude-skills-knowledge-assets", "rules-need-an-engine", "ai-handoff-instructions", "ai-data-red-lines", "youtube-english-dub-own-voice", "cheap-model-for-chores"],
+    related: ["ai-understands-ei-ha", "after-ai-says-remembered", "claude-skills-knowledge-assets", "rules-need-an-engine", "ai-handoff-instructions", "ai-data-red-lines", "youtube-english-dub-own-voice", "cheap-model-for-chores", "ai-waiting-or-stuck"],
     cover: { tall: "images/articles/ai-memory-not-shared-agents-md-01.jpg" }
   },
 
@@ -1457,7 +1476,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-loop-safety-recovery", "caught-ai-slacking-into-rules", "parallel-site-editing", "loop-round-limit", "what-is-graph-engineering"],
+    related: ["ai-loop-safety-recovery", "caught-ai-slacking-into-rules", "parallel-site-editing", "loop-round-limit", "what-is-graph-engineering", "ai-waiting-or-stuck"],
     cover: { wide: "images/articles/agent-three-layer-triage-cover.jpg" }
   },
 
@@ -2255,7 +2274,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["rule-file-rebound", "three-levels-of-cross-review", "dual-track-planning-loop", "how-to-verify-ai-rule-changes", "decision-ladder-non-programmer", "ai-rule-file-slimming", "ai-slides-half-auto-google-slides", "ai-adoption-raise-not-install", "how-i-teach-ai-to-edit-video", "why-ai-sounds-smart-but-gets-it-wrong"],
+    related: ["rule-file-rebound", "three-levels-of-cross-review", "dual-track-planning-loop", "how-to-verify-ai-rule-changes", "decision-ladder-non-programmer", "ai-rule-file-slimming", "ai-slides-half-auto-google-slides", "ai-adoption-raise-not-install", "how-i-teach-ai-to-edit-video", "why-ai-sounds-smart-but-gets-it-wrong", "ai-waiting-or-stuck"],
     cover: { tall: "images/articles/let-ai-review-itself-cover.jpg" }
   },
 
@@ -2407,7 +2426,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["what-is-loop-engineering", "loop-engineering-guardrails", "after-ai-says-remembered", "dual-track-planning-loop", "what-is-graph-engineering", "ai-usage-audit", "loop-four-entries", "ai-schedule-wake-interval", "ai-employee-ask-before-act", "claude-code-slash-commands"],
+    related: ["what-is-loop-engineering", "loop-engineering-guardrails", "after-ai-says-remembered", "dual-track-planning-loop", "what-is-graph-engineering", "ai-usage-audit", "loop-four-entries", "ai-schedule-wake-interval", "ai-employee-ask-before-act", "claude-code-slash-commands", "ai-waiting-or-stuck"],
     cover: { wide: "images/articles/loop-round-limit-cover.jpg" }
   },
 
@@ -4504,7 +4523,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: "https://vocus.cc/salon/Jiang_Coach" },
-    related: ["codex-only-auto-worklog", "decision-ladder-non-programmer", "publish-gate", "session-messaging-reminder-layer", "cognitive-debt", "start-with-a-wrong-draft", "ai-said-it-watched-the-video", "cross-ai-review-both-wrong", "how-to-verify-ai-rule-changes", "ai-adoption-raise-not-install", "pstack-knowledge-workflow", "ai-employee-ask-before-act"]
+    related: ["codex-only-auto-worklog", "decision-ladder-non-programmer", "publish-gate", "session-messaging-reminder-layer", "cognitive-debt", "start-with-a-wrong-draft", "ai-said-it-watched-the-video", "cross-ai-review-both-wrong", "how-to-verify-ai-rule-changes", "ai-adoption-raise-not-install", "pstack-knowledge-workflow", "ai-employee-ask-before-act", "ai-waiting-or-stuck"]
   },
 
   {
