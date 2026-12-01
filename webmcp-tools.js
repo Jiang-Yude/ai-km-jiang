@@ -349,7 +349,7 @@
         return {
           ok: true,
           site: {
-            name: (data.site && data.site.name) || "江江教練 · AI 知識管理",
+            name: (data.site && data.site.name) || "江江教練｜AI 教練・企業陪跑・知識管理",
             url: base + "/",
             summary: (data.site && data.site.summary) || "",
             index_updated: data.updated || null,
