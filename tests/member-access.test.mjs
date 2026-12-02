@@ -28,13 +28,14 @@ const files = new Map();
 const grants = {}, links = {};
 const saveGrants = () => files.set('_system/grants.json', JSON.stringify({ grants }));
 const saveLinks = () => files.set('_system/links.json', JSON.stringify({ links }));
-const r2 = { get: async key => files.has(key) ? { body: files.get(key), text: async () => files.get(key) } : null };
+const r2 = { get: async key => files.has(key) ? { body: files.get(key), text: async () => files.get(key) } : null, head: async key => files.has(key) ? {} : null };
 const manifest = {
   items: [
     { id: 'aibi-report', kind: 'doc', title: '艾筆會議報告書', prefix: 'partners/aibi/', allow: ['org:aibi'], purpose: ['計畫報告', '亂寫'], status: '已完成' },
     { id: 'aibi-boss', kind: 'notice', title: '艾筆主管才看', prefix: 'partners/aibi-boss/', allow: ['role:aibi:manager'] },
     { id: 'meihua-course', kind: 'doc', title: '美華課程', prefix: 'partners/meihua/', allow: ['org:meihua'] },
     { id: 'meihua-contract', kind: 'todo', title: '美華合約', prefix: 'contracts/meihua/', allow: ['role:meihua:manager'], loginOnly: true },
+    { id: 'tang-journey', kind: 'doc', title: '湯老師陪跑', prefix: 'companion/tang/', allow: ['org:tang'], scripts: true },
     { id: 'goh-course', kind: 'doc', title: '勵馨課程資料', prefix: 'courses/goh/', allow: ['course:goh-20261106'] },
     { id: 'rec-1', kind: 'recommend', title: '推薦文章', href: '/articles/hello/', allow: ['course:goh-20261106'] },
     { id: 'bad-empty', kind: 'doc', title: '沒標籤', prefix: 'x/', allow: [] },
@@ -49,6 +50,9 @@ files.set('members/partners/aibi-boss/index.html', '<h1>主管</h1>');
 files.set('members/partners/meihua/index.html', '<h1>美華</h1>');
 files.set('members/contracts/meihua/index.html', '<h1>合約</h1>');
 files.set('members/courses/goh/index.html', '<h1>勵馨</h1>');
+files.set('members/companion/tang/index.html', '<h1>湯</h1>');
+files.set('members/companion/tang/day1.html', '<h1>第一天</h1>');
+files.set('members/companion/tang/site.js', 'x');
 files.set('members/partners/aibi/evil.exe', 'x');
 
 const env = { MEMBER_ENABLED: '1', GOOGLE_CLIENT_ID: 'c', GOOGLE_CLIENT_SECRET: 's', UPSTASH_REDIS_REST_URL: 'https://redis.test',
@@ -78,6 +82,7 @@ const aibiBoss = await person('boss2@aibi.com', ['org:aibi', 'role:aibi:manager'
 const meihua = await person('m@meihua.tw', ['org:meihua']);
 const meihuaBoss = await person('mb@meihua.tw', ['org:meihua', 'role:meihua:manager']);
 const student = await person('s@gmail.com', ['course:goh-20261106']);
+const tang = await person('t@gmail.com', ['org:tang']);
 const nobody = await person('n@gmail.com', null);
 const admin = await person('boss@example.com', null);
 const oldSession = await person('old@aibi.com', ['org:aibi'], { ak: undefined });
@@ -86,7 +91,7 @@ kv.set('member:user:u' + n, JSON.stringify({ sub: 'u' + n, name: 'old' })); // �
 console.log('會員區權限測試');
 await t('manifest：空標籤、前綴沒有 / 結尾、亂寫的用途都被丟掉', async () => {
   const { items, errors } = validateManifest(manifest);
-  assert.deepEqual(items.map(i => i.id), ['aibi-report', 'aibi-boss', 'meihua-course', 'meihua-contract', 'goh-course', 'rec-1']);
+  assert.deepEqual(items.map(i => i.id), ['aibi-report', 'aibi-boss', 'meihua-course', 'meihua-contract', 'tang-journey', 'goh-course', 'rec-1']);
   assert.equal(errors.length, 2);
   assert.deepEqual(items[0].purpose, ['計畫報告']);
 });
@@ -94,6 +99,8 @@ await t('路徑：編碼過的點斜線、雙斜線、底線開頭、點開頭�
   for (const p of ['/members/%2e%2e/x', '/members/a%2fb', '/members//x', '/members/_system/manifest.json', '/members/.env', '/members/a/../b', '/members/a\\b'])
     assert.ok(parseMemberPath(p) && parseMemberPath(p).bad || p === '/members/a/../b' && parseMemberPath(p).bad, p);
   assert.deepEqual(parseMemberPath('/members/partners/aibi/'), { rel: 'partners/aibi/' });
+  assert.deepEqual(parseMemberPath('/members/companion/tang/' + encodeURIComponent('合作·湯老師：頁｜a.html')), { rel: 'companion/tang/合作·湯老師：頁｜a.html' });
+  assert.ok(parseMemberPath('/members/a/%E0%A4%A').bad);
 });
 await t('前綴比對以資料夾為界：aibi 不會吃到 aibi-boss', async () => {
   const { items } = validateManifest(manifest);
@@ -158,7 +165,7 @@ await t('管理員首頁三大區，?as 模擬學員與夥伴；非管理員帶 
 await t('管理員看全部', async () => {
   const my = await (await get('/member/my', { cookie: admin.cookie })).json();
   assert.equal(my.who.admin, true);
-  assert.equal(Object.values(my.items).flat().length, 6);
+  assert.equal(Object.values(my.items).flat().length, 7);
   assert.equal((await get('/members/contracts/meihua/', { cookie: admin.cookie })).status, 200);
 });
 await t('舊 session 沒有 ak：沒有授權（要重新登入）', async () => {
@@ -234,6 +241,22 @@ await t('Redis 壞掉：回 503，不放行', async () => {
 await t('授權表用 __proto__ 之類的鍵也不會被當成授權', async () => {
   const fake = await person('p@x.com', null, { ak: '__proto__' });
   assert.equal((await get('/members/partners/aibi/', { cookie: fake.cookie })).status, 401);
+});
+await t('scripts 項目：同站腳本可跑但只能連本站；沒標的照樣禁腳本', async () => {
+  const r = await get('/members/companion/tang/', { cookie: tang.cookie });
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('Content-Security-Policy'), /script-src https:\/\/jiangyude\.com\/members\/companion\/tang\/ 'unsafe-inline'; connect-src https:\/\/jiangyude\.com\/members\/companion\/tang\/; frame-src https:\/\/www\.youtube\.com[^;]*; form-action 'none'/);
+  files.set('members/partners/aibi/x.js', 'x');
+  assert.equal((await get('/members/partners/aibi/x.js', { cookie: aibi.cookie })).status, 403);
+  const js = await get('/members/companion/tang/site.js', { cookie: tang.cookie });
+  assert.equal(js.status, 200); assert.match(js.headers.get('Content-Type'), /javascript/);
+  assert.match((await get('/members/partners/aibi/', { cookie: aibi.cookie })).headers.get('Content-Security-Policy'), /script-src 'none'/);
+});
+await t('省略 .html 的網址：有檔就給，沒權限照擋', async () => {
+  const r = await get('/members/companion/tang/day1', { cookie: tang.cookie });
+  assert.equal(r.status, 200); assert.equal(await r.text(), '<h1>第一天</h1>');
+  assert.equal((await get('/members/companion/tang/day1', { cookie: aibi.cookie })).status, 302);
+  assert.equal((await get('/members/companion/tang/day1/', { cookie: aibi.cookie })).status, 403);
 });
 await t('只收 GET、HEAD', async () => {
   assert.equal((await get('/members/partners/aibi/', { cookie: aibi.cookie, method: 'POST' })).status, 405);

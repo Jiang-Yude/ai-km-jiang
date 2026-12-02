@@ -25,7 +25,7 @@ const ENVS = {
   preview: { bucket: 'jy-member-files-test', origin: 'https://safe-candidate.ai-km-jiang-cf-20261004.pages.dev', pagesEnv: ['--env', 'preview'] },
   production: { bucket: 'jy-member-files', origin: 'https://jiangyude.com', pagesEnv: [] },
 };
-const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
   webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', pdf: 'application/pdf', mp4: 'video/mp4', mp3: 'audio/mpeg', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8' };
 const TAG_RE = /^(org:[a-z0-9-]{2,40}|role:[a-z0-9-]{2,40}:[a-z0-9-]{2,40}|course:[a-z0-9-]{2,60})$/;
 
@@ -143,7 +143,7 @@ switch (cmd) {
     let count = 0;
     for (const f of walk(dir)) {
       const rel = path.relative(dir, f).split(path.sep).join('/');
-      if (rel.split('/').some(s => !/^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$/.test(s))) { console.log('  跳過（檔名要英數）：' + rel); continue; }
+      if (rel.split('/').some(s => !s || s.length > 200 || /^[._]/.test(s) || /[\u0000-\u001f\u007f\\#?]/.test(s))) { console.log('  跳過（檔名不合規）：' + rel); continue; }
       const type = TYPES[(rel.split('.').pop() || '').toLowerCase()];
       if (!type) { console.log('  跳過（不在副檔名白名單）：' + rel); continue; }
       r2Put(conf, 'members/' + prefix + rel, f, type); count++;

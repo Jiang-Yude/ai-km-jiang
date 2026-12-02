@@ -26,14 +26,17 @@ const PURPOSES = ['示範頁', 'demo', '提案', '核銷', '計畫報告', '內�
 const TAG_RE = /^(org:[a-z0-9-]{2,40}|role:[a-z0-9-]{2,40}:[a-z0-9-]{2,40}|course:[a-z0-9-]{2,60})$/;
 const PREFIX_RE = /^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9-]*)*\/$/;
 const ID_RE = /^[a-z0-9][a-z0-9-]{1,60}$/;
-const SEG_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$/;
 const TYPES = {
-  html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+  html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
   webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', pdf: 'application/pdf', mp4: 'video/mp4', mp3: 'audio/mpeg',
   woff2: 'font/woff2', txt: 'text/plain; charset=utf-8',
 };
 // 私密 HTML 不准跑腳本、不准連線、不准送表單：就算頁面被放進惡意內容，也讀不到 /member/my 或其他人的檔案
-const HTML_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; script-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+const HTML_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; script-src 'none'; connect-src 'none'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+// 江江自己做的陪跑網站多半靠腳本切分頁（2026-12-02 搬家）：manifest 標 scripts:true 的項目才准跑同站腳本，
+// 仍不准連到別的網站（connect-src 只限本站）、不准送表單、不准被嵌框；只給管理員自己登記的頁用，不給學員上傳的內容用
+// 氖哥第三輪審（2026-12-02）：腳本與連線都鎖在該項目自己的資料夾，讀不到 /member/my 或別的資料夾
+const scriptCsp = scope => `default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; script-src ${scope} 'unsafe-inline'; connect-src ${scope}; frame-src https://www.youtube.com https://www.youtube-nocookie.com; form-action 'none'; base-uri 'none'; frame-ancestors 'none'`;
 const FILE_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox";
 
 const enc = new TextEncoder();
@@ -81,7 +84,7 @@ export function validateManifest(raw) {
     seen.add(it.id);
     out.push({ id: it.id, kind: it.kind, title: String(it.title || it.id).slice(0, 120), allow: [...it.allow],
       prefix: hasPrefix ? it.prefix : null, href: hasHref ? it.href : null, purpose, status: String(it.status || '').slice(0, 40),
-      loginOnly: it.loginOnly === true });
+      loginOnly: it.loginOnly === true, scripts: it.scripts === true });
   }
   return { items: out, errors };
 }
@@ -144,12 +147,14 @@ export function parseMemberPath(pathname) {
   if (!pathname.startsWith('/members/') && pathname !== '/members') return null;
   if (/%(2e|2f|5c|00)/i.test(pathname) || pathname.includes('//') || pathname.includes('\\') || /[\u0000-\u001f\u007f]/.test(pathname)) return { bad: true };
   if (pathname === '/members' || pathname === '/members/') return { rel: '' };
-  const rel = pathname.slice('/members/'.length);
-  const segs = rel.split('/');
+  // 舊陪跑站有中文檔名（2026-12-02）：逐段解碼後檢查，不准斜線、反斜線、控制字元、點或底線開頭
+  let segs;
+  try { segs = pathname.slice('/members/'.length).split('/').map(s => decodeURIComponent(s)); } catch { return { bad: true }; }
+  const okSeg = s => s.length > 0 && s.length <= 200 && !/[\/\\\u0000-\u001f\u007f]/.test(s) && !/^[._]/.test(s) && !/^\s|\s$/.test(s);
   const last = segs[segs.length - 1];
-  for (const s of segs.slice(0, -1)) if (!SEG_RE.test(s)) return { bad: true };
-  if (last !== '' && !SEG_RE.test(last)) return { bad: true };
-  return { rel };
+  for (const s of segs.slice(0, -1)) if (!okSeg(s)) return { bad: true };
+  if (last !== '' && !okSeg(last)) return { bad: true };
+  return { rel: segs.join('/') };
 }
 
 export function findItem(items, rel) {
@@ -251,18 +256,23 @@ export async function handleMembers(context, deps = {}) {
     }
     let rel = parsed.rel;
     const last = rel.split('/').pop();
-    if (last && !last.includes('.')) return new Response(null, { status: 302, headers: secureHeaders({ Location: url.pathname + '/' }) });
+    // 舊站（Vercel cleanUrls）常寫 /day1 不帶 .html：有 day1.html 就直接給，否則補斜線當資料夾
+    if (last && !last.includes('.')) {
+      const htmlItem = findItem(items, rel + '.html');
+      if (htmlItem && canSee(htmlItem, id) && await cfg.files.head?.('members/' + rel + '.html')) rel += '.html';
+      else return new Response(null, { status: 302, headers: secureHeaders({ Location: url.pathname + '/' }) });
+    }
     if (rel.endsWith('/')) rel += 'index.html';
     const item = findItem(items, rel);
     if (!item || !canSee(item, id)) return denied();
     const ext = (rel.split('.').pop() || '').toLowerCase();
     const type = TYPES[ext];
-    if (!type) return denied();
+    if (!type || (ext === 'js' && !item.scripts)) return denied();
     const obj = await cfg.files.get('members/' + rel);
     if (!obj) return denied();
     // HTML 用嚴格 CSP；SVG 可能夾腳本，加 sandbox；PDF 交給瀏覽器內建閱讀器（加 CSP 會讓閱讀器打不開）
     const headers = secureHeaders({ 'Content-Type': type });
-    if (ext === 'html') headers['Content-Security-Policy'] = HTML_CSP;
+    if (ext === 'html') headers['Content-Security-Policy'] = item.scripts ? scriptCsp(url.origin + '/members/' + item.prefix.split('/').map(encodeURIComponent).join('/')) : HTML_CSP;
     else if (ext === 'svg') headers['Content-Security-Policy'] = FILE_CSP;
     if (ext === 'pdf') headers['Content-Disposition'] = 'inline';
     return new Response(request.method === 'HEAD' ? null : obj.body, { status: 200, headers });
