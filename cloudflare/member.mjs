@@ -40,6 +40,10 @@ const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).repl
 const fromB64url = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 const randomId = (n = 32) => b64url(crypto.getRandomValues(new Uint8Array(n)));
 // 資料最小化（2026-11-04，對照台灣 2026 年多起個資外洩）：不存 email 明文，只存雜湊，用來比對管理員
+export const accessKey = async (secret, email) => {
+  const key = await crypto.subtle.importKey('raw', enc.encode(String(secret)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64url(await crypto.subtle.sign('HMAC', key, enc.encode(String(email || '').trim().toLowerCase())));
+};
 const emailHash = async email => b64url(await crypto.subtle.digest('SHA-256', enc.encode('jy-member:' + String(email || '').trim().toLowerCase())));
 
 let certCache = { at: 0, keys: [] };
@@ -54,7 +58,7 @@ export function memberConfig(env, host) {
   return { enabled, official, redisUrl, redisToken, prefix: official ? '' : 'cf-preview-20261004:', admins, adminHashes: null };
 }
 
-function redisClient(cfg, fetchImpl) {
+export function redisClient(cfg, fetchImpl) {
   return async (...commands) => {
     const body = commands.map(c => {
       const out = [...c];
@@ -76,14 +80,14 @@ function redisClient(cfg, fetchImpl) {
   };
 }
 
-function headersBase() {
+export function headersBase() {
   return { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff' };
 }
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), { status, headers: { ...headersBase(), 'Content-Type': 'application/json; charset=utf-8', ...extra } });
 const redirect = (location, extra = {}) => new Response(null, { status: 302, headers: { ...headersBase(), Location: location, ...extra } });
 
-function readCookie(request, name) {
+export function readCookie(request, name) {
   const raw = request.headers.get('Cookie') || '';
   for (const part of raw.split(';')) {
     const i = part.indexOf('=');
@@ -151,7 +155,7 @@ export async function verifyIdToken(idToken, { clientId, nonce, fetchImpl, now }
   return payload;
 }
 
-async function currentUser(request, redis) {
+export async function currentUser(request, redis) {
   const sid = readCookie(request, COOKIE);
   if (!/^[A-Za-z0-9_-]{40,64}$/.test(sid)) return null;
   const [sub] = await redis(['GET', 'member:sess:' + sid]);
@@ -161,7 +165,7 @@ async function currentUser(request, redis) {
   return { sid, ...JSON.parse(raw) };
 }
 
-async function isAdmin(u, cfg) {
+export async function isAdmin(u, cfg) {
   if (!u || !u.eh) return false;
   if (!cfg.adminHashes) cfg.adminHashes = await Promise.all(cfg.admins.map(emailHash));
   return cfg.adminHashes.includes(u.eh);
@@ -265,6 +269,8 @@ export async function handleMember(context, deps = {}) {
         eh: await emailHash(claims.email), created: old.created || now, last: now,
         nick: old.nick || '', avatar: old.avatar || '', staff,
       };
+      // 會員區權限（2026-12-02）：有 ACCESS_SECRET 才算 ak＝HMAC(密鑰, 正規化 email)，用來對授權表；email 明文仍不存
+      if (env.ACCESS_SECRET && String(env.ACCESS_SECRET).length >= 32) user.ak = await accessKey(env.ACCESS_SECRET, claims.email);
       const sid = randomId(32);
       await redis(['SET', userKey, JSON.stringify(user)], ['SET', 'member:sess:' + sid, user.sub, 'EX', SESSION_TTL], ['SADD', 'member:index', user.sub]);
       return redirect(saved.ret, { 'Set-Cookie': sessionCookie(sid, SESSION_TTL) });

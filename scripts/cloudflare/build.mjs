@@ -110,7 +110,9 @@ for(const [key,at] of Object.entries(embargo)){
   if(!fs.existsSync(path.join(root,key,'index.html')))throw new Error('embargo 清單的文章不存在：'+key);
   embargoRoutes.push('/'+key,'/'+key+'/*');
 }
-fs.writeFileSync(path.join(out,'_routes.json'),JSON.stringify({version:1,include:['/api/*','/member/*','/admin/members/*',...embargoRoutes],exclude:[]}));
+// 會員區（2026-12-02）：私密檔只放 R2，建置產物裡出現 members/ 代表有人把私密檔放進公開 repo，直接擋下
+if(fs.existsSync(path.join(out,'members')))throw new Error('建置產物不可含 members/（私密檔只放 R2）');
+fs.writeFileSync(path.join(out,'_routes.json'),JSON.stringify({version:1,include:['/api/*','/member/*','/members','/members/*','/admin/members/*',...embargoRoutes],exclude:[]}));
 // --outfile produces a multipart upload envelope, not executable JS. Pages advanced mode accepts an ES module directory.
 execFileSync('wrangler',['pages','functions','build',path.join(root,'functions'),'--outdir='+path.join(out,'_worker.js'),'--compatibility-date=2026-09-04','--compatibility-flags=nodejs_compat','--minify'],{cwd:root,stdio:'inherit'});
 const statics=manifest.filter(x=>x.classification==='static');

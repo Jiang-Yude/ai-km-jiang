@@ -1,0 +1,235 @@
+// 會員區權限層測試：假 Upstash（記憶體）＋假 R2＋直接塞 session（登入流程本身由 member.test.mjs 驗）
+// 用法：node tests/member-access.test.mjs
+import assert from 'node:assert/strict';
+import { handleMembers, handleMy, validateManifest, parseMemberPath, findItem, tagMatches, sha256 } from '../cloudflare/member-access.mjs';
+import { accessKey } from '../cloudflare/member.mjs';
+
+const ORIGIN = 'https://jiangyude.com';
+const SECRET = 'x'.repeat(40);
+const kv = new Map();
+const run = ([cmd, key, ...a]) => {
+  switch (cmd.toUpperCase()) {
+    case 'SET': kv.set(key, a[0]); return 'OK';
+    case 'GET': return kv.has(key) ? kv.get(key) : null;
+    case 'EXPIRE': return 1;
+    case 'INCR': { const v = Number(kv.get(key) || 0) + 1; kv.set(key, String(v)); return v; }
+    default: throw new Error('unsupported ' + cmd);
+  }
+};
+let redisDown = false;
+const fetchImpl = async (url, opt = {}) => {
+  if (String(url) !== 'https://redis.test/pipeline') throw new Error('unexpected fetch ' + url);
+  if (redisDown) return new Response('down', { status: 500 });
+  const cmds = JSON.parse(opt.body);
+  return Response.json(cmds.map(c => ({ result: run(c) })));
+};
+
+const files = new Map();
+const grants = {}, links = {};
+const saveGrants = () => files.set('_system/grants.json', JSON.stringify({ grants }));
+const saveLinks = () => files.set('_system/links.json', JSON.stringify({ links }));
+const r2 = { get: async key => files.has(key) ? { body: files.get(key), text: async () => files.get(key) } : null };
+const manifest = {
+  items: [
+    { id: 'aibi-report', kind: 'doc', title: '艾筆會議報告書', prefix: 'partners/aibi/', allow: ['org:aibi'], purpose: ['計畫報告', '亂寫'], status: '已完成' },
+    { id: 'aibi-boss', kind: 'notice', title: '艾筆主管才看', prefix: 'partners/aibi-boss/', allow: ['role:aibi:manager'] },
+    { id: 'meihua-course', kind: 'doc', title: '美華課程', prefix: 'partners/meihua/', allow: ['org:meihua'] },
+    { id: 'meihua-contract', kind: 'todo', title: '美華合約', prefix: 'contracts/meihua/', allow: ['role:meihua:manager'], loginOnly: true },
+    { id: 'goh-course', kind: 'doc', title: '勵馨課程資料', prefix: 'courses/goh/', allow: ['course:goh-20261106'] },
+    { id: 'rec-1', kind: 'recommend', title: '推薦文章', href: '/articles/hello/', allow: ['course:goh-20261106'] },
+    { id: 'bad-empty', kind: 'doc', title: '沒標籤', prefix: 'x/', allow: [] },
+    { id: 'bad-prefix', kind: 'doc', title: '前綴錯', prefix: 'partners/aibi', allow: ['org:aibi'] },
+  ],
+};
+files.set('_system/manifest.json', JSON.stringify(manifest));
+files.set('members/partners/aibi/index.html', '<h1>艾筆</h1>');
+files.set('members/partners/aibi/img/a.png', 'PNG');
+files.set('members/partners/aibi/doc.pdf', 'PDF');
+files.set('members/partners/aibi-boss/index.html', '<h1>主管</h1>');
+files.set('members/partners/meihua/index.html', '<h1>美華</h1>');
+files.set('members/contracts/meihua/index.html', '<h1>合約</h1>');
+files.set('members/courses/goh/index.html', '<h1>勵馨</h1>');
+files.set('members/partners/aibi/evil.exe', 'x');
+
+const env = { MEMBER_ENABLED: '1', GOOGLE_CLIENT_ID: 'c', GOOGLE_CLIENT_SECRET: 's', UPSTASH_REDIS_REST_URL: 'https://redis.test',
+  UPSTASH_REDIS_REST_TOKEN: 't', CF_SITE_MODE: 'production', CF_PROD_KEYS: 'original', MEMBER_ADMIN_EMAILS: 'boss@example.com',
+  MEMBERS_AREA_ENABLED: '1', ACCESS_SECRET: SECRET, MEMBER_FILES: r2 };
+
+let n = 0;
+async function person(email, tags, extra = {}) {
+  const sub = 'u' + (++n), sid = 'S'.repeat(40) + String(n).padStart(3, '0');
+  const ak = await accessKey(SECRET, email);
+  const eh = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('jy-member:' + email.toLowerCase()))).toString('base64url');
+  kv.set('member:user:' + sub, JSON.stringify({ sub, name: email.split('@')[0], eh, ak, ...extra }));
+  kv.set('member:sess:' + sid, sub);
+  if (tags) { grants[ak] = { label: email.split('@')[0], tags, masked: email[0] + '***@' + email.split('@')[1], revoked: false }; saveGrants(); }
+  return { cookie: '__Host-jy_sess=' + sid, ak };
+}
+const get = (path, { cookie = '', e = env, method = 'GET', ip = '1.1.1.1' } = {}) => {
+  const h = new Headers({ 'CF-Connecting-IP': ip }); if (cookie) h.set('Cookie', cookie);
+  const req = new Request(ORIGIN + path, { method, headers: h });
+  const ctx = { request: req, env: e };
+  return path.startsWith('/member/my') ? handleMy(ctx, { fetch: fetchImpl }) : handleMembers(ctx, { fetch: fetchImpl });
+};
+let pass = 0; const t = async (name, fn) => { await fn(); pass++; console.log('  ✅', name); };
+
+const aibi = await person('Alice@Aibi.com', ['org:aibi']);
+const aibiBoss = await person('boss2@aibi.com', ['org:aibi', 'role:aibi:manager']);
+const meihua = await person('m@meihua.tw', ['org:meihua']);
+const meihuaBoss = await person('mb@meihua.tw', ['org:meihua', 'role:meihua:manager']);
+const student = await person('s@gmail.com', ['course:goh-20261106']);
+const nobody = await person('n@gmail.com', null);
+const admin = await person('boss@example.com', null);
+const oldSession = await person('old@aibi.com', ['org:aibi'], { ak: undefined });
+kv.set('member:user:u' + n, JSON.stringify({ sub: 'u' + n, name: 'old' })); // 舊 session 沒有 ak
+
+console.log('會員區權限測試');
+await t('manifest：空標籤、前綴沒有 / 結尾、亂寫的用途都被丟掉', async () => {
+  const { items, errors } = validateManifest(manifest);
+  assert.deepEqual(items.map(i => i.id), ['aibi-report', 'aibi-boss', 'meihua-course', 'meihua-contract', 'goh-course', 'rec-1']);
+  assert.equal(errors.length, 2);
+  assert.deepEqual(items[0].purpose, ['計畫報告']);
+});
+await t('路徑：編碼過的點斜線、雙斜線、底線開頭、點開頭都擋', async () => {
+  for (const p of ['/members/%2e%2e/x', '/members/a%2fb', '/members//x', '/members/_system/manifest.json', '/members/.env', '/members/a/../b', '/members/a\\b'])
+    assert.ok(parseMemberPath(p) && parseMemberPath(p).bad || p === '/members/a/../b' && parseMemberPath(p).bad, p);
+  assert.deepEqual(parseMemberPath('/members/partners/aibi/'), { rel: 'partners/aibi/' });
+});
+await t('前綴比對以資料夾為界：aibi 不會吃到 aibi-boss', async () => {
+  const { items } = validateManifest(manifest);
+  assert.equal(findItem(items, 'partners/aibi-boss/index.html').id, 'aibi-boss');
+  assert.equal(findItem(items, 'partners/aibi/index.html').id, 'aibi-report');
+});
+await t('主管標籤只管自己組織', async () => {
+  assert.ok(tagMatches(['role:aibi:manager'], ['org:aibi']));
+  assert.ok(!tagMatches(['role:aibi:manager'], ['org:meihua']));
+  assert.ok(!tagMatches(['role:aibi:manager'], ['role:meihua:manager']));
+});
+await t('沒登入：首頁給登入頁、HTML 給登入頁、圖片 PDF 回 401', async () => {
+  const r = await get('/members/'); assert.equal(r.status, 401); assert.match(await r.text(), /用 Google 登入/);
+  assert.equal((await get('/members/partners/aibi/')).status, 401);
+  assert.equal((await get('/members/partners/aibi/img/a.png')).status, 401);
+  assert.equal((await get('/members/partners/aibi/doc.pdf')).status, 401);
+  assert.equal((await get('/member/my')).status, 401);
+});
+await t('登入但沒授權：當成沒身分', async () => {
+  assert.equal((await get('/members/partners/aibi/', { cookie: nobody.cookie })).status, 401);
+});
+await t('艾筆成員：看得到艾筆（含圖片、PDF），看不到主管頁、美華、合約', async () => {
+  const r = await get('/members/partners/aibi/', { cookie: aibi.cookie });
+  assert.equal(r.status, 200); assert.equal(await r.text(), '<h1>艾筆</h1>');
+  assert.equal((await get('/members/partners/aibi/img/a.png', { cookie: aibi.cookie })).status, 200);
+  assert.equal((await get('/members/partners/aibi/doc.pdf', { cookie: aibi.cookie })).status, 200);
+  assert.equal((await get('/members/partners/aibi-boss/', { cookie: aibi.cookie })).status, 403);
+  assert.equal((await get('/members/partners/meihua/', { cookie: aibi.cookie })).status, 403);
+  assert.equal((await get('/members/contracts/meihua/', { cookie: aibi.cookie })).status, 403);
+});
+await t('不存在與沒權限一樣回 403；不在白名單的副檔名擋', async () => {
+  assert.equal((await get('/members/partners/nope/', { cookie: aibi.cookie })).status, 403);
+  assert.equal((await get('/members/partners/aibi/missing.html', { cookie: aibi.cookie })).status, 403);
+  assert.equal((await get('/members/partners/aibi/evil.exe', { cookie: aibi.cookie })).status, 403);
+  assert.equal((await get('/members/_system/manifest.json', { cookie: admin.cookie })).status, 403);
+});
+await t('艾筆主管：看得到主管頁；美華主管看得到合約', async () => {
+  assert.equal((await get('/members/partners/aibi-boss/', { cookie: aibiBoss.cookie })).status, 200);
+  assert.equal((await get('/members/contracts/meihua/', { cookie: meihuaBoss.cookie })).status, 200);
+  assert.equal((await get('/members/contracts/meihua/', { cookie: meihua.cookie })).status, 403);
+});
+await t('學員：看得到課程與推薦，看不到夥伴頁', async () => {
+  assert.equal((await get('/members/courses/goh/', { cookie: student.cookie })).status, 200);
+  const my = await (await get('/member/my', { cookie: student.cookie })).json();
+  assert.deepEqual(my.items.doc.map(x => x.id), ['goh-course']);
+  assert.deepEqual(my.items.recommend.map(x => x.href), ['/articles/hello/']);
+  assert.equal(my.items.notice.length + my.items.todo.length, 0);
+  assert.ok(!JSON.stringify(my).includes('s@gmail.com'));
+});
+await t('管理員看全部', async () => {
+  const my = await (await get('/member/my', { cookie: admin.cookie })).json();
+  assert.equal(my.who.admin, true);
+  assert.equal(Object.values(my.items).flat().length, 6);
+  assert.equal((await get('/members/contracts/meihua/', { cookie: admin.cookie })).status, 200);
+});
+await t('舊 session 沒有 ak：沒有授權（要重新登入）', async () => {
+  assert.equal((await get('/members/partners/aibi/', { cookie: oldSession.cookie })).status, 401);
+});
+await t('撤銷授權：下一次請求就擋', async () => {
+  grants[aibi.ak].revoked = true; saveGrants();
+  assert.equal((await get('/members/partners/aibi/', { cookie: aibi.cookie })).status, 401);
+  grants[aibi.ak].revoked = false; saveGrants();
+});
+await t('安全標頭：no-store、Vary、noindex、no-referrer、HTML 嚴格 CSP 禁腳本與連線', async () => {
+  const r = await get('/members/partners/aibi/', { cookie: aibi.cookie });
+  assert.equal(r.headers.get('Cache-Control'), 'private, no-store');
+  assert.equal(r.headers.get('Vary'), 'Cookie');
+  assert.equal(r.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+  assert.equal(r.headers.get('Referrer-Policy'), 'no-referrer');
+  assert.match(r.headers.get('Content-Security-Policy'), /script-src 'none'.*connect-src 'none'/);
+  const my = await get('/member/my', { cookie: aibi.cookie });
+  assert.equal(my.headers.get('Cache-Control'), 'private, no-store');
+});
+
+// 專屬連結
+const token = 'T'.repeat(43);
+const lh = await sha256(token);
+links[lh] = { label: '美華窗口', items: ['meihua-course', 'meihua-contract'], exp: Date.now() + 86400e3, revoked: false }; saveLinks();
+let linkCookie = '';
+await t('專屬連結：轉址洗掉 k、發 __Host- cookie（Path=/）', async () => {
+  const r = await get('/members/partners/meihua/?k=' + token);
+  assert.equal(r.status, 302); assert.equal(r.headers.get('Location'), '/members/partners/meihua/');
+  const sc = r.headers.get('Set-Cookie');
+  assert.match(sc, /^__Host-jy_link=[A-Za-z0-9_-]{43}; Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=\d+$/);
+  linkCookie = sc.split(';')[0];
+});
+await t('專屬連結：只看連結列的項目；合約（loginOnly）進不來', async () => {
+  assert.equal((await get('/members/partners/meihua/', { cookie: linkCookie })).status, 200);
+  assert.equal((await get('/members/contracts/meihua/', { cookie: linkCookie })).status, 403);
+  assert.equal((await get('/members/partners/aibi/', { cookie: linkCookie })).status, 403);
+  const my = await (await get('/member/my', { cookie: linkCookie })).json();
+  assert.equal(my.who.viaLink, true);
+  assert.deepEqual(Object.values(my.items).flat().map(x => x.id), ['meihua-course']);
+});
+await t('登入（沒權限）＋連結：合約仍然進不來', async () => {
+  assert.equal((await get('/members/contracts/meihua/', { cookie: nobody.cookie + '; ' + linkCookie })).status, 403);
+});
+await t('錯的 k：只洗掉、不發 cookie', async () => {
+  const r = await get('/members/partners/meihua/?k=' + 'W'.repeat(43));
+  assert.equal(r.status, 302); assert.equal(r.headers.get('Set-Cookie'), null);
+});
+await t('連結撤銷、過期：下一次請求就擋', async () => {
+  links[lh].revoked = true; saveLinks();
+  assert.equal((await get('/members/partners/meihua/', { cookie: linkCookie })).status, 401);
+  links[lh].revoked = false; links[lh].exp = Date.now() - 1; saveLinks();
+  assert.equal((await get('/members/partners/meihua/', { cookie: linkCookie })).status, 401);
+});
+await t('猜 k 太多次：429', async () => {
+  let last;
+  for (let i = 0; i < 31; i++) last = await get('/members/?k=' + 'Z'.repeat(43), { ip: '9.9.9.9' });
+  assert.equal(last.status, 429);
+});
+await t('預設全擋：少開關、少密鑰、密鑰太短、少 R2、會員登入關閉，整區都不開', async () => {
+  for (const patch of [{ MEMBERS_AREA_ENABLED: '0' }, { MEMBERS_AREA_ENABLED: undefined }, { ACCESS_SECRET: undefined }, { ACCESS_SECRET: 'short' },
+    { MEMBER_FILES: undefined }, { MEMBER_ENABLED: '0' }]) {
+    const e = { ...env, ...patch };
+    assert.equal((await get('/members/partners/aibi/', { cookie: admin.cookie, e })).status, 503);
+    assert.equal((await get('/member/my', { cookie: admin.cookie, e })).status, 503);
+  }
+});
+await t('Redis 壞掉：回 503，不放行', async () => {
+  redisDown = true;
+  assert.equal((await get('/members/partners/aibi/', { cookie: aibi.cookie })).status, 503);
+  redisDown = false;
+});
+await t('授權表用 __proto__ 之類的鍵也不會被當成授權', async () => {
+  const fake = await person('p@x.com', null, { ak: '__proto__' });
+  assert.equal((await get('/members/partners/aibi/', { cookie: fake.cookie })).status, 401);
+});
+await t('只收 GET、HEAD', async () => {
+  assert.equal((await get('/members/partners/aibi/', { cookie: aibi.cookie, method: 'POST' })).status, 405);
+  const h = await get('/members/partners/aibi/', { cookie: aibi.cookie, method: 'HEAD' });
+  assert.equal(h.status, 200);
+});
+await t('資料夾網址沒斜線：補斜線轉址', async () => {
+  const r = await get('/members/partners/aibi', { cookie: aibi.cookie });
+  assert.equal(r.status, 302); assert.equal(r.headers.get('Location'), '/members/partners/aibi/');
+});
+console.log(`全部通過：${pass} 項`);

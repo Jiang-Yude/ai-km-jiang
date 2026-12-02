@@ -10,6 +10,8 @@ mode = "smart"
 CF_SITE_MODE = "preview"
 
 [env.preview.vars]
+# 會員區總開關（2026-12-02）：只在預覽站開；缺 ACCESS_SECRET 或 MEMBER_FILES 時照樣全擋
+MEMBERS_AREA_ENABLED = "1"
 # 線上擼貓（2026-11-26 江江：「自動都包我做好 更新官網網站」）：PETCAT_OPENAI_API_KEY 用 secret-paste 放進機密；改 "0" 再發布即關閉生成
 PETCAT_ENABLED = "1"
 CF_SITE_MODE = "preview"
@@ -19,6 +21,12 @@ GOOGLE_CLIENT_ID = "224464919360-b3ks6fq2bq9l0lp99qdpo0844g50b5k5.apps.googleuse
 LLM_PRIMARY = "claude"
 CLAUDE_MODEL = "claude-haiku-5-5"
 CLAUDE_EFFORT = "medium"
+
+# 會員區（2026-12-02，只開預覽站）：私密檔在私有 R2，ACCESS_SECRET 用 scripts/member-access.mjs secret-init 設定。
+# 正式站沒有綁 MEMBER_FILES、也沒有 MEMBERS_AREA_ENABLED，所以整區是擋住的（預設全擋）。
+[[env.preview.r2_buckets]]
+binding = "MEMBER_FILES"
+bucket_name = "jy-member-files-test"
 
 [env.production.vars]
 # 線上擼貓（2026-11-26 江江：「自動都包我做好 更新官網網站」）：PETCAT_OPENAI_API_KEY 用 secret-paste 放進機密；改 "0" 再發布即關閉生成
