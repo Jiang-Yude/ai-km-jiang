@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+# 會員區（2026-12-02）：要登入才看得到，本來就收不到；多寫一層讓意圖可見，安全不靠這行
+Disallow: /members/
 
 # ─── AI 檢索與引用（2026-07-29 立）───
 # 依據：主知識庫 _agent/skills/web-4o-optimization 的 references
@@ -11,11 +13,13 @@ Allow: /
 # https://help.openai.com/en/articles/9237897-chatgpt-
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /members/
 
 # Perplexity 的檢索爬蟲。
 # https://docs.perplexity.ai/docs/resources/perplexity-crawlers
 User-agent: PerplexityBot
 Allow: /
+Disallow: /members/
 
 # 刻意不寫 Google-Extended 相關規則：技能包 4-3 節那條建議限定「Gemini Enterprise Agent
 # Platform 的 Grounding with Google Search」這個產品，不可推及一般 Gemini API 或 Gemini Apps。

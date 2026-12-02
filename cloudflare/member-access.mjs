@@ -1,0 +1,272 @@
+// 會員區權限層（2026-12-02 立，第一階段只開預覽站）｜Cloudflare Pages Functions
+// 江江：學生或合作夥伴用 Google 登入官網，「該我注意的、該我看的、推薦我的、我要做的」全部顯示出來。
+// 規格與三家審稿（Gemini 4 Neon、Codex gpt-5.6-sol、Claude）：主庫 `_agent/tmp/2026-12-02 官網會員專區規劃/`。
+//
+// 路由：
+//   GET /members/...   私密檔（HTML、圖片、PDF）一律經這裡；檔案在 R2（綁定 MEMBER_FILES），不進公開 repo
+//   GET /member/my     依身分列出看得到的項目（notice／doc／recommend／todo），給之後的畫面用
+//
+// 身分兩種：①官網既有 Google 登入（session 上的 ak＝HMAC(ACCESS_SECRET, email)）②專屬連結 ?k=（只開連結登記的項目）
+// 權限規則（全部預設拒絕）：
+//   - admin（MEMBER_ADMIN_EMAILS）看全部。
+//   - 項目 allow 是標籤清單，登入身分的標籤有一個對上就能看；role:<org>:manager 視為擁有該組織全部標籤。
+//   - 專屬連結只看連結本身列出的項目 id；loginOnly（合約）項目連結一律進不來。
+//   - 沒登記在 manifest 的路徑一律擋；不存在與沒權限都回 403，不透露存在與否。
+// 預設全擋：MEMBERS_AREA_ENABLED 不是 "1"、缺 ACCESS_SECRET、缺 MEMBER_FILES、會員登入沒啟用，整區都不開，沒有「關掉就全開」的開關。
+
+import { memberConfig, redisClient, currentUser, isAdmin, readCookie } from './member.mjs';
+
+const LINK_COOKIE = '__Host-jy_link';
+const LINK_MAX_TTL = 60 * 24 * 3600;
+const MANIFEST_KEY = '_system/manifest.json';
+const GRANTS_KEY = '_system/grants.json';   // {grants:{<ak>:{label,tags,masked,revoked}}}，本機腳本 scripts/member-access.mjs 管
+const LINKS_KEY = '_system/links.json';     // {links:{<sha256(k)>:{label,items,exp,revoked}}}
+const KINDS = ['notice', 'doc', 'recommend', 'todo'];
+const PURPOSES = ['示範頁', 'demo', '提案', '核銷', '計畫報告', '內部成員', '公開發售', '上課', '合約'];
+const TAG_RE = /^(org:[a-z0-9-]{2,40}|role:[a-z0-9-]{2,40}:[a-z0-9-]{2,40}|course:[a-z0-9-]{2,60})$/;
+const PREFIX_RE = /^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9-]*)*\/$/;
+const ID_RE = /^[a-z0-9][a-z0-9-]{1,60}$/;
+const SEG_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$/;
+const TYPES = {
+  html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+  webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', pdf: 'application/pdf', mp4: 'video/mp4', mp3: 'audio/mpeg',
+  woff2: 'font/woff2', txt: 'text/plain; charset=utf-8',
+};
+// 私密 HTML 不准跑腳本、不准連線、不准送表單：就算頁面被放進惡意內容，也讀不到 /member/my 或其他人的檔案
+const HTML_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; script-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+const FILE_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox";
+
+const enc = new TextEncoder();
+const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const sha256 = async s => b64url(await crypto.subtle.digest('SHA-256', enc.encode(String(s))));
+const randomId = (n = 32) => b64url(crypto.getRandomValues(new Uint8Array(n)));
+
+export function secureHeaders(extra = {}) {
+  return { 'Cache-Control': 'private, no-store', Vary: 'Cookie', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin', ...extra };
+}
+const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: secureHeaders({ 'Content-Type': 'application/json; charset=utf-8' }) });
+const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+function page(title, body, status = 200, extra = {}) {
+  const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light"><title>${esc(title)}</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:760px;margin:0 auto;padding:40px 20px}h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin-top:28px}a{color:#5689b8}.btn{display:inline-block;background:#e85a4f;color:#fff;padding:10px 18px;border-radius:12px;text-decoration:none}li{margin:6px 0}small{color:#6a635a}</style></head><body><main>${body}</main></body></html>`;
+  return new Response(html, { status, headers: secureHeaders({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': HTML_CSP, ...extra }) });
+}
+const denied = () => page('沒有權限', '<h1>這頁你目前沒有權限看</h1><p>如果你覺得應該看得到，請直接聯絡江江。</p><p><a href="/members/">回會員專區</a></p>', 403);
+const loginPage = ret => page('請先登入', `<h1>會員專區</h1><p>請用 Google 帳號登入，或用你拿到的專屬連結進來。</p><p><a class="btn" href="/member/login?return=${encodeURIComponent(ret)}">用 Google 登入</a></p>`, 401);
+
+export function areaConfig(env, host) {
+  const base = memberConfig(env, host);
+  const secret = String(env.ACCESS_SECRET || '');
+  const files = env.MEMBER_FILES;
+  const enabled = base.enabled && env.MEMBERS_AREA_ENABLED === '1' && secret.length >= 32 && !!files && typeof files.get === 'function';
+  return { ...base, enabled, files };
+}
+
+// manifest 載入時就驗證：任何一筆格式不對就丟掉那一筆（預設拒絕），不猜
+export function validateManifest(raw) {
+  const out = [], errors = [], seen = new Set();
+  const items = raw && Array.isArray(raw.items) ? raw.items : [];
+  for (const it of items) {
+    const bad = m => errors.push(`${it && it.id || '?'}：${m}`);
+    if (!it || !ID_RE.test(it.id || '')) { bad('id 格式錯'); continue; }
+    if (seen.has(it.id)) { bad('id 重複'); continue; }
+    if (!KINDS.includes(it.kind)) { bad('kind 不在 notice/doc/recommend/todo'); continue; }
+    if (!Array.isArray(it.allow) || !it.allow.length || !it.allow.every(t => TAG_RE.test(t))) { bad('allow 要至少一個合法標籤'); continue; }
+    const hasPrefix = typeof it.prefix === 'string', hasHref = typeof it.href === 'string';
+    if (hasPrefix === hasHref) { bad('prefix 與 href 只能二選一'); continue; }
+    if (hasPrefix && !PREFIX_RE.test(it.prefix)) { bad('prefix 要小寫英數、以 / 結尾'); continue; }
+    if (hasHref && !/^\/[A-Za-z0-9/_.-]*$/.test(it.href)) { bad('href 只能是站內路徑'); continue; }
+    if (hasHref && it.href.startsWith('/members/')) { bad('站內私密檔要用 prefix'); continue; }
+    const purpose = Array.isArray(it.purpose) ? it.purpose.filter(p => PURPOSES.includes(p)) : [];
+    seen.add(it.id);
+    out.push({ id: it.id, kind: it.kind, title: String(it.title || it.id).slice(0, 120), allow: [...it.allow],
+      prefix: hasPrefix ? it.prefix : null, href: hasHref ? it.href : null, purpose, status: String(it.status || '').slice(0, 40),
+      loginOnly: it.loginOnly === true });
+  }
+  return { items: out, errors };
+}
+
+async function loadJson(files, key) {
+  const obj = await files.get(key);
+  return obj ? JSON.parse(await obj.text()) : null;
+}
+async function loadManifest(files) {
+  const raw = await loadJson(files, MANIFEST_KEY);
+  return raw ? validateManifest(raw).items : [];
+}
+const own = (o, k) => o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null;
+async function findGrant(files, ak) { return own((await loadJson(files, GRANTS_KEY) || {}).grants, ak); }
+async function findLink(files, hash) { return own((await loadJson(files, LINKS_KEY) || {}).links, hash); }
+
+// 標籤展開：role:<org>:manager 等於擁有該組織所有標籤
+export function tagMatches(userTags, allow) {
+  const managers = userTags.filter(t => /^role:[a-z0-9-]+:manager$/.test(t)).map(t => t.split(':')[1]);
+  return allow.some(a => userTags.includes(a) || managers.some(o => a === 'org:' + o || a.startsWith('role:' + o + ':')));
+}
+
+export function canSee(item, id) {
+  if (id.admin) return true;
+  if (id.tags.length && tagMatches(id.tags, item.allow)) return true;
+  if (!item.loginOnly && id.link && id.link.items.includes(item.id)) return true;
+  return false;
+}
+
+export async function resolveIdentity(request, redis, cfg, now) {
+  const files = cfg.files;
+  const id = { user: null, admin: false, tags: [], label: '', masked: '', link: null };
+  const u = await currentUser(request, redis);
+  if (u) {
+    id.user = u;
+    id.admin = await isAdmin(u, cfg);
+    if (u.ak) {
+      const g = await findGrant(files, u.ak);
+      if (g) {
+        if (!g.revoked && Array.isArray(g.tags)) { id.tags = g.tags.filter(t => TAG_RE.test(t)); id.label = String(g.label || ''); id.masked = String(g.masked || ''); }
+      }
+    }
+  }
+  const lsid = readCookie(request, LINK_COOKIE);
+  if (/^[A-Za-z0-9_-]{43}$/.test(lsid)) {
+    const [lh] = await redis(['GET', 'access:lsess:' + lsid]);
+    if (lh) {
+      const l = await findLink(files, lh);
+      if (l) {
+        if (!l.revoked && Number(l.exp) > now && Array.isArray(l.items)) id.link = { items: l.items.filter(x => ID_RE.test(x)), label: String(l.label || '') };
+      }
+    }
+  }
+  return id;
+}
+const hasIdentity = id => id.admin || id.tags.length > 0 || !!id.link;
+
+// 路徑只收安全字元；任何編碼過的點、斜線、反斜線、雙斜線、底線或點開頭的段落都擋
+export function parseMemberPath(pathname) {
+  if (!pathname.startsWith('/members/') && pathname !== '/members') return null;
+  if (/%(2e|2f|5c|00)/i.test(pathname) || pathname.includes('//') || pathname.includes('\\') || /[\u0000-\u001f\u007f]/.test(pathname)) return { bad: true };
+  if (pathname === '/members' || pathname === '/members/') return { rel: '' };
+  const rel = pathname.slice('/members/'.length);
+  const segs = rel.split('/');
+  const last = segs[segs.length - 1];
+  for (const s of segs.slice(0, -1)) if (!SEG_RE.test(s)) return { bad: true };
+  if (last !== '' && !SEG_RE.test(last)) return { bad: true };
+  return { rel };
+}
+
+export function findItem(items, rel) {
+  let best = null;
+  for (const it of items) if (it.prefix && rel.startsWith(it.prefix) && (!best || it.prefix.length > best.prefix.length)) best = it;
+  return best;
+}
+
+function listFor(items, id) {
+  const out = { notice: [], doc: [], recommend: [], todo: [] };
+  for (const it of items) {
+    if (!canSee(it, id)) continue;
+    out[it.kind].push({ id: it.id, title: it.title, href: it.prefix ? '/members/' + it.prefix : it.href, purpose: it.purpose, status: it.status });
+  }
+  return out;
+}
+const who = id => ({ label: id.label || (id.user ? id.user.name : '') || (id.link ? id.link.label : ''), masked: id.masked, admin: id.admin, viaLink: !id.tags.length && !id.admin && !!id.link });
+
+export async function handleMy(context, deps = {}) {
+  const { request, env } = context;
+  const fetchImpl = deps.fetch || fetch;
+  const now = deps.now ? deps.now() : Date.now();
+  const url = new URL(request.url);
+  const cfg = areaConfig(env, url.hostname);
+  if (!cfg.enabled) return json({ error: '會員專區尚未開放' }, 503);
+  if (request.method !== 'GET') return json({ error: 'method not allowed' }, 405);
+  try {
+    const redis = redisClient(cfg, fetchImpl);
+    const id = await resolveIdentity(request, redis, cfg, now);
+    if (!hasIdentity(id)) return json({ error: '請先登入', login: '/member/login?return=/members/' }, 401);
+    const items = await loadManifest(cfg.files);
+    return json({ who: who(id), items: listFor(items, id) });
+  } catch {
+    return json({ error: 'service temporarily unavailable' }, 503);
+  }
+}
+
+export async function handleMembers(context, deps = {}) {
+  const { request, env } = context;
+  const fetchImpl = deps.fetch || fetch;
+  const now = deps.now ? deps.now() : Date.now();
+  const url = new URL(request.url);
+  const cfg = areaConfig(env, url.hostname);
+  if (!cfg.enabled) return page('會員專區尚未開放', '<h1>會員專區尚未開放</h1><p><a href="/">回首頁</a></p>', 503);
+  if (!['GET', 'HEAD'].includes(request.method)) return new Response('method not allowed', { status: 405, headers: secureHeaders({ Allow: 'GET, HEAD' }) });
+  const parsed = parseMemberPath(url.pathname);
+  if (!parsed || parsed.bad) return denied();
+  try {
+    const redis = redisClient(cfg, fetchImpl);
+    // 專屬連結：驗過就換成 cookie，轉址到同一路徑洗掉 k；驗不過也洗掉 k，不給提示
+    const k = url.searchParams.get('k');
+    if (k !== null) {
+      const clean = url.pathname;
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+      const rlKey = 'access:rl:' + (await sha256(ip)).slice(0, 16) + ':' + Math.floor(now / 600000);
+      const [cnt] = await redis(['INCR', rlKey], ['EXPIRE', rlKey, 700]);
+      if (Number(cnt) > 30) return page('稍後再試', '<h1>嘗試太多次，請稍後再試</h1>', 429);
+      if (/^[A-Za-z0-9_-]{43}$/.test(k)) {
+        const lh = await sha256(k);
+        const l = await findLink(cfg.files, lh);
+        if (l && !l.revoked && Number(l.exp) > now) {
+          const ttl = Math.max(60, Math.min(LINK_MAX_TTL, Math.floor((Number(l.exp) - now) / 1000)));
+          const lsid = randomId(32);
+          await redis(['SET', 'access:lsess:' + lsid, lh, 'EX', ttl]);
+          return new Response(null, { status: 302, headers: secureHeaders({ Location: clean, 'Set-Cookie': `${LINK_COOKIE}=${lsid}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${ttl}` }) });
+        }
+      }
+      return new Response(null, { status: 302, headers: secureHeaders({ Location: clean }) });
+    }
+    const id = await resolveIdentity(request, redis, cfg, now);
+    const items = await loadManifest(cfg.files);
+    if (parsed.rel === '') {
+      if (!hasIdentity(id)) return loginPage('/members/');
+      const names = { notice: '該你注意的', doc: '該你看的', recommend: '推薦你看的', todo: '你要做的' };
+      const render = list => Object.entries(list).filter(([, v]) => v.length).map(([k2, v]) => `<h3>${names[k2]}</h3><ul>${v.map(x =>
+        `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? ` <small>${esc(x.status)}</small>` : ''}${x.purpose.length ? ` <small>可拿去：${esc(x.purpose.join('、'))}</small>` : ''}</li>`).join('')}</ul>`).join('') || '<p>目前沒有項目。</p>';
+      const w = who(id);
+      if (!id.admin) return page('會員專區', `<h1>會員專區</h1><p>${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${render(listFor(items, id))}`);
+      // 管理員（江江 2026-12-02）：三大區＝①學員看到的樣子 ②工作夥伴看到的樣子 ③江江後台；?as=標籤 只給管理員用，模擬那個標籤的人看到的清單
+      const tagsIn = prefix => [...new Set(items.flatMap(i => i.allow).filter(t => t.startsWith(prefix)))].sort();
+      const as = url.searchParams.get('as') || '';
+      const sim = TAG_RE.test(as) ? as : '';
+      const simList = sim ? render(listFor(items, { admin: false, tags: [sim], link: null })) : '';
+      const pick = (prefix, label) => {
+        const tags = tagsIn(prefix);
+        if (!tags.length) return `<p><small>還沒有登記${label}。</small></p>`;
+        return `<p>${tags.map(tg => `<a class="btn" style="margin:0 6px 6px 0" href="/members/?as=${encodeURIComponent(tg)}">${esc(tg.split(':').slice(1).join(':'))}</a>`).join('')}</p>`
+          + (sim && sim.startsWith(prefix) ? `<div style="border:2px dashed #a08144;border-radius:14px;padding:4px 16px;margin-top:8px"><p><small>模擬畫面：「${esc(sim)}」的人登入後看到的</small></p>${simList}</div>` : '');
+      };
+      return page('會員專區（管理員）', `<h1>會員專區</h1><p>${esc(w.label || '江江')} <small>最高權限</small></p>
+<h2>1. 學員看到的樣子</h2><p><small>選一堂課，看那堂課的學員登入後看到什麼，可以直接示範。</small></p>${pick('course:', '課程')}
+<h2>2. 工作夥伴看到的樣子</h2><p><small>選一個夥伴，看他登入後看到什麼。</small></p>${pick('org:', '夥伴')}
+<h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p>
+<h3>會員區全部項目</h3>${render(listFor(items, id))}`);
+    }
+    if (!hasIdentity(id)) {
+      const isHtml = parsed.rel.endsWith('/') || parsed.rel.endsWith('.html');
+      return isHtml ? loginPage(url.pathname) : new Response('login required', { status: 401, headers: secureHeaders({ 'Content-Type': 'text/plain; charset=utf-8' }) });
+    }
+    let rel = parsed.rel;
+    const last = rel.split('/').pop();
+    if (last && !last.includes('.')) return new Response(null, { status: 302, headers: secureHeaders({ Location: url.pathname + '/' }) });
+    if (rel.endsWith('/')) rel += 'index.html';
+    const item = findItem(items, rel);
+    if (!item || !canSee(item, id)) return denied();
+    const ext = (rel.split('.').pop() || '').toLowerCase();
+    const type = TYPES[ext];
+    if (!type) return denied();
+    const obj = await cfg.files.get('members/' + rel);
+    if (!obj) return denied();
+    // HTML 用嚴格 CSP；SVG 可能夾腳本，加 sandbox；PDF 交給瀏覽器內建閱讀器（加 CSP 會讓閱讀器打不開）
+    const headers = secureHeaders({ 'Content-Type': type });
+    if (ext === 'html') headers['Content-Security-Policy'] = HTML_CSP;
+    else if (ext === 'svg') headers['Content-Security-Policy'] = FILE_CSP;
+    if (ext === 'pdf') headers['Content-Disposition'] = 'inline';
+    return new Response(request.method === 'HEAD' ? null : obj.body, { status: 200, headers });
+  } catch {
+    return page('暫時無法使用', '<h1>會員專區暫時無法使用</h1><p>請稍後再試。</p>', 503);
+  }
+}
