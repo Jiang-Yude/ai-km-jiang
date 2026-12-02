@@ -1,0 +1,300 @@
+/* 文章回饋與推薦｜2026-12-02（江江：「他可以覺得這邊太難了不要推薦…可以點按讚嗎、可以點收藏嗎」）
+   規格與跨家審：知識庫 _agent/tmp/2026-12-02 官網會員專區規劃/2026-12-02-2219 施工規格…
+   - 回饋只綁 Google sub，不存 email；推薦只給本人看；全站累計只有次數。
+   - 回饋與清除各用一支 Redis 腳本（EVAL）一次原子完成：讀舊值、寫新值、全站累計增減（Codex 審程式碼 FIX：
+     原本的短鎖解鎖不是原子、pipeline 可能只成功一半）。腳本不用 cjson，值存成「讚|收藏|難度|時間」。
+   - 回饋不設過期（過期會讓全站累計對不上）；看過紀錄 180 天過期（不進全站累計）。
+   - 推薦是純規則（recommend），不用 AI。 */
+
+export const LEVELS = ['零基礎入門', '基礎', '進階', '專業'];
+export const PICKED = '江江精選';
+const DIFFS = ['hard', 'ok', 'easy'];
+const FB_MAX = 2000, SEEN_MAX = 500;
+const SEEN_TTL = 180 * 86400;
+const RL_WRITE_10M = 120, RL_WRITE_DAY = 1000, RL_READ_10M = 300;
+const K = {
+  fb: sub => 'member:reco:fb:' + sub,
+  seen: sub => 'member:reco:seen:' + sub,
+  agg: kind => 'member:reco:agg:' + kind,
+  rl: (sub, kind, win) => `member:reco:rl:${sub}:${kind}:${win}`,
+};
+const AGG_KINDS = ['like', 'save', 'hard', 'easy'];
+
+// KEYS: fb, agg:like, agg:save, agg:hard, agg:easy｜ARGV: page, like(1/0/空=不變), save, diff(hard/ok/easy/none/空=不變), now, max
+export const LUA_FEEDBACK = `
+local raw = redis.call('HGET', KEYS[1], ARGV[1])
+local ol, os, od = 0, 0, ''
+if raw then
+  local a, b, c = string.match(raw, '^([01])|([01])|(%a*)|')
+  if a then ol = tonumber(a); os = tonumber(b); od = c end
+elseif redis.call('HLEN', KEYS[1]) >= tonumber(ARGV[6]) then
+  return 'FULL'
+end
+local nl, ns, nd = ol, os, od
+if ARGV[2] ~= '' then nl = tonumber(ARGV[2]) end
+if ARGV[3] ~= '' then ns = tonumber(ARGV[3]) end
+if ARGV[4] == 'none' then nd = '' elseif ARGV[4] ~= '' then nd = ARGV[4] end
+local function has(l, s, d, k)
+  if k == 'like' then return l == 1 elseif k == 'save' then return s == 1 else return d == k end
+end
+local kinds = {'like', 'save', 'hard', 'easy'}
+for i, k in ipairs(kinds) do
+  local was, now = has(ol, os, od, k), has(nl, ns, nd, k)
+  if was and not now then
+    local c = tonumber(redis.call('ZINCRBY', KEYS[i + 1], -1, ARGV[1]))
+    if c <= 0 then redis.call('ZREM', KEYS[i + 1], ARGV[1]) end
+  elseif now and not was then
+    redis.call('ZINCRBY', KEYS[i + 1], 1, ARGV[1])
+  end
+end
+if nl == 1 or ns == 1 or nd ~= '' then
+  redis.call('HSET', KEYS[1], ARGV[1], nl .. '|' .. ns .. '|' .. nd .. '|' .. ARGV[5])
+else
+  redis.call('HDEL', KEYS[1], ARGV[1])
+end
+return nl .. '|' .. ns .. '|' .. nd
+`;
+
+// KEYS: fb, seen, agg:like, agg:save, agg:hard, agg:easy
+export const LUA_CLEAR = `
+local all = redis.call('HGETALL', KEYS[1])
+local kinds = {'like', 'save', 'hard', 'easy'}
+local n = 0
+for i = 1, #all, 2 do
+  n = n + 1
+  local a, b, c = string.match(all[i + 1], '^([01])|([01])|(%a*)|')
+  if a then
+    local on = {a == '1', b == '1', c == 'hard', c == 'easy'}
+    for j, k in ipairs(kinds) do
+      if on[j] then
+        local v = tonumber(redis.call('ZINCRBY', KEYS[j + 2], -1, all[i]))
+        if v <= 0 then redis.call('ZREM', KEYS[j + 2], all[i]) end
+      end
+    end
+  end
+end
+redis.call('DEL', KEYS[1], KEYS[2])
+return n
+`;
+const aggKeys = () => AGG_KINDS.map(k => K.agg(k));
+
+export function recoEnabled(env) { return String(env.MEMBER_RECO_ENABLED || '') === '1'; }
+
+// ── 文章索引（打包時產生 /reco-articles.json）──
+let idxCache = { at: 0, origin: '', data: null };
+export function _resetIndexCache() { idxCache = { at: 0, origin: '', data: null }; }
+export async function loadIndex(env, origin, now) {
+  if (idxCache.data && idxCache.origin === origin && now - idxCache.at < 600_000) return idxCache.data;
+  if (!env.ASSETS || typeof env.ASSETS.fetch !== 'function') return null;
+  try {
+    const r = await env.ASSETS.fetch(new Request(origin + '/reco-articles.json'));
+    if (r.status !== 200) return null;
+    const list = await r.json();
+    if (!Array.isArray(list)) return null;
+    const byPage = new Map();
+    for (const a of list) {
+      if (!a || typeof a.page !== 'string' || typeof a.title !== 'string') continue;
+      const lv = LEVELS.indexOf(a.level);
+      byPage.set(a.page, { page: a.page, title: a.title, date: String(a.date || ''), level: lv < 0 ? 1 : lv,
+        topics: Array.isArray(a.topics) ? a.topics.filter(t => typeof t === 'string') : [] });
+    }
+    idxCache = { at: now, origin, data: byPage };
+    return byPage;
+  } catch { return null; }
+}
+
+// ── 推薦（純函式）──
+// fb: Map page → {l,s,d}；seen: Set page；index: Map page → article
+export function recommend(index, fb, seen, { now = Date.now(), n = 8 } = {}) {
+  const arts = [...index.values()];
+  const byDateDesc = (a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : (a.page < b.page ? -1 : 1));
+  const touched = new Set([...seen].filter(p => index.has(p)));
+  for (const [p, v] of fb) if (index.has(p) && (v.l || v.s || v.d)) touched.add(p);
+  const cand = arts.filter(a => !touched.has(a.page));
+
+  // 冷啟動：江江精選＋最新零基礎入門
+  if (!touched.size) {
+    const picked = cand.filter(a => a.topics.includes(PICKED)).sort(byDateDesc);
+    const intro = cand.filter(a => a.level === 0 && !a.topics.includes(PICKED)).sort(byDateDesc);
+    const rest = cand.filter(a => !picked.includes(a) && !intro.includes(a)).sort(byDateDesc);
+    return [...picked, ...intro, ...rest].slice(0, n).map(a => ({ ...a, reason: '新來的可以先看這幾篇' }));
+  }
+
+  // 主題偏好（江江精選不算）
+  const pref = new Map(), why = new Map();
+  const add = (a, w, src) => {
+    for (const t of a.topics) {
+      if (t === PICKED) continue;
+      pref.set(t, (pref.get(t) || 0) + w);
+      const cur = why.get(t);
+      if (!cur || cur.w < w) why.set(t, { w, src });
+    }
+  };
+  const base = new Set();
+  for (const p of seen) { const a = index.get(p); if (a) { add(a, 1, 'seen'); base.add(p); } }
+  const votes = [];
+  for (const [p, v] of fb) {
+    const a = index.get(p); if (!a) continue;
+    if (v.l) { add(a, 3, 'like'); base.add(p); }
+    if (v.s) { add(a, 4, 'save'); base.add(p); }
+    if (v.d === 'hard') votes.push(a.level - 1);
+    else if (v.d === 'ok') votes.push(a.level);
+    else if (v.d === 'easy') votes.push(a.level + 1);
+  }
+  const lvls = [...base].map(p => index.get(p).level).concat(votes);
+  const p = Math.min(3, Math.max(0, lvls.length ? lvls.reduce((x, y) => x + y, 0) / lvls.length : 0.5));
+
+  const nowDay = new Date(now).toISOString().slice(0, 10);
+  const recent = d => d && (Date.parse(nowDay) - Date.parse(d)) / 86400000 <= 90;
+  const scored = cand.map(a => {
+    const ts = a.topics.filter(t => t !== PICKED);
+    const topic = ts.length ? ts.reduce((s, t) => s + (pref.get(t) || 0), 0) / ts.length : 0;
+    const score = topic - 2 * Math.abs(a.level - p) + (recent(a.date) ? 1 : 0) + (a.topics.includes(PICKED) ? 1 : 0);
+    let best = null;
+    for (const t of ts) if (pref.get(t) && (!best || pref.get(t) > pref.get(best))) best = t;
+    let reason;
+    if (best && why.get(best).src !== 'seen') reason = `因為你${why.get(best).src === 'save' ? '收藏過' : '讚過'}「${best}」的文章`;
+    else if (best) reason = `你最近常看「${best}」`;
+    else if (a.level < p - 0.5) reason = '這篇比較入門';
+    else if (a.level > p + 0.5) reason = '想挑戰的話可以看這篇';
+    else reason = '難度跟你差不多';
+    return { a, score, reason };
+  });
+  scored.sort((x, y) => (y.score - x.score) || byDateDesc(x.a, y.a));
+  return scored.slice(0, n).map(s => ({ ...s.a, reason: s.reason }));
+}
+
+// ── Redis 讀寫 ──
+// 值的格式「讚|收藏|難度|時間」，例如 1|0|hard|1764660000000
+export const parseVal = s => {
+  const m = String(s || '').match(/^([01])\|([01])\|([a-z]*)\|?(\d*)$/);
+  if (!m) return null;
+  return { l: Number(m[1]), s: Number(m[2]), d: DIFFS.includes(m[3]) ? m[3] : '', t: Number(m[4]) || 0 };
+};
+const parseFb = raw => {
+  const fb = new Map();
+  const pairs = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? Object.entries(raw).flat() : [];
+  for (let i = 0; i + 1 < pairs.length; i += 2) { const v = parseVal(pairs[i + 1]); if (v) fb.set(pairs[i], v); }
+  return fb;
+};
+
+export async function loadUserData(redis, sub) {
+  const [rawFb, rawSeen] = await redis(['HGETALL', K.fb(sub)], ['ZRANGE', K.seen(sub), 0, -1]);
+  return { fb: parseFb(rawFb), seen: new Set(Array.isArray(rawSeen) ? rawSeen : []) };
+}
+
+async function rateLimit(redis, sub, kind, now, lim10, limDay) {
+  const w = Math.floor(now / 600_000), d = Math.floor(now / 86_400_000);
+  const cmds = [['INCR', K.rl(sub, kind, 'm' + w)], ['EXPIRE', K.rl(sub, kind, 'm' + w), 700]];
+  if (limDay) cmds.push(['INCR', K.rl(sub, kind, 'd' + d)], ['EXPIRE', K.rl(sub, kind, 'd' + d), 90_000]);
+  const r = await redis(...cmds);
+  return Number(r[0]) > lim10 || (limDay && Number(r[2]) > limDay);
+}
+
+
+// 回 Response 或 null（不是 reco 路徑）
+export async function handleReco({ path, method, request, url, redis, env, now, currentUser, writeGuard, readJson, json }) {
+  if (!path.startsWith('/member/reco/')) return null;
+  if (!recoEnabled(env)) return json({ error: '推薦功能尚未啟用' }, 503);
+  const index = await loadIndex(env, url.origin, now);
+  if (!index) return json({ error: 'service temporarily unavailable' }, 503);
+  const u = await currentUser(request, redis);
+
+  if (path === '/member/reco/state' && method === 'GET') {
+    if (!u) return json({ user: null });
+    const page = url.searchParams.get('page') || '';
+    if (!index.has(page)) return json({ error: 'invalid page' }, 400);
+    if (await rateLimit(redis, u.sub, 'r', now, RL_READ_10M, 0)) return json({ error: '太頻繁，請稍後再試' }, 429);
+    const [raw] = await redis(['HGET', K.fb(u.sub), page]);
+    const v = (raw && parseVal(raw)) || { l: 0, s: 0, d: '' };
+    return json({ user: true, like: !!v.l, save: !!v.s, diff: v.d });
+  }
+
+  if (method !== 'POST') return json({ error: 'not found' }, 404);
+  if (writeGuard(request, url)) return json({ error: 'forbidden' }, 403);
+  if (!u) return json({ error: '請先登入' }, 401);
+  let input;
+  try { input = await readJson(request, 2048); } catch { return json({ error: 'invalid request' }, 400); }
+  if (await rateLimit(redis, u.sub, 'w', now, RL_WRITE_10M, RL_WRITE_DAY)) return json({ error: '太頻繁，請稍後再試' }, 429);
+
+  if (path === '/member/reco/seen') {
+    const page = String(input.page || '');
+    if (!index.has(page)) return json({ error: 'invalid page' }, 400);
+    const [prev] = await redis(['ZSCORE', K.seen(u.sub), page]);
+    if (prev && now - Number(prev) < 86_400_000) return json({ ok: true, dup: true });
+    await redis(['ZADD', K.seen(u.sub), now, page], ['ZREMRANGEBYRANK', K.seen(u.sub), 0, -(SEEN_MAX + 1)], ['EXPIRE', K.seen(u.sub), SEEN_TTL]);
+    return json({ ok: true });
+  }
+
+  if (path === '/member/reco/feedback') {
+    const page = String(input.page || '');
+    if (!index.has(page)) return json({ error: 'invalid page' }, 400);
+    if ('like' in input && typeof input.like !== 'boolean') return json({ error: 'invalid request' }, 400);
+    if ('save' in input && typeof input.save !== 'boolean') return json({ error: 'invalid request' }, 400);
+    if ('diff' in input && !['', ...DIFFS].includes(input.diff)) return json({ error: 'invalid request' }, 400);
+    const arg = v => v === undefined ? '' : v;
+    const [res] = await redis(['EVAL', LUA_FEEDBACK, 5, K.fb(u.sub), ...aggKeys(), page,
+      arg('like' in input ? (input.like ? 1 : 0) : undefined), arg('save' in input ? (input.save ? 1 : 0) : undefined),
+      arg('diff' in input ? (input.diff || 'none') : undefined), now, FB_MAX]);
+    if (res === 'FULL') return json({ error: '紀錄太多了，請先清除一些' }, 400);
+    const nv = parseVal(String(res) + '|');
+    if (!nv) return json({ error: 'service temporarily unavailable' }, 503);
+    return json({ ok: true, like: !!nv.l, save: !!nv.s, diff: nv.d });
+  }
+
+  if (path === '/member/reco/clear') {
+    const [n] = await redis(['EVAL', LUA_CLEAR, 6, K.fb(u.sub), K.seen(u.sub), ...aggKeys()]);
+    return json({ ok: true, cleared: Number(n) || 0 });
+  }
+
+  return json({ error: 'not found' }, 404);
+}
+
+// ── 給 /members/ 首頁 ──
+export async function landingData(redis, env, origin, sub, now) {
+  if (!recoEnabled(env)) return null;
+  const index = await loadIndex(env, origin, now);
+  if (!index) return null;
+  const { fb, seen } = await loadUserData(redis, sub);
+  const recs = recommend(index, fb, seen, { now });
+  const saved = [...fb].filter(([p, v]) => v.s && index.has(p)).sort((a, b) => b[1].t - a[1].t).slice(0, 50).map(([p]) => index.get(p));
+  return { recs, saved };
+}
+
+export async function aggTop(redis, env, origin, now, n = 10) {
+  if (!recoEnabled(env)) return null;
+  const index = await loadIndex(env, origin, now);
+  if (!index) return null;
+  const kinds = AGG_KINDS;
+  const rows = await redis(...kinds.map(k => ['ZRANGE', K.agg(k), 0, -1, 'WITHSCORES']));
+  const out = {};
+  kinds.forEach((k, i) => {
+    const r = rows[i] || [], list = [];
+    for (let j = 0; j + 1 < r.length; j += 2) { const c = Number(r[j + 1]); if (c > 0 && index.has(r[j])) list.push({ ...index.get(r[j]), count: c }); }
+    out[k] = list.sort((a, b) => b.count - a.count).slice(0, n);
+  });
+  return out;
+}
+
+// ── 打包：從 git 追蹤的 article.json 產生索引（build.mjs 用）──
+export function buildIndex(files, readFile, today) {
+  const set = new Set(files), out = [], seenId = new Set(), seenPage = new Set();
+  for (const f of files) {
+    const m = f.match(/^(articles|ai-trends)\/([a-z0-9][a-z0-9-]*)\/article\.json$/);
+    if (!m || !set.has(`${m[1]}/${m[2]}/index.html`)) continue;
+    const a = JSON.parse(readFile(f));
+    const page = `/${m[1]}/${m[2]}/`;
+    if (a.url && '/' + String(a.url).replace(/^\/+/, '') !== page) throw new Error('reco index: url 與資料夾不一致 ' + f);
+    const id = String(a.id || m[2]);
+    if (seenId.has(m[1] + ':' + id) || seenPage.has(page)) throw new Error('reco index: 重複 ' + f);
+    seenId.add(m[1] + ':' + id); seenPage.add(page);
+    if (typeof a.title !== 'string' || !a.title.trim()) throw new Error('reco index: 缺標題 ' + f);
+    const date = String(a.date || '');
+    if (date && date > today) continue;
+    const tags = a.tags || {};
+    const level = [].concat(tags.level || [])[0];
+    out.push({ page, title: a.title.trim(), date: String(a.updated || date || ''), level: LEVELS.includes(level) ? level : '基礎',
+      topics: [].concat(tags.topic || []).filter(t => typeof t === 'string') });
+  }
+  return out.sort((x, y) => (x.page < y.page ? -1 : 1));
+}

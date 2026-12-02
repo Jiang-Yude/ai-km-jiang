@@ -87,29 +87,34 @@ async function login(claims) {
   assert.equal(loc.searchParams.get('code_challenge_method'), 'S256');
   assert.equal(loc.searchParams.get('redirect_uri'), ORIGIN + '/member/callback');
   nextClaims = { iss: 'https://accounts.google.com', aud: CLIENT, exp: Math.floor(Date.now() / 1000) + 600, nonce: loc.searchParams.get('nonce'), email_verified: true, ...claims };
-  const cb = await call(`/member/callback?state=${loc.searchParams.get('state')}&code=good-code`);
+  const oc = r.headers.get('Set-Cookie');
+  assert.match(oc, /^__Host-jy_oauth_[A-Za-z0-9_-]{16}=[A-Za-z0-9_-]{20,64}; Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=600$/);
+  const noBind = await call(`/member/callback?state=${loc.searchParams.get('state')}&code=good-code`);
+  assert.equal(noBind.headers.get('Location'), '/?login=failed', '沒有發起瀏覽器的 cookie 不能完成登入');
+  const cb = await call(`/member/callback?state=${loc.searchParams.get('state')}&code=good-code`, { cookie: oc.split(';')[0] });
   assert.equal(cb.status, 302); assert.equal(cb.headers.get('Location'), '/articles/hello/');
+  assert.match(cb.headers.get('Set-Cookie'), /__Host-jy_oauth_[A-Za-z0-9_-]{16}=; Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=0/);
   const sc = cb.headers.get('Set-Cookie');
   assert.match(sc, /^__Host-jy_sess=[A-Za-z0-9_-]{43}; Path=\/; HttpOnly; Secure; SameSite=Lax/);
-  return { cookie: sc.split(';')[0], state: loc.searchParams.get('state') };
+  return { cookie: sc.split(';')[0], state: loc.searchParams.get('state'), oauth: oc.split(';')[0] };
 }
 
 console.log('會員與留言測試');
 await t('未啟用：config 回 enabled:false、其他端點 503', async () => {
   const env = { ...baseEnv, MEMBER_ENABLED: '0' };
-  assert.deepEqual(await (await call('/member/config', { env })).json(), { enabled: false });
+  assert.deepEqual(await (await call('/member/config', { env })).json(), { enabled: false, reco: false });
   assert.equal((await call('/member/login', { env })).status, 503);
   assert.equal((await call('/member/comments?page=/articles/hello/', { env })).status, 503);
 });
 await t('正式網域沒確認正式模式時不啟用', async () => {
   const env = { ...baseEnv, CF_SITE_MODE: 'preview' };
-  assert.deepEqual(await (await call('/member/config', { env })).json(), { enabled: false });
+  assert.deepEqual(await (await call('/member/config', { env })).json(), { enabled: false, reco: false });
 });
-await t('啟用：config 回 enabled:true', async () => assert.deepEqual(await (await call('/member/config')).json(), { enabled: true }));
+await t('啟用：config 回 enabled:true', async () => assert.deepEqual(await (await call('/member/config')).json(), { enabled: true, reco: false }));
 
 const alice = await login({ sub: 'alice', name: '愛麗絲', email: 'Alice@example.com', picture: 'https://lh3.googleusercontent.com/a/x' });
 await t('Google 登入成功、state 只能用一次', async () => {
-  const again = await call(`/member/callback?state=${alice.state}&code=good-code`);
+  const again = await call(`/member/callback?state=${alice.state}&code=good-code`, { cookie: alice.oauth });
   assert.equal(again.headers.get('Location'), '/?login=expired');
 });
 await t('/member/me 回公開欄位、不含 email', async () => {
@@ -143,7 +148,7 @@ await t('別的 OAuth 用戶端的 id_token 不能拿來登入（對照 CVE-2026
   const r = await call('/member/login?return=/articles/hello/');
   const loc = new URL(r.headers.get('Location'));
   nextClaims = { iss: 'https://accounts.google.com', aud: 'attacker-client', exp: Math.floor(Date.now() / 1000) + 600, nonce: loc.searchParams.get('nonce'), email_verified: true, sub: 'victim' };
-  const cb = await call(`/member/callback?state=${loc.searchParams.get('state')}&code=good-code`);
+  const cb = await call(`/member/callback?state=${loc.searchParams.get('state')}&code=good-code`, { cookie: r.headers.get('Set-Cookie').split(';')[0] });
   assert.equal(cb.status, 503); assert.equal(cb.headers.get('Set-Cookie'), null);
 });
 

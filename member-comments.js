@@ -15,6 +15,9 @@
   if (document.getElementById('jy-comments')) return;
 
   var MAX = 1000;
+  /* 2026-12-02 文章回饋列（讚、收藏、難度）：要關掉就改 false 重部署 */
+  var RECO_ON = true;
+  var recoCfg = false;
   var NICK_MAX = 20;
   var EMOJIS = ['🐱', '🐶', '🦊', '🐼', '🐻', '🐰', '🦉', '🐢', '🐳', '🌻', '☕', '📚'];
   function el(tag, cls, text) {
@@ -71,6 +74,11 @@
     '#jy-comments .jc-meta{font-size:.9rem;color:var(--ink-soft,#635c53)}' +
     '#jy-comments .jc-meta b{color:var(--ink,#1a1612);margin-right:8px}' +
     '#jy-comments .jc-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 0}' +
+    '#jy-comments .jc-reco{border:1px solid var(--line,#e8dfc9);border-radius:14px;padding:14px 16px;margin:0 0 28px}' +
+    '#jy-comments .jc-reco h3{font-size:1.1rem;margin:0 0 10px}' +
+    '#jy-comments .jc-reco .jc-btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}' +
+    '#jy-comments .jc-reco button{background:#fff!important;color:var(--ink,#1a1612)!important;border:1px solid var(--line,#e8dfc9)!important;padding:6px 14px!important}' +
+    '#jy-comments .jc-reco button[aria-pressed="true"]{background:var(--ink,#1a1612)!important;color:#fff!important;border-color:var(--ink,#1a1612)!important}' +
     '#jy-comments .jc-act{background:none!important;border:0!important;color:var(--ink-soft,#635c53)!important;padding:0!important;font-size:.88rem!important;text-decoration:underline;margin-left:10px}';
 
   // 上傳頭像：10MB 以內的照片都可以，網站自動處理；跳出裁切框讓讀者拖動位置、放大縮小，
@@ -169,6 +177,7 @@
   function mount(data) {
     var style = el('style'); style.textContent = css; document.head.appendChild(style);
     var sec = el('section'); sec.id = 'jy-comments'; sec.setAttribute('aria-label', '留言');
+    mountReco(sec, data.user);
     sec.appendChild(el('h2', null, '留言'));
     sec.appendChild(el('p', 'jc-note', '用 Google 帳號登入就能留言，登入後可以自己取暱稱、上傳頭像照片。不會顯示 email。請不要在留言裡放個資。'));
     var box = el('div', 'jc-box'); sec.appendChild(box);
@@ -350,9 +359,68 @@
     if (location.hash === '#jy-comments') sec.scrollIntoView();
   }
 
+  /* 回饋列：只有自己看得到自己的選擇，用來推薦文章；未登入按下去先登入 */
+  function mountReco(sec, user) {
+    if (!RECO_ON || !recoCfg) return;
+    var wrap = el('div', 'jc-reco'); wrap.setAttribute('aria-label', '這篇對你來說');
+    wrap.appendChild(el('h3', null, '這篇對你來說？'));
+    var btns = el('div', 'jc-btns'); wrap.appendChild(btns);
+    var msg = el('p', 'jc-note'); msg.style.margin = '0';
+    wrap.appendChild(msg);
+    sec.appendChild(wrap);
+    var st = { like: false, save: false, diff: '' };
+    var defs = [
+      { k: 'like', label: '👍 讚' }, { k: 'save', label: '⭐ 收藏' },
+      { k: 'diff', v: 'hard', label: '太難' }, { k: 'diff', v: 'ok', label: '剛好' }, { k: 'diff', v: 'easy', label: '太簡單' }];
+    var nodes = defs.map(function (d) {
+      var b = el('button', null, d.label); b.type = 'button';
+      b.addEventListener('click', function () { press(d); });
+      btns.appendChild(b); return b;
+    });
+    function paint() {
+      defs.forEach(function (d, i) { nodes[i].setAttribute('aria-pressed', String(d.k === 'diff' ? st.diff === d.v : !!st[d.k])); });
+    }
+    function login() { location.href = '/member/login?return=' + encodeURIComponent(page + '#jy-comments'); }
+    var busy = false;
+    function press(d) {
+      if (!user) return login();
+      if (busy) return; busy = true;
+      var body = { page: page };
+      if (d.k === 'diff') body.diff = st.diff === d.v ? '' : d.v; else body[d.k] = !st[d.k];
+      api('/member/reco/feedback', { method: 'POST', body: body }).then(function (r) {
+        busy = false;
+        if (r._status === 401) return login();
+        if (r._status !== 200) { msg.textContent = r.error || '暫時存不了，請稍後再試'; return; }
+        st = { like: r.like, save: r.save, diff: r.diff }; paint();
+        msg.textContent = '已記下，會員專區的推薦會跟著調整。';
+      }).catch(function () { busy = false; msg.textContent = '暫時存不了，請稍後再試'; });
+    }
+    paint();
+    if (!user) { msg.textContent = '用 Google 登入後按讚、收藏或選難度，會員專區就會照你的喜好推薦文章。'; return; }
+    msg.textContent = '只有你自己看得到，用來幫你挑文章。';
+    var tools = el('p', 'jc-note'); tools.style.margin = '6px 0 0';
+    var mine = el('a', null, '看我的推薦與收藏'); mine.href = '/members/';
+    var clr = el('button', 'jc-act', '清除我的紀錄'); clr.type = 'button';
+    clr.addEventListener('click', function () {
+      if (!window.confirm('要清除你在所有文章按的讚、收藏、難度和看過紀錄嗎？清除後推薦會重新開始。')) return;
+      api('/member/reco/clear', { method: 'POST', body: {} }).then(function (r) {
+        if (r._status === 200) { st = { like: false, save: false, diff: '' }; paint(); msg.textContent = '已清除。'; }
+        else msg.textContent = r.error || '暫時清不了，請稍後再試';
+      });
+    });
+    tools.appendChild(mine); tools.appendChild(clr); wrap.appendChild(tools);
+    api('/member/reco/state?page=' + encodeURIComponent(page)).then(function (r) {
+      if (r._status === 200 && r.user) { st = { like: !!r.like, save: !!r.save, diff: r.diff || '' }; paint(); }
+    });
+    var seenKey = 'jy-seen:' + page;
+    try { if (sessionStorage.getItem(seenKey)) return; sessionStorage.setItem(seenKey, '1'); } catch (e) {}
+    api('/member/reco/seen', { method: 'POST', body: { page: page } });
+  }
+
   function start() {
     api('/member/config').then(function (cfg) {
       if (!cfg || cfg.enabled !== true) return;
+      recoCfg = cfg.reco === true;
       return api('/member/comments?page=' + encodeURIComponent(page)).then(function (d) {
         if (d._status === 200) mount(d);
       });

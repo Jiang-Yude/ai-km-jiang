@@ -112,6 +112,9 @@ for(const [key,at] of Object.entries(embargo)){
 }
 // 會員區（2026-12-02）：私密檔只放 R2，建置產物裡出現 members/ 代表有人把私密檔放進公開 repo，直接擋下
 if(fs.existsSync(path.join(out,'members')))throw new Error('建置產物不可含 members/（私密檔只放 R2）');
+// 文章推薦索引（2026-12-02）：直接讀 git 追蹤的 article.json，不跑 JS；id／url 重複就打包失敗
+{const {buildIndex}=await import('../../cloudflare/member-reco.mjs');const today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+fs.writeFileSync(path.join(out,'reco-articles.json'),JSON.stringify(buildIndex(files,f=>fs.readFileSync(path.join(root,f),'utf8'),today)));}
 fs.writeFileSync(path.join(out,'_routes.json'),JSON.stringify({version:1,include:['/api/*','/member/*','/members','/members/*','/admin/members/*',...embargoRoutes],exclude:[]}));
 // --outfile produces a multipart upload envelope, not executable JS. Pages advanced mode accepts an ES module directory.
 execFileSync('wrangler',['pages','functions','build',path.join(root,'functions'),'--outdir='+path.join(out,'_worker.js'),'--compatibility-date=2026-09-04','--compatibility-flags=nodejs_compat','--minify'],{cwd:root,stdio:'inherit'});
