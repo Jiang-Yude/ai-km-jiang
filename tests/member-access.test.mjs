@@ -143,6 +143,18 @@ await t('學員：看得到課程與推薦，看不到夥伴頁', async () => {
   assert.equal(my.items.notice.length + my.items.todo.length, 0);
   assert.ok(!JSON.stringify(my).includes('s@gmail.com'));
 });
+await t('管理員首頁三大區，?as 模擬學員與夥伴；非管理員帶 ?as 沒用', async () => {
+  const home = await (await get('/members/', { cookie: admin.cookie })).text();
+  assert.match(home, /1\. 學員看到的樣子[\s\S]*2\. 工作夥伴看到的樣子[\s\S]*3\. 江江後台/);
+  assert.match(home, /\/stats\.html/);
+  const simS = await (await get('/members/?as=course:goh-20261106', { cookie: admin.cookie })).text();
+  assert.match(simS, /模擬畫面[\s\S]*勵馨課程資料/);
+  assert.ok(!/模擬畫面[\s\S]*艾筆會議報告書[\s\S]*3\. 江江後台/.test(simS));
+  const simP = await (await get('/members/?as=org:aibi', { cookie: admin.cookie })).text();
+  assert.match(simP, /模擬畫面[\s\S]*艾筆會議報告書/);
+  const stu = await (await get('/members/?as=org:aibi', { cookie: student.cookie })).text();
+  assert.ok(!stu.includes('艾筆') && !stu.includes('模擬畫面') && !stu.includes('stats.html'));
+});
 await t('管理員看全部', async () => {
   const my = await (await get('/member/my', { cookie: admin.cookie })).json();
   assert.equal(my.who.admin, true);

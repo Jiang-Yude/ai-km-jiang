@@ -23,12 +23,18 @@ CLAUDE_MODEL = "claude-haiku-5-5"
 CLAUDE_EFFORT = "medium"
 
 # 會員區（2026-12-02，只開預覽站）：私密檔在私有 R2，ACCESS_SECRET 用 scripts/member-access.mjs secret-init 設定。
-# 正式站沒有綁 MEMBER_FILES、也沒有 MEMBERS_AREA_ENABLED，所以整區是擋住的（預設全擋）。
+# 2026-12-02 江江「準備上正式站」：正式站綁 jy-member-files 並開總開關；要關就把 MEMBERS_AREA_ENABLED 改 "0" 再發布（整區全擋，不會全開）。
 [[env.preview.r2_buckets]]
 binding = "MEMBER_FILES"
 bucket_name = "jy-member-files-test"
 
+[[env.production.r2_buckets]]
+binding = "MEMBER_FILES"
+bucket_name = "jy-member-files"
+
 [env.production.vars]
+# 會員區總開關（2026-12-02）：缺 ACCESS_SECRET 或 MEMBER_FILES 時照樣全擋
+MEMBERS_AREA_ENABLED = "1"
 # 線上擼貓（2026-11-26 江江：「自動都包我做好 更新官網網站」）：PETCAT_OPENAI_API_KEY 用 secret-paste 放進機密；改 "0" 再發布即關閉生成
 PETCAT_ENABLED = "1"
 CF_SITE_MODE = "production"
