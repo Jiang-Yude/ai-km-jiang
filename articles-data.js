@@ -23,6 +23,101 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "chiayi-youth-startup-ai-course",
+    url: "articles/chiayi-youth-startup-ai-course/",
+    date: "2026-12-02",
+    updated: "2026-12-02",
+    title: "青創 AI 課程怎麼排？我為嘉義縣「嘉我好漾」做的學員問卷落點地圖",
+    problem: "青創課學員的 AI 程度、創業階段、年紀和產業差很多，一班幾十人、上百個問題，講師要怎麼決定當晚講什麼。",
+    audience: "縣市政府、青創基地、育成中心負責排 AI 課程的承辦，以及想知道講師怎麼備課的創業者。",
+    summary: "我為嘉義縣「嘉我好漾」上的三堂線上 AI 課備課實錄。5 月 61 份問卷請 AI 約一小時分成七群；7 月兩梯次 135 人次報名問卷，畫成核心、延伸、範圍外的落點地圖，再決定當晚要講什麼。這篇講為什麼要做落點地圖、上課第一件事怎麼示範把大家的問卷變成簡報、三堂課反覆講的觀念，以及課後整理手冊、把流程再升級一步的做法。",
+    tags: {
+      topic: ["AI應用", "品牌資產", "AI工作流"],
+      level: ["零基礎入門"],
+      content_type: ["案例文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["goh-social-worker-ai-training", "thu-usr-teacher-ai-agent-workshop", "senior-ai-course-for-community", "sme-ai-companion-cases"],
+    cover: { wide: "images/articles/chiayi-youth-startup-ai-course-cover.jpg" }
+  },
+
+  {
+    id: "goh-social-worker-ai-training",
+    url: "articles/goh-social-worker-ai-training/",
+    date: "2026-12-02",
+    updated: "2026-12-02",
+    title: "社福單位 AI 教育訓練怎麼上？我在勵馨基金會的三小時：先看問卷，再當場把成果報告交給 AI",
+    problem: "社福單位想辦 AI 教育訓練，但社工夥伴程度落差大、又擔心個案資料，不知道三小時要怎麼排才用得上。",
+    audience: "社福單位、基金會、協會裡負責找 AI 教育訓練講師的主管與承辦，以及被成果報告追著跑的社工與行政夥伴。",
+    summary: "2026 年 11 月我到勵馨基金會，跟三重地區的社工夥伴上了三小時 AI 工作坊。這篇不重講課綱，講我怎麼從 15 份課前問卷做出落點地圖、開場先做問題盤點、跟 AI 約好的「三種欸」，以及現場把單位的成果報告交給 AI，最後留一張資料確認單給社工判斷。附這堂課講的幾個觀念、社工夥伴的回饋與常見問題。",
+    tags: {
+      topic: ["AI應用", "企業", "AI工作流"],
+      level: ["零基礎入門"],
+      content_type: ["案例文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["thu-usr-teacher-ai-agent-workshop", "chiayi-youth-startup-ai-course", "senior-ai-course-for-community", "sme-ai-companion-cases"],
+    cover: { wide: "images/articles/goh-social-worker-ai-training-cover.jpg" }
+  },
+
+  {
+    id: "senior-ai-course-for-community",
+    url: "articles/senior-ai-course-for-community/",
+    date: "2026-12-02",
+    updated: "2026-12-02",
+    title: "長輩 AI 課怎麼辦才順？我在社區樂齡與中高齡女性數位課學到的事",
+    problem: "社區、樂齡中心想辦長輩 AI 課，擔心長輩跟不上、沒電腦、不會打字，課後也忘光。",
+    audience: "社區發展協會、樂齡學習中心、婦女團體負責辦長輩 AI 課的承辦與志工。",
+    summary: "兩門中高齡 AI 課的現場實錄：樂齡 AI 工作坊與四堂中高齡女性數位創作課。開場我先讓大家放心，課分幾個階段、能做到哪就做到哪；下課後我請 AI 把錄音對照課前設計找盲點，留下準的、推翻三條，做出四個決定；四堂課把老師的簡報接進學員自己的 ChatGPT，變成回家可以問的 AI 助教。附給承辦的開課準備清單與常見問題。",
+    tags: {
+      topic: ["AI應用", "AI工作流"],
+      level: ["零基礎入門"],
+      content_type: ["案例文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["goh-social-worker-ai-training", "thu-usr-teacher-ai-agent-workshop", "chiayi-youth-startup-ai-course", "sme-ai-companion-cases"],
+    cover: { wide: "images/articles/senior-ai-course-for-community-cover.jpg" }
+  },
+
+  {
+    id: "sme-ai-companion-cases",
+    url: "articles/sme-ai-companion-cases/",
+    date: "2026-12-02",
+    updated: "2026-12-02",
+    title: "中小企業 AI 導入陪跑案例：我怎麼陪兩家公司把工作交給 AI",
+    problem: "中小企業想導入 AI，上完一次課就沒下文，不知道怎麼讓員工持續用、真的把工作交出去。",
+    audience: "想導入 AI 的中小企業老闆與主管，特別是設計、銷售、服務這類靠人判斷的團隊。",
+    summary: "2026 年兩家公司的 AI 陪跑：一家室內設計公司、一個健康器材銷售與保養團隊。一個陪跑一個專屬網站，每堂課整理成重點放上去，平常在 LINE 群答疑；室內設計公司第二期從每天在用的 LINE 專案群開始；健康器材團隊的夥伴對著電腦說話，請 AI 把 39 分鐘旅遊影片剪成 11 分鐘精華版。也寫我怎麼用 AI 復盤自己的課，讓下一堂上得更好。",
+    tags: {
+      topic: ["企業", "陪跑", "數位轉型"],
+      level: ["基礎"],
+      content_type: ["案例文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["goh-social-worker-ai-training", "thu-usr-teacher-ai-agent-workshop", "chiayi-youth-startup-ai-course", "senior-ai-course-for-community"],
+    cover: { wide: "images/articles/sme-ai-companion-cases-cover.jpg" }
+  },
+
+  {
+    id: "thu-usr-teacher-ai-agent-workshop",
+    url: "articles/thu-usr-teacher-ai-agent-workshop/",
+    date: "2026-12-02",
+    updated: "2026-12-02",
+    title: "大學教師 AI 研習怎麼上？東海大學 USR 三小時 AI Agent 工作坊，我現場做了哪些調整",
+    problem: "大學老師想學 AI Agent，但工具一直換、示範常出錯，三小時研習要怎麼排，老師回去才真的用得上。",
+    audience: "大學 USR 計畫、教學發展中心、各系所負責辦教師 AI 研習的承辦與老師。",
+    summary: "東海大學 USR 計畫的三小時 AI Agent 實作工作坊實錄。一次會議後我把整份課綱改掉；上課前一天額度用完，現場換一家 AI 示範；示範第一次就出錯，正好拿來教怎麼設計出錯也救得回來的流程。最熱烈的一段是長輩看不懂問卷怎麼辦，我建議請 AI 把抽象詞翻成日常講法、把問卷做成小遊戲。課後三小時錄音整理成 34 章教學手冊與實錄簡報。",
+    tags: {
+      topic: ["AIAgent", "AI應用", "AI工作流"],
+      level: ["基礎"],
+      content_type: ["案例文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["goh-social-worker-ai-training", "chiayi-youth-startup-ai-course", "senior-ai-course-for-community", "sme-ai-companion-cases"],
+    cover: { wide: "images/articles/thu-usr-teacher-ai-agent-workshop-cover.jpg" }
+  },
+
+  {
     id: "event-photos-ai-dedupe",
     url: "articles/event-photos-ai-dedupe/",
     date: "2026-12-01",
