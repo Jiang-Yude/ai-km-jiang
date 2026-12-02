@@ -27,8 +27,10 @@ import { handleReco, recoEnabled } from './member-reco.mjs';
 const SESSION_TTL = 30 * 24 * 3600;
 const STATE_TTL = 600;
 const COOKIE = '__Host-jy_sess';
-// 2026-12-02 跨家審（Codex）：OAuth state 綁發起的瀏覽器，擋登入 CSRF
+// 2026-12-02 跨家審（Codex）：OAuth state 綁發起的瀏覽器，擋登入 CSRF。
+// cookie 名稱帶 state 前 16 碼，同時開好幾個分頁登入也不會互相蓋掉
 const OAUTH_COOKIE = '__Host-jy_oauth';
+const oauthName = state => OAUTH_COOKIE + '_' + String(state).slice(0, 16);
 const PAGE_RE = /^\/(articles|ai-trends)\/[a-z0-9][a-z0-9-]{0,100}\/$/;
 const MAX_BODY = 1000;
 const LIMIT_10M = 5;
@@ -66,7 +68,9 @@ export function redisClient(cfg, fetchImpl) {
   return async (...commands) => {
     const body = commands.map(c => {
       const out = [...c];
-      out[1] = cfg.prefix + out[1];
+      // EVAL：第 2 格是腳本，key 在 numkeys 之後（2026-12-02 文章回饋用）
+      if (String(out[0]).toUpperCase() === 'EVAL') { const nk = Number(out[2]); for (let i = 3; i < 3 + nk; i++) out[i] = cfg.prefix + out[i]; }
+      else out[1] = cfg.prefix + out[1];
       return out.map(String);
     });
     const r = await fetchImpl(cfg.redisUrl + '/pipeline', {
@@ -99,7 +103,7 @@ export function readCookie(request, name) {
   }
   return '';
 }
-const oauthCookie = (state, maxAge) => `${OAUTH_COOKIE}=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+const oauthCookie = (state, maxAge) => `${oauthName(state)}=${maxAge ? state : ''}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 const sessionCookie = (sid, maxAge) => `${COOKIE}=${sid}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
 function safeReturn(value) {
@@ -246,7 +250,7 @@ export async function handleMember(context, deps = {}) {
     if (path === '/member/callback' && method === 'GET') {
       const state = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
       if (!/^[A-Za-z0-9_-]{20,64}$/.test(state)) return redirect('/?login=failed');
-      if (readCookie(request, OAUTH_COOKIE) !== state) return redirect('/?login=failed', { 'Set-Cookie': oauthCookie('', 0) });
+      if (readCookie(request, oauthName(state)) !== state) return redirect('/?login=failed');
       const [raw] = await redis(['GETDEL', 'member:oauth:' + state]);
       if (!raw) return redirect('/?login=expired');
       const saved = JSON.parse(raw);
@@ -281,7 +285,7 @@ export async function handleMember(context, deps = {}) {
       await redis(['SET', userKey, JSON.stringify(user)], ['SET', 'member:sess:' + sid, user.sub, 'EX', SESSION_TTL], ['SADD', 'member:index', user.sub]);
       const h = new Headers({ ...headersBase(), Location: saved.ret });
       h.append('Set-Cookie', sessionCookie(sid, SESSION_TTL));
-      h.append('Set-Cookie', oauthCookie('', 0));
+      h.append('Set-Cookie', oauthCookie(state, 0));
       return new Response(null, { status: 302, headers: h });
     }
 

@@ -64,39 +64,33 @@ await t('buildIndex：要有 index.html、未來日期不收、重複擋、level
   assert.throws(() => buildIndex(Object.keys(bad), f => bad[f], '2026-12-02'), /不一致/);
 });
 
-// ── API：假 Upstash ──
-const kv = new Map(), hashes = new Map(), zsets = new Map();
-const h = k => hashes.get(k) || hashes.set(k, new Map()).get(k);
-const z = k => zsets.get(k) || zsets.set(k, new Map()).get(k);
-const prefixes = new Set();
-const run = ([cmd, key, ...a]) => {
-  prefixes.add(key.split(':')[0]);
-  switch (cmd.toUpperCase()) {
-    case 'SET': if (a.includes('NX') && kv.has(key)) return null; kv.set(key, a[0]); return 'OK';
-    case 'GET': return kv.has(key) ? kv.get(key) : null;
-    case 'DEL': { const had = kv.delete(key) | hashes.delete(key) | zsets.delete(key); return had ? 1 : 0; }
-    case 'EXPIRE': return 1;
-    case 'INCR': { const v = Number(kv.get(key) || 0) + 1; kv.set(key, String(v)); return v; }
-    case 'HSET': h(key).set(a[0], a[1]); return 1;
-    case 'HGET': return hashes.get(key)?.get(a[0]) ?? null;
-    case 'HDEL': return hashes.get(key)?.delete(a[0]) ? 1 : 0;
-    case 'HLEN': return hashes.get(key)?.size || 0;
-    case 'HGETALL': return [...(hashes.get(key) || new Map())].flat();
-    case 'ZADD': z(key).set(a[1], Number(a[0])); return 1;
-    case 'ZSCORE': return zsets.get(key)?.has(a[0]) ? String(zsets.get(key).get(a[0])) : null;
-    case 'ZINCRBY': { const m = z(key); const v = (m.get(a[1]) || 0) + Number(a[0]); m.set(a[1], v); return String(v); }
-    case 'ZREMRANGEBYRANK': return 0;
-    case 'ZRANGE': {
-      const arr = [...(zsets.get(key) || new Map())].sort((x, y) => x[1] - y[1]);
-      return a.includes('WITHSCORES') ? arr.flatMap(([m, s]) => [m, String(s)]) : arr.map(x => x[0]);
-    }
-    default: throw new Error('unsupported ' + cmd);
-  }
-};
+// ── API：假 Upstash（tests/fake-upstash.py，用 fakeredis 真的跑 Lua）──
+// 需要裝了 fakeredis[lua] 的 python：FAKE_UPSTASH_PY=/path/to/python node tests/member-reco.test.mjs
+const PY = process.env.FAKE_UPSTASH_PY;
+if (!PY) {
+  console.log('\n⚠️ 沒設 FAKE_UPSTASH_PY，略過 API 與會員區首頁測試（Lua 腳本沒測到）');
+  console.log(`\n🟡 MEMBER RECO TEST PASS（只有純函式）：${pass} 項`);
+  process.exit(0);
+}
+const { spawn } = await import('node:child_process');
+const { fileURLToPath } = await import('node:url');
+const shim = spawn(PY, ['-I', fileURLToPath(new URL('./fake-upstash.py', import.meta.url))], { stdio: ['ignore', 'pipe', 'inherit'] });
+const port = await new Promise((res, rej) => {
+  shim.stdout.on('data', d => { const m = String(d).match(/PORT=(\d+)/); if (m) res(m[1]); });
+  shim.on('exit', c => rej(new Error('fake-upstash 結束 ' + c)));
+});
+process.on('exit', () => shim.kill());
+const SHIM = `http://127.0.0.1:${port}/pipeline`;
+const keysSeen = new Set();
 const fetchImpl = async (url, opt = {}) => {
   if (String(url) !== 'https://redis.test/pipeline') throw new Error('unexpected fetch ' + url);
-  return Response.json(JSON.parse(opt.body).map(c => ({ result: run(c) })));
+  for (const c of JSON.parse(opt.body)) {
+    if (String(c[0]).toUpperCase() === 'EVAL') for (let i = 3; i < 3 + Number(c[2]); i++) keysSeen.add(c[i]);
+    else keysSeen.add(c[1]);
+  }
+  return fetch(SHIM, { method: 'POST', body: opt.body });
 };
+const rc = async (...cmd) => (await (await fetch(SHIM, { method: 'POST', body: JSON.stringify([cmd.map(String)]) })).json())[0].result;
 const ASSETS = { fetch: async req => new URL(req.url).pathname === '/reco-articles.json' ? Response.json(ARTS) : new Response('', { status: 404 }) };
 const files = new Map([['_system/manifest.json', JSON.stringify({ items: [
   { id: 'secret', kind: 'doc', title: '私密', prefix: 'partners/x/', allow: ['org:x'] }] })],
@@ -111,8 +105,8 @@ let n = 0;
 async function person(email) {
   const sub = 'u' + (++n), sid = 'S'.repeat(40) + String(n).padStart(3, '0');
   const eh = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('jy-member:' + email))).toString('base64url');
-  kv.set('member:user:' + sub, JSON.stringify({ sub, name: email.split('@')[0], eh }));
-  kv.set('member:sess:' + sid, sub);
+  await rc('SET', 'member:user:' + sub, JSON.stringify({ sub, name: email.split('@')[0], eh }));
+  await rc('SET', 'member:sess:' + sid, sub);
   return { cookie: '__Host-jy_sess=' + sid, sub };
 }
 const api = (path, { cookie = '', body, e = env, headers } = {}) => {
@@ -127,7 +121,7 @@ const members = (path, cookie = '') => {
 const amy = await person('amy@example.com');
 const ben = await person('ben@example.com');
 const boss = await person('boss@example.com');
-const agg = kind => Object.fromEntries(zsets.get('member:reco:agg:' + kind) || []);
+const agg = async kind => { const r = await rc('ZRANGE', 'member:reco:agg:' + kind, 0, -1, 'WITHSCORES'); const o = {}; for (let i = 0; i < r.length; i += 2) o[r[i]] = Number(r[i + 1]); return o; };
 
 await t('開關沒開：config reco:false，API 503', async () => {
   _resetIndexCache();
@@ -150,20 +144,25 @@ await t('讚、收藏、難度切換；全站累計跟著加減、不會變負',
   let r = await (await api('/member/reco/feedback', { cookie: amy.cookie, body: { page: '/articles/agent-basic/', like: true, diff: 'hard' } })).json();
   assert.deepEqual(r, { ok: true, like: true, save: false, diff: 'hard' });
   await api('/member/reco/feedback', { cookie: ben.cookie, body: { page: '/articles/agent-basic/', like: true } });
-  assert.equal(agg('like')['/articles/agent-basic/'], 2); assert.equal(agg('hard')['/articles/agent-basic/'], 1);
+  assert.equal((await agg('like'))['/articles/agent-basic/'], 2); assert.equal((await agg('hard'))['/articles/agent-basic/'], 1);
   r = await (await api('/member/reco/feedback', { cookie: amy.cookie, body: { page: '/articles/agent-basic/', like: false, save: true, diff: 'ok' } })).json();
   assert.deepEqual(r, { ok: true, like: false, save: true, diff: 'ok' });
-  assert.equal(agg('like')['/articles/agent-basic/'], 1); assert.equal(agg('hard')['/articles/agent-basic/'], 0); assert.equal(agg('save')['/articles/agent-basic/'], 1);
+  assert.equal((await agg('like'))['/articles/agent-basic/'], 1); assert.equal((await agg('hard'))['/articles/agent-basic/'], undefined); assert.equal((await agg('save'))['/articles/agent-basic/'], 1);
   r = await (await api('/member/reco/feedback', { cookie: amy.cookie, body: { page: '/articles/agent-basic/', like: false } })).json();
-  assert.equal(agg('like')['/articles/agent-basic/'], 1, '重複取消不會再扣');
+  assert.equal((await agg('like'))['/articles/agent-basic/'], 1, '重複取消不會再扣');
   const st = await (await api('/member/reco/state?page=/articles/agent-basic/', { cookie: amy.cookie })).json();
   assert.deepEqual(st, { user: true, like: false, save: true, diff: 'ok' });
 });
-await t('別人拿著鎖時回 429，不會半套寫入', async () => {
-  kv.set('member:reco:lock:' + amy.sub, 'other');
-  assert.equal((await api('/member/reco/feedback', { cookie: amy.cookie, body: { page: '/articles/img/', like: true } })).status, 429);
-  assert.equal(hashes.get('member:reco:fb:' + amy.sub).has('/articles/img/'), false);
-  kv.delete('member:reco:lock:' + amy.sub);
+await t('同一人同時按很多次：Lua 原子更新，累計不會重複加', async () => {
+  await Promise.all(Array.from({ length: 8 }, () => api('/member/reco/feedback', { cookie: ben.cookie, body: { page: '/articles/img/', like: true } })));
+  assert.equal((await agg('like'))['/articles/img/'], 1);
+  await Promise.all(Array.from({ length: 8 }, () => api('/member/reco/feedback', { cookie: ben.cookie, body: { page: '/articles/img/', like: false } })));
+  assert.equal((await agg('like'))['/articles/img/'], undefined, '降到 0 就移除');
+  assert.equal(await rc('HGET', 'member:reco:fb:' + ben.sub, '/articles/img/'), null, '全部取消就刪掉這筆');
+});
+await t('值格式與不設過期：讚收藏難度存成 1|0|hard|時間', async () => {
+  assert.match(await rc('HGET', 'member:reco:fb:' + ben.sub, '/articles/agent-basic/'), /^1\|0\|\|\d+$/);
+  assert.equal(await rc('TTL', 'member:reco:fb:' + ben.sub), -1);
 });
 await t('看過：記一次，24 小時內重送不重記', async () => {
   assert.deepEqual(await (await api('/member/reco/seen', { cookie: amy.cookie, body: { page: '/articles/hello/' } })).json(), { ok: true });
@@ -191,12 +190,13 @@ await t('管理員：後台有讀者回饋排行，只有次數', async () => {
 await t('清除我的紀錄：扣回全站累計、key 全刪', async () => {
   const r = await (await api('/member/reco/clear', { cookie: amy.cookie, body: {} })).json();
   assert.equal(r.ok, true);
-  assert.equal(agg('save')['/articles/agent-basic/'], 0);
-  assert.equal(agg('like')['/articles/agent-basic/'], 1, 'ben 的讚還在');
-  assert.equal(hashes.has('member:reco:fb:' + amy.sub), false); assert.equal(zsets.has('member:reco:seen:' + amy.sub), false);
+  assert.equal((await agg('save'))['/articles/agent-basic/'], undefined);
+  assert.equal((await agg('like'))['/articles/agent-basic/'], 1, 'ben 的讚還在');
+  assert.equal(await rc('EXISTS', 'member:reco:fb:' + amy.sub), 0); assert.equal(await rc('EXISTS', 'member:reco:seen:' + amy.sub), 0);
 });
 await t('所有 key 都在 member: 底下（正式站前綴規則）', async () => {
-  assert.deepEqual([...prefixes].filter(p => !['member', 'access'].includes(p)), []);
+  assert.deepEqual([...keysSeen].filter(k => !/^(member|access):/.test(k)), []);
 });
 
 console.log(`\n🟢 MEMBER RECO TEST PASS：${pass} 項`);
+shim.kill();

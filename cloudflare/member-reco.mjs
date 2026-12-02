@@ -1,23 +1,82 @@
 /* 文章回饋與推薦｜2026-12-02（江江：「他可以覺得這邊太難了不要推薦…可以點按讚嗎、可以點收藏嗎」）
    規格與跨家審：知識庫 _agent/tmp/2026-12-02 官網會員專區規劃/2026-12-02-2219 施工規格…
    - 回饋只綁 Google sub，不存 email；推薦只給本人看；全站累計只有次數。
-   - 每人一把短鎖，鎖內讀舊值、寫新值、全站累計增減一次送出（跨家審：避免並發重複加減）。
+   - 回饋與清除各用一支 Redis 腳本（EVAL）一次原子完成：讀舊值、寫新值、全站累計增減（Codex 審程式碼 FIX：
+     原本的短鎖解鎖不是原子、pipeline 可能只成功一半）。腳本不用 cjson，值存成「讚|收藏|難度|時間」。
+   - 回饋不設過期（過期會讓全站累計對不上）；看過紀錄 180 天過期（不進全站累計）。
    - 推薦是純規則（recommend），不用 AI。 */
 
 export const LEVELS = ['零基礎入門', '基礎', '進階', '專業'];
 export const PICKED = '江江精選';
 const DIFFS = ['hard', 'ok', 'easy'];
 const FB_MAX = 2000, SEEN_MAX = 500;
-const FB_TTL = 400 * 86400, SEEN_TTL = 180 * 86400;
+const SEEN_TTL = 180 * 86400;
 const RL_WRITE_10M = 120, RL_WRITE_DAY = 1000, RL_READ_10M = 300;
 const K = {
   fb: sub => 'member:reco:fb:' + sub,
   seen: sub => 'member:reco:seen:' + sub,
-  lock: sub => 'member:reco:lock:' + sub,
   agg: kind => 'member:reco:agg:' + kind,
   rl: (sub, kind, win) => `member:reco:rl:${sub}:${kind}:${win}`,
 };
-const AGG = { l: 'like', s: 'save', hard: 'hard', easy: 'easy' };
+const AGG_KINDS = ['like', 'save', 'hard', 'easy'];
+
+// KEYS: fb, agg:like, agg:save, agg:hard, agg:easy｜ARGV: page, like(1/0/空=不變), save, diff(hard/ok/easy/none/空=不變), now, max
+export const LUA_FEEDBACK = `
+local raw = redis.call('HGET', KEYS[1], ARGV[1])
+local ol, os, od = 0, 0, ''
+if raw then
+  local a, b, c = string.match(raw, '^([01])|([01])|(%a*)|')
+  if a then ol = tonumber(a); os = tonumber(b); od = c end
+elseif redis.call('HLEN', KEYS[1]) >= tonumber(ARGV[6]) then
+  return 'FULL'
+end
+local nl, ns, nd = ol, os, od
+if ARGV[2] ~= '' then nl = tonumber(ARGV[2]) end
+if ARGV[3] ~= '' then ns = tonumber(ARGV[3]) end
+if ARGV[4] == 'none' then nd = '' elseif ARGV[4] ~= '' then nd = ARGV[4] end
+local function has(l, s, d, k)
+  if k == 'like' then return l == 1 elseif k == 'save' then return s == 1 else return d == k end
+end
+local kinds = {'like', 'save', 'hard', 'easy'}
+for i, k in ipairs(kinds) do
+  local was, now = has(ol, os, od, k), has(nl, ns, nd, k)
+  if was and not now then
+    local c = tonumber(redis.call('ZINCRBY', KEYS[i + 1], -1, ARGV[1]))
+    if c <= 0 then redis.call('ZREM', KEYS[i + 1], ARGV[1]) end
+  elseif now and not was then
+    redis.call('ZINCRBY', KEYS[i + 1], 1, ARGV[1])
+  end
+end
+if nl == 1 or ns == 1 or nd ~= '' then
+  redis.call('HSET', KEYS[1], ARGV[1], nl .. '|' .. ns .. '|' .. nd .. '|' .. ARGV[5])
+else
+  redis.call('HDEL', KEYS[1], ARGV[1])
+end
+return nl .. '|' .. ns .. '|' .. nd
+`;
+
+// KEYS: fb, seen, agg:like, agg:save, agg:hard, agg:easy
+export const LUA_CLEAR = `
+local all = redis.call('HGETALL', KEYS[1])
+local kinds = {'like', 'save', 'hard', 'easy'}
+local n = 0
+for i = 1, #all, 2 do
+  n = n + 1
+  local a, b, c = string.match(all[i + 1], '^([01])|([01])|(%a*)|')
+  if a then
+    local on = {a == '1', b == '1', c == 'hard', c == 'easy'}
+    for j, k in ipairs(kinds) do
+      if on[j] then
+        local v = tonumber(redis.call('ZINCRBY', KEYS[j + 2], -1, all[i]))
+        if v <= 0 then redis.call('ZREM', KEYS[j + 2], all[i]) end
+      end
+    end
+  end
+end
+redis.call('DEL', KEYS[1], KEYS[2])
+return n
+`;
+const aggKeys = () => AGG_KINDS.map(k => K.agg(k));
 
 export function recoEnabled(env) { return String(env.MEMBER_RECO_ENABLED || '') === '1'; }
 
@@ -106,16 +165,18 @@ export function recommend(index, fb, seen, { now = Date.now(), n = 8 } = {}) {
 }
 
 // ── Redis 讀寫 ──
+// 值的格式「讚|收藏|難度|時間」，例如 1|0|hard|1764660000000
+export const parseVal = s => {
+  const m = String(s || '').match(/^([01])\|([01])\|([a-z]*)\|?(\d*)$/);
+  if (!m) return null;
+  return { l: Number(m[1]), s: Number(m[2]), d: DIFFS.includes(m[3]) ? m[3] : '', t: Number(m[4]) || 0 };
+};
 const parseFb = raw => {
   const fb = new Map();
-  if (Array.isArray(raw)) for (let i = 0; i + 1 < raw.length; i += 2) {
-    try { const v = JSON.parse(raw[i + 1]); fb.set(raw[i], { l: v.l ? 1 : 0, s: v.s ? 1 : 0, d: DIFFS.includes(v.d) ? v.d : '', t: Number(v.t) || 0 }); } catch {}
-  } else if (raw && typeof raw === 'object') for (const [k, s] of Object.entries(raw)) {
-    try { const v = JSON.parse(s); fb.set(k, { l: v.l ? 1 : 0, s: v.s ? 1 : 0, d: DIFFS.includes(v.d) ? v.d : '', t: Number(v.t) || 0 }); } catch {}
-  }
+  const pairs = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? Object.entries(raw).flat() : [];
+  for (let i = 0; i + 1 < pairs.length; i += 2) { const v = parseVal(pairs[i + 1]); if (v) fb.set(pairs[i], v); }
   return fb;
 };
-const aggKinds = v => { const out = []; if (v.l) out.push('like'); if (v.s) out.push('save'); if (v.d === 'hard') out.push('hard'); if (v.d === 'easy') out.push('easy'); return out; };
 
 export async function loadUserData(redis, sub) {
   const [rawFb, rawSeen] = await redis(['HGETALL', K.fb(sub)], ['ZRANGE', K.seen(sub), 0, -1]);
@@ -130,13 +191,6 @@ async function rateLimit(redis, sub, kind, now, lim10, limDay) {
   return Number(r[0]) > lim10 || (limDay && Number(r[2]) > limDay);
 }
 
-async function withLock(redis, sub, fn) {
-  const token = crypto.randomUUID();
-  const [ok] = await redis(['SET', K.lock(sub), token, 'NX', 'EX', 5]);
-  if (ok !== 'OK') return null;
-  try { return await fn(); }
-  finally { const [cur] = await redis(['GET', K.lock(sub)]); if (cur === token) await redis(['DEL', K.lock(sub)]); }
-}
 
 // 回 Response 或 null（不是 reco 路徑）
 export async function handleReco({ path, method, request, url, redis, env, now, currentUser, writeGuard, readJson, json }) {
@@ -152,7 +206,7 @@ export async function handleReco({ path, method, request, url, redis, env, now, 
     if (!index.has(page)) return json({ error: 'invalid page' }, 400);
     if (await rateLimit(redis, u.sub, 'r', now, RL_READ_10M, 0)) return json({ error: '太頻繁，請稍後再試' }, 429);
     const [raw] = await redis(['HGET', K.fb(u.sub), page]);
-    const v = raw ? parseFb([page, raw]).get(page) : { l: 0, s: 0, d: '' };
+    const v = (raw && parseVal(raw)) || { l: 0, s: 0, d: '' };
     return json({ user: true, like: !!v.l, save: !!v.s, diff: v.d });
   }
 
@@ -178,38 +232,19 @@ export async function handleReco({ path, method, request, url, redis, env, now, 
     if ('like' in input && typeof input.like !== 'boolean') return json({ error: 'invalid request' }, 400);
     if ('save' in input && typeof input.save !== 'boolean') return json({ error: 'invalid request' }, 400);
     if ('diff' in input && !['', ...DIFFS].includes(input.diff)) return json({ error: 'invalid request' }, 400);
-    const res = await withLock(redis, u.sub, async () => {
-      const [raw, size] = await redis(['HGET', K.fb(u.sub), page], ['HLEN', K.fb(u.sub)]);
-      const old = raw ? parseFb([page, raw]).get(page) : { l: 0, s: 0, d: '' };
-      if (!raw && Number(size) >= FB_MAX) return { err: 'full' };
-      const nv = { l: 'like' in input ? (input.like ? 1 : 0) : old.l, s: 'save' in input ? (input.save ? 1 : 0) : old.s,
-        d: 'diff' in input ? input.diff : old.d, t: now };
-      const before = new Set(aggKinds(old)), after = new Set(aggKinds(nv));
-      const cmds = [];
-      for (const k of before) if (!after.has(k)) cmds.push(['ZINCRBY', K.agg(k), -1, page]);
-      for (const k of after) if (!before.has(k)) cmds.push(['ZINCRBY', K.agg(k), 1, page]);
-      if (nv.l || nv.s || nv.d) cmds.push(['HSET', K.fb(u.sub), page, JSON.stringify(nv)], ['EXPIRE', K.fb(u.sub), FB_TTL]);
-      else cmds.push(['HDEL', K.fb(u.sub), page]);
-      await redis(...cmds);
-      return { nv };
-    });
-    if (!res) return json({ error: '太頻繁，請稍後再試' }, 429);
-    if (res.err) return json({ error: '紀錄太多了，請先清除一些' }, 400);
-    return json({ ok: true, like: !!res.nv.l, save: !!res.nv.s, diff: res.nv.d });
+    const arg = v => v === undefined ? '' : v;
+    const [res] = await redis(['EVAL', LUA_FEEDBACK, 5, K.fb(u.sub), ...aggKeys(), page,
+      arg('like' in input ? (input.like ? 1 : 0) : undefined), arg('save' in input ? (input.save ? 1 : 0) : undefined),
+      arg('diff' in input ? (input.diff || 'none') : undefined), now, FB_MAX]);
+    if (res === 'FULL') return json({ error: '紀錄太多了，請先清除一些' }, 400);
+    const nv = parseVal(String(res) + '|');
+    if (!nv) return json({ error: 'service temporarily unavailable' }, 503);
+    return json({ ok: true, like: !!nv.l, save: !!nv.s, diff: nv.d });
   }
 
   if (path === '/member/reco/clear') {
-    const res = await withLock(redis, u.sub, async () => {
-      const [raw] = await redis(['HGETALL', K.fb(u.sub)]);
-      const fb = parseFb(raw);
-      const cmds = [];
-      for (const [page, v] of fb) for (const k of aggKinds(v)) cmds.push(['ZINCRBY', K.agg(k), -1, page]);
-      cmds.push(['DEL', K.fb(u.sub)], ['DEL', K.seen(u.sub)]);
-      await redis(...cmds);
-      return { n: fb.size };
-    });
-    if (!res) return json({ error: '太頻繁，請稍後再試' }, 429);
-    return json({ ok: true, cleared: res.n });
+    const [n] = await redis(['EVAL', LUA_CLEAR, 6, K.fb(u.sub), K.seen(u.sub), ...aggKeys()]);
+    return json({ ok: true, cleared: Number(n) || 0 });
   }
 
   return json({ error: 'not found' }, 404);
@@ -230,7 +265,7 @@ export async function aggTop(redis, env, origin, now, n = 10) {
   if (!recoEnabled(env)) return null;
   const index = await loadIndex(env, origin, now);
   if (!index) return null;
-  const kinds = ['like', 'save', 'hard', 'easy'];
+  const kinds = AGG_KINDS;
   const rows = await redis(...kinds.map(k => ['ZRANGE', K.agg(k), 0, -1, 'WITHSCORES']));
   const out = {};
   kinds.forEach((k, i) => {

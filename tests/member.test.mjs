@@ -88,12 +88,12 @@ async function login(claims) {
   assert.equal(loc.searchParams.get('redirect_uri'), ORIGIN + '/member/callback');
   nextClaims = { iss: 'https://accounts.google.com', aud: CLIENT, exp: Math.floor(Date.now() / 1000) + 600, nonce: loc.searchParams.get('nonce'), email_verified: true, ...claims };
   const oc = r.headers.get('Set-Cookie');
-  assert.match(oc, /^__Host-jy_oauth=[A-Za-z0-9_-]{20,64}; Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=600$/);
+  assert.match(oc, /^__Host-jy_oauth_[A-Za-z0-9_-]{16}=[A-Za-z0-9_-]{20,64}; Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=600$/);
   const noBind = await call(`/member/callback?state=${loc.searchParams.get('state')}&code=good-code`);
   assert.equal(noBind.headers.get('Location'), '/?login=failed', '沒有發起瀏覽器的 cookie 不能完成登入');
   const cb = await call(`/member/callback?state=${loc.searchParams.get('state')}&code=good-code`, { cookie: oc.split(';')[0] });
   assert.equal(cb.status, 302); assert.equal(cb.headers.get('Location'), '/articles/hello/');
-  assert.match(cb.headers.get('Set-Cookie'), /__Host-jy_oauth=; Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=0/);
+  assert.match(cb.headers.get('Set-Cookie'), /__Host-jy_oauth_[A-Za-z0-9_-]{16}=; Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=0/);
   const sc = cb.headers.get('Set-Cookie');
   assert.match(sc, /^__Host-jy_sess=[A-Za-z0-9_-]{43}; Path=\/; HttpOnly; Secure; SameSite=Lax/);
   return { cookie: sc.split(';')[0], state: loc.searchParams.get('state'), oauth: oc.split(';')[0] };
