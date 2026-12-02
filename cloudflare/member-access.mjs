@@ -61,15 +61,15 @@ const LOGIN_WHY = `<h2>登入之後可以做什麼</h2><ul>
 <li><b>幫你挑文章</b>：在文章底下按讚、收藏，或選「太難／剛好／太簡單」，這裡就會照你的喜好和程度推薦下一篇。</li>
 <li><b>我的收藏</b>：收藏過的文章集中在這裡，不用再翻找。</li>
 <li><b>留言和提問</b>：每篇文章底下都能留言，可以自己取暱稱、換頭像。</li>
-<li><b>學員和合作夥伴</b>：上過江江的課或一起做專案的人，登入後會看到給你的課程資料和專案項目。</li>
+<li><b>學員和合作夥伴</b>：上過江江的課或一起做專案的人，登入後會依開通的權限看到自己的課程資料和專案項目。</li>
 <li><b>電子報</b>：之後會開電子報。</li>
 </ul>
 <h2>登入前你可能想知道</h2><ul>
 <li>用 Google 帳號就能登入，不用另外註冊或設密碼。</li>
 <li>不會公開你的 email。你按的讚、收藏、難度只有你自己看得到，江江只看得到每篇文章被按了幾次。</li>
-<li>想刪掉紀錄，在文章底下按「清除我的紀錄」就全部清掉。詳細寫在<a href="/privacy/">隱私說明</a>。</li>
+<li>想刪掉讚、收藏、難度和看過的紀錄，在文章底下按「清除我的紀錄」就全部清掉（留言不會被刪）。詳細寫在<a href="/privacy/">隱私說明</a>。</li>
 </ul>`;
-const loginPage = ret => page('會員登入', `<h1>會員專區</h1><p>登入後，官網會記得你喜歡什麼、讀到哪個程度，幫你挑下一篇；學員和合作夥伴也能在這裡看到自己的資料。</p><p><a class="btn" href="/member/login?return=${encodeURIComponent(ret)}">用 Google 登入</a></p>${LOGIN_WHY}<p><small>拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p>`, 401);
+const loginPage = ret => page('會員登入', `<h1>會員專區</h1><p>登入後，你在文章底下按的讚、收藏和難度，會變成幫你挑下一篇的依據；學員和合作夥伴也能依開通的權限，在這裡看到自己的資料。</p><p><a class="btn" href="/member/login?return=${encodeURIComponent(ret)}">用 Google 登入</a></p>${LOGIN_WHY}<p><small>拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p>`, 401);
 
 export function areaConfig(env, host) {
   const base = memberConfig(env, host);
