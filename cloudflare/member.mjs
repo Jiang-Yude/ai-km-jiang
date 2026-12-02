@@ -1,3 +1,4 @@
+import { handleReco, recoEnabled } from './member-reco.mjs';
 // 會員登入（Google）與文章留言板｜Cloudflare Pages Functions
 // 2026-11-04 立。設計審查：小 G（Gemini）＋ Claude。
 //
@@ -14,6 +15,7 @@
 //   GET  /member/comments?page=/articles/x/  → 列出留言（任何人可看）
 //   POST /member/comments               → 新增留言（登入）
 //   POST /member/comments/delete        → 刪自己的留言；管理員可隱藏任何留言
+//   /member/reco/*                      → 文章讚、收藏、難度回饋與推薦（cloudflare/member-reco.mjs，2026-12-02）
 //
 // 開關：MEMBER_ENABLED=1、GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET、Upstash 兩個變數都在才啟用，
 //       否則所有端點回 503（config 回 enabled:false），程式可以先上線、不影響現有網站。
@@ -25,6 +27,8 @@
 const SESSION_TTL = 30 * 24 * 3600;
 const STATE_TTL = 600;
 const COOKIE = '__Host-jy_sess';
+// 2026-12-02 跨家審（Codex）：OAuth state 綁發起的瀏覽器，擋登入 CSRF
+const OAUTH_COOKIE = '__Host-jy_oauth';
 const PAGE_RE = /^\/(articles|ai-trends)\/[a-z0-9][a-z0-9-]{0,100}\/$/;
 const MAX_BODY = 1000;
 const LIMIT_10M = 5;
@@ -95,6 +99,7 @@ export function readCookie(request, name) {
   }
   return '';
 }
+const oauthCookie = (state, maxAge) => `${OAUTH_COOKIE}=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 const sessionCookie = (sid, maxAge) => `${COOKIE}=${sid}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
 function safeReturn(value) {
@@ -220,7 +225,7 @@ export async function handleMember(context, deps = {}) {
   const cfg = memberConfig(env, url.hostname);
   const path = url.pathname.replace(/\/+$/, '') || '/';
 
-  if (path === '/member/config') return json({ enabled: cfg.enabled }, 200);
+  if (path === '/member/config') return json({ enabled: cfg.enabled, reco: cfg.enabled && recoEnabled(env) }, 200);
   if (!cfg.enabled) return json({ error: '會員功能尚未啟用' }, 503);
 
   const redis = redisClient(cfg, fetchImpl);
@@ -235,12 +240,13 @@ export async function handleMember(context, deps = {}) {
         client_id: env.GOOGLE_CLIENT_ID, redirect_uri: url.origin + '/member/callback', response_type: 'code',
         scope: 'openid email profile', state, nonce, code_challenge: challenge, code_challenge_method: 'S256', prompt: 'select_account',
       });
-      return redirect(GOOGLE_AUTH + '?' + q);
+      return redirect(GOOGLE_AUTH + '?' + q, { 'Set-Cookie': oauthCookie(state, STATE_TTL) });
     }
 
     if (path === '/member/callback' && method === 'GET') {
       const state = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
       if (!/^[A-Za-z0-9_-]{20,64}$/.test(state)) return redirect('/?login=failed');
+      if (readCookie(request, OAUTH_COOKIE) !== state) return redirect('/?login=failed', { 'Set-Cookie': oauthCookie('', 0) });
       const [raw] = await redis(['GETDEL', 'member:oauth:' + state]);
       if (!raw) return redirect('/?login=expired');
       const saved = JSON.parse(raw);
@@ -273,7 +279,10 @@ export async function handleMember(context, deps = {}) {
       if (env.ACCESS_SECRET && String(env.ACCESS_SECRET).length >= 32) user.ak = await accessKey(env.ACCESS_SECRET, claims.email);
       const sid = randomId(32);
       await redis(['SET', userKey, JSON.stringify(user)], ['SET', 'member:sess:' + sid, user.sub, 'EX', SESSION_TTL], ['SADD', 'member:index', user.sub]);
-      return redirect(saved.ret, { 'Set-Cookie': sessionCookie(sid, SESSION_TTL) });
+      const h = new Headers({ ...headersBase(), Location: saved.ret });
+      h.append('Set-Cookie', sessionCookie(sid, SESSION_TTL));
+      h.append('Set-Cookie', oauthCookie('', 0));
+      return new Response(null, { status: 302, headers: h });
     }
 
     if (path === '/member/me' && method === 'GET') {
@@ -459,6 +468,9 @@ export async function handleMember(context, deps = {}) {
       }
       return json({ error: 'forbidden' }, 403);
     }
+
+    const reco = await handleReco({ path, method, request, url, redis, env, now, currentUser, writeGuard, readJson, json });
+    if (reco) return reco;
 
     return json({ error: 'not found' }, 404);
   } catch (e) {

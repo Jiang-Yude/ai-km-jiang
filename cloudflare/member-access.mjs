@@ -15,6 +15,7 @@
 // 預設全擋：MEMBERS_AREA_ENABLED 不是 "1"、缺 ACCESS_SECRET、缺 MEMBER_FILES、會員登入沒啟用，整區都不開，沒有「關掉就全開」的開關。
 
 import { memberConfig, redisClient, currentUser, isAdmin, readCookie } from './member.mjs';
+import { landingData, aggTop } from './member-reco.mjs';
 
 const LINK_COOKIE = '__Host-jy_link';
 const LINK_MAX_TTL = 60 * 24 * 3600;
@@ -227,12 +228,23 @@ export async function handleMembers(context, deps = {}) {
     const id = await resolveIdentity(request, redis, cfg, now);
     const items = await loadManifest(cfg.files);
     if (parsed.rel === '') {
-      if (!hasIdentity(id)) return loginPage('/members/');
+      // 文章推薦（2026-12-02）：只影響首頁顯示；hasIdentity／canSee 不動，一般登入讀者看不到任何私密項目
+      const reco = id.user ? await landingData(redis, env, url.origin, id.user.sub, now).catch(() => null) : null;
+      const recoHtml = !id.user
+        ? (id.link ? '<h2>推薦你看的文章</h2><p><small>用 Google 登入，就會依你按的讚、收藏、難度推薦文章。</small></p><p><a class="btn" href="/member/login?return=%2Fmembers%2F">用 Google 登入</a></p>' : '')
+        : !reco ? ''
+        : `<h2>推薦你看的文章</h2><ul>${reco.recs.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a> <small>${esc(a.reason)}</small></li>`).join('')}</ul>`
+          + `<h2>我的收藏</h2>${reco.saved.length ? `<ul>${reco.saved.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a></li>`).join('')}</ul>` : '<p><small>還沒有收藏。在文章底下按「⭐ 收藏」就會出現在這裡。</small></p>'}`
+          + '<p><small>你按的讚、收藏、難度只有你自己看得到，用來幫你挑文章。想清掉紀錄，到任何一篇文章底下按「清除我的紀錄」。</small></p>';
+      if (!hasIdentity(id)) {
+        if (id.user && reco) return page('會員專區', `<h1>會員專區</h1><p>${esc(id.user.nick || id.user.name || '你好')}</p>${recoHtml}`);
+        return loginPage('/members/');
+      }
       const names = { notice: '該你注意的', doc: '該你看的', recommend: '推薦你看的', todo: '你要做的' };
       const render = list => Object.entries(list).filter(([, v]) => v.length).map(([k2, v]) => `<h3>${names[k2]}</h3><ul>${v.map(x =>
         `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? ` <small>${esc(x.status)}</small>` : ''}${x.purpose.length ? ` <small>可拿去：${esc(x.purpose.join('、'))}</small>` : ''}</li>`).join('')}</ul>`).join('') || '<p>目前沒有項目。</p>';
       const w = who(id);
-      if (!id.admin) return page('會員專區', `<h1>會員專區</h1><p>${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${render(listFor(items, id))}`);
+      if (!id.admin) return page('會員專區', `<h1>會員專區</h1><p>${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${render(listFor(items, id))}${recoHtml}`);
       // 管理員（江江 2026-12-02）：三大區＝①學員看到的樣子 ②工作夥伴看到的樣子 ③江江後台；?as=標籤 只給管理員用，模擬那個標籤的人看到的清單
       const tagsIn = prefix => [...new Set(items.flatMap(i => i.allow).filter(t => t.startsWith(prefix)))].sort();
       const as = url.searchParams.get('as') || '';
@@ -244,11 +256,16 @@ export async function handleMembers(context, deps = {}) {
         return `<p>${tags.map(tg => `<a class="btn" style="margin:0 6px 6px 0" href="/members/?as=${encodeURIComponent(tg)}">${esc(tg.split(':').slice(1).join(':'))}</a>`).join('')}</p>`
           + (sim && sim.startsWith(prefix) ? `<div style="border:2px dashed #a08144;border-radius:14px;padding:4px 16px;margin-top:8px"><p><small>模擬畫面：「${esc(sim)}」的人登入後看到的</small></p>${simList}</div>` : '');
       };
+      const agg = await aggTop(redis, env, url.origin, now).catch(() => null);
+      const aggNames = { like: '最多讚', save: '最多收藏', hard: '最多人說太難', easy: '最多人說太簡單' };
+      const aggHtml = !agg ? '' : '<h3>讀者回饋</h3><p><small>只有次數，不顯示是誰。</small></p>' + Object.entries(aggNames).map(([k2, label]) =>
+        `<h4>${label}</h4>${agg[k2].length ? `<ol>${agg[k2].map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a> <small>${a.count}</small></li>`).join('')}</ol>` : '<p><small>還沒有。</small></p>'}`).join('');
       return page('會員專區（管理員）', `<h1>會員專區</h1><p>${esc(w.label || '江江')} <small>最高權限</small></p>
 <h2>1. 學員看到的樣子</h2><p><small>選一堂課，看那堂課的學員登入後看到什麼，可以直接示範。</small></p>${pick('course:', '課程')}
 <h2>2. 工作夥伴看到的樣子</h2><p><small>選一個夥伴，看他登入後看到什麼。</small></p>${pick('org:', '夥伴')}
-<h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p>
-<h3>會員區全部項目</h3>${render(listFor(items, id))}`);
+<h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p>${aggHtml}
+<h3>會員區全部項目</h3>${render(listFor(items, id))}
+<h2>你自己的推薦（試用）</h2>${recoHtml}`);
     }
     if (!hasIdentity(id)) {
       const isHtml = parsed.rel.endsWith('/') || parsed.rel.endsWith('.html');
