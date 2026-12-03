@@ -52,24 +52,25 @@ export function secureHeaders(extra = {}) {
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: secureHeaders({ 'Content-Type': 'application/json; charset=utf-8' }) });
 const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 function page(title, body, status = 200, extra = {}) {
-  const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light"><title>${esc(title)}</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:760px;margin:0 auto;padding:40px 20px}h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin-top:28px}a{color:#5689b8}.btn{display:inline-block;background:#e85a4f;color:#fff;padding:10px 18px;border-radius:12px;text-decoration:none}li{margin:6px 0}small{color:#6a635a}</style></head><body><main>${body}</main></body></html>`;
+  const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light"><title>${esc(title)}</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:760px;margin:0 auto;padding:40px 20px}h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin-top:28px}a{color:#5689b8}.btn{display:inline-block;background:#e85a4f;color:#fff;padding:10px 18px;border-radius:12px;text-decoration:none}li{margin:6px 0}.gbtn{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#1f1f1f;border:1px solid #747775;border-radius:999px;padding:10px 22px;font-weight:600;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.08)}.gbtn:hover{background:#f8f9fa}small{color:#6a635a}</style></head><body><main>${body}</main></body></html>`;
   return new Response(html, { status, headers: secureHeaders({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': HTML_CSP, ...extra }) });
 }
 const denied = () => page('沒有權限', '<h1>這頁你目前沒有權限看</h1><p>如果你覺得應該看得到，請直接聯絡江江。</p><p><a href="/members/">回會員專區</a></p>', 403);
 // 2026-12-02 江江：登入頁要講為什麼要登入、登入有什麼好處（之後還會有電子報）
+const GOOGLE_G = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGIN_WHY = `<h2>登入之後可以做什麼</h2><ul>
 <li><b>幫你挑文章</b>：在文章底下按讚、收藏，或選「太難／剛好／太簡單」，這裡就會照你的喜好和程度推薦下一篇。</li>
 <li><b>我的收藏</b>：收藏過的文章集中在這裡，不用再翻找。</li>
 <li><b>留言和提問</b>：每篇文章底下都能留言，可以自己取暱稱、換頭像。</li>
-<li><b>學員和合作夥伴</b>：上過江江的課或一起做專案的人，登入後會看到給你的課程資料和專案項目。</li>
+<li><b>學員和合作夥伴</b>：上過江江的課或一起做專案的人，登入後會依開通的權限看到自己的課程資料和專案項目。</li>
 <li><b>電子報</b>：之後會開電子報。</li>
 </ul>
 <h2>登入前你可能想知道</h2><ul>
 <li>用 Google 帳號就能登入，不用另外註冊或設密碼。</li>
 <li>不會公開你的 email。你按的讚、收藏、難度只有你自己看得到，江江只看得到每篇文章被按了幾次。</li>
-<li>想刪掉紀錄，在文章底下按「清除我的紀錄」就全部清掉。詳細寫在<a href="/privacy/">隱私說明</a>。</li>
+<li>想刪掉讚、收藏、難度和看過的紀錄，在文章底下按「清除我的紀錄」就全部清掉（留言不會被刪）。詳細寫在<a href="/privacy/">隱私說明</a>。</li>
 </ul>`;
-const loginPage = ret => page('會員登入', `<h1>會員專區</h1><p>登入後，官網會記得你喜歡什麼、讀到哪個程度，幫你挑下一篇；學員和合作夥伴也能在這裡看到自己的資料。</p><p><a class="btn" href="/member/login?return=${encodeURIComponent(ret)}">用 Google 登入</a></p>${LOGIN_WHY}<p><small>拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p>`, 401);
+const loginPage = ret => page('會員登入', `<h1>會員專區</h1><p>登入後，你在文章底下按的讚、收藏和難度，會變成幫你挑下一篇的依據；學員和合作夥伴也能依開通的權限，在這裡看到自己的資料。</p><p><a class="gbtn" href="/member/login?return=${encodeURIComponent(ret)}">${GOOGLE_G}用 Google 登入</a></p>${LOGIN_WHY}<p><small>拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p>`, 401);
 
 export function areaConfig(env, host) {
   const base = memberConfig(env, host);
@@ -244,7 +245,7 @@ export async function handleMembers(context, deps = {}) {
       // 文章推薦（2026-12-02）：只影響首頁顯示；hasIdentity／canSee 不動，一般登入讀者看不到任何私密項目
       const reco = id.user ? await landingData(redis, env, url.origin, id.user.sub, now).catch(() => null) : null;
       const recoHtml = !id.user
-        ? (id.link ? '<h2>推薦你看的文章</h2><p><small>用 Google 登入，就會依你按的讚、收藏、難度推薦文章。</small></p><p><a class="btn" href="/member/login?return=%2Fmembers%2F">用 Google 登入</a></p>' : '')
+        ? (id.link ? '<h2>推薦你看的文章</h2><p><small>用 Google 登入，就會依你按的讚、收藏、難度推薦文章。</small></p><p><a class="gbtn" href="/member/login?return=%2Fmembers%2F">${GOOGLE_G}用 Google 登入</a></p>' : '')
         : !reco ? ''
         : `<h2>推薦你看的文章</h2><ul>${reco.recs.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a> <small>${esc(a.reason)}</small></li>`).join('')}</ul>`
           + `<h2>我的收藏</h2>${reco.saved.length ? `<ul>${reco.saved.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a></li>`).join('')}</ul>` : '<p><small>還沒有收藏。在文章底下按「⭐ 收藏」就會出現在這裡。</small></p>'}`
