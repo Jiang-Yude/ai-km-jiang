@@ -23,6 +23,24 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-role-play-vs-real-workflow",
+    url: "articles/ai-role-play-vs-real-workflow/",
+    date: "2026-12-03",
+    title: "叫 AI 扮演專家還有用嗎？｜Claude 工程負責人說別再幫 AI 戴帽子，我把自己的做事方法寫進 AI 員工",
+    problem: "寫提示詞習慣先寫「你是一位專家」，聽說這樣沒用了，又不知道要改成寫什麼；自己的 AI 員工有名字，不確定是不是走錯方向。",
+    audience: "寫提示詞習慣先設定角色的上班族、已經在用 AI 員工或技能 Skills 的一人公司與接案者、幫客戶建 AI 工作流的顧問。",
+    summary: "Anthropic 的 Claude 工程負責人 Felix Rieseberg 說，提示詞先寫「你是一位專家」是 2024 年的寫法，AI 容易只學到說話的樣子。這篇整理他對「戴帽子」的定義與改用的做法，說明 AI 員工的名字可以留，重點是名字底下有沒有寫下流程、步驟和判斷標準，附兩段可直接貼的提示詞。",
+    tags: {
+      topic: ["提示詞設計", "技能包設計", "隱性知識"],
+      level: ["基礎"],
+      content_type: ["觀點文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["claude-skills-knowledge-assets", "let-ai-review-itself", "skill-pack-three-layers", "tacit-knowledge-to-your-own-ai", "rule-file-rebound", "knowledge-workers-new-model-guide"],
+    cover: { wide: "images/articles/ai-role-play-vs-real-workflow/cover.jpg" }
+  },
+
+  {
     id: "chiayi-youth-startup-ai-course",
     url: "articles/chiayi-youth-startup-ai-course/",
     date: "2026-12-02",
