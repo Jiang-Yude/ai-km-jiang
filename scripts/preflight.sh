@@ -106,6 +106,14 @@ else
   bad "文章頁統計程式未載入：見上方清單。</body> 前補範本的 tracking 兩段"
 fi
 
+# 文章結構化資料日期（2026-12-03 立，4O 檢測驅動）：範本 JSON-LD 原本沒有 datePublished／dateModified，
+# 129 篇文章結構化資料沒日期。全站掃，缺就擋；日期從 article.json 補，不用 git 修改日（假新鮮度）。
+if node scripts/sync-article-jsonld-dates.mjs --check 2>&1 | grep -v "^  \|^ℹ" ; [[ ${PIPESTATUS[0]} -eq 0 ]]; then
+  ok "文章結構化資料日期（Article JSON-LD 有 datePublished／dateModified）"
+else
+  bad "文章結構化資料缺日期：跑 node scripts/sync-article-jsonld-dates.mjs 從 article.json 補上"
+fi
+
 echo "═══ 2/11 文章互聯腳本齊全 ═══"
 if delta "文章互聯腳本" node scripts/verify-interlink.js; then ok "interlink"; else bad "verify-interlink FAIL（本次造成：有文章缺互聯腳本）"; fi
 
