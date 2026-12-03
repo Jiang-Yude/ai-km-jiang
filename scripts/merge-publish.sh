@@ -291,6 +291,11 @@ node scripts/build-site-index.mjs
 node scripts/build-article-keywords.mjs
 node scripts/build-en-articles-data.mjs
 node scripts/build-sitemap.mjs
+# 文章列表頁、課程頁的靜態連結目錄（2026-12-03 立，4O 檢測驅動）：只改 articles.html、courses.html 標記之間，
+# 讓不跑 JS 的爬蟲也讀得到每篇連結。分支不必手動跑；標記區合併衝突時任取一方，這裡會重建。舊 main 沒這支腳本時略過。
+if [[ -f scripts/build-articles-static-index.mjs ]]; then
+  node scripts/build-articles-static-index.mjs
+fi
 
 git add -A
 # 開工前就在的複製檔（見上方乾淨檢查）不屬於本次上線內容，退出 staged
