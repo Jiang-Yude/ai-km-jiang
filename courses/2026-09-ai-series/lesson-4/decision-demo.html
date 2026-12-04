@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>輔助決策頁示範</title>
+<style>
+:root{--bg:#f7f4ee;--card:#fff;--ink:#2b2a28;--sub:#6b665e;--line:#e3ddd2;--accent:#c4622d;--accent2:#2f6f6a;--soft:#fbeee5;--warn:#fff4e0;--sel:#2f6f6a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1d1c1a;--card:#282724;--ink:#ece8e1;--sub:#aaa398;--line:#3b3934;--accent:#e08350;--accent2:#5fb3aa;--soft:#3a2b22;--warn:#3a3222;--sel:#5fb3aa}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.75 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;padding-bottom:150px}
+.wrap{max-width:880px;margin:0 auto;padding:28px 16px}
+h1{font-size:34px;line-height:1.35;margin:8px 0 6px}
+h2{font-size:26px;margin:40px 0 12px;border-left:6px solid var(--accent);padding-left:12px}
+h3{font-size:23px;margin:0 0 10px}
+.tag{display:inline-block;font-size:18px;background:var(--soft);color:var(--accent);padding:2px 12px;border-radius:99px}
+.status{color:var(--sub);font-size:19px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px;margin:16px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat b{display:block;font-size:30px;color:var(--accent)}
+.stat span{font-size:18px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:19px}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.tablewrap{overflow-x:auto}
+.label{font-weight:700;color:var(--accent2);margin-top:14px;font-size:19px}
+.why{background:var(--soft);border-radius:12px;padding:12px 16px;margin:8px 0}
+.opts{display:grid;gap:12px;margin-top:14px}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}
+.opt:hover{border-color:var(--accent2)}
+.opt.on{border-color:var(--sel);background:color-mix(in srgb,var(--sel) 12%,var(--card))}
+.opt .t{font-weight:700;font-size:21px}
+.opt .d{font-size:19px;color:var(--sub);margin-top:4px}
+.opt.skip{background:var(--warn)}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding:12px 16px;box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+.sticky .in{max-width:880px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#ans{flex:1 1 260px;font-size:22px;font-weight:700;font-family:ui-monospace,Menlo,monospace}
+.btn{font:inherit;font-size:19px;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;background:var(--accent);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:12px 0}
+summary{cursor:pointer;font-weight:700;font-size:21px}
+ol li,ul li{margin:6px 0}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:18px}
+#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--accent2);color:#fff;padding:10px 20px;border-radius:12px;font-size:19px;display:none;z-index:9}
+footer{color:var(--sub);font-size:18px;margin-top:40px}
+</style>
+</head>
+<body>
+<div id="toast">已複製</div>
+<div class="wrap">
+
+<span class="tag">課堂示範｜第四堂</span>
+<h1>輔助決策頁示範：<br>我的 AGENTS.md 索引和受控字典怎麼設</h1>
+<p class="status">這是一頁示範用的假題目。狀態：四題都還沒決定，決定前 AI 什麼都不動。</p>
+
+<h2>一、這一頁在做什麼</h2>
+<div class="card">
+<p>AI 做事做到一半，常會丟一串問題叫你決定。用文字列出來，你要讀很久，還常常看不懂「為什麼要我決定這個」。</p>
+<p>輔助決策頁的做法：<b>把要你拍板的事，一題一張卡</b>。每張卡都寫清楚四件事，你按按鈕選，最後按「複製結果」貼回給 AI，它照你的答案往下做。</p>
+</div>
+<div class="tablewrap"><table>
+<tr><th>每題固定寫的四件事</th><th>回答的問題</th></tr>
+<tr><td>為什麼要決定</td><td>這題不決定，卡在哪裡</td></tr>
+<tr><td>根據什麼</td><td>現在的狀況是什麼，出處在哪</td></tr>
+<tr><td>每個選項的影響與風險</td><td>選了會怎樣，代價是什麼</td></tr>
+<tr><td>跳過的風險</td><td>懶得決定、先不選，會發生什麼事</td></tr>
+</table></div>
+
+<h2>二、脈絡：為什麼會有這四題</h2>
+<div class="stats">
+<div class="stat"><b>1 個檔</b><span>AGENTS.md：AI 每次開工都先讀</span></div>
+<div class="stat"><b>4 題</b><span>建索引和受控字典要先定的事</span></div>
+<div class="stat"><b>0 題</b><span>目前已決定</span></div>
+</div>
+<div class="card">
+<p>今晚的作業是在 AGENTS.md 建立自己的索引和受控字典。動手前，AI 需要你先定四件事：索引放哪、標籤分幾類、同義詞怎麼處理、之後誰來維護。</p>
+</div>
+
+<h2>三、決策卡</h2>
+<p class="status">每題選一個。不想決定就按「跳過」，跳過也會寫進結果裡。</p>
+<div id="qs"></div>
+
+<h2>四、功能原理</h2>
+<div class="card">
+<ol>
+<li><b>AI 先整理題目</b>：從對話或企劃稿裡，挑出「一定要你決定、AI 不該替你決定」的事，最多五題，太多就先合併。</li>
+<li><b>一題一卡，由淺入深</b>：大方向 → 脈絡 → 決策卡 → 細節。細節收在折疊區，想看再打開。</li>
+<li><b>打開時不預選</b>：所有選項一樣大、一樣中立，頁面不幫你選。決定權在你。</li>
+<li><b>答案串即時組好</b>：你每按一顆，底部就變成像「1A 2B 3跳過 4A」這樣的短碼。</li>
+<li><b>一鍵複製，貼回給 AI</b>：複製出來的是短碼加每題的白話說明，AI 看得懂，你之後回頭看也看得懂。</li>
+<li><b>跳過有規則</b>：跳過的題，AI 先不動、保持現狀，在回報裡再提醒你一次。</li>
+<li><b>單一個 HTML 檔</b>：不用網路、不用帳號，存在知識庫裡，雙擊就能打開。</li>
+</ol>
+</div>
+
+<details>
+<summary>想自己做一頁？複製這段給 AI</summary>
+<pre id="prompt">請把現在需要我決定的事，做成一頁「輔助決策網頁」（單一 HTML 檔）：
+1. 開頭一句話講目標，再用三行講脈絡（發生了什麼）。
+2. 每個要我決定的事做成一張卡，最多 5 張。每張卡寫：為什麼要決定、根據什麼、每個選項的影響與風險、跳過的風險。
+3. 每張卡的選項做成大按鈕，加一顆「跳過」。打開時不要預選，也不要寫推薦。
+4. 頁面底部固定一列，即時顯示我的答案（例如 1A 2B 3跳過），旁邊放「複製結果」按鈕。
+5. 字體至少 18px，手機也能看。
+做好後打開給我看。</pre>
+<button class="btn" onclick="copyText(document.getElementById('prompt').innerText)">複製這段提示詞</button>
+</details>
+
+<details>
+<summary>細節：這頁有哪些規矩</summary>
+<ul>
+<li>選項寫法要對稱：每個選項都寫好處和代價，不只寫某一個的缺點。</li>
+<li>給別人看的版本（提案、簡報、給團隊）不放 AI 的推薦，推薦在對話裡講。</li>
+<li>內容以文字定稿為準，網頁只是呈現方式。拍板後把結果寫回定稿或看板，網頁不用再更新。</li>
+</ul>
+</details>
+
+<footer>示範頁｜江江 AI 系列課第四堂｜2026-10-18</footer>
+</div>
+
+<div class="sticky"><div class="in">
+<div id="ans">還沒選</div>
+<button class="btn ghost" onclick="skipAll()">剩下全部跳過</button>
+<button class="btn ghost" onclick="clearAll()">清除</button>
+<button class="btn" onclick="copyResult()">複製結果</button>
+</div></div>
+
+<script>
+const Q=[
+{t:"索引要放在哪裡？",
+ why:"AI 每次開工都會先讀 AGENTS.md。索引放哪，決定 AI 一開始看到什麼、要讀多少字。",
+ basis:"現況：檔案散在各個資料夾，AI 要找東西只能自己一個一個翻。",
+ opts:[
+  {k:"A",t:"直接寫在 AGENTS.md 裡",d:"影響：AI 一定看得到。風險：檔案越寫越長，每次都要讀完全部，重要規則會被淹掉。"},
+  {k:"B",t:"另開一個索引頁，AGENTS.md 只寫一行指路",d:"影響：AGENTS.md 保持短，要用才去讀。風險：多一步，AI 偶爾會沒去讀那頁。"}],
+ skip:"AI 每次自己翻資料夾猜位置，容易找錯檔，也比較花 token。"},
+{t:"標籤要分幾類？",
+ why:"標籤是 AI 找資料的路標。分類方式定了，後面每個新檔都照這個上標籤，之後很難改。",
+ basis:"現況：想到什麼標什麼，同一件事有好幾種標法。",
+ opts:[
+  {k:"A",t:"只用一層主題標籤",d:"影響：上手快，馬上能用。風險：標籤多了以後變成一大串，分不出哪個是人、哪個是主題。"},
+  {k:"B",t:"分四類：對象、內容、情境、性質",d:"影響：找的時候可以交叉篩選。風險：一開始要多想一下每個標籤屬於哪類。"}],
+ skip:"標籤繼續各寫各的，三個月後同一件事出現三種標法，搜尋會漏。"},
+{t:"同義詞怎麼處理？",
+ why:"你寫「客戶」、AI 寫「顧客」，對 AI 來說是兩個不同的字，搜一個找不到另一個。",
+ basis:"現況：沒有規定，同一個概念有多種寫法。",
+ opts:[
+  {k:"A",t:"只留一個正式名稱，別名寫成對照表",d:"影響：搜一次就找齊。風險：要花一點時間決定哪個是正式名稱，舊檔要慢慢改。"},
+  {k:"B",t:"允許多種寫法並存",d:"影響：不用改任何舊檔，寫的時候最自由。風險：搜尋要每種寫法都搜一次，AI 常漏。"}],
+ skip:"同義詞越來越多，字典沒有用，AI 找資料的準確度會慢慢下降。"},
+{t:"之後誰來維護字典？",
+ why:"字典不維護就會過期。要先講好誰負責新增標籤，避免 AI 亂造，也避免你被一直打斷。",
+ basis:"現況：還沒有字典，也還沒有人負責。",
+ opts:[
+  {k:"A",t:"AI 新增檔案時自己上標籤，我每週看一次",d:"影響：你最省事。風險：AI 可能自己造出字典裡沒有的新標籤，要靠每週檢查抓出來。"},
+  {k:"B",t:"每個新標籤都要先問我",d:"影響：字典最乾淨，全在你掌握。風險：AI 常常停下來問，你會被打斷。"}],
+ skip:"字典沒人管，幾個月後變成一份沒人相信的清單。"}
+];
+const ans={};
+const box=document.getElementById('qs');
+Q.forEach((q,i)=>{
+ const n=i+1;
+ const c=document.createElement('div');c.className='card';
+ let h=`<h3>第 ${n} 題：${q.t}</h3>
+ <div class="label">為什麼要決定</div><div class="why">${q.why}</div>
+ <div class="label">根據什麼</div><div>${q.basis}</div>
+ <div class="label">選項的影響與風險</div><div class="opts">`;
+ q.opts.forEach(o=>{h+=`<button class="opt" data-q="${n}" data-k="${o.k}"><div class="t">${o.k}｜${o.t}</div><div class="d">${o.d}</div></button>`});
+ h+=`<button class="opt skip" data-q="${n}" data-k="跳過"><div class="t">跳過，先不決定</div><div class="d">跳過的風險：${q.skip}</div></button></div>`;
+ c.innerHTML=h;box.appendChild(c);
+});
+box.addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b)return;
+ ans[b.dataset.q]=b.dataset.k;render();
+});
+function render(){
+ document.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',ans[b.dataset.q]===b.dataset.k));
+ const s=Q.map((q,i)=>ans[i+1]?`${i+1}${ans[i+1]}`:null).filter(Boolean).join(' ');
+ const left=Q.length-Object.keys(ans).length;
+ document.getElementById('ans').textContent=s?(s+(left?`（還有 ${left} 題）`:'')):'還沒選';
+}
+function skipAll(){Q.forEach((q,i)=>{if(!ans[i+1])ans[i+1]='跳過'});render()}
+function clearAll(){for(const k in ans)delete ans[k];render()}
+function resultText(){
+ const code=Q.map((q,i)=>`${i+1}${ans[i+1]||'未選'}`).join(' ');
+ const lines=Q.map((q,i)=>{const a=ans[i+1];if(!a)return `${i+1}. ${q.t} 未選`;if(a==='跳過')return `${i+1}. ${q.t} 跳過`;const o=q.opts.find(x=>x.k===a);return `${i+1}. ${q.t} ${a}｜${o.t}`});
+ const sk=Q.map((q,i)=>ans[i+1]==='跳過'?i+1:null).filter(Boolean);
+ let t=`我的決策：${code}\n`+lines.join('\n');
+ if(sk.length)t+=`\n跳過的題（${sk.join('、')}）：先不動、保持現狀，回報時再提醒我一次。`;
+ return t;
+}
+function copyResult(){copyText(resultText())}
+function copyText(t){
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(toast,()=>fallback(t))}else fallback(t);
+}
+function fallback(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast()}catch(e){prompt('請手動複製：',t)}a.remove()}
+function toast(){const x=document.getElementById('toast');x.style.display='block';setTimeout(()=>x.style.display='none',1400)}
+</script>
+</body>
+</html>

@@ -358,7 +358,8 @@ window.COURSES = [
     detail_url: null,
     materials: [
       { label: "文章｜網路上一半以上的訪問已經不是人了 ↗", url: "https://jiangyude.com/articles/agent-web-turning-point/" },
-      { label: "文章｜AI 開始會用網站了，我當天把官網接上（WebMCP） ↗", url: "https://jiangyude.com/articles/webmcp-day-one/" }
+      { label: "文章｜AI 開始會用網站了，我當天把官網接上（WebMCP） ↗", url: "https://jiangyude.com/articles/webmcp-day-one/" },
+      { label: "上課簡報 ↗", url: "https://jiangyude.com/courses/2026-09-21-more-bots-than-people/" }
     ],
     registration: {
       status: "private",
@@ -437,7 +438,8 @@ window.COURSES = [
     detail_url: "courses/2026-09-ai-series/",
     detail_label: "完整課程內容 ↗",
     materials: [
-      { label: "第零堂上課簡報（9/13）", url: "https://jiangyude.com/courses/2026-09-ai-series/lesson-0/" }
+      { label: "第零堂上課簡報（9/13）", url: "https://jiangyude.com/courses/2026-09-ai-series/lesson-0/" },
+      { label: "第四堂上課簡報（10/18）", url: "https://jiangyude.com/courses/2026-09-ai-series/lesson-4/" }
     ],
     registration: {
       status: "ended",
@@ -503,7 +505,8 @@ window.COURSES = [
     detail_url: "courses/2026-09-12-danhai-public-art/",
     detail_label: "上課簡報與課程預告 ↗",
     materials: [
-      { label: "三站場景照片複製區", url: "https://jiangyude.com/courses/2026-09-12-danhai-public-art/scenes/" }
+      { label: "三站場景照片複製區", url: "https://jiangyude.com/courses/2026-09-12-danhai-public-art/scenes/" },
+      { label: "9/12 成果發表頁（封存版）", url: "https://jiangyude.com/courses/2026-09-12-danhai-public-art/showcase/" }
     ],
     registration: {
       status: "ended",
@@ -593,7 +596,9 @@ window.COURSES = [
     summary: "給只用手機的中高齡學員的四天課：讓 AI 認識你、做形象照，接著圖文創作、剪輯與社群發布。",
     detail_url: null,
     materials: [
-      { label: "上課簡報 ↗", url: "https://jiangyude.com/courses/2026-08-04-digital-creation-1/" }
+      { label: "上課簡報 ↗", url: "https://jiangyude.com/courses/2026-08-04-digital-creation-1/" },
+      { label: "第四堂上課簡報（8/25）", url: "https://jiangyude.com/courses/2026-08-04-digital-creation-1/lesson-4/" },
+      { label: "學員作品集（29 位學員）", url: "https://jiangyude.com/courses/2026-08-04-digital-creation-1/showcase/" }
     ],
     registration: {
       status: "private",

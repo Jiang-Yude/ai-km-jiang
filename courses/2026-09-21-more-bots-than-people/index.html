@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>網路機器人比人多之後 · 江昱德 9/21 永力社演講</title>
+<style>
+  :root {
+    --bg-1: #D7CCC8;
+    --bg-2: #EFEBE9;
+    --bg-3: #E8DED9;
+    --bg-4: #DDD0C9;
+    --bg-5: #C9BAB1;
+    --bg-dark: #4E342E;
+
+    --text:        #4E342E;
+    --text-strong: #3E2723;
+    --text-soft:   #5D4037;
+    --text-on-dark:#F5EDE0;
+
+    --accent:      #D88C3A;
+    --accent-light:#D4A574;
+    --accent-on-dark:#E6B87D;
+    --subtle:      #BCAAA4;
+
+    --font-display: "PingFang TC","Noto Sans TC","Inter","Helvetica Neue",system-ui,sans-serif;
+    --font-body:    "PingFang TC","Noto Sans TC","Inter",system-ui,sans-serif;
+    --font-mono:    "JetBrains Mono","SF Mono",ui-monospace,monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    height: 100vh;
+    overflow-y: scroll;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--text);
+    background: var(--bg-1);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  section {
+    scroll-snap-align: start;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 88px 64px;
+    position: relative;
+  }
+  section[data-bg="1"] { background: var(--bg-1); }
+  section[data-bg="2"] { background: var(--bg-2); }
+  section[data-bg="3"] { background: var(--bg-3); }
+  section[data-bg="4"] { background: var(--bg-4); }
+  section[data-bg="5"] { background: var(--bg-5); }
+  section[data-bg="dark"] { background: var(--bg-dark); color: var(--text-on-dark); }
+
+  .act-cap {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .act-cap::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
+  section[data-bg="dark"] .act-cap { color: var(--accent-on-dark); }
+  section[data-bg="dark"] .act-cap::before { background: var(--accent-on-dark); }
+
+  .display {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 6.4vw, 88px);
+    line-height: 1.12;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-strong);
+    margin: 0 0 24px;
+  }
+  .display.sm { font-size: clamp(34px, 4.8vw, 64px); }
+  section[data-bg="dark"] .display { color: var(--text-on-dark); }
+
+  .h1 {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 3vw, 36px);
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--text-strong);
+    margin: 0 0 20px;
+  }
+  section[data-bg="dark"] .h1 { color: var(--text-on-dark); }
+
+  .h2 { font-size: 21px; line-height: 1.35; font-weight: 700; color: var(--text-strong); margin: 0 0 8px; }
+  section[data-bg="dark"] .h2 { color: var(--text-on-dark); }
+
+  .lead {
+    font-size: clamp(19px, 1.7vw, 24px);
+    line-height: 1.7;
+    color: var(--text-soft);
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  section[data-bg="dark"] .lead { color: rgba(245,237,224,0.85); }
+
+  .body { font-size: 17px; line-height: 1.7; color: var(--text-soft); margin: 0; }
+  section[data-bg="dark"] .body { color: rgba(245,237,224,0.78); }
+
+  .note {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-soft);
+    opacity: 0.85;
+    max-width: 860px;
+    margin: 28px auto 0;
+  }
+  .src { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; }
+
+  .wrap { width: 100%; max-width: 1100px; text-align: center; }
+  .wrap.left { text-align: left; }
+
+  mark { background: linear-gradient(180deg, transparent 58%, rgba(216,140,58,0.35) 58%); color: inherit; padding: 0 2px; }
+
+  a { color: var(--accent); }
+  section[data-bg="dark"] a { color: var(--accent-on-dark); }
+
+  /* dot indicator */
+  .dot-indicator {
+    position: fixed; right: 28px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 14px; z-index: 100;
+  }
+  .dot-indicator a {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(78, 52, 46, 0.22);
+    transition: all 0.35s cubic-bezier(0.22,1,0.36,1);
+    position: relative;
+  }
+  .dot-indicator a:hover { background: rgba(78, 52, 46, 0.5); }
+  .dot-indicator a.active { background: var(--accent); transform: scale(1.5); box-shadow: 0 0 0 4px rgba(216,140,58,0.18); }
+  .dot-indicator a .lbl {
+    position: absolute; right: 22px; top: 50%; transform: translateY(-50%);
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.15em;
+    color: var(--text-soft); white-space: nowrap; opacity: 0; transition: opacity 0.25s; pointer-events: none;
+  }
+  .dot-indicator a:hover .lbl,
+  .dot-indicator.scrolling a.active .lbl { opacity: 1; }
+  body.on-dark .dot-indicator a { background: rgba(245,237,224,0.25); }
+  body.on-dark .dot-indicator a.active { background: var(--accent); }
+  body.on-dark .dot-indicator a .lbl { color: rgba(245,237,224,0.7); }
+
+  .progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    z-index: 200; transition: width 0.15s linear;
+  }
+
+  /* cards */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 40px; }
+  .card {
+    background: rgba(255, 248, 240, 0.6);
+    border: 1px solid var(--subtle);
+    border-radius: 16px;
+    padding: 28px 26px;
+    text-align: left;
+  }
+  .card .num {
+    font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.18em;
+    color: var(--accent); font-weight: 700; margin-bottom: 10px;
+  }
+  section[data-bg="dark"] .card { background: rgba(255,248,240,0.06); border-color: rgba(245,237,224,0.2); }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+  .stat { text-align: center; }
+  .stat .num {
+    font-family: var(--font-display); font-size: clamp(44px, 5.6vw, 76px);
+    font-weight: 800; color: var(--accent); letter-spacing: -0.02em; line-height: 1;
+  }
+  .stat .lbl { font-size: 16px; color: var(--text-soft); margin-top: 12px; line-height: 1.6; }
+
+  .quote {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 3.4vw, 42px);
+    line-height: 1.55; font-weight: 600; color: var(--text-strong);
+    max-width: 900px; margin: 0 auto;
+  }
+  .quote::before { content:"「"; color: var(--accent); }
+  .quote::after { content:"」"; color: var(--accent); }
+  section[data-bg="dark"] .quote { color: var(--text-on-dark); }
+  .quote-by { margin-top: 28px; font-size: 15px; letter-spacing: 0.12em; color: var(--text-soft); }
+
+  /* 五個字母表 */
+  .letters { width: 100%; border-collapse: collapse; margin-top: 36px; text-align: left; font-size: 19px; }
+  .letters th, .letters td { padding: 16px 18px; border-bottom: 1px solid var(--subtle); vertical-align: top; }
+  .letters th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.2em; color: var(--accent); font-weight: 700; }
+  .letters td.k { font-family: var(--font-mono); font-weight: 800; color: var(--text-strong); font-size: 22px; white-space: nowrap; }
+  .letters td.c { color: var(--text-soft); font-size: 16px; }
+
+  /* 字母 + 案例頁 */
+  .pair { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 48px; align-items: center; text-align: left; }
+  .big-letter {
+    font-family: var(--font-mono); font-weight: 800;
+    font-size: clamp(64px, 9vw, 128px); line-height: 1; color: var(--accent); letter-spacing: -0.03em;
+  }
+  .big-letter + .h1 { margin-top: 18px; }
+  .case-tag {
+    display: inline-block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.18em;
+    color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 4px 12px; margin-bottom: 14px;
+  }
+  .case .body + .body { margin-top: 12px; }
+  .case .link { margin-top: 18px; font-size: 15px; word-break: break-all; }
+
+  section[data-solo] .pair { grid-template-columns: 1fr; text-align: center; max-width: 860px; margin: 0 auto; }
+  section[data-solo] .body { font-size: clamp(19px,1.7vw,24px); }
+  a.card.site { text-decoration: none; color: inherit; display: block; transition: transform .25s, box-shadow .25s; }
+  a.card.site:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(78,52,46,0.10); }
+  a.card.site .dom { margin-top: 14px; font-family: var(--font-mono); font-size: 13px; color: var(--accent); word-break: break-all; }
+  .en { font-family: var(--font-mono); font-size: 18px; letter-spacing: 0.06em; color: var(--text-soft); margin: 10px 0 0; }
+  .todo-h { font-family: var(--font-mono); font-size: 16px; letter-spacing: 0.2em; color: var(--accent); font-weight: 700; margin: 0 0 10px; }
+  .todo { margin: 0; padding-left: 1.2em; }
+  .todo li { font-size: 22px; line-height: 1.6; color: var(--text-strong); padding: 8px 0; }
+  .letters td.zh { font-weight: 700; color: var(--text-strong); white-space: nowrap; }
+  .letters tr.sep td { border-top: 2px dashed var(--subtle); }
+  .honest {
+    margin-top: 28px; padding: 20px 24px; border-left: 3px solid var(--accent);
+    background: rgba(255,248,240,0.55); border-radius: 0 12px 12px 0; text-align: left;
+    font-size: 18px; line-height: 1.75; color: var(--text-strong);
+  }
+
+  .check { counter-reset: q; list-style: none; padding: 0; margin: 32px auto 0; max-width: 720px; text-align: left; }
+  .check li { counter-increment: q; font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; color: var(--text-strong); padding: 14px 0; border-bottom: 1px solid var(--subtle); }
+  .check li::before { content: counter(q) "．"; color: var(--accent); font-family: var(--font-mono); margin-right: 8px; }
+
+  .btn {
+    display: inline-block; padding: 14px 32px; background: var(--accent); color: #fff;
+    border-radius: 999px; text-decoration: none; font-weight: 600; letter-spacing: 0.04em; font-size: 16px; margin-top: 28px;
+  }
+
+  .reads { list-style: none; padding: 0; margin: 0; }
+  .reads li { padding: 9px 0; font-size: 16px; line-height: 1.55; border-bottom: 1px solid rgba(245,237,224,0.12); }
+  .reads a { text-decoration: none; }
+  .reads a:hover { text-decoration: underline; }
+
+  .footer-bottom {
+    margin-top: 48px; padding-top: 20px; border-top: 1px solid rgba(245,237,224,0.15);
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em; color: rgba(245,237,224,0.55); text-align: center;
+  }
+
+  .reveal { transition: opacity 0.7s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1); }
+  .js-on .reveal:not(.in) { opacity: 0; transform: translateY(32px); }
+  .reveal.d1 { transition-delay: 0.08s; }
+  .reveal.d2 { transition-delay: 0.16s; }
+  .reveal.d3 { transition-delay: 0.24s; }
+  .reveal.d4 { transition-delay: 0.32s; }
+
+
+  /* 2026-09-21 江江：小字全部加大四級（+4px） */
+  .act-cap { font-size: 16px; }
+  .h2 { font-size: 25px; }
+  .lead { font-size: clamp(23px, 2vw, 28px); }
+  .body { font-size: 21px; }
+  .note { font-size: 18px; }
+  .src { font-size: 16px; }
+  .card .num { font-size: 17px; }
+  .stat .lbl { font-size: 20px; }
+  .quote-by { font-size: 19px; }
+  .letters { font-size: 23px; }
+  .letters th { font-size: 16px; }
+  .letters td.k { font-size: 26px; }
+  section[data-solo] .body { font-size: clamp(23px, 2vw, 28px); }
+  a.card.site .dom { font-size: 17px; }
+  .reads li { font-size: 20px; }
+  .footer-bottom { font-size: 16px; }
+  .link { font-size: 19px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+  }
+
+  @media (max-width: 760px) {
+    html { scroll-snap-type: none; }
+    section { padding: 72px 20px; min-height: auto; }
+    .grid-3, .grid-2, .stat-row, .pair { grid-template-columns: 1fr; gap: 20px; }
+    .dot-indicator { display: none; }
+    .letters { font-size: 16px; }
+    .letters td, .letters th { padding: 12px 8px; }
+  }
+</style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+
+  <nav class="dot-indicator" aria-label="章節導覽">
+    <a href="#s01"><span class="lbl">01 · 封面</span></a>
+    <a href="#s02"><span class="lbl">02 · 開場</span></a>
+    <a href="#s03"><span class="lbl">03 · 已經發生</span></a>
+    <a href="#s04"><span class="lbl">04 · 看數字</span></a>
+    <a href="#s05"><span class="lbl">05 · 舊循環</span></a>
+    <a href="#s06"><span class="lbl">06 · 線上知識庫</span></a>
+    <a href="#s07"><span class="lbl">07 · 五個字母</span></a>
+    <a href="#s08"><span class="lbl">08 · SEO</span></a>
+    <a href="#s09"><span class="lbl">09 · AIO</span></a>
+    <a href="#s10"><span class="lbl">10 · GEO</span></a>
+    <a href="#s11"><span class="lbl">11 · AXO</span></a>
+    <a href="#s12"><span class="lbl">12 · WebMCP</span></a>
+    <a href="#s13"><span class="lbl">13 · 範例網站</span></a>
+    <a href="#s14"><span class="lbl">14 · 十分鐘檢查</span></a>
+    <a href="#s15"><span class="lbl">15 · 收尾</span></a>
+    <a href="#s16"><span class="lbl">16 · 延伸閱讀</span></a>
+  </nav>
+
+  <!-- 01 封面 -->
+  <section id="s01" data-block data-bg="1">
+    <div class="wrap">
+      <div class="act-cap reveal">2026.09.21 · 台北永續影響力扶輪社</div>
+      <h1 class="display reveal d1">網路上的機器人<br/>已經比人多了</h1>
+      <p class="h1 reveal d2" style="font-weight:600;">你的內容，現在是寫給誰看？</p>
+      <p class="lead reveal d3" style="margin-top:36px;">江昱德 Knowledge<br/>永力智庫 知識架構長｜隱性知識提煉師、知識架構師、AI 應用規劃師</p>
+    </div>
+  </section>
+
+  <!-- 02 開場 -->
+  <section id="s02" data-block data-bg="2">
+    <div class="wrap">
+      <div class="act-cap reveal">開場</div>
+      <h2 class="display reveal d1">網站不只給人用<br/>也給 AI 用</h2>
+      <p class="h1 reveal d2" style="margin-top:40px; font-weight:700;"><mark>資料要讓人跟 AI 都好找、好讀、好應用。</mark></p>
+    </div>
+  </section>
+
+  <!-- 03 數據 -->
+  <section id="s03" data-block data-bg="3">
+    <div class="wrap">
+      <div class="act-cap reveal">已經發生的事</div>
+      <h2 class="display sm reveal d1">依 Cloudflare 所見<br/>機器人的訪問量已經超過真人</h2>
+      <div class="stat-row">
+        <div class="stat reveal d1"><div class="num">&gt;50%</div><div class="lbl">Cloudflare 看到的網路流量裡，非人類流量超過一半<br/><span class="src">Cloudflare 官方報告 2026.07.01</span></div></div>
+        <div class="stat reveal d2"><div class="num">22→52%</div><div class="lbl">爬蟲請求裡，為了 AI 訓練的比例<br/><span class="src">2025 春 → 2026.06，同一份報告</span></div></div>
+        <div class="stat reveal d3"><div class="num">提早</div><div class="lbl">執行長原本預估 2027 年才會交叉<br/><span class="src">Matthew Prince 發文 2026.06.03</span></div></div>
+      </div>
+      <p class="note reveal d4">公開訪談的二手轉述提到，Cloudflare 執行長推演「五年內機器人流量可能是人類的 1000 倍」，我沒找到一手逐字出處，請當成他的推演聽。我自己的推估是兩年內 100 倍，也只是個人推估。</p>
+    </div>
+  </section>
+
+  <!-- 04 看數字的習慣 -->
+  <section id="s04" data-block data-bg="4">
+    <div class="wrap">
+      <div class="act-cap reveal">看數字的習慣</div>
+      <h2 class="display sm reveal d1">看到趨勢數字，先問三件事</h2>
+      <div class="grid-3">
+        <div class="card reveal d1"><div class="num">01</div><h3 class="h2">量的是什麼</h3><p class="body">機器人、非人類流量、AI 爬蟲、AI 代理人，四個詞範圍不一樣，不能混用。</p></div>
+        <div class="card reveal d2"><div class="num">02</div><h3 class="h2">誰量的</h3><p class="body">HUMAN 報告：在它觀測到的 AI 驅動流量裡，AI 代理人加代理型瀏覽器只占 1.7%。Fastly 報告：AI 流量成長速度是人類的 6.5 倍。</p></div>
+        <div class="card reveal d3"><div class="num">03</div><h3 class="h2">在哪個範圍量的</h3><p class="body">每家公司只看得到自己網路裡的樣本。這些數字不互相矛盾，但也不能互換著用。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 舊循環 -->
+  <section id="s05" data-block data-bg="2">
+    <div class="wrap">
+      <div class="act-cap reveal">為什麼這件事跟你有關</div>
+      <h2 class="display sm reveal d1">過去二十年的網路循環，正在鬆動</h2>
+      <div class="grid-2">
+        <div class="card reveal d2">
+          <div class="num">舊的循環</div>
+          <p class="body">網站免費放內容，人進來看，看到廣告、點廣告，網站把訪問換成收入。</p>
+        </div>
+        <div class="card reveal d3">
+          <div class="num">現在</div>
+          <p class="body">機器人不點廣告。AI 抓走資訊，直接在自己的介面生成答案，人甚至不用進你的網站。</p>
+        </div>
+      </div>
+      <p class="quote reveal d4" style="margin-top:48px; font-size:clamp(22px,2.6vw,32px);">過去付錢的理由是人的注意力。未來比較可能是機器完成任務用掉的資源，以及它拿走的知識。</p>
+      <p class="quote-by reveal d4">這一句是我的方向判斷，還沒被驗證</p>
+    </div>
+  </section>
+
+  <!-- 06 核心 -->
+  <section id="s06" data-block data-bg="1">
+    <div class="wrap">
+      <div class="act-cap reveal">我現在怎麼看網站</div>
+      <h2 class="display sm reveal d1">把本地的知識庫<br/>升級成線上版的知識庫</h2>
+      <p class="quote reveal d2" style="font-size:clamp(20px,2.2vw,28px); margin-top:8px;">我一直都希望我的資料都是可以人跟 AI 都好找、好讀、好應用。</p>
+      <p class="lead reveal d2" style="margin-top:28px;">升級之後，多了三種使用者：</p>
+      <div class="grid-3" style="margin-top:24px;">
+        <div class="card reveal d2"><div class="num">01</div><h3 class="h2">AI</h3><p class="body">你的 AI、別人的 AI，有機會讀得到、查得到。</p></div>
+        <div class="card reveal d3"><div class="num">02</div><h3 class="h2">合作夥伴</h3><p class="body">一起做事的人，不用再問「那個檔案在哪」。</p></div>
+        <div class="card reveal d4"><div class="num">03</div><h3 class="h2">觀眾與訪客</h3><p class="body">第一次認識你的人，自己就找得到答案。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 五個字母 -->
+  <section id="s07" data-block data-bg="3">
+    <div class="wrap">
+      <div class="act-cap reveal">從這個角度看</div>
+      <h2 class="display sm reveal d1">4O，加上一個提案中的新做法</h2>
+      <table class="letters reveal d2">
+        <thead><tr><th>縮寫</th><th>中文</th><th>讓誰做到什麼</th></tr></thead>
+        <tbody>
+          <tr><td class="k">SEO</td><td class="zh">搜尋引擎優化</td><td>讓人在 Google、Bing 的搜尋結果找到你的網頁</td></tr>
+          <tr><td class="k">AIO</td><td class="zh">答案優化</td><td>讓 Google 的 AI 摘要這類答案框，把你的內容當答案</td></tr>
+          <tr><td class="k">GEO</td><td class="zh">生成式引擎優化</td><td>讓 ChatGPT、Claude、Perplexity 回答時提到你、引用你</td></tr>
+          <tr><td class="k">AXO</td><td class="zh">代理人體驗優化</td><td>讓訪客帶來的 AI 讀懂你的網站，代表你接待</td></tr>
+          <tr class="sep"><td class="k">WebMCP</td><td class="zh">網頁工具介面（草案）</td><td>網頁把功能註冊成工具，支援的 AI 可以直接呼叫，不只是讀</td></tr>
+        </tbody>
+      </table>
+      <p class="note reveal d3">前四個合稱 4O，四個是同時做、互相疊加，不是一個取代一個。WebMCP 不是第五個 O，它是實作 AXO「讓 AI 呼叫工具」這一層的一種技術。</p>
+    </div>
+  </section>
+
+  <section id="s08" data-block data-bg="2">
+    <div class="wrap">
+      <div class="pair">
+        <div class="reveal d1">
+          <div class="big-letter">SEO</div>
+          <p class="en">Search Engine Optimization</p>
+          <h2 class="h1">搜尋引擎優化</h2>
+          <p class="body"><mark>讓人在搜尋結果找到你的網頁</mark></p>
+        </div>
+        <div class="reveal d2">
+          <p class="todo-h">具體要做什麼</p>
+          <ul class="todo"><li>設好 robots.txt 和網站地圖，允許搜尋引擎抓取，也幫它找到你的頁面</li><li>每一頁寫清楚標題、描述、正式網址</li><li>到 Google Search Console 送出網站地圖</li></ul>
+          <p class="note" style="margin-top:20px;">AI 搜尋的地基還是 SEO。Google 官方的說法是：AI 搜尋優化，回到可爬、可索引、結構清楚、有原創價值的內容。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s09" data-block data-bg="3">
+    <div class="wrap">
+      <div class="pair">
+        <div class="reveal d1">
+          <div class="big-letter">AIO</div>
+          <p class="en">AI / Answer Optimization</p>
+          <h2 class="h1">答案優化</h2>
+          <p class="body"><mark>讓 AI 把你的內容當答案</mark></p>
+        </div>
+        <div class="reveal d2">
+          <p class="todo-h">具體要做什麼</p>
+          <ul class="todo"><li>一頁回答一個問題，開頭就給答案</li><li>整理常見問題（FAQ）</li><li>加上結構化資料（JSON-LD），讓機器看得懂這是一堂課、一個講師、一個日期</li></ul>
+          <p class="note" style="margin-top:20px;">常聽到的 AEO（答案引擎優化）是 AIO 的一部分，不另外算一個。結構化資料是幫 AI 理解，不保證排名。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s10" data-block data-bg="4">
+    <div class="wrap">
+      <div class="pair">
+        <div class="reveal d1">
+          <div class="big-letter">GEO</div>
+          <p class="en">Generative Engine Optimization</p>
+          <h2 class="h1">生成式引擎優化</h2>
+          <p class="body"><mark>讓 AI 在回答裡引用你的觀點</mark></p>
+        </div>
+        <div class="reveal d2">
+          <p class="todo-h">具體要做什麼</p>
+          <ul class="todo"><li>寫只有你有的內容：實際做法、案例、在地細節</li><li>觀點附出處，事實和判斷分開寫</li><li>不只顧 Google，也要顧 Bing：ChatGPT 搜尋官方說明會用第三方搜尋服務，包含 Bing</li></ul>
+          <p class="note" style="margin-top:20px;">各家 AI 的資料來源至少分三層：訓練資料、即時搜尋、合作方與連接器的資料。不能簡化成「每家只吃自家的」。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s11" data-block data-bg="2">
+    <div class="wrap">
+      <div class="pair">
+        <div class="reveal d1">
+          <div class="big-letter">AXO</div>
+          <p class="en">Agent Experience Optimization</p>
+          <h2 class="h1">代理人體驗優化</h2>
+          <p class="body"><mark>讓訪客帶來的 AI 代理人讀懂你，代表你接待</mark></p>
+        </div>
+        <div class="reveal d2">
+          <p class="todo-h">具體要做什麼</p>
+          <ul class="todo"><li>放一份 llms.txt：讓願意讀它的 AI 快速知道你有什麼、在哪裡、怎麼查（它還在提案階段，不是每家 AI 都支援）</li><li>寫接待說明：AI 替你回答時該怎麼講、界線在哪</li><li>把怎麼用你的資料，寫成對方 AI 讀得懂的技能包</li></ul>
+          <p class="note" style="margin-top:20px;">AX（代理人體驗）這個詞由 Netlify 執行長 Mathias Biilmann 在 2025 年 1 月提出。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s12" data-block data-bg="3">
+    <div class="wrap">
+      <div class="pair">
+        <div class="reveal d1">
+          <div class="big-letter">WebMCP</div>
+          <p class="en">Web Model Context Protocol</p>
+          <h2 class="h1">網頁工具介面（草案）</h2>
+          <p class="body"><mark>讓支援的 AI 呼叫網站明確開放的工具，不只是讀網頁</mark></p>
+        </div>
+        <div class="reveal d2">
+          <p class="todo-h">具體要做什麼</p>
+          <ul class="todo"><li>網頁透過 document.modelContext 註冊可以給 AI 呼叫的工具</li><li>訪客的 AI 直接呼叫工具查資料，不用自己猜網頁怎麼點</li><li>可以只開唯讀工具：只能查，不能改、不能送出、不能付款</li></ul>
+          <p class="note" style="margin-top:20px;">目前是 W3C 社群小組的草案。ChatGPT 內建瀏覽器的 Site tools 已經採用，Chrome 149 起開放實驗測試。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 範例網站 -->
+  <section id="s13" data-block data-bg="4">
+    <div class="wrap">
+      <div class="act-cap reveal">範例</div>
+      <h2 class="display sm reveal d1">這些網站，都可以點開來看</h2>
+      <div class="grid-3">
+        <a class="card site reveal d1" href="https://www.tamsuitraveler.com/" target="_blank" rel="noopener"><div class="num">01</div><h3 class="h2">旅學堂</h3><p class="body">淡水生活體驗平台</p><p class="dom">tamsuitraveler.com ↗</p></a>
+        <a class="card site reveal d2" href="https://dr-ivy.com" target="_blank" rel="noopener"><div class="num">02</div><h3 class="h2">Dr. IVY</h3><p class="body">芳香教育與專業合作平台</p><p class="dom">dr-ivy.com ↗</p></a>
+        <a class="card site reveal d3" href="https://jiangyude.com/" target="_blank" rel="noopener"><div class="num">03</div><h3 class="h2">江昱德知識官網</h3><p class="body">我的線上知識庫</p><p class="dom">jiangyude.com ↗</p></a>
+        <a class="card site reveal d1" href="https://yongli-thinktank.pages.dev/" target="_blank" rel="noopener"><div class="num">04</div><h3 class="h2">永力智庫</h3><p class="body">智庫官網</p><p class="dom">yongli-thinktank.pages.dev ↗</p></a>
+        <a class="card site reveal d2" href="https://yongli-canvas.pages.dev/" target="_blank" rel="noopener"><div class="num">05</div><h3 class="h2">永力智庫檢索頁</h3><p class="body">團隊資料檢索頁</p><p class="dom">yongli-canvas.pages.dev ↗</p></a>
+        <a class="card site reveal d3" href="https://3481rctsi.vercel.app" target="_blank" rel="noopener"><div class="num">06</div><h3 class="h2">永力社永續報告書</h3><p class="body">2024–2026 永續影響力報告書</p><p class="dom">3481rctsi.vercel.app ↗</p></a>
+        <a class="card site reveal d1" href="https://rotary-hub-v7n2x8.pages.dev/" target="_blank" rel="noopener"><div class="num">07</div><h3 class="h2">扶輪社活動看板</h3><p class="body">LINE 群公告自動整理成活動頁</p><p class="dom">rotary-hub-v7n2x8.pages.dev ↗</p></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 十分鐘檢查 -->
+  <section id="s14" data-block data-bg="2">
+    <div class="wrap">
+      <div class="act-cap reveal">今天回去就能做</div>
+      <h2 class="display sm reveal d1">把你的網址貼給 AI，問三題</h2>
+      <ol class="check reveal d2">
+        <li>這個人是誰？</li>
+        <li>他解決什麼問題？</li>
+        <li>什麼情況下應該找他？</li>
+      </ol>
+      <p class="note reveal d3">用一個能開網址的 AI。答得準確、具體，還說得出讀到哪一頁，才算這次讀懂了。答得空泛，先確認它有沒有真的開到你的網站，再看內容本身有沒有整理清楚。<br/>每次記下工具、日期、它有沒有真的開到你的網站、引用了哪一頁，下次才比較得出來。</p>
+    </div>
+  </section>
+
+  <!-- 15 收尾 -->
+  <section id="s15" data-block data-bg="1">
+    <div class="wrap">
+      <div class="act-cap reveal">收尾</div>
+      <p class="quote reveal d1">先有軌跡，先不管流量。<br/>沒有軌跡，AI 連找到你的機會都沒有。</p>
+      <p class="lead reveal d2" style="margin-top:44px;">今天講的是網站這件事本身變了。<br/>做好之後要放哪裡，9/26 週六晚上 8 點的免費線上講座接著講。</p>
+      <a class="btn reveal d3" href="https://jiangyude.com/courses.html" target="_blank" rel="noopener">9/26 怎麼用 AI 做網站＋部署平台選哪個？</a>
+    </div>
+  </section>
+
+  <!-- 16 延伸閱讀 -->
+  <section id="s16" data-block data-bg="dark">
+    <div class="wrap left">
+      <div class="act-cap reveal">延伸閱讀 · 今天的內容都有寫成文章</div>
+      <h2 class="display sm reveal d1">謝謝大家</h2>
+      <div class="grid-2" style="margin-top:28px;">
+        <div class="reveal d2">
+          <ul class="reads">
+            <li><a href="https://jiangyude.com/articles/agent-web-turning-point/" target="_blank" rel="noopener">網路上一半以上的訪問已經不是人了，你的內容準備好被機器讀了嗎？</a></li>
+            <li><a href="https://jiangyude.com/articles/market-to-ai/" target="_blank" rel="noopener">大家都用 AI 搜尋了，SEO 還有用嗎？學用 AI 行銷，也學對 AI 行銷</a></li>
+          </ul>
+        </div>
+        <div class="reveal d3">
+          <ul class="reads">
+            <li><a href="https://jiangyude.com/articles/ai-era-websites-for-agents/" target="_blank" rel="noopener">AI 時代，網站開始同時服務人與 AI</a></li>
+            <li><a href="https://jiangyude.com/articles/webmcp-day-one/" target="_blank" rel="noopener">AI 開始會用網站了，我當天把官網接上</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="body reveal d4" style="margin-top:28px;">數字出處：<a href="https://blog.cloudflare.com/agentic-internet-bot-report/" target="_blank" rel="noopener">Cloudflare 官方報告（2026.07.01）</a>、<a href="https://x.com/eastdakota/status/2062212701414187452" target="_blank" rel="noopener">Matthew Prince 原始貼文（2026.06.03）</a></p>
+      <div class="footer-bottom reveal d4">江昱德 Knowledge · 永力智庫 知識架構長 · jiangyude.com</div>
+    </div>
+  </section>
+
+<script>
+(function () {
+  document.documentElement.classList.add('js-on');
+  const sections = [...document.querySelectorAll('section[data-block]')];
+  const dots = [...document.querySelectorAll('.dot-indicator a')];
+  const nav = document.querySelector('.dot-indicator');
+  const progress = document.getElementById('progress');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduced && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) e.target.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+    }), { threshold: 0.2 });
+    sections.forEach((s) => io.observe(s));
+  } else {
+    document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+  }
+
+  const navIo = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) {
+      const i = sections.indexOf(e.target);
+      dots.forEach((d, idx) => d.classList.toggle('active', idx === i));
+      document.body.classList.toggle('on-dark', e.target.getAttribute('data-bg') === 'dark');
+    }
+  }), { threshold: 0.5 });
+  sections.forEach((s) => navIo.observe(s));
+
+  const scroller = document.scrollingElement || document.documentElement;
+  let ticking = false, hideTimer = null;
+  function update() {
+    const max = scroller.scrollHeight - scroller.clientHeight;
+    progress.style.width = (max > 0 ? (scroller.scrollTop / max) * 100 : 0) + '%';
+    ticking = false;
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) { requestAnimationFrame(update); ticking = true; }
+    nav.classList.add('scrolling');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => nav.classList.remove('scrolling'), 1100);
+  }, { passive: true });
+  update();
+
+  // 鍵盤翻頁：方向鍵、PageUp/PageDown、空白鍵
+  function current() {
+    let best = 0, bestD = Infinity;
+    sections.forEach((s, i) => { const d = Math.abs(s.getBoundingClientRect().top); if (d < bestD) { bestD = d; best = i; } });
+    return best;
+  }
+  window.addEventListener('keydown', (e) => {
+    const next = ['ArrowDown','ArrowRight','PageDown',' '].includes(e.key);
+    const prev = ['ArrowUp','ArrowLeft','PageUp'].includes(e.key);
+    if (!next && !prev) return;
+    e.preventDefault();
+    const i = Math.max(0, Math.min(sections.length - 1, current() + (next ? 1 : -1)));
+    sections[i].scrollIntoView({ behavior: 'smooth' });
+  });
+})();
+</script>
+</body>
+</html>
