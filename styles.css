@@ -2367,3 +2367,16 @@ footer .foot-meta {
 /* LINE 社群按鈕：品牌綠（2026-06-16 全站共用）*/
 .button.line { background: var(--c-mint); border-color: var(--c-mint); color: #fff; }
 .button.line:hover { background: #3f8569; border-color: #3f8569; }
+
+/* 2026-12-04 首頁數字條：融進第一屏，無卡片框，細線分隔 */
+.hero .home-stats { position: relative; z-index: 2; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line-soft); }
+.home-stats .stats-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.home-stats li { display: flex; flex-direction: column; gap: 2px; padding: 0 18px; border-left: 1px solid var(--line-soft); }
+.home-stats li:first-child { border-left: 0; padding-left: 0; }
+.home-stats strong { font-size: 1.5rem; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.home-stats span { font-size: .9rem; color: var(--ink-faint); line-height: 1.5; }
+.home-stats .stats-note { margin: 10px 0 0; font-size: .78rem; color: var(--ink-faint); }
+@media (max-width: 720px) {
+  .home-stats .stats-row { grid-template-columns: repeat(2, 1fr); row-gap: 16px; }
+  .home-stats li:nth-child(3) { border-left: 0; padding-left: 0; }
+}
