@@ -224,7 +224,13 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding:44px 20px 60px
 @media (max-width:560px){ body{font-size:17px} .dlg{padding:18px} .up{padding:10px} .up .lab{font-size:13px} }
 
 /* 封存版：藏起編輯按鈕 */
-.toolbar,#tBtn,footer,[data-edit],.act button{display:none!important}
+.toolbar,#tBtn,footer,[data-edit],.act button,[data-g]{display:none!important}
+
+/* 相簿：下面一排小縮圖 */
+.lb .lbt{position:absolute;left:0;right:0;bottom:66px;z-index:3;display:flex;gap:6px;justify-content:center;overflow-x:auto;padding:0 12px}
+.lb .lbt img{width:52px!important;height:52px!important;max-width:none!important;max-height:none!important;transform:none!important;position:static!important;object-fit:cover;border-radius:6px;opacity:.5;cursor:pointer;flex:0 0 auto;border:2px solid transparent}
+.lb .lbt img.on{opacity:1;border-color:#fff}
+.lb{background:rgba(20,16,14,.95)!important}.lb .n{bottom:128px!important}
 </style>
 </head>
 <body>
@@ -279,6 +285,7 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding:44px 20px 60px
   <img alt="放大檢視" />
   <button class="nav next" aria-label="下一張">›</button>
   <div class="n" id="lbn"></div>
+  <div class="lbt" id="lbt"></div>
   <div class="zc" id="lbz">
     <button type="button" data-z="out" aria-label="縮小" title="縮小">－</button>
     <span class="lvl" id="lblvl">100%</span>
@@ -776,8 +783,15 @@ function lbShow() {
   $('#lb img').src = lbList[lbIdx];
   const many = lbList.length > 1;
   $('#lbn').textContent = (many ? (lbIdx + 1) + ' / ' + lbList.length + '　' : '') + '雙點放大，放大後可拖曳';
+  const t = $('#lbt');
+  t.innerHTML = many ? lbList.map((s, i) => '<img src="' + s + '" data-i="' + i + '" class="' + (i === lbIdx ? 'on' : '') + '" alt="第 ' + (i + 1) + ' 張" />').join('') : '';
+  const on = t.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
   zReset(false);
 }
+$('#lbt').addEventListener('click', e => { const i = e.target.dataset && e.target.dataset.i; if (i != null) { e.stopPropagation(); lbIdx = +i; lbShow(); } });
+let swX = null;
+$('#lb').addEventListener('touchstart', e => { swX = (e.touches.length === 1 && zs <= 1.01) ? e.touches[0].clientX : null; }, { passive: true });
+$('#lb').addEventListener('touchend', e => { if (swX == null || zs > 1.01) return; const dx = e.changedTouches[0].clientX - swX; swX = null; if (Math.abs(dx) > 50) lbMove(dx < 0 ? 1 : -1); }, { passive: true });
 function lbMove(d) { if (lbList.length > 1) { lbIdx = (lbIdx + d + lbList.length) % lbList.length; lbShow(); } }
 function lbClose() { $('#lb').classList.remove('open'); zReset(false); }
 
