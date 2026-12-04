@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://jiangyude.com/ai-model-efficiency/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI 模型效率評量表｜不只比聰明，還要算 Token 效率">
+<meta property="og:description" content="七個模型的分數、每題實際成本、等待時間，可自己調聰明、省錢、速度三個權重看綜合排名。資料來源 Artificial Analysis，江江教練中文化整理。">
+<meta property="og:url" content="https://jiangyude.com/ai-model-efficiency/">
+<meta name="twitter:card" content="summary">
+<title>AI 模型效率評量表</title>
+<meta name="description" content="不能只比誰聰明，還要看 Token 效率。七個模型的分數、實際成本、等待時間，以及依情境分配任務的算法。資料來源 Artificial Analysis，2026-10-08 擷取。">
+<style>
+:root{
+  --bg:#f9f9f7; --card:#fcfcfb; --ink:#0b0b0b; --sub:#52514e; --muted:#6f6e69;
+  --line:#e1e0d9; --axis:#c3c2b7; --soft:#f0efec;
+  --pass:#0ca30c; --unst:#fab219; --below:#ec835a; --fail:#b4b2a9;
+  --pass-ink:#006300; --unst-ink:#7a5200;
+  --gold:#b8860b; --hi:#eaf4e8; --hi-line:#0ca30c;
+  --c-ant:#c96442; --c-oai:#2f6fd6; --c-goo:#0ca30c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#0d0d0d; --card:#1a1a19; --ink:#ffffff; --sub:#c3c2b7; --muted:#a3a29b;
+    --line:#2c2c2a; --axis:#383835; --soft:#232321;
+    --pass-ink:#5fd35f; --unst-ink:#fab219; --fail:#5f5e5a;
+    --gold:#e8b830; --hi:#15271a; --hi-line:#0ca30c;
+    --c-ant:#e08a68; --c-oai:#6b9cf0; --c-goo:#3fc43f;}
+}
+:root[data-theme="dark"]{--bg:#0d0d0d; --card:#1a1a19; --ink:#ffffff; --sub:#c3c2b7; --muted:#a3a29b;
+  --line:#2c2c2a; --axis:#383835; --soft:#232321;
+  --pass-ink:#5fd35f; --unst-ink:#fab219; --fail:#5f5e5a;
+  --gold:#e8b830; --hi:#15271a; --hi-line:#0ca30c;
+  --c-ant:#e08a68; --c-oai:#6b9cf0; --c-goo:#3fc43f;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-size:18px;line-height:1.65;
+  font-family:system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  padding:26px 16px 60px;}
+.wrap{max-width:1100px;margin:0 auto;}
+header h1{font-size:32px;line-height:1.3;margin-bottom:6px;}
+header p{color:var(--sub);}
+.zone{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:18px 0;}
+.zone>h2{font-size:24px;margin-bottom:2px;}
+.zdesc{color:var(--sub);margin-bottom:12px;}
+.verdict{font-size:19px;line-height:1.7;background:var(--soft);border-left:4px solid var(--gold);
+  border-radius:0 10px 10px 0;padding:12px 16px;margin-bottom:16px;}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px;}
+.big3 div{background:var(--soft);border-radius:10px;padding:14px 16px;}
+.big3 b{display:block;font-size:20px;margin-bottom:4px;}
+
+/* 評量表 */
+.keys{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--sub);margin-bottom:14px;}
+.key{display:inline-flex;align-items:center;gap:7px;}
+.sw{display:inline-block;width:26px;height:12px;border-radius:0 4px 4px 0;}
+.gd{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--gold);
+  box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--sub);}
+.hd,.r,.scl{display:grid;grid-template-columns:210px minmax(0,1fr) 70px 130px 120px;column-gap:12px;align-items:center;}
+.hd{color:var(--sub);padding:0 8px 6px;border-bottom:1px solid var(--axis);}
+.hd .num{text-align:right;} .hd .ctr{text-align:center;}
+.scl{padding:4px 8px 0;}
+.scl .cap{color:var(--muted);text-align:right;}
+.ticks{position:relative;height:26px;border-top:1px solid var(--line);}
+.ticks span{position:absolute;top:0;color:var(--muted);transform:translateX(-50%);
+  font-variant-numeric:tabular-nums;line-height:26px;white-space:nowrap;}
+.ticks span.first{transform:none;} .ticks span.last{transform:translateX(-100%);}
+.gp{color:var(--sub);padding:14px 8px 4px;margin-top:6px;border-top:1px solid var(--line);}
+.gp b{color:var(--ink);margin-right:10px;}
+.r{padding:4px 8px;border-radius:10px;cursor:pointer;min-height:68px;}
+.r:hover{background:var(--soft);}
+.r:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.r.hi{background:var(--hi);box-shadow:inset 4px 0 0 var(--hi-line);}
+.nm{line-height:1.35;font-weight:600;}
+.nm small{display:block;font-weight:400;color:var(--sub);}
+.nm .car{display:inline-block;width:18px;color:var(--muted);font-weight:400;transition:transform .15s;}
+.r[aria-expanded="true"] .nm .car{transform:rotate(90deg);}
+.tk{position:relative;height:66px;}
+.bar{position:absolute;left:0;top:44px;transform:translateY(-50%);border-radius:0 4px 4px 0;}
+.dot{position:absolute;top:44px;width:14px;height:14px;border-radius:50%;background:var(--gold);
+  transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--sub);}
+.dl{position:absolute;top:0;line-height:24px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.sc,.cv{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.sc{font-weight:700;}
+.tg{padding:2px 6px;border-radius:8px;text-align:center;white-space:nowrap;background:var(--soft);color:var(--sub);border:1px solid var(--line);}
+.tg.yes{background:color-mix(in srgb,var(--pass) 20%,transparent);color:var(--pass-ink);font-weight:700;border-color:transparent;}
+.det{display:none;margin:2px 8px 10px;padding:12px 16px;background:var(--soft);border-radius:10px;}
+.det.open{display:block;}
+.det dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;}
+.det dt{color:var(--sub);}
+.thick{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:16px;color:var(--sub);}
+.thick .t{display:inline-flex;align-items:center;gap:8px;}
+.thick .t span.b{display:inline-block;width:32px;background:var(--sub);border-radius:0 4px 4px 0;}
+.foot{color:var(--sub);margin-top:12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.75;}
+.foot p+p{margin-top:4px;}
+
+/* 表格 */
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{border-collapse:collapse;width:100%;min-width:760px;font-variant-numeric:tabular-nums;}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;}
+th{color:var(--sub);font-weight:600;border-bottom:1px solid var(--axis);}
+th:first-child,td:first-child{text-align:left;}
+td.l{text-align:left;white-space:normal;}
+.rk{display:inline-block;min-width:30px;padding:0 6px;border-radius:6px;background:var(--soft);color:var(--sub);text-align:center;margin-left:6px;}
+.rk.g{background:color-mix(in srgb,var(--pass) 20%,transparent);color:var(--pass-ink);font-weight:700;}
+tr.top td{background:var(--hi);}
+
+/* 權重 */
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px;}
+.presets button{font:inherit;padding:6px 14px;border-radius:999px;border:1px solid var(--axis);background:var(--card);color:var(--ink);cursor:pointer;}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+.sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;margin-bottom:14px;}
+.sliders label{display:block;color:var(--sub);}
+.sliders input{width:100%;accent-color:var(--gold);}
+.lb{display:grid;grid-template-columns:30px 210px minmax(0,1fr) 60px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);}
+.lb .n{color:var(--muted);text-align:right;}
+.lb .bw{height:16px;background:var(--soft);border-radius:0 4px 4px 0;}
+.lb .bf{height:100%;background:var(--gold);border-radius:0 4px 4px 0;transition:width .25s;}
+.lb .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;}
+.lb.first .bf{background:var(--pass);}
+.formula{background:var(--soft);border-radius:10px;padding:12px 16px;margin:10px 0;line-height:1.9;}
+ol.steps{padding-left:1.4em;} ol.steps li{margin:6px 0;}
+.src a{color:inherit;}
+footer{color:var(--muted);margin-top:24px;}
+
+@media(max-width:720px){
+  header h1{font-size:26px;}
+  .zone{padding:16px 12px;}
+  .big3,.sliders{grid-template-columns:minmax(0,1fr);}
+  .hd{display:none;}
+  .r{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"nm nm tg" "tk tk tk" "sc cv cv";row-gap:2px;}
+  .r .nm{grid-area:nm;} .r .tk{grid-area:tk;} .r .sc{grid-area:sc;text-align:left;}
+  .r .cv{grid-area:cv;} .r .tg{grid-area:tg;}
+  .r .sc::before{content:"分數 ";font-weight:400;color:var(--sub);}
+  .r .cv::before{content:"每題 ";color:var(--sub);}
+  .scl{grid-template-columns:minmax(0,1fr);}
+  .scl .cap{text-align:left;} .scl .pad{display:none;}
+  .det dl{grid-template-columns:minmax(0,1fr);}
+  .lb{grid-template-columns:24px minmax(0,1fr) 54px;}
+  .lb .bw{grid-column:2 / 4;grid-row:2;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>AI 模型效率評量表｜不只比聰明，還要算 Token 效率</h1>
+  <p>七個模型，同一份考卷（Artificial Analysis Intelligence Index v4.3.2）。資料擷取：2026-10-08。點任一列看明細。</p>
+</header>
+
+<div class="zone">
+  <h2>先說清楚：這次不是我自己實測</h2>
+  <div class="verdict" style="margin-bottom:0">這次我沒有先跑自己的任務實測。我把 <a href="https://artificialanalysis.ai/" style="color:inherit">Artificial Analysis</a> 已經做好、公開的評測中文化，再用我自己看 Token 效率的方式去算：不只比誰聰明，還要看每題實際花多少、要等多久。來源都附在頁面最下方。<br><br>我的系統目前都是讓 GPT-6 Luna 去跑，之前實測過，我很滿意。這次 Haiku 5.5 出來，我會再找時間用我的實際任務實測。</div>
+</div>
+
+<div class="zone">
+  <h2>先講結論</h2>
+  <div class="verdict">兩個模型的單價可以一模一樣，實際花費卻差 3 倍。原因是跑同一份考卷，有的模型輸出的 Token 總量多出 3 倍。所以比模型要看三件事：<b>分數</b>、<b>每題實際花多少</b>（單價乘上用掉的 Token）、<b>要等多久</b>。三件事沒有一個模型全拿第一，要依任務分配。</div>
+  <div class="big3">
+    <div><b>Haiku 5.5 vs GPT-6 Luna</b>單價都是每百萬 Token 輸入 $0.10、輸出 $0.50。在這份評測裡 Haiku 分數高 5 分，但輸出的 Token 總量約 3.1 倍，每題成本 $0.21 對 $0.07。</div>
+    <div><b>長文件的價差更大</b>Haiku 5.5 超過 10 萬 Token 單價漲 5 倍；Luna 超過 27.2 萬才加價。例：一次輸入 20 萬 Token、輸出 5 千 Token（不算快取），Haiku 約 $0.113、Luna 約 $0.023，差約 5 倍。</div>
+    <div><b>分數最高的最貴也最慢</b>Opus 5.5 分數 58，這七個裡最高，每題成本是 Luna 的 85 倍，首字要等 12 分鐘以上。不是每件事都值得叫它。</div>
+  </div>
+</div>
+
+<div class="zone">
+  <h2>速度、價格、準確度評量表</h2>
+  <div class="zdesc">同一條跑道疊三種資訊。</div>
+  <div class="verdict" id="read"></div>
+  <div class="keys" id="keys"></div>
+  <div class="hd"><span>模型</span><span>長度＝分數　粗細＝每題成本　圓點＝等待時間</span><span class="num">分數</span><span class="num">每題成本</span><span class="ctr">適合</span></div>
+  <div class="scl"><span class="cap">長條刻度（分）</span><div class="ticks" id="tkS"></div><span class="pad"></span><span class="pad"></span><span class="pad"></span></div>
+  <div class="scl"><span class="cap">圓點刻度（秒）</span><div class="ticks" id="tkT"></div><span class="pad"></span><span class="pad"></span><span class="pad"></span></div>
+  <div id="rows"></div>
+  <div class="thick" id="thick"></div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<div class="zone">
+  <h2>效率排名總表</h2>
+  <div class="zdesc">綠色＝該欄第一名。「每 1 美元分數」是我拿來看 Token 效率的比較指標：分數 ÷ 每題成本。</div>
+  <div class="tablewrap"><table id="tbl"></table></div>
+  <div class="foot"><p>名次只在這七個模型之間比。Artificial Analysis 各模型頁上的名次母數不同（有的寫 /182、有的寫 /225），不能跨頁直接比名次，所以本表只用原始數字重排。</p></div>
+</div>
+
+<div class="zone">
+  <h2>綜合排名：依你的任務調權重</h2>
+  <div class="zdesc">三個面向各自排名，第 1 名得 7 分、第 7 名得 1 分，再乘上權重加總，換算成滿分 100。權重不同，冠軍就不同。</div>
+  <div class="presets" id="presets"></div>
+  <div class="sliders">
+    <label>聰明（分數）<b id="wS"></b><input type="range" min="0" max="10" id="sS"></label>
+    <label>省錢（每 1 美元分數）<b id="wC"></b><input type="range" min="0" max="10" id="sC"></label>
+    <label>快（等待時間）<b id="wT"></b><input type="range" min="0" max="10" id="sT"></label>
+  </div>
+  <div id="lb"></div>
+  <div class="verdict" id="lbnote" style="margin-top:14px;margin-bottom:0"></div>
+</div>
+
+<div class="zone">
+  <h2>依情境分配任務</h2>
+  <div class="tablewrap"><table>
+    <tr><th>情境</th><th>優先考慮（依這份評測，待我實測）</th><th style="text-align:left">為什麼</th></tr>
+    <tr><td>大量雜活：搜尋、分類、格式整理</td><td>GPT-6 Luna</td><td class="l">每 1 美元分數 543，是第二名的約 2.7 倍。</td></tr>
+    <tr><td>要準一點的日常工作、寫程式、操作電腦</td><td>Haiku 5.5</td><td class="l">平價層裡分數最高（43），每題 $0.21 仍便宜；但 Max 版首字要等 7 分鐘，適合背景跑。</td></tr>
+    <tr><td>即時對話、要馬上回</td><td>Gemini 3.8 Flash／Haiku 4.5</td><td class="l">首字 24 秒、14 秒，等待最短；Haiku 4.5 在這份考卷分數 17，比較適合簡單問答。</td></tr>
+    <tr><td>長文件：逐字稿、整份資料</td><td>GPT-6 Luna</td><td class="l">Haiku 5.5 超過 10 萬 Token 單價漲 5 倍，Luna 到 27.2 萬才加價。</td></tr>
+    <tr><td>重要判斷、難題、審稿</td><td>GPT-6 Sol／Sonnet 5.5／Opus 5.5</td><td class="l">分數 48 到 58。Sol 每題 $1.04，是 Sonnet、Opus 的五分之一左右，先試 Sol，不夠再升級。</td></tr>
+  </table></div>
+</div>
+
+<div class="zone">
+  <h2>怎麼算：以後新模型出來照這四步</h2>
+  <ol class="steps">
+    <li><b>不要只看單價。</b>每百萬 Token 多少錢，只是牌價。</li>
+    <li><b>看它用掉多少 Token。</b>Artificial Analysis 每個模型頁都有「Output tokens from Intelligence Index」，就是跑完整份考卷總共輸出多少 Token。</li>
+    <li><b>算每題實際成本與每 1 美元分數。</b>
+      <div class="formula">每題實際成本 ＝ 輸入 Token × 輸入單價 ＋ 輸出 Token × 輸出單價（網站已算好「Cost per Intelligence Index task」，本頁直接採用）<br>每 1 美元分數 ＝ 分數 ÷ 每題實際成本<br>等待時間 ＝ 首字延遲 ＋ 500 ÷ 每秒輸出速度（網站的「端到端回應時間」定義）</div></li>
+    <li><b>查長文件加價門檻。</b>各家官方定價頁：超過多少 Token 會漲價、漲幾倍。你的工作常丟長文件，這條會改變結論。</li>
+  </ol>
+</div>
+
+<div class="zone src">
+  <h2>資料來源</h2>
+  <div class="foot" style="border-top:0;margin-top:0;padding-top:0">
+    <p>分數、速度、Token 用量、每題成本、首字延遲：<a href="https://artificialanalysis.ai/">Artificial Analysis</a> 各模型頁（2026-10-08 擷取）。</p>
+    <p>Haiku 5.5 長文件加價：<a href="https://claude.com/pricing">Claude 官方定價頁</a>。GPT-6 Luna 長文件加價：<a href="https://www.eesel.ai/blog/gpt-6-luna-pricing">eesel 定價整理</a>（第三方整理，非 OpenAI 官方頁）。</p>
+    <p>台幣以 1 美元約 32 元換算。每題成本是 Artificial Analysis 考卷的平均題，實際工作的花費依任務長短不同，請看相對倍數，不要看絕對金額。</p>
+  </div>
+</div>
+
+<footer>整理：江江教練（江昱德）。數字以擷取當日為準，模型更新後會變。</footer>
+</div>
+
+<script>
+/* ▼ 資料（全部取自 Artificial Analysis 模型頁，2026-10-08） ▼ */
+const FX=32;
+const M=[
+  {id:'opus',  name:'Claude Opus 5.5', v:'max with fallback', co:'Anthropic', score:58, cpt:5.98, tok:260, spd:95.3, ttft:731.47, inp:4.00, out:20.00, rel:'2026-09'},
+  {id:'sonnet',name:'Claude Sonnet 5.5', v:'max with fallback', co:'Anthropic', score:56, cpt:5.46, tok:420, spd:129.1, ttft:460.74, inp:2.00, out:10.00, rel:'2026-09'},
+  {id:'sol',   name:'GPT-6 Sol', v:'Max', co:'OpenAI', score:48, cpt:1.04, tok:77, spd:87.9, ttft:127.24, inp:2.00, out:10.00, rel:'2026-09'},
+  {id:'h55',   name:'Claude Haiku 5.5', v:'Max', co:'Anthropic', score:43, cpt:0.21, tok:440, spd:241.9, ttft:432.21, inp:0.10, out:0.50, rel:'2026-10', long:'超過 10 萬 Token：輸入 $0.50、輸出 $2.50（漲 5 倍）'},
+  {id:'flash', name:'Gemini 3.8 Flash', v:'High', co:'Google', score:41, cpt:1.24, tok:170, spd:125.2, ttft:24.33, inp:0.75, out:3.75, rel:'2026-09'},
+  {id:'luna',  name:'GPT-6 Luna', v:'Max', co:'OpenAI', score:38, cpt:0.07, tok:140, spd:129.4, ttft:111.31, inp:0.10, out:0.50, rel:'2026-09', long:'超過 27.2 萬 Token：輸入 $0.20、輸出 $0.75；Batch／Flex 方案一般級距為輸入 $0.05、輸出 $0.25'},
+  {id:'h45',   name:'Claude Haiku 4.5', v:'Reasoning', co:'Anthropic', score:17, cpt:0.28, tok:78, spd:90.4, ttft:14.30, inp:1.00, out:5.00, rel:'2025-10'},
+];
+const GROUPS=[
+  {round:'旗艦層', idea:'分數最高，也最貴最慢', ids:['opus','sonnet'], tag:{opus:'重要判斷',sonnet:'重要判斷'}},
+  {round:'中價層', idea:'分數 40 到 50', ids:['sol','flash'], tag:{sol:'難題先試',flash:'要馬上回'}},
+  {round:'平價層', idea:'單價最低，差在輸出 Token 多寡', ids:['h55','luna','h45'], tag:{h55:'要準一點',luna:'省錢首選',h45:'簡單問答'}, hi:'luna'},
+];
+/* ▲ 資料 ▲ */
+
+const CO={Anthropic:'--c-ant',OpenAI:'--c-oai',Google:'--c-goo'};
+M.forEach(m=>{m.e2e=+(m.ttft+500/m.spd).toFixed(1); m.vpd=m.score/m.cpt; m.twd=m.cpt*FX;});
+const byId=Object.fromEntries(M.map(m=>[m.id,m]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=(v,m)=>Math.max(0,Math.min(100,v/m*100));
+const SCORE_MAX=60,TIME_MAX=750,COST_MAX=Math.max(...M.map(m=>m.twd)),THICK_MAX=32,THICK_MIN=3;
+const th=c=>Math.max(THICK_MIN,Math.round(c/COST_MAX*THICK_MAX));
+const f1=x=>x>=10?x.toFixed(0):x.toFixed(1);
+
+document.getElementById('read').innerHTML='怎麼讀：長條越長分數越高，越粗每題越貴，金色圓點越左等越短。一眼結論：<b>GPT-6 Luna</b> 長條最細（每題約 NT$2.2），分數 38，是省錢首選；Haiku 5.5 分數高 5 分，但每題成本是 3 倍，而且要等很久；旗艦層又粗又慢，留給真正需要的事。';
+document.getElementById('keys').innerHTML=Object.entries(CO).map(([k,v])=>`<span class="key"><span class="sw" style="background:var(${v})"></span>${k}</span>`).join('')+'<span class="key"><span class="gd"></span>金點＝等待時間（越左越快）</span><span class="key"><span class="sw" style="background:var(--hi);border-left:4px solid var(--hi-line);border-radius:3px;height:20px"></span>省錢首選</span>';
+
+function ticks(id,max,step,unit){let h='';for(let v=0;v<=max;v+=step){const cls=v===0?'first':(v+step>max?'last':'');h+=`<span class="${cls}" style="left:${pct(v,max)}%">${v}${v+step>max?unit:''}</span>`;}document.getElementById(id).innerHTML=h;}
+ticks('tkS',SCORE_MAX,15,' 分');ticks('tkT',TIME_MAX,150,' 秒');
+
+const rows=document.getElementById('rows');let n=0;
+GROUPS.forEach(g=>{
+  const gp=document.createElement('div');gp.className='gp';gp.innerHTML=`<b>${esc(g.round)}</b>${esc(g.idea)}`;rows.appendChild(gp);
+  g.ids.forEach(id=>{
+    const m=byId[id],did='d'+(n++),hi=g.hi===id;
+    const tp=pct(m.e2e,TIME_MAX),pos=tp>70?`right:calc(${100-tp}% + 10px)`:`left:calc(${tp}% + 10px)`;
+    const track=`<div class="bar" style="width:${pct(m.score,SCORE_MAX)}%;height:${th(m.twd)}px;background:var(${CO[m.co]})"></div><div class="dot" style="left:${tp}%"></div><div class="dl" style="${pos}">${f1(m.e2e)} 秒</div>`;
+    const r=document.createElement('div');r.className='r'+(hi?' hi':'');r.setAttribute('role','button');r.tabIndex=0;r.setAttribute('aria-expanded','false');r.setAttribute('aria-controls',did);
+    r.title=`${m.name}：分數 ${m.score}，每題約 NT$${m.twd.toFixed(1)}，等待約 ${f1(m.e2e)} 秒`;
+    r.innerHTML=`<div class="nm"><span class="car">›</span>${esc(m.name)}<small>${esc(m.co)}・${esc(m.v)}</small></div><div class="tk" aria-hidden="true">${track}</div><div class="sc">${m.score}</div><div class="cv">NT$${m.twd.toFixed(1)}</div><div class="tg${hi?' yes':''}">${esc(g.tag[id])}</div>`;
+    const d=document.createElement('div');d.className='det';d.id=did;
+    const info=[['單價（每百萬 Token）',`輸入 $${m.inp.toFixed(2)}、輸出 $${m.out.toFixed(2)}`],['跑完整份考卷用掉的輸出 Token',`${m.tok}M`],['每題成本',`$${m.cpt.toFixed(2)}（約 NT$${m.twd.toFixed(1)}）`],['每 1 美元分數',m.vpd.toFixed(0)],['輸出速度',`每秒 ${m.spd} Token`],['首字延遲',`${m.ttft} 秒`],['等待時間（首字＋輸出 500 Token）',`${f1(m.e2e)} 秒`],['發布',m.rel]];
+    if(m.long)info.push(['長文件加價',m.long]);
+    d.innerHTML='<dl>'+info.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')+'</dl>';
+    const tog=()=>{const o=d.classList.toggle('open');r.setAttribute('aria-expanded',o);};
+    r.addEventListener('click',tog);r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();}});
+    rows.appendChild(r);rows.appendChild(d);
+  });
+});
+const tk=[[COST_MAX,`NT$${COST_MAX.toFixed(0)}`],[33,'NT$33'],[0,'NT$6 以下']];
+document.getElementById('thick').innerHTML='<span>粗細＝每題成本：</span>'+tk.map(([c,l])=>`<span class="t"><span class="b" style="height:${th(c)}px"></span>${l}</span>`).join('');
+document.getElementById('foot').innerHTML=['等待時間＝首字延遲＋輸出 500 Token 的時間，這是 Artificial Analysis「端到端回應時間」的算法。推理模型會先想再答，首字延遲包含思考時間。','每題成本以 1 美元約 32 台幣換算。考卷是長任務，絕對金額比日常對話高很多，看倍數就好。','強度設定照網站預設的最高檔（Max／High），調低強度通常會省 Token、變快，但分數也會降，本頁只收最高檔的數據。'].map(f=>`<p>${esc(f)}</p>`).join('');
+
+/* 排名 */
+function rankBy(key,asc){const s=[...M].sort((a,b)=>asc?a[key]-b[key]:b[key]-a[key]);const r={};s.forEach((m,i)=>r[m.id]=i+1);return r;}
+const R={score:rankBy('score'),cpt:rankBy('cpt',true),tok:rankBy('tok',true),spd:rankBy('spd'),ttft:rankBy('ttft',true),vpd:rankBy('vpd'),e2e:rankBy('e2e',true)};
+const cell=(txt,k,id)=>`<td>${txt}<span class="rk${R[k][id]===1?' g':''}">${R[k][id]}</span></td>`;
+let h='<tr><th>模型</th><th>分數</th><th>每題成本</th><th>每 1 美元分數</th><th>用掉 Token</th><th>每秒輸出</th><th>首字延遲</th><th>等待時間</th></tr>';
+[...M].sort((a,b)=>b.vpd-a.vpd).forEach(m=>{h+=`<tr${R.vpd[m.id]===1?' class="top"':''}><td>${esc(m.name)}</td>${cell(m.score,'score',m.id)}${cell('$'+m.cpt.toFixed(2),'cpt',m.id)}${cell(m.vpd.toFixed(0),'vpd',m.id)}${cell(m.tok+'M','tok',m.id)}${cell(m.spd,'spd',m.id)}${cell(m.ttft.toFixed(0)+' 秒','ttft',m.id)}${cell(f1(m.e2e)+' 秒','e2e',m.id)}</tr>`;});
+document.getElementById('tbl').innerHTML=h;
+
+/* 綜合排名 */
+const PRE=[['平均看',[1,1,1]],['大量雜活',[2,6,2]],['寫程式',[6,3,1]],['即時對話',[3,2,5]],['重要決策',[8,1,1]]];
+const sS=document.getElementById('sS'),sC=document.getElementById('sC'),sT=document.getElementById('sT');
+const pb=document.getElementById('presets');
+PRE.forEach(([lb,w],i)=>{const b=document.createElement('button');b.textContent=lb;b.setAttribute('aria-pressed',i===0);b.onclick=()=>{[sS.value,sC.value,sT.value]=w;pb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();};pb.appendChild(b);});
+[sS.value,sC.value,sT.value]=PRE[0][1];
+function draw(){
+  const w=[+sS.value,+sC.value,+sT.value],tot=w[0]+w[1]+w[2];
+  if(!tot){document.getElementById('lb').innerHTML='';document.getElementById('lbnote').textContent='請至少把一項權重調高於 0。';['wS','wC','wT'].forEach(k=>document.getElementById(k).textContent=' 0%');pb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));return;}
+  document.getElementById('wS').textContent=' '+Math.round(w[0]/tot*100)+'%';
+  document.getElementById('wC').textContent=' '+Math.round(w[1]/tot*100)+'%';
+  document.getElementById('wT').textContent=' '+Math.round(w[2]/tot*100)+'%';
+  const pts=id=>[R.score[id],R.vpd[id],R.e2e[id]].map(r=>8-r);
+  const list=M.map(m=>{const p=pts(m.id);return{m,s:(p[0]*w[0]+p[1]*w[1]+p[2]*w[2])/(7*tot)*100};}).sort((a,b)=>b.s-a.s);
+  let rk=0,prev=null;
+  document.getElementById('lb').innerHTML=list.map((x,i)=>{const v=x.s.toFixed(1);if(prev===null||Math.abs(x.s-prev)>1e-9){rk=i+1;prev=x.s;}return `<div class="lb${rk===1?' first':''}"><span class="n">${rk}</span><span>${esc(x.m.name)}</span><div class="bw"><div class="bf" style="width:${x.s}%"></div></div><span class="v">${v}</span></div>`;}).join('');
+  const r0=list[0].s.toFixed(1),ties=list.filter(x=>Math.abs(x.s-list[0].s)<1e-9);
+  const rest=list.find(x=>list[0].s-x.s>1e-9);
+  document.getElementById('lbnote').innerHTML=(ties.length>1?`這組權重下 <b>${ties.map(x=>esc(x.m.name)).join('、')}</b> 並列第一（${r0} 分）`:`這組權重下第一名是 <b>${esc(list[0].m.name)}</b>（${r0} 分）`)+(rest?`，接著是 ${esc(rest.m.name)}（${rest.s.toFixed(1)} 分）`:'')+'。切換上方情境看冠軍怎麼換人。';
+  pb.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',PRE[i][1].every((v,j)=>v===w[j])));
+}
+[sS,sC,sT].forEach(s=>s.addEventListener('input',draw));
+draw();
+</script>
+<a href="https://jiangyude.com/" style="position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff;color:#333;border:1px solid #ccc;border-radius:999px;padding:6px 14px;font:14px/1.4 system-ui,sans-serif;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.12)">← 江江教練官網</a>
+<script src="/mika-chat-widget.js" defer></script>
+</body>
+</html>

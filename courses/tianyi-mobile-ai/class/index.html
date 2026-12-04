@@ -1,0 +1,1764 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light">
+<title>上課簡報｜手機 AI 一日工作坊｜天翼國際培訓 × 江江教練</title>
+<style>
+/* 版型沿用江江上課簡報；配色用知識官網暖咖色。固定亮色。 */
+:root{
+  --bg:#f8f1e4;--bg-soft:#fbf6ec;--paper:#fffdf8;--ink:#1c2433;--ink-soft:#3b4354;
+  --line:#dccfb6;--line-soft:#ebe1cd;
+  --river:#1f4468;--river-deep:#17304d;--river-soft:#e4edf6;
+  --sun:#e2533f;--sun-soft:#fdeee8;--gold:#f2b24c;--gold-soft:#fdf3dc;--mint:#2f8068;--mint-soft:#e6f2ed;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --shadow:0 1px 2px rgba(31,68,104,.06),0 10px 28px rgba(31,68,104,.09);
+}
+*{box-sizing:border-box}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.7;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:var(--river)}
+
+section{min-height:100vh;min-height:100svh;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:72px 64px 56px;position:relative}
+section:nth-of-type(3n+1){background:var(--bg)}
+section:nth-of-type(3n+2){background:var(--bg-soft)}
+section:nth-of-type(3n){background:#f3ead8}
+.in{width:100%;max-width:1120px;margin:0 auto}
+.cap{font-size:20px;letter-spacing:.14em;font-weight:700;color:var(--sun);display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.cap::before{content:"";width:34px;height:3px;background:var(--sun);border-radius:2px;flex:none}
+h1,h2{font-family:var(--serif);font-weight:900;color:var(--river-deep);margin:0;letter-spacing:.04em;line-height:1.22}
+h1{font-size:clamp(46px,7.6vw,104px)}
+h2{font-size:clamp(34px,4.6vw,60px)}
+h3{font-family:var(--serif);font-size:clamp(22px,2vw,28px);margin:0 0 6px;color:var(--river-deep);line-height:1.35}
+.lead{font-size:clamp(20px,1.7vw,26px);color:var(--ink-soft);margin:16px 0 0;max-width:46em}
+.lead b,.card b,li b{color:var(--river-deep)}
+.grid{display:grid;gap:18px;margin-top:28px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(5,1fr)}.g6{grid-template-columns:repeat(6,1fr)}.g7{grid-template-columns:repeat(7,1fr)}
+.card{background:var(--paper);border:1px solid var(--line-soft);border-radius:22px;padding:22px 22px;box-shadow:var(--shadow)}
+.card p{margin:6px 0 0;color:var(--ink-soft)}
+.no{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:var(--river);color:var(--gold);font-weight:800;font-size:22px;margin-bottom:10px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.tag{display:inline-block;font-size:20px;font-weight:700;border-radius:999px;padding:3px 16px;background:var(--gold-soft);color:#7a5412;margin-bottom:8px}
+.tag.blue{background:var(--river-soft);color:var(--river)}.tag.red{background:var(--sun-soft);color:#a8301f}.tag.green{background:var(--mint-soft);color:var(--mint)}
+.note{margin-top:22px;padding:16px 20px;border-left:6px solid var(--gold);background:var(--gold-soft);border-radius:0 16px 16px 0;color:var(--ink)}
+.note.red{border-color:var(--sun);background:var(--sun-soft)}
+ul.plain{margin:8px 0 0;padding-left:1.15em;color:var(--ink-soft)}
+ul.plain li{margin:4px 0}
+.btn{display:inline-block;font:inherit;font-size:22px;font-weight:700;text-decoration:none;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--river-deep);cursor:pointer;padding:14px 26px;margin:8px 10px 0 0}
+.btn.primary{background:linear-gradient(135deg,#ee7b4e,#dc4a37);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(220,74,55,.28)}
+.btn.copied{background:var(--mint);border-color:transparent;color:#fff}
+
+/* 封面：米白紙底、深藍大字，底部一條淡水河夕陽 */
+.cover-logo{width:132px;margin-bottom:26px}
+/* 圖片列 */
+.shots img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:16px;box-shadow:var(--shadow);cursor:zoom-in;border:3px solid #fffdf8}
+.shots.sq img{aspect-ratio:3/2}
+.shots figure{margin:0}
+.shots figcaption{font-size:20px;margin-top:8px;color:var(--ink-soft);line-height:1.45}
+.shots figcaption b{display:block;color:var(--river-deep)}
+.tip{font-size:20px;color:var(--ink-soft);margin:14px 0 0;text-align:center}
+
+/* 流程三段 */
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+.flow .card{border-top:8px solid var(--river)}
+.flow .card:nth-child(2){border-top-color:var(--sun)}.flow .card:nth-child(3){border-top-color:var(--gold)}
+.mins{font-family:var(--serif);font-size:clamp(40px,4.4vw,60px);font-weight:900;color:var(--river-deep);line-height:1.1}
+.mins small{font-size:22px;font-weight:700;margin-left:6px}
+
+/* 六步 */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+.steps .card{padding:16px 18px}
+.steps .no{width:40px;height:40px;font-size:20px;margin:0 10px 0 0;vertical-align:middle}
+.steps h3{display:inline;vertical-align:middle}
+.go{display:grid;grid-template-columns:1fr 240px;gap:28px;align-items:center}
+.qr{background:var(--paper);border-radius:22px;padding:14px;box-shadow:var(--shadow);text-align:center}
+.qr img{display:block;width:100%;height:auto;aspect-ratio:1/1}
+.qr .lk{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.qr .lk .btn{margin:0;font-size:20px;padding:4px 10px;border-radius:12px;text-decoration:none;white-space:nowrap}
+.qr p{margin:6px 0 0;font-size:20px;font-weight:700;color:var(--river-deep);line-height:1.4}
+
+/* 對照表 */
+table{width:100%;border-collapse:collapse;margin-top:24px;background:var(--paper);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+th,td{text-align:left;padding:14px 20px;border-bottom:1px solid var(--line-soft);font-size:22px}
+th{background:var(--river);color:#fff;font-size:20px;letter-spacing:.06em}
+tr:last-child td{border-bottom:none}
+td:first-child{color:var(--ink-soft)}td:last-child{font-weight:700;color:var(--river-deep)}
+
+/* 提示詞框 */
+.prompt{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;margin-top:20px;overflow:hidden;display:flex;flex-direction:column}
+.grid .prompt{margin-top:0}
+.prompt pre{margin:0;padding:18px 20px;font-family:var(--sans);font-size:20px;line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto;color:var(--ink);flex:1}
+.prompt .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px 10px 20px;background:var(--bg-soft);border-top:1px solid var(--line-soft);flex-wrap:wrap}
+.prompt .bar span{font-size:20px;color:var(--ink-soft)}
+.prompt .btn{margin:0;padding:8px 20px;font-size:20px}
+.styles3 .card{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}.styles3 h3{margin:0}
+.styles3 code{display:none;font-family:var(--sans);font-size:20px;color:var(--ink-soft);margin:8px 0 10px;line-height:1.5;word-break:break-word}
+.styles3 .btn{margin:0;padding:8px 18px;font-size:20px}
+.spare{position:absolute;top:22px;left:64px;background:var(--river-deep);color:var(--gold);font-weight:800;font-size:20px;border-radius:999px;padding:4px 20px;letter-spacing:.08em}
+
+#p11,#p11b,#p12,#p13{padding-top:84px;padding-bottom:40px}
+.exsong{display:grid;grid-template-columns:250px 1fr 1.3fr;gap:18px;margin-top:20px;align-items:stretch}.exsong .prompt{margin-top:0}.exsong .prompt pre{max-height:36vh}.exsong .shots img{max-height:calc(36vh + 70px);width:auto;margin:0 auto}.listen{margin:14px 0 0;font-size:20px;color:var(--ink);display:flex;align-items:center;gap:10px;flex-wrap:wrap}.listen .btn{margin:0;padding:8px 18px;font-size:20px}.exsong .shots img{display:block}#p13 .go{grid-template-columns:1fr 210px}#p13 .prompt{margin-top:14px}#p13 .prompt pre{max-height:24vh}
+.line3{margin:18px 0 0;font-size:22px;color:var(--ink)}.line3 b{color:var(--sun)}
+/* 收尾 */
+#pend{background:var(--river-deep);color:#fdebd3}
+#pend h2{color:#fff}#pend .cap{color:var(--gold)}#pend .cap::before{background:var(--gold)}
+#pend .lead{color:#fdebd3}
+#pend .card{background:rgba(255,253,248,.08);border-color:rgba(255,253,248,.22);box-shadow:none}
+#pend h3{color:#fff}#pend .card p,#pend .card a{color:#fdebd3}
+#pend .foot{margin-top:30px;font-size:20px;color:#c9d5e3}
+
+/* 導覽：進度條、右側圓點、回生圖站 */
+.bar-top{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--sun),var(--gold));z-index:30}
+.home{position:fixed;top:14px;right:18px;z-index:30;font-size:20px;font-weight:700;text-decoration:none;background:rgba(255,253,248,.94);color:var(--river-deep);border-radius:999px;padding:5px 18px;box-shadow:var(--shadow)}
+.dots{position:fixed;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:11px;z-index:30}
+.dots a{display:block;width:11px;height:11px;border-radius:50%;background:rgba(31,68,104,.28);position:relative;transition:transform .2s,background .2s}
+.dots a.active{background:var(--sun);transform:scale(1.5);box-shadow:0 0 0 5px rgba(226,83,63,.18)}
+.dots .lbl{position:absolute;right:24px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:20px;font-weight:700;background:var(--river-deep);color:#fff;border-radius:10px;padding:2px 12px;opacity:0;pointer-events:none;transition:opacity .2s}
+.dots.scrolling a.active .lbl,.dots a:hover .lbl{opacity:1}
+.rv{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+.rv.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+dialog{border:none;border-radius:20px;padding:14px;max-width:94vw;background:var(--paper)}
+dialog::backdrop{background:rgba(23,48,77,.82)}
+dialog img{max-height:82vh;max-height:82svh;margin:0 auto;border-radius:12px}
+dialog .btn{display:block;margin:12px auto 0}
+
+@media (max-width:900px){
+  #p13 .go{grid-template-columns:1fr}#p13 .prompt pre,.prompt pre{max-height:46vh}
+  html{scroll-snap-type:none}
+  section{padding:76px 20px 44px;min-height:0;display:block}
+  #p01 .in,.go{grid-template-columns:1fr}
+  .cover-art{height:300px;max-width:340px;margin:10px auto 0}
+  .g2,.g3,.flow,.steps{grid-template-columns:1fr}
+  .g5,.g6,.g7{grid-template-columns:repeat(2,1fr)}
+  .dots{display:none}
+  .qr{max-width:240px;margin:0 auto}
+  .spare{position:static;display:inline-block;margin-bottom:14px}
+  th,td{padding:12px 14px;font-size:20px}
+}
+
+/* 旅學堂官網色（跟生圖站同一套，2026-11-19 江江：兩邊要看起來是一整組活動）
+   咖啡字、鐵鏽紅、橘褐主按鈕、深青次色、米白底；卡片角度收小。 */
+:root{
+  --bg:#f5ede7;--bg-soft:#f1ecdf;--paper:#fffdf9;--ink:#3e2723;--ink-soft:#5f4338;
+  --line:#d6c7b8;--line-soft:#e6dbce;
+  --river:#7e3516;--river-deep:#4e342e;--river-soft:#f7ebe1;
+  --sun:#93421f;--sun-soft:#fbefe6;--gold:#d88c3a;--gold-soft:#fbf1e1;--mint:#4f7a5c;--mint-soft:#edf3ec;
+  --teal:#18333d;
+  --shadow:0 1px 2px rgba(78,52,46,.05),0 8px 22px rgba(78,52,46,.08);
+}
+section:nth-of-type(3n){background:#efe5d9}
+h2,h3{font-family:var(--sans);font-weight:800;color:var(--river-deep);letter-spacing:.03em}
+.card,.prompt{border-radius:8px}
+.shots img{border-radius:8px}
+.no{border-radius:4px;background:var(--sun);color:#fff;box-shadow:none}
+.btn{border-radius:4px;border-color:var(--teal);color:var(--teal);background:transparent}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#fff;box-shadow:none}
+.tag.blue{background:#e3ecee;color:var(--teal)}
+.spare{background:var(--teal);color:#f1d9b8}
+#pend{background:var(--teal)}
+#p01{display:block;padding:0 0 28px;background:#fffdf9}
+.play5{margin-top:18px}.play5 .card{padding:16px 18px}.play5 h3{font-size:26px;white-space:nowrap}.play5 .no{margin-bottom:6px}
+#p01b .note{margin-top:16px}
+#p01b .go{grid-template-columns:1fr 210px}
+@media (max-width:900px){#p01b .go{grid-template-columns:1fr}}
+.shotlist td:last-child{font-weight:400;color:var(--ink)}.shotlist td:first-child b{color:var(--river-deep)}
+#p09b .go{grid-template-columns:1fr 200px;margin-top:6px}
+@media (max-width:900px){.shotlist,.shotlist tbody,.shotlist tr,.shotlist td{display:block}.shotlist tr:first-child{display:none}.shotlist tr{border-bottom:1px solid var(--line-soft);padding:8px 0}.shotlist td{border:none;padding:4px 16px}.shotlist td:not(:first-child)::before{content:attr(data-l)"：";color:var(--ink-soft);font-weight:400}#p09b .go{grid-template-columns:1fr}#p09b .go .shots{max-width:240px;margin:0 auto}}
+#p01 .hc{min-height:calc(100vh - 80px);min-height:calc(100svh - 80px);display:flex;align-items:center}
+</style>
+<style>
+/* 長輩版：大字、一頁一件事、留白多（2026-11-26 江江：字太小、太擠就分兩頁） */
+body{font-size:32px;line-height:1.6}
+section{padding:56px 96px 40px}
+.in{max-width:1200px}
+h1{font-size:clamp(56px,8vw,116px)}
+h2{font-size:clamp(44px,5.6vw,76px);line-height:1.25}
+h3{font-size:clamp(32px,3vw,44px)}
+.cap{font-size:28px}
+.lead{font-size:clamp(32px,2.8vw,42px);line-height:1.6}
+.card p,.note,.line3,.tip,.shots figcaption,.row p{font-size:32px}
+.tag,.btn,.prompt .bar span,.prompt .btn,.qr p,.qr .lk .btn{font-size:26px}
+.prompt pre{font-size:30px;line-height:1.55;max-height:46vh}
+.no{width:60px;height:60px;font-size:30px;flex:none}
+.grid{gap:24px;margin-top:28px}
+.g3.shots img{aspect-ratio:auto;height:56vh;width:100%;object-fit:contain}
+.g3.shots.sq img{height:30vh}
+.card{padding:22px 30px}
+.note{padding:16px 26px;margin-top:24px}
+.line3{margin-top:24px}
+.cover{display:grid;grid-template-columns:1.3fr .7fr;gap:48px;align-items:center}.cover h1{font-size:clamp(52px,5.6vw,88px)}
+.cover .shots img{aspect-ratio:auto;max-height:78vh;width:auto;margin:0 auto}
+.center{text-align:center}.center .lead{margin-left:auto;margin-right:auto}.center .cap{justify-content:center}
+.rows{display:flex;flex-direction:column;gap:14px;margin-top:28px}
+.row{display:flex;align-items:center;gap:28px;background:var(--paper);border:1px solid var(--line-soft);border-radius:8px;padding:14px 28px;box-shadow:var(--shadow)}
+.row h3{margin:0;min-width:7em}.row p{margin:0;color:var(--ink-soft);flex:1}.row .btn{margin:0}
+.row > div h3{min-width:0}.row > div p{margin-top:4px}
+.shotrows .row b{font-size:38px;color:var(--river-deep);min-width:6em}
+.big-steps{list-style:none;padding:0;margin:24px 0 0;display:flex;flex-direction:column;gap:12px}
+.big-steps li{font-size:34px;background:var(--paper);border-radius:8px;padding:10px 26px;box-shadow:var(--shadow)}
+.big-steps .tag{margin:0 18px 0 0;vertical-align:middle}
+.big-steps b{color:var(--river-deep)}
+.chips{display:flex;flex-wrap:wrap;gap:18px;margin-top:36px}
+.chips span{font-size:36px;font-weight:700;background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:12px 30px;color:var(--river-deep)}
+.say{font-size:40px;background:var(--paper);border-left:10px solid var(--sun);padding:22px 30px;margin-top:28px;border-radius:0 8px 8px 0}
+.go.style{grid-template-columns:1fr 360px;gap:40px;align-items:start}
+.go.style .prompt pre{max-height:50vh}
+.go.style .shots img{aspect-ratio:auto;max-height:76vh;width:100%;object-fit:contain}
+.go{grid-template-columns:1fr 320px;gap:40px}
+.dots .lbl{font-size:22px}
+#pend .foot{font-size:26px}
+.g9{grid-template-columns:repeat(5,1fr);gap:12px;margin-top:18px}.g9 img{aspect-ratio:9/16;height:20vh;width:auto;margin:0 auto;object-fit:cover}.g9 figcaption{font-size:22px;text-align:center}
+@media (max-width:900px){.g9{grid-template-columns:repeat(3,1fr)}}
+.shots.realsheet img{aspect-ratio:auto;max-height:43vh;width:auto;margin:14px auto 0;object-fit:contain}
+.shotdef{display:grid;grid-template-columns:.8fr 1.2fr;gap:28px;align-items:center;margin-top:24px}.shotdef .grid{margin-top:0}.defs{list-style:none;padding:0}.defs li{font-size:32px;margin:0 0 10px;background:var(--paper);border-radius:8px;padding:6px 18px;box-shadow:var(--shadow)}
+@media (max-width:900px){.shotdef{grid-template-columns:1fr}.defs li{font-size:24px}}
+.storyrow{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;margin-top:24px;align-items:center}.storyrow .grid{margin-top:0;gap:10px}.yt{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;box-shadow:var(--shadow);background:#000}.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.g3.shots.nine img{aspect-ratio:3/2;height:auto;object-fit:cover}
+@media (max-width:900px){.storyrow{grid-template-columns:1fr}}
+dialog#lb{padding:0;border-radius:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#111;margin:0}
+dialog#lb::backdrop{background:#111}
+.gal{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 70px 12px}
+.gal img#lb-img{max-width:100%;max-height:calc(100vh - 210px);object-fit:contain;border-radius:4px;margin:0 auto}
+.gal-x{position:absolute;top:12px;right:16px;font-size:34px;background:none;border:none;color:#fff;cursor:pointer;padding:4px 14px}
+.gal-count{position:absolute;top:18px;left:22px;color:#ddd;font-size:24px}
+.gal-nav{position:absolute;top:45%;transform:translateY(-50%);font-size:64px;line-height:1;background:rgba(255,255,255,.12);border:none;color:#fff;cursor:pointer;border-radius:50%;width:72px;height:72px}
+.gal-nav.prev{left:10px}.gal-nav.next{right:10px}
+.gal-cap{color:#eee;font-size:22px;margin:10px 0 6px;text-align:center;max-width:90%}
+.g9 figcaption{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:nowrap;font-size:20px;white-space:nowrap}.g9 figcaption b{display:inline;font-size:20px}.g9 figcaption .btn.mini{display:inline-block;margin:0;font-size:17px;padding:2px 8px}
+.g9 figcaption{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:nowrap;font-size:20px;white-space:nowrap}.g9 figcaption b{display:inline;font-size:20px}.g9 figcaption .btn.mini{display:inline-block;margin:0;font-size:17px;padding:2px 8px}
+.more{font-size:26px;margin:14px 0 0;text-align:center}.more-style{display:inline-flex;align-items:center;gap:8px;margin:0 14px}.more .btn.mini{margin:0;font-size:20px;padding:4px 10px}
+.g6s{grid-template-columns:repeat(6,1fr);gap:14px;margin-top:22px}.g6s img{aspect-ratio:9/16;height:42vh;width:auto;max-width:100%;margin:0 auto;object-fit:cover}.g6s figcaption{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:22px}.g6s figcaption b{font-size:22px}.g6s figcaption .btn.mini{margin:0;font-size:18px;padding:3px 10px}
+@media (max-width:900px){.g6s{grid-template-columns:repeat(3,1fr)}.g6s img{height:auto;width:100%}}
+.cmp{margin-top:26px;gap:20px}.cmp img{width:100%;height:40vh;object-fit:contain;background:#f3efe6;border-radius:10px}.cmp figcaption{font-size:26px;text-align:center}.cmp figcaption b{display:block;font-size:30px}
+#s13b .cmp img{height:27vh!important;width:100%!important;aspect-ratio:auto!important;object-fit:contain}#s22r .shots img{height:50vh!important;width:100%!important;aspect-ratio:auto!important;object-fit:contain}#s22q .shots img{height:auto!important;width:100%!important;aspect-ratio:auto!important;object-fit:contain}#s22x .shots img{height:58vh!important;width:auto!important;max-width:100%;aspect-ratio:auto!important;object-fit:contain;margin:0 auto;display:block}#s22s .shots img{height:54vh!important;width:auto!important;max-width:100%;aspect-ratio:auto!important;margin:0 auto;display:block;object-fit:contain}
+.song{align-items:start;gap:24px;margin-top:6px}.song .lyr{max-height:48vh;overflow:auto;font-size:22px;line-height:1.55}
+.lgrid{grid-template-columns:repeat(7,1fr);gap:8px;margin-top:16px}.lgrid img{aspect-ratio:3/2;height:auto;width:100%;object-fit:cover;border-radius:6px}
+.styles .stl{display:flex;flex-direction:column;gap:4px;background:#fff;border-radius:12px;padding:8px 14px;margin:8px 0;font-size:19px}.styles .stl b{font-size:24px}.styles .stl .btn.mini{align-self:flex-start;font-size:18px;padding:3px 12px;margin:0}
+.lres{grid-template-columns:4fr 1fr;align-items:center;gap:20px;margin-top:12px}.lres img{width:100%!important;height:auto!important;max-height:52vh!important;object-fit:contain!important;aspect-ratio:auto!important}
+#s25r .mres,#s25f .mres{display:grid!important;grid-template-columns:1fr 1fr 1.6fr;align-items:center;gap:22px;margin-top:14px}#s25r .mres img,#s25r .mres video,#s25f .mres img,#s25f .mres video{width:100%!important;height:auto!important;max-height:52vh!important;aspect-ratio:9/16!important;object-fit:cover!important;border-radius:12px;display:block}
+.sung{display:flex;justify-content:center;gap:40px;margin-top:16px}.sung figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:300px}.sung.s4{gap:22px}.sung img{width:auto!important;height:auto!important;max-height:58vh!important;max-width:100%!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:14px;display:block}.sung figcaption{font-size:22px;line-height:1.4;text-align:center}
+#s22X .gres{display:grid!important;grid-template-columns:1fr 1.15fr;gap:20px;align-items:center;margin:10px 0 6px}#s22X .gres img{width:100%!important;height:auto!important;max-height:27vh!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:10px}#s22X .rows .row{padding:6px 0}
+#s22Z .gq{gap:16px;margin-top:8px}#s22Z .gq figure{max-width:24%}#s22Z .gq img{max-height:26vh!important}#s22Z .gq5{margin-top:10px}#s22Z .gq5 figure{max-width:70%}#s22Z .gq5 img{max-height:24vh!important}#s22Z figcaption{font-size:20px}
+.styles .stl .stb{display:flex;gap:10px}.styles .stl .stb .btn.mini{margin:0}
+.pimg{display:flex;flex-direction:column;align-items:center;gap:8px}.pimg img{width:100%}.btn.pbtn{font-size:22px;padding:4px 20px;margin:2px auto 0;display:block}.pimg .btn.pbtn{margin-top:0}
+.pick{gap:30px;margin-top:24px}.pick .card{background:#fff;border-radius:18px;padding:30px 34px;text-align:center}.pick .card h3{font-size:30px;margin:0 0 14px}.pick .card .big{font-size:40px;margin:0 0 14px}.pick .card p{font-size:24px;line-height:1.6;margin:0}
+.deckqr{display:flex;align-items:center;gap:16px;margin-top:18px}.deckqr img{width:130px;height:130px;background:#fff;border-radius:10px;padding:6px}.deckqr p{font-size:20px;line-height:1.5;margin:0}.demo{background:#c0392b;color:#fff;border-radius:6px;padding:2px 10px;font-weight:700}.pick a.card{display:block;text-decoration:none;color:inherit}.pick .go-btn{display:inline-block;margin-top:14px;font-size:22px;font-weight:700;color:#b5532a}.backto{text-align:center;margin-top:18px}.backto .btn{margin:4px}
+#s03 .rows .row{padding-top:4px!important;padding-bottom:4px!important;margin-bottom:6px!important}#s03 h2{margin-bottom:6px}#s03 .rows{margin-top:14px}
+#s27 pre{font-size:21px!important;line-height:1.5!important}
+#s22G .ghow{display:grid!important;grid-template-columns:1fr 1.25fr;gap:28px;align-items:center;margin-top:16px}#s22G .ghow img{width:100%!important;height:auto!important;max-height:56vh!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:12px}#s22H .glife{display:grid!important;grid-template-columns:1fr 1fr;gap:20px;margin:10px 0}#s22H .glife img{width:100%!important;height:auto!important;max-height:24vh!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:10px}#s22H .cap2{text-align:center;font-size:20px;margin:4px 0 0}#s22H pre{font-size:19px!important;line-height:1.45!important;max-height:30vh;overflow:auto}
+#s22G .row h3{font-size:28px!important}#s22G .row p{font-size:21px!important}#s22G .rows .row{padding-top:10px!important;padding-bottom:10px!important}#s22G .ghow{max-width:none!important}#s22G .ghow .rows{max-width:none!important;width:100%}
+#s22g3 .sung img{max-height:40vh!important}#s22g1 .sung img{max-height:52vh!important}#s22H .glife img{max-height:21vh!important}#s22H pre{max-height:24vh!important}
+#s22X .gres.one{grid-template-columns:1fr!important;justify-items:center}#s22X .gres.one img{max-height:19vh!important}#s22X .rows .row{padding:3px 0!important}#s22H .glife{grid-template-columns:1.25fr 1fr!important;align-items:center}#s22H .glinks{display:flex;flex-direction:column;gap:8px}#s22H .glinks .btn{font-size:22px!important;padding:6px 14px;text-align:center;margin:0}#s22H .gl-h{font-size:22px;font-weight:700;margin:0}#s22H .gl-s{font-size:17px;margin:4px 0 0;line-height:1.4}
+#s22N .nland img{width:100%!important;height:auto!important;max-height:24vh!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:10px}#s22N .rows .row{padding:4px 0}#s22N h3{font-size:26px!important}#s22N .rows p{font-size:20px!important}
+#s22N .nshort{display:grid!important;grid-template-columns:auto 1fr;gap:36px;align-items:center;margin-top:8px}#s22N .nshort video{height:72vh;max-height:72vh;width:auto;aspect-ratio:9/16;border-radius:14px;background:#000}#s22N .rows .row{padding:6px 0}
+.dots{display:none!important}.sitenav{position:fixed;top:0;left:0;right:0;height:48px;z-index:60;display:flex;align-items:center;gap:18px;padding:0 18px;background:rgba(250,245,238,.96);border-bottom:1px solid rgba(0,0,0,.08);backdrop-filter:blur(6px);font-size:17px;line-height:1}.sitenav a{color:#5a4632;text-decoration:none}.sitenav a:hover{text-decoration:underline}.sn-brand{font-weight:700;white-space:nowrap}.sn-links{display:flex;gap:14px;flex:1;overflow:hidden;white-space:nowrap}.sn-tools{display:flex;align-items:center;gap:8px;margin-left:auto}.sn-page{font-size:16px;color:#7a6a5a;min-width:64px;text-align:right}.sn-btn{font:inherit;font-size:16px;padding:6px 12px;border-radius:999px;border:1px solid #c9b8a4;background:#fff;color:#5a4632;cursor:pointer}.sn-qr{background:#b5522e;color:#fff;border-color:#b5522e}.sn-over{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}.sn-over[hidden]{display:none}.sn-card{background:#fff;border-radius:16px;padding:24px 28px;text-align:center;max-width:92vw;max-height:86vh;overflow:auto;font-size:22px}.sn-card img{width:min(320px,70vw);height:auto}.sn-url{font-size:15px;color:#7a6a5a;word-break:break-all}.sn-toc{text-align:left;width:min(560px,92vw)}.sn-toc-h{font-weight:700;margin:0 0 8px}.sn-toc ol{margin:0 0 12px;padding-left:0;list-style:none;font-size:19px;line-height:1.7}.sn-toc li.on a{color:#b5522e;font-weight:700}.sn-toc a{color:#3d3028;text-decoration:none}section{scroll-margin-top:48px}.parts{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:6px}.parts a{font-size:14px;line-height:1.2;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.75);color:#7a6a5a;text-decoration:none;border:1px solid rgba(0,0,0,.08);text-align:right;white-space:nowrap}.parts a.on{background:#b5522e;color:#fff;border-color:#b5522e;font-weight:700}.sn-toc li.sn-gh{margin:10px 0 2px;font-weight:700;color:#b5522e}@media(max-width:900px){.parts{display:none}.sn-links{display:none}.sitenav{gap:10px;padding:0 10px;font-size:15px}.sn-page{min-width:0;font-size:14px}.sn-btn{font-size:14px;padding:5px 10px}}
+section[id^="dl-"] h2{font-size:clamp(30px,3.6vw,50px)!important;white-space:nowrap}.dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:16px 0 10px}.dl-cell{background:#fff;border-radius:16px;padding:16px 14px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.06)}.dl-cell .dl-qr{width:min(190px,14vw);height:auto;display:block;margin:0 auto 6px}.dl-cell h3{margin:4px 0 2px;font-size:28px}.dl-cell p{margin:0 0 10px;font-size:20px;color:#7a6a5a}.dl-btn{font-size:22px!important;padding:8px 18px}.dl-and .dl-btn{background:#2f7d4f;color:#fff;border-color:#2f7d4f}@media(max-width:900px){section[id^="dl-"] h2{white-space:normal}.dl-grid{grid-template-columns:1fr;gap:12px}.dl-cell .dl-qr{display:none}.dl-cell{display:flex;flex-direction:column;align-items:center;padding:14px}.dl-btn{font-size:26px!important;padding:14px 20px;width:100%;box-sizing:border-box;display:block}.dl-cell p{font-size:18px}.dl-and{order:-1}}
+#s13 .shots img{max-height:62vh!important;width:auto!important;max-width:100%!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important}#s13 pre{font-size:19px!important;line-height:1.5!important}#s13 .note{margin-top:8px!important;font-size:21px!important}#s13 h2{margin-bottom:8px!important}
+#s20 .angle3{display:grid!important;grid-template-columns:1fr 2.1fr;gap:22px;align-items:center;margin-top:10px}#s20 .angle-src{display:flex;flex-direction:column;gap:10px}#s20 figure{margin:0;text-align:center}#s20 figure img{width:100%!important;height:auto!important;max-height:24vh!important;object-fit:contain!important;aspect-ratio:auto!important;border-radius:10px}#s20 .angle-out img{max-height:52vh!important}#s20 h2{font-size:clamp(34px,4vw,56px)!important;white-space:nowrap}#s20 .note{margin-top:6px!important;font-size:21px!important}#s20 figcaption{font-size:19px;margin-top:4px}#s20 figcaption b{margin-right:6px}#s21v .vchar{display:grid!important;grid-template-columns:1.15fr 1fr;gap:24px;align-items:start}#s21v .vchar-imgs{display:flex;flex-direction:column;gap:10px}#s21v figure{margin:0;text-align:center}#s21v figure img{width:100%!important;height:auto!important;max-height:29vh!important;object-fit:contain!important;aspect-ratio:auto!important;border-radius:10px}#s21v figcaption{font-size:19px}#s21v pre{font-size:18px!important;line-height:1.45!important}#s21v h2{font-size:clamp(32px,3.6vw,50px)!important}#s21v .note{font-size:20px!important;margin-top:8px!important}#s21 pre{font-size:22px!important}@media(max-width:900px){#s20 .angle3,#s21v .vchar{grid-template-columns:1fr}}
+.openqr{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:8px}.openqr img{width:140px;height:140px;background:#fff;border-radius:10px;padding:6px}.openqr p{font-size:20px;color:#7a6a5a;margin:10px 0 0}a.sn-btn{text-decoration:none;display:inline-block}
+#s25x .cases5{display:flex;justify-content:center;gap:40px;margin-top:10px}#s25x figure{margin:0;text-align:center}#s25x video{height:50vh;width:auto;aspect-ratio:9/16;border-radius:14px;background:#000;display:block}#s25x figcaption{font-size:21px;margin-top:6px}#s25x figcaption b{margin-right:8px}#s22X .glk{text-align:center;margin:6px 0 4px}#s22X .glk .btn{font-size:22px!important;margin:0 6px}
+@media(max-width:900px){#s25x .cases5{flex-direction:column;align-items:center}#s25x video{height:auto;width:80vw}}
+#s22J .jq1{display:grid!important;grid-template-columns:2.6fr 1fr;gap:20px;align-items:start;margin-top:8px}#s22J figure,#s22J2 figure{margin:0;text-align:center}#s22J img{width:100%!important;height:auto!important;max-height:54vh!important;object-fit:contain!important;aspect-ratio:auto!important;border-radius:10px}#s22J figcaption,#s22J2 figcaption{font-size:19px;margin-top:4px}#s22J figcaption b,#s22J2 figcaption b{margin-right:6px}#s22J .glk{text-align:center;margin-top:8px}#s22J .glk .btn{font-size:21px!important;margin:0 6px}#s22J2 .jq2{display:flex;justify-content:center;align-items:flex-end;gap:30px;margin-top:8px}#s22J2 video{height:52vh;width:auto;border-radius:12px;background:#000;display:block}#s22J2 .note{font-size:21px!important}
+@media(max-width:900px){#s22J .jq1{grid-template-columns:1fr}#s22J2 .jq2{flex-direction:column;align-items:center}#s22J2 video{height:auto;width:90vw}}
+.gal-copy{margin:4px 0 8px;font-size:24px;padding:10px 26px}
+.gal-thumbs{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:4px}
+.gal-thumbs img{width:84px;height:60px;object-fit:cover;opacity:.5;cursor:pointer;border-radius:4px;flex:none;border:2px solid transparent}
+.gal-thumbs img.on{opacity:1;border-color:#f2b24c}
+@media (max-width:900px){.gal{padding:52px 8px 10px}.gal-nav{width:48px;height:48px;font-size:40px}.gal img#lb-img{max-height:calc(100vh - 190px)}}
+
+#s07 .prompt pre{max-height:34vh}
+.g3.shots.wide6 img{aspect-ratio:3/2;height:auto;max-height:24vh;object-fit:cover}
+.g3.shots.wide9 img{aspect-ratio:3/2;height:auto;max-height:20vh;object-fit:cover}
+.grid.wide6,.grid.wide9{gap:14px}.grid.wide9{max-width:700px;margin-left:auto;margin-right:auto}.grid.wide6{max-width:1000px;margin-left:auto;margin-right:auto}
+#pend .row{background:rgba(255,253,248,.08);border-color:rgba(255,253,248,.22);box-shadow:none}
+@media (max-width:900px){
+  body{font-size:24px}
+  section{padding:72px 22px 44px}
+  .card p,.note,.line3,.tip,.prompt pre,.shots figcaption,.row p{font-size:24px}
+  .lead{font-size:26px}
+  .cover,.go,.go.style{grid-template-columns:1fr}
+  .row{flex-wrap:wrap;gap:12px;padding:16px 18px}.row h3{min-width:0}
+  .big-steps li{font-size:26px}.chips span{font-size:26px}.say{font-size:28px}
+  .shotrows .row b{font-size:30px}
+  .go.style .shots{max-width:300px;margin:0 auto}
+}
+</style>
+</head>
+<body>
+<div class="bar-top" id="bar"></div>
+<header class="sitenav" id="sitenav">
+  <a class="sn-brand" href="https://jiangyude.com/" target="_blank" rel="noopener">江江教練｜江昱德</a>
+  <nav class="sn-links" aria-label="官網">
+    <a href="https://jiangyude.com/" target="_blank" rel="noopener">首頁</a>
+    <a href="https://jiangyude.com/offers.html" target="_blank" rel="noopener">付費服務</a>
+    <a href="https://jiangyude.com/courses.html" target="_blank" rel="noopener">各式講座</a>
+    <a href="https://jiangyude.com/articles.html" target="_blank" rel="noopener">教學文章</a>
+    <a href="https://jiangyude.com/knowledge-architecture.html" target="_blank" rel="noopener">知識架構</a>
+    <a href="https://jiangyude.com/skills.html" target="_blank" rel="noopener">小工具</a>
+  </nav>
+  <div class="sn-tools">
+    <span class="sn-page" id="snPage">1 / 61</span>
+    <button type="button" class="sn-btn" id="snToc">目錄</button>
+    <a class="sn-btn" href="files/" target="_blank" rel="noopener">檔案區</a>
+    <button type="button" class="sn-btn sn-qr" id="snQr">簡報 QR</button>
+  </div>
+</header>
+<div class="sn-over" id="snQrBox" hidden><div class="sn-card"><img src="img/qr-deck.png" alt="這份簡報的 QR Code" width="320" height="320"><p>用手機相機掃這裡，打開這份簡報</p><p class="sn-url">mobile-ai-workshop-cgo9yd.pages.dev/tianyi/class/</p><button type="button" class="sn-btn" data-close>關閉</button></div></div>
+<div class="sn-over" id="snTocBox" hidden><div class="sn-card sn-toc"><p class="sn-toc-h">跳到哪一頁？</p><ol id="snTocList"></ol><button type="button" class="sn-btn" data-close>關閉</button></div></div>
+
+<nav class="dots" id="dots" aria-label="章節"></nav>
+
+<!-- 封面 -->
+<section id="s01" data-t="封面">
+  <div class="in cover">
+    <div>
+      <p class="cap rv">天翼國際培訓 × 江江教練</p>
+      <h1 class="rv">用自己的照片，<br>做出自己的作品</h1>
+      <p class="lead rv">手機 AI 一日工作坊<br>只要一支手機、免費版 AI。</p>
+      <div class="deckqr rv"><img src="img/qr-deck.png" alt="這份簡報的 QR Code" width="150" height="150"><p>掃這裡，用手機打開這份簡報<br>回家也看得到，記得存成書籤</p></div>
+    </div>
+    <div class="shots rv"><img src="img/course-poster.jpg" alt="課程海報：黃昏下一位銀髮女士拿著手機，天空飄著幾張發光的照片"></div>
+  </div>
+</section>
+
+<!-- 一整天 -->
+<section id="s02" data-t="今天一整天">
+  <div class="in">
+    <p class="cap rv">今天一整天 ｜ 慢慢做、慢慢聊</p>
+    <h2 class="rv">五個階段，一步一步來</h2>
+    <ol class="big-steps">
+      <li class="rv"><span class="tag blue">上午</span><b>第一張圖</b>　電影海報、鏡頭遠近、換畫風</li>
+      <li class="rv"><span class="tag blue">上午</span><b>故事講完整</b>　看圖說故事、排成五幕</li>
+      <li class="rv"><span class="tag">下午</span><b>做成簡報</b>　照片變成一份簡報</li>
+      <li class="rv"><span class="tag">下午</span><b>配一首歌</b>　故事變成自己的歌</li>
+      <li class="rv"><span class="tag red">下午</span><b>讓圖動起來</b>　海報變成 5 秒短片</li>
+    </ol>
+    <p class="note rv">上午 10:00–12:00、下午 14:00–16:00。做不完沒關係，回家照這份簡報再做一次。</p>
+  </div>
+</section>
+
+<!-- 五個 AI -->
+<section id="s03" data-t="今天的六個 AI">
+  <div class="in">
+    <p class="cap rv">開始之前 ｜ 先認識一下</p>
+    <h2 class="rv">今天會用到的六個 AI</h2>
+    <div class="rows">
+      <div class="row rv"><h3>ChatGPT</h3><p>畫圖、寫字、改字</p><a class="btn" href="https://chatgpt.com" target="_blank" rel="noopener">打開</a></div>
+      <div class="row rv"><h3>Gemini</h3><p>畫圖、寫字</p><a class="btn" href="https://gemini.google.com" target="_blank" rel="noopener">打開</a></div>
+      <div class="row rv"><h3>NotebookLM</h3><p>風景照片做成簡報</p><a class="btn" href="https://notebooklm.google.com" target="_blank" rel="noopener">打開</a></div>
+      <div class="row rv"><h3>Gamma</h3><p>有人臉的照片做成簡報、網頁</p><a class="btn" href="#s22Y">看註冊</a></div>
+      <div class="row rv"><h3>Suno</h3><p>把歌詞變成歌</p><a class="btn" href="https://suno.com" target="_blank" rel="noopener">打開</a></div>
+      <div class="row rv"><h3>Manus</h3><p>讓海報動起來</p><a class="btn" href="#s23">看註冊</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- 準備三件事 -->
+<section id="s04" data-t="先準備好">
+  <div class="in">
+    <p class="cap rv">開始之前 ｜ 先準備三件事</p>
+    <h2 class="rv">這三件事先弄好，等一下不會卡</h2>
+    <div class="rows">
+      <div class="row rv"><span class="no">1</span><div><h3>用 Chrome（彩色圓圈）或 Safari（藍色指南針）打開</h3><p>在 LINE 裡點連結，要按右上角「用瀏覽器開啟」。</p></div></div>
+      <div class="row rv"><span class="no">2</span><div><h3>用 Google 帳號登入</h3><p>ChatGPT、Gemini、NotebookLM、Gamma 都用同一個 Google 帳號登入。</p></div></div>
+      <div class="row rv"><span class="no">3</span><div><h3>準備幾張照片</h3><p>一張自己的正面照，再加兩三張沒有人臉的風景、花、小東西。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 為什麼要寫提示詞 -->
+<section id="s05" data-t="為什麼要寫提示詞">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 為什麼要寫提示詞</p>
+    <h2 class="rv">AI 只認得你給它看過、<br>講給它聽的東西</h2>
+    <p class="lead rv">提示詞就是你跟 AI 講的話。<b>講人話就好。</b><br>你是誰、去過哪裡、那天心情怎樣，只有你講得出來。</p>
+    <div class="grid g3 shots sq">
+      <figure class="rv"><img src="img/scene-01-no-reference.jpg" alt="沒有給照片，AI 自己猜的畫面" loading="lazy"><figcaption><b>什麼都沒給</b>它只能猜</figcaption></figure>
+      <figure class="rv"><img src="img/scene-02-real-photo.jpg" alt="真實場景的照片" loading="lazy"><figcaption><b>真實的照片</b>你看到的樣子</figcaption></figure>
+      <figure class="rv"><img src="img/scene-03-with-reference.jpg" alt="給了照片之後，AI 畫得比較像" loading="lazy"><figcaption><b>給了照片</b>它才畫得像</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 先生一張再改 -->
+<section id="s06" data-t="先生一張再改">
+  <div class="in center">
+    <p class="cap rv">第一階段 ｜ 一個小祕訣</p>
+    <h2 class="rv">不用一次講完，<br>先讓它畫一張，再跟它說哪裡要改</h2>
+    <p class="lead rv">人不擅長從零開始描述，但很會挑毛病。<br>看不懂它講什麼，就直接說：<b>「我看不懂，講簡單一點。」</b></p>
+  </div>
+</section>
+
+<section id="dl-chatgpt" data-t="下載 ChatGPT">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 先把 ChatGPT 裝好</p>
+    <h2 class="rv">ChatGPT：官網、安卓、iPhone 三選一</h2>
+    <div class="dl-grid">
+      <div class="dl-cell dl-web rv"><img class="dl-qr" src="img/qr-app-chatgpt-web.png" alt="ChatGPT 官網 QR Code" width="200" height="200" loading="lazy"><h3>官網</h3><p>電腦、手機都能用</p><a class="btn dl-btn" href="https://chatgpt.com" target="_blank" rel="noopener">打開官網</a></div>
+<div class="dl-cell dl-and rv"><img class="dl-qr" src="img/qr-app-chatgpt-and.png" alt="ChatGPT 安卓手機 QR Code" width="200" height="200" loading="lazy"><h3>安卓手機</h3><p>Google Play 下載</p><a class="btn dl-btn" href="https://play.google.com/store/apps/details?id=com.openai.chatgpt" target="_blank" rel="noopener">打開安卓手機</a></div>
+<div class="dl-cell dl-ios rv"><img class="dl-qr" src="img/qr-app-chatgpt-ios.png" alt="ChatGPT iPhone QR Code" width="200" height="200" loading="lazy"><h3>iPhone</h3><p>App Store 下載</p><a class="btn dl-btn" href="https://apps.apple.com/tw/app/chatgpt/id6448311069" target="_blank" rel="noopener">打開iPhone</a></div>
+    </div>
+    <p class="note rv">手機掃 QR Code，或直接按按鈕。用 Google 帳號登入就好。</p>
+  </div>
+</section>
+
+<!-- 提示詞怎麼用 -->
+<section id="s06b" data-t="提示詞怎麼用">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 今天每一段提示詞都這樣用</p>
+    <h2 class="rv">複製、貼上、改括號</h2>
+    <div class="rows">
+      <div class="row rv"><span class="no">1</span><div><h3>在這份簡報按「複製」</h3><p>按下去會變成「已複製」</p></div></div>
+      <div class="row rv"><span class="no">2</span><div><h3>打開 ChatGPT，先按「＋」上傳照片</h3><p><a class="btn mini" href="https://chatgpt.com" target="_blank" rel="noopener">打開 ChatGPT</a></p></div></div>
+      <div class="row rv"><span class="no">3</span><div><h3>在輸入框長按，選「貼上」</h3></div></div>
+      <div class="row rv"><span class="no">4</span><div><h3>括號（ ）裡的字，改成你自己的</h3><p>改好按右下角的箭頭送出</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 第一張圖：範例 -->
+<section id="s08" data-t="做出來長這樣">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 做出來長這樣</p>
+    <h2 class="rv">一張照片，變成一張海報</h2>
+    <div class="grid g3 shots">
+      <img class="rv" src="img/gem-first.jpg" data-prompt="pr-first" alt="江江的照片做成的電影海報：京都的秋日漫步" loading="lazy">
+      <img class="rv" src="img/sample-flower-daily.jpg" alt="海報範例：花徑中身穿白洋裝、手拿草帽的人物，標題《花開的日常》" loading="lazy">
+      <img class="rv" src="img/sample-family-train.jpg" alt="家族合照做成的火車旅行海報" loading="lazy">
+      
+    </div>
+    <p class="tip">第一張是江江的照片，用下一頁那段話做的。點圖可以放大、左右滑。</p>
+  </div>
+</section>
+
+<!-- 第一張圖：電影海報 -->
+<section id="s07" data-t="第一個示範 電影海報">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 第一個示範</p>
+    <h2 class="rv">丟一張自己的照片，做成電影海報</h2>
+    <p class="line3 rv"><b>①</b> 打開 ChatGPT，按「＋」上傳照片　<b>②</b> 複製下面這段，改（ ）裡的字　<b>③</b> 送出，等一兩分鐘</p>
+    <div class="prompt rv">
+      <pre id="pr-first">這是我的照片。幫我做一張以我為主角的電影海報。不用問我問題，照下面的關鍵字直接生。
+
+想去的地方：（例如 法國、阿里山、京都、海邊）
+季節或天氣：（例如 秋天的黃昏、下過雨的早上）
+我正在做什麼：（例如 拿著相機拍風景、坐在長椅上看書）
+喜歡的感覺：（例如 溫暖、悠閒、有點想念）
+我的名字：（例如 江江。不想放名字就寫：不放名字）
+
+【畫風】寫實攝影、電影劇照的光線和構圖，角度要有張力，不要正面呆站。
+【排版】上方放一個繁體中文大標題，像電影片名，七個字以內。下方放一行標語，角落再放一行小字寫我填的名字，寫「不放名字」就不要放。片名和標語你自己想。
+
+臉部表情和五官請盡量保持原樣，要看得出是我本人。姿勢、背景、光線、服裝可以配合場景調整。
+比例 9:16 直式，不要浮水印。</pre>
+      <div class="bar"><span>先上傳照片，再貼這段</span><button class="btn" data-copy="pr-first">複製這份指令</button></div>
+    </div>
+  </div>
+</section>
+
+
+
+<section id="dl-gemini" data-t="下載 Gemini">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 先把 Gemini 裝好</p>
+    <h2 class="rv">Gemini：官網、安卓、iPhone 三選一</h2>
+    <div class="dl-grid">
+      <div class="dl-cell dl-web rv"><img class="dl-qr" src="img/qr-app-gemini-web.png" alt="Gemini 官網 QR Code" width="200" height="200" loading="lazy"><h3>官網</h3><p>電腦、手機都能用</p><a class="btn dl-btn" href="https://gemini.google.com" target="_blank" rel="noopener">打開官網</a></div>
+<div class="dl-cell dl-and rv"><img class="dl-qr" src="img/qr-app-gemini-and.png" alt="Gemini 安卓手機 QR Code" width="200" height="200" loading="lazy"><h3>安卓手機</h3><p>Google Play 下載</p><a class="btn dl-btn" href="https://play.google.com/store/apps/details?id=com.google.android.apps.bard" target="_blank" rel="noopener">打開安卓手機</a></div>
+<div class="dl-cell dl-ios rv"><img class="dl-qr" src="img/qr-app-gemini-ios.png" alt="Gemini iPhone QR Code" width="200" height="200" loading="lazy"><h3>iPhone</h3><p>App Store 下載</p><a class="btn dl-btn" href="https://apps.apple.com/tw/app/google-gemini/id6477489729" target="_blank" rel="noopener">打開iPhone</a></div>
+    </div>
+    <p class="note rv">手機掃 QR Code，或直接按按鈕。安卓手機通常已經裝好了。</p>
+  </div>
+</section>
+
+<!-- 比一比 -->
+<section id="s09" data-t="換一家比一比">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 比一比</p>
+    <h2 class="rv">同一張照片、同一段話，<br>換 Gemini 畫一次</h2>
+    <p class="lead rv">兩張放在一起看，你比較喜歡哪一家？</p>
+    <p class="line3 rv"><b>①</b> 打開 Gemini　<b>②</b> 按「＋」上傳同一張照片　<b>③</b> 貼上剛剛那段話，<b>再改一次括號</b>，送出　<a class="btn mini" href="https://gemini.google.com" target="_blank" rel="noopener">打開 Gemini</a></p>
+    <div class="rows">
+      <div class="row rv"><span class="no">看</span><div><h3>像不像我、場景對不對、字有沒有錯</h3></div></div>
+      <div class="row rv"><span class="no">改</span><div><h3>不滿意就直接講</h3><p>「臉再像我一點」「背景換成夕陽」。在同一個對話講，不用重傳照片。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 注意 -->
+<section id="s10" data-t="三個小提醒">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 三個小提醒</p>
+    <h2 class="rv">這三件事先知道</h2>
+    <div class="rows">
+      <div class="row rv"><span class="no">1</span><div><h3>免費版有張數限制</h3><p>用完了就換另一家。</p></div></div>
+      <div class="row rv"><span class="no">2</span><div><h3>不要一直按</h3><p>還在畫的時候再按，會多扣一張。</p></div></div>
+      <div class="row rv"><span class="no">3</span><div><h3>存圖：長按圖片</h3><p>iPhone 選「儲存影像」，安卓選「下載圖片」。存好打開相簿看一下，下午還會用到。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 遠中近特寫：攝影課照片 -->
+<section id="s18p" data-t="遠中近特寫 照片">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 江江攝影課的一頁</p>
+    <h2 class="rv">敘事畫面拍攝技巧：遠、中、近、特寫</h2>
+    <div class="shotdef">
+      <ul class="plain defs rv">
+        <li><b>遠景</b>　交代地點、空間感</li>
+        <li><b>中景</b>　人在做什麼、跟誰互動</li>
+        <li><b>近景</b>　臉部表情、手勢</li>
+        <li><b>特寫</b>　物品、眼神、細節</li>
+      </ul>
+      <div class="grid g3 shots wide6"><img class="rv" src="img/shot-1.jpg" alt="遠中近特寫攝影範例第 1 張：草原上的女生" loading="lazy"><img class="rv" src="img/shot-2.jpg" alt="遠中近特寫攝影範例第 2 張：草原上的女生" loading="lazy"><img class="rv" src="img/shot-3.jpg" alt="遠中近特寫攝影範例第 3 張：草原上的女生" loading="lazy"><img class="rv" src="img/shot-4.jpg" alt="遠中近特寫攝影範例第 4 張：草原上的女生" loading="lazy"><img class="rv" src="img/shot-5.jpg" alt="遠中近特寫攝影範例第 5 張：草原上的女生" loading="lazy"><img class="rv" src="img/shot-6.jpg" alt="遠中近特寫攝影範例第 6 張：草原上的女生" loading="lazy"></div>
+    </div>
+    <p class="note rv"><b>互相搭配</b>，畫面就有人、事、時、地、物。點照片可以放大、左右滑。</p>
+  </div>
+</section>
+
+<!-- 鏡頭遠近 -->
+<section id="s18" data-t="鏡頭遠近">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 攝影小教室</p>
+    <h2 class="rv">鏡頭拉遠拉近，講的事就不一樣</h2>
+    <div class="rows shotrows">
+      <div class="row rv"><b>大遠景</b><p>人很小，看整片風景</p></div>
+      <div class="row rv"><b>遠景全身</b><p>看得到全身和場景</p></div>
+      <div class="row rv"><b>中景半身</b><p>腰以上，動作加表情</p></div>
+      <div class="row rv"><b>近景特寫</b><p>肩膀以上，看清楚表情</p></div>
+      <div class="row rv"><b>大特寫</b><p>整張臉，很濃的情緒</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 鏡頭怎麼寫 -->
+<section id="s19" data-t="鏡頭怎麼寫">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 怎麼寫</p>
+    <h2 class="rv">先寫鏡頭，再寫動作</h2>
+    <div class="say rv">「<b>近景特寫</b>，我看著窗外微笑，像在想以前的事。」</div>
+    <div class="say rv">「<b>遠景全身</b>，火車進站，我開心地揮手。」</div>
+    <div class="grid g2">
+      <div class="card rv"><span class="tag blue">場景越大</span><h3>動作要越大</h3></div>
+      <div class="card rv"><span class="tag">鏡頭越近</span><h3>表情要越細</h3></div>
+    </div>
+  </div>
+</section>
+
+<!-- 第二張：素雅手機桌布 -->
+<section id="s11" data-t="換畫風 素雅插畫">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 換畫風 1／2</p>
+    <div class="go style">
+      <div>
+        <h2 class="rv">素雅插畫，<br>可以當手機桌布</h2>
+        <div class="prompt rv">
+          <pre id="pr-wall">用我一開始上傳的本人照片，畫成一張手機桌布用的素雅水彩插畫。
+
+人：還是我本人，五官、髮型、衣服都照照片，畫全身。人放在畫面下面三分之二，頭不要超過上面三分之一。
+上面三分之一：留給手機的時間和日期，只有很淡的天空或白色，不要放東西。
+畫法：淡淡的水彩暈染，低飽和、對比低，線條輕細不要太重。
+背景：簡單、乾淨，只淡淡帶出照片裡的景色，往四周慢慢暈成白色，像水彩紙留白邊。
+畫面上不要有任何文字。
+
+直式 9:16，不要浮水印。</pre>
+          <div class="bar"><span>貼在剛剛做海報的同一個對話，不用重傳照片</span><button class="btn" data-copy="pr-wall">複製</button></div>
+        </div>
+      </div>
+      <div class="shots rv"><img src="img/style-wall-star.jpg" data-prompt="pr-wall" alt="星星的照片畫成的素雅水彩桌布，人在下面三分之二，上面留給時間" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 設成桌布 -->
+<section id="s11b" data-t="設成手機桌布">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 素雅插畫做好了</p>
+    <h2 class="rv">存下來，設成手機桌布</h2>
+    <div class="rows">
+      <div class="row rv"><span class="no">1</span><div><h3>長按圖片，選「儲存影像」</h3></div></div>
+      <div class="row rv"><span class="no">2</span><div><h3>打開相簿，點這張圖</h3></div></div>
+      <div class="row rv"><span class="no">3</span><div><h3>按分享，選「用作背景圖片」</h3><p>安卓手機按右上「⋮」，選「設為桌布」</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 畫風：現代幾何 -->
+<section id="s13" data-t="換畫風 現代幾何">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 換畫風 2／2 ｜ 沒有人的風景照</p>
+    <div class="go style">
+      <div>
+        <h2 class="rv">現代幾何：風景照最好看</h2>
+        <div class="prompt rv">
+          <pre id="pr-geo">把我上傳的風景照片，改成一張現代幾何風格的海報。
+
+景物：保留照片裡主要景物的位置和輪廓，一看就認得出是哪裡。
+畫法：用簡單的直線、圓弧和平塗色塊重新畫，顏色只用三、四種，像美術館的展覽海報。
+底色：米白色紙底，加一些細線、小圓點、小十字當點綴。
+畫面上不要寫字。
+
+直式 9:16，不要浮水印。</pre>
+          <div class="bar"><span>先上傳一張風景照，再貼這段</span><button class="btn" data-copy="pr-geo">複製</button></div>
+        </div>
+      </div>
+      <div class="shots rv"><img src="img/style-geo-tram.jpg" data-prompt="pr-geo" alt="上面是輕軌列車的風景照，下面是改成現代幾何風格的版本" loading="lazy"></div>
+    </div>
+    <p class="note rv">照片裡有人也可以，只是人會畫得比較抽象。想保留本人的樣子，提示詞要換，用下一頁那段。</p>
+  </div>
+</section>
+
+<!-- 現代幾何：平溪兩家比較 -->
+<section id="s13b" data-t="兩家比較 平溪天燈">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 江江測試時的第四版 ｜ 更抽象、更有意境</p>
+    <h2 class="rv">同一段提示詞，<br>兩家畫得不一樣</h2>
+    <div class="grid shots g3 cmp">
+      <figure class="rv"><img src="img/pinxi-orig.jpg" alt="平溪放天燈的原圖照片" loading="lazy"><figcaption><b>原圖</b></figcaption></figure>
+      <figure class="rv"><img src="img/pinxi-gpt.jpg" data-prompt="pr-pinxi" alt="ChatGPT 畫的平溪天燈，比較柔和" loading="lazy"><figcaption><b>ChatGPT</b>比較柔和</figcaption></figure>
+      <figure class="rv"><img src="img/pinxi-gem.jpg" data-prompt="pr-pinxi" alt="Gemini 畫的平溪天燈，黑色幾何三角形" loading="lazy"><figcaption><b>Gemini</b>比較幾何</figcaption></figure>
+    </div>
+    <p class="tip rv">兩家的風格不一樣，喜歡哪種自己選。ChatGPT 次數用完，可以換 Gemini，Gemini 能畫的比較多。 <button class="btn mini" data-copy="pr-pinxi">複製這段提示詞</button></p>
+    <pre id="pr-pinxi" hidden>把我上傳的照片轉成一張設計感插畫，尺寸和比例跟原照片一樣，畫面分三個層次：
+人物的臉：最清楚，盡量保留原照片的五官、臉型、神情和髮型，一眼認得出是本人。
+衣服和配件：改成插畫筆觸，細線條加淡彩上色，保留原本的顏色和質感。
+背景：用簡化的幾何線條重畫照片場景，每個主要景物的輪廓和感覺都要保留，一看就認得出是什麼，但改用直線、折線、弧線和簡單幾何形狀表現，省略寫實的紋理和小細節，可搭配少量平塗色塊。再點綴網格、細線、圓弧軌跡、編號和小符號。
+風格：post-digital graphic design、deconstructed Swiss design。不要把風格名稱寫在圖上。</pre>
+  </div>
+</section>
+
+<!-- 角度與三視圖 -->
+<section id="s20" data-t="角度與三視圖">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 圖不像自己的時候</p>
+    <h2 class="rv">給什麼角度，才畫得出什麼角度</h2>
+    <div class="go style angle3">
+      <div class="angle-src">
+        <figure class="rv"><img src="img/jiang-front.jpg" alt="江江的正臉原始照片" loading="lazy"><figcaption><b>正臉</b>原始照片</figcaption></figure>
+        <figure class="rv"><img src="img/jiang-side.jpg" alt="江江戴帽子的側臉原始照片" loading="lazy"><figcaption><b>側臉</b>原始照片</figcaption></figure>
+      </div>
+      <figure class="rv angle-out"><img src="img/jiang-city.jpg" alt="AI 用正臉和側臉照片模擬的都市外拍六格照片：正面、側面、開心大笑、咖啡店、過馬路、靠牆" loading="lazy"><figcaption><b>丟這兩張進去</b>AI 才畫得出你的正面和側面</figcaption></figure>
+    </div>
+    <p class="note rv">只給一張正面照，它就猜不出你側面的樣子。<b>正臉、側臉、全身各丟一張</b>，畫出來最像。</p>
+  </div>
+</section>
+
+<!-- 三視圖指令 -->
+<section id="s21" data-t="真人設定表指令">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 角色設定圖 1／2 ｜ 用自己的真實照片</p>
+    <h2 class="rv">真人版：照片<b>排版</b>，不是重畫</h2>
+    <div class="prompt rv">
+      <pre id="pr-sheet">這幾張是我本人的真實照片。請幫我把它們排成一張「人物設定表」。
+
+直接用我上傳的照片排版，不要重畫、不要合成、不要改我的臉。
+上排放全身照：正面、側面。
+下排放臉部特寫：開心、微笑、自然的表情。
+照片之間留一點白邊，每張下面用一行繁體中文小標寫「正面、側面、開心」這類字。
+米白色底，比例 16:9 橫式，不要浮水印。</pre>
+      <div class="bar"><span>開新對話，先上傳 3 到 5 張自己的照片（正臉、側臉、全身、表情），再貼這段</span><button class="btn" data-copy="pr-sheet">複製</button></div>
+    </div>
+    <p class="note rv">挑自己覺得<b>最好看的角度</b>。做好存下來，以後要 AI 畫你，就丟這一張。</p>
+  </div>
+</section>
+
+<!-- 虛擬角色設定圖 -->
+<section id="s21v" data-t="虛擬角色設定圖">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 角色設定圖 2／2 ｜ AI 生出來的角色</p>
+    <div class="go style vchar">
+      <div>
+        <h2 class="rv">抽到好看的角色，<br><b>馬上</b>做設定圖</h2>
+        <div class="prompt rv">
+          <pre id="pr-charsheet">就用剛剛這張圖裡的角色，幫我做一張角色設定圖。
+
+長相、髮型、顏色、衣服、配件都跟剛剛那張一模一樣，不要改設計。
+上排：正面、側面、背面三個全身站姿，一樣大並排。
+下排：開心、驚訝、思考、害羞四個表情特寫，旁邊畫出衣服和配件的細節。
+米白色底，每格下面用繁體中文小標。比例 16:9 橫式，不要浮水印。</pre>
+          <div class="bar"><span>在同一個對話、緊接著那張好看的圖貼</span><button class="btn" data-copy="pr-charsheet">複製</button></div>
+        </div>
+        <p class="note rv">不要一直往下抽，再回頭找上面那張，會被新的圖干擾。<b>趁 AI 還記得這一張，立刻定稿</b>，之後還是可以再改。</p>
+      </div>
+      <div class="vchar-imgs">
+        <figure class="rv"><img src="img/mika-sheet.jpg" alt="咪卡的角色設定圖：黑貓戴報童帽，正面、側面、背面" loading="lazy"><figcaption><b>咪卡</b></figcaption></figure>
+        <figure class="rv"><img src="img/dora-sheet.jpg" alt="朵拉的 Q 版角色設定圖：正面、側面、背面與表情" loading="lazy"><figcaption><b>朵拉</b></figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 更多畫風 -->
+<section id="s14-1" data-t="更多畫風 1">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 還有這些畫風 1／2 ｜ 都是江江同一張照片</p>
+    <h2 class="rv">喜歡哪一種，就按「複製提示詞」</h2>
+    <div class="grid shots g6s"><figure class="rv"><img src="img/gem-vintage.jpg" alt="江江的照片做成的復古旅遊海報" loading="lazy"><figcaption><b>復古旅遊海報</b><button class="btn mini" data-copy="pr-vintage">複製提示詞</button></figcaption></figure><figure class="rv"><img src="img/gem-magazine.jpg" alt="江江的照片做成的雜誌封面" loading="lazy"><figcaption><b>雜誌封面</b><button class="btn mini" data-copy="pr-magazine">複製提示詞</button></figcaption></figure><figure class="rv"><img src="img/gem-polaroid.jpg" alt="江江的照片做成的拍立得照片" loading="lazy"><figcaption><b>拍立得照片</b><button class="btn mini" data-copy="pr-polaroid">複製提示詞</button></figcaption></figure><figure class="rv"><img src="img/gem-ink.jpg" alt="江江的照片做成的水墨畫" loading="lazy"><figcaption><b>水墨畫</b><button class="btn mini" data-copy="pr-ink">複製提示詞</button></figcaption></figure><figure class="rv"><img src="img/gem-papercut.jpg" alt="江江的照片做成的剪紙" loading="lazy"><figcaption><b>剪紙</b><button class="btn mini" data-copy="pr-papercut">複製提示詞</button></figcaption></figure><figure class="rv"><img src="img/gem-print.jpg" alt="江江的照片做成的版畫" loading="lazy"><figcaption><b>版畫</b><button class="btn mini" data-copy="pr-print">複製提示詞</button></figcaption></figure></div>
+    <p class="tip"><b>先挑一種試就好</b>，其他回家再玩。貼到有上傳過你照片的對話（ChatGPT 或 Gemini 都可以）；開了新對話，就先上傳照片再貼。</p>
+    <div hidden><pre id="pr-vintage" hidden>用我一開始上傳的本人照片當人物參考，改成一張復古旅遊海報。
+
+【畫風】像早年火車站貼的旅遊海報，平塗色塊、顏色少少幾種、有點舊紙的質感。
+【排版】上方放一個大大的地名，用繁體中文，下方放一行小字標語。
+
+人不要換，臉要看得出是我本人。
+比例 9:16 直式，不要浮水印。</pre><pre id="pr-magazine" hidden>用我一開始上傳的本人照片當人物參考，改成一本雜誌的封面。
+
+【畫風】像時尚生活雜誌的封面照，乾淨的光線、人物站在正中間。
+【排版】最上面放雜誌名稱，旁邊放兩三行繁體中文小標題，寫輕鬆的生活話題，不要編造我的身分或經歷。
+
+人不要換，臉要看得出是我本人。
+比例 9:16 直式，不要浮水印。</pre><pre id="pr-polaroid" hidden>用我一開始上傳的本人照片當人物參考，改成一張拍立得照片。
+
+【畫風】白色寬邊的拍立得相紙，照片有一點底片的顏色，放在木頭桌上。
+【排版】下面白邊用手寫字寫一句短短的話，繁體中文，你自己想。
+
+人不要換，臉要看得出是我本人。
+比例 9:16 直式，不要浮水印。</pre><pre id="pr-ink" hidden>用我一開始上傳的本人照片當人物參考，改成一幅水墨畫。
+
+【畫風】黑白濃淡的毛筆水墨，留白多，可以有一點淡淡的顏色，像掛在牆上的國畫。
+【排版】角落放一個紅色的印章，不要其他字。
+
+人不要換，臉要看得出是我本人。
+比例 9:16 直式，不要浮水印。</pre><pre id="pr-papercut" hidden>用我一開始上傳的本人照片當人物參考，改成一張剪紙作品。
+
+【畫風】用紅紙剪出來的層次，像過年貼在窗上的剪紙，人物和背景都是剪出來的形狀。
+【背景】米白色的底，看得出紙的層次和陰影。
+
+人不要換，臉要看得出是我本人。
+比例 9:16 直式，不要浮水印。</pre><pre id="pr-print" hidden>用我一開始上傳的本人照片當人物參考，改成一張版畫。
+
+【畫風】木刻版畫，粗粗的線條，只用兩三個顏色，看得到一點刻刀的紋路。
+【背景】簡化成幾塊大的形狀。
+
+人不要換，臉要看得出是我本人。
+比例 9:16 直式，不要浮水印。</pre><pre id="pr-postcard" hidden>用我一開始上傳的本人照片當人物參考，改成一張明信片。
+
+【畫風】我站在風景前面，畫面明亮，像旅遊時買的明信片。
+【排版】右上角放一張郵票和郵戳，下方用手寫字寫一句問候，繁體中文，你自己想。
+
+人不要換，臉要看得出是我本人。
+比例 9:16 直式，不要浮水印。</pre><pre id="pr-figure" hidden>用我一開始上傳的本人照片當人物參考，改成一個 Q 版公仔。
+
+【畫風】大頭小身體的 3D 公仔，放在透明的盒子裡，盒子上不要寫字。
+【背景】放在桌上，旁邊有一台電腦，像收藏品的照片。
+
+人不要換，臉要看得出是我本人。
+比例 9:16 直式，不要浮水印。</pre><pre id="pr-comic" hidden>用我一開始上傳的本人照片當人物參考，改成一本漫畫的封面。
+
+【畫風】黑白加一點顏色的漫畫線條，有動作線，人物表情誇張一點。
+【排版】上方放漫畫書名，繁體中文，你自己想；旁邊放一個對話框，寫一句輕鬆的話，例如「出發囉！」
+
+人不要換，臉要看得出是我本人。
+比例 9:16 直式，不要浮水印。</pre><pre id="pr-film" hidden>用我一開始上傳的本人照片當人物參考，改成一張底片街拍照。
+
+【畫風】像老相機拍的照片，有顆粒感、顏色有點偏暖、自然的路邊光線，我像路過被拍到的樣子。
+【排版】右下角放一行小小的日期數字，像老照片。
+
+人不要換，臉要看得出是我本人。
+比例 9:16 直式，不要浮水印。</pre><pre id="pr-journal" hidden>用我一開始上傳的本人照片當人物參考，改成旅行手帳的一頁。
+
+【畫風】像手帳本攤開的一頁，有我的插畫、貼紙、膠帶、小車票。
+【排版】旁邊用手寫字寫三四行畫面裡看得到的景物和天氣，繁體中文，不要編造我的經歷。
+
+人不要換，臉要看得出是我本人。
+比例 9:16 直式，不要浮水印。</pre><pre id="pr-pastel" hidden>用我一開始上傳的本人照片當人物參考，改成一張粉彩童話插畫。
+
+【畫風】柔和的粉彩，像童話書裡的一頁，光線溫暖，背景有花草和小動物。
+【排版】畫面上不要寫字。
+
+人不要換，臉要看得出是我本人。
+比例 9:16 直式，不要浮水印。</pre></div>
+  </div>
+</section>
+<section id="s14-2" data-t="更多畫風 2">
+  <div class="in">
+    <p class="cap rv">第一階段 ｜ 還有這些畫風 2／2 ｜ 都是江江同一張照片</p>
+    <h2 class="rv">喜歡哪一種，就按「複製提示詞」</h2>
+    <div class="grid shots g6s"><figure class="rv"><img src="img/gem-postcard.jpg" alt="江江的照片做成的明信片" loading="lazy"><figcaption><b>明信片</b><button class="btn mini" data-copy="pr-postcard">複製提示詞</button></figcaption></figure><figure class="rv"><img src="img/gem-figure.jpg" alt="江江的照片做成的Q 版公仔" loading="lazy"><figcaption><b>Q 版公仔</b><button class="btn mini" data-copy="pr-figure">複製提示詞</button></figcaption></figure><figure class="rv"><img src="img/gem-comic.jpg" alt="江江的照片做成的漫畫封面" loading="lazy"><figcaption><b>漫畫封面</b><button class="btn mini" data-copy="pr-comic">複製提示詞</button></figcaption></figure><figure class="rv"><img src="img/gem-film.jpg" alt="江江的照片做成的底片街拍" loading="lazy"><figcaption><b>底片街拍</b><button class="btn mini" data-copy="pr-film">複製提示詞</button></figcaption></figure><figure class="rv"><img src="img/gem-journal.jpg" alt="江江的照片做成的心情手札" loading="lazy"><figcaption><b>心情手札</b><button class="btn mini" data-copy="pr-journal">複製提示詞</button></figcaption></figure><figure class="rv"><img src="img/gem-pastel.jpg" alt="江江的照片做成的粉彩童話" loading="lazy"><figcaption><b>粉彩童話</b><button class="btn mini" data-copy="pr-pastel">複製提示詞</button></figcaption></figure></div>
+    <p class="tip"><b>先挑一種試就好</b>。圖上的字寫錯，就直接跟它說：「把上面的字改成○○」。</p>
+    
+  </div>
+</section>
+
+<!-- 講清楚 1 -->
+<section id="s16" data-t="講得更清楚">
+  <div class="in">
+    <p class="cap rv">第二階段 ｜ 圖好不好看，看你講得細不細</p>
+    <h2 class="rv">多講一點，故事更完整</h2>
+    <div class="grid g2">
+      <div class="card rv"><span class="no">A</span><h3>在哪裡</h3><p>阿里山的小火車站</p></div>
+      <div class="card rv"><span class="no">B</span><h3>看到什麼</h3><p>雲海、紅色鐵橋、熱豆漿</p></div>
+      <div class="card rv"><span class="no">C</span><h3>心情</h3><p>放鬆、想念、有點捨不得</p></div>
+      <div class="card rv"><span class="no">D</span><h3>故事</h3><p>跟誰去、發生什麼事</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 講清楚 2 -->
+<section id="s17" data-t="再多講一點">
+  <div class="in">
+    <p class="cap rv">第二階段 ｜ 想到再加</p>
+    <h2 class="rv">還可以講這四樣</h2>
+    <div class="grid g2">
+      <div class="card rv"><span class="no">E</span><h3>我在做什麼</h3><p>動作和表情</p></div>
+      <div class="card rv"><span class="no">F</span><h3>不要出現</h3><p>不要有其他人、不要下雨</p></div>
+      <div class="card rv"><span class="no">G</span><h3>小東西</h3><p>媽媽送的草帽</p></div>
+      <div class="card rv"><span class="no">H</span><h3>穿什麼</h3><p>白色洋裝、綁馬尾</p></div>
+    </div>
+    <p class="note rv"><b>真實的小事最好用。</b>先想好兩三句自己的小故事，等一下排五幕會用到。</p>
+  </div>
+</section>
+
+<!-- 看圖說故事：櫻花照片 -->
+<section id="s21p" data-t="看圖說故事 照片">
+  <div class="in">
+    <p class="cap rv">第二階段 ｜ 江江攝影課的一頁</p>
+    <h2 class="rv">一家人去看櫻花，用畫面說故事</h2>
+    <div class="storyrow">
+      <div class="yt rv"><iframe src="https://www.youtube-nocookie.com/embed/vnIWmM_kRS4" title="看圖說故事：基礎敘事練習" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div>
+      <div class="grid g3 shots nine"><img class="rv" src="img/story-1.jpg" alt="看圖說故事範例第 1 張：櫻花樹下的一家人" loading="lazy"><img class="rv" src="img/story-2.jpg" alt="看圖說故事範例第 2 張：櫻花樹下的一家人" loading="lazy"><img class="rv" src="img/story-3.jpg" alt="看圖說故事範例第 3 張：櫻花樹下的一家人" loading="lazy"><img class="rv" src="img/story-4.jpg" alt="看圖說故事範例第 4 張：櫻花樹下的一家人" loading="lazy"><img class="rv" src="img/story-5.jpg" alt="看圖說故事範例第 5 張：櫻花樹下的一家人" loading="lazy"><img class="rv" src="img/story-6.jpg" alt="看圖說故事範例第 6 張：櫻花樹下的一家人" loading="lazy"><img class="rv" src="img/story-7.jpg" alt="看圖說故事範例第 7 張：櫻花樹下的一家人" loading="lazy"><img class="rv" src="img/story-8.jpg" alt="看圖說故事範例第 8 張：櫻花樹下的一家人" loading="lazy"><img class="rv" src="img/story-9.jpg" alt="看圖說故事範例第 9 張：櫻花樹下的一家人" loading="lazy"></div>
+    </div>
+    <p class="tip">影片：江江教練｜光的故事攝影頻道〈看圖說故事：基礎敘事練習〉。點照片可以放大，左右滑看下一張。</p>
+  </div>
+</section>
+
+<!-- 看圖說故事 -->
+<section id="s21b" data-t="看圖說故事">
+  <div class="in">
+    <p class="cap rv">第二階段 ｜ 分鏡，就是看圖說故事</p>
+    <h2 class="rv">兩張圖放在一起，就變成一句話</h2>
+    <p class="lead rv">剛剛那組照片裡拿著相機的小朋友，下一張接什麼，他就變成什麼樣的攝影師。</p>
+    <div class="grid g2">
+      <div class="card rv"><span class="tag green">接一張櫻花</span><h3>花卉攝影師</h3><p>他拍的是後面的花。</p></div>
+      <div class="card rv"><span class="tag red">接一張姐姐</span><h3>人像攝影師</h3><p>他拍的是姐姐。</p></div>
+    </div>
+    <p class="note rv"><b>跟寫作文一樣。</b>圖一張一張接起來，就是一個故事。</p>
+  </div>
+</section>
+
+<!-- 串成故事 -->
+<section id="s21c" data-t="排成五幕">
+  <div class="in">
+    <p class="cap rv">第二階段 ｜ 請 AI 幫你排分鏡 ｜ <b class="demo">老師先示範</b></p>
+    <h2 class="rv">把你的故事，排成五幕</h2>
+    <div class="prompt rv">
+      <pre id="pr-story">我想把我的一個故事，做成五張連續的圖，一張是一幕。
+
+我的故事：（寫幾句：去了哪裡、跟誰、發生什麼事、心裡的感覺）
+
+請排成五幕，每一幕都給我這五樣：
+1 地點
+2 這一幕的故事（兩三句）
+3 三個心情詞
+4 鏡頭距離：大遠景、遠景全身、中景半身、近景特寫、超大臉部特寫，選一個
+5 我正在做什麼（動作和表情）
+
+規則：
+1 幕和幕要接得起來，看完像一個完整的故事。
+2 鏡頭距離遠近交錯，不要每一幕都一樣。
+3 只用我寫的事情和心情，不要加新的情節。內容不多，就用同一件事的不同鏡頭排。
+4 這一步只列文字，不要畫圖。繁體中文，只列出這五幕，前後不要加說明。</pre>
+      <div class="bar"><span>貼在有上傳過你照片的對話，改括號送出。拿到五幕後說「用我上傳的照片，照第一幕畫」，其他幕回家再畫</span><button class="btn" data-copy="pr-story">複製這份指令</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 午休 -->
+<section id="s22a" data-t="中午休息">
+  <div class="in center">
+    <p class="cap rv">中午休息 ｜ 12:00–14:00</p>
+    <h2 class="rv">吃飯、休息，<br>把最喜歡的一張圖傳到今天的 LINE 群組</h2>
+  </div>
+</section>
+
+
+
+
+
+
+<!-- 做簡報先看照片 -->
+<section id="s22k" data-t="做簡報 先看照片">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 把照片排成簡報</p>
+    <h2 class="rv">先看你的照片，再挑工具</h2>
+    <div class="grid g2 pick">
+      <a class="card rv" href="#s22"><h3>風景、街景、花、小東西</h3><p class="big">用 <b>NotebookLM</b></p><p>免費，畫成插畫短影音、有旁白<br>大約 15 分鐘</p><span class="go-btn">往下看怎麼做 →</span></a>
+      <a class="card rv" href="#s22X"><h3>照片裡有人臉</h3><p class="big">用 <b>Gamma</b></p><p>有人臉也收，用原圖<br>免費版一份最多 10 頁</p><span class="go-btn">跳到 Gamma →</span></a>
+    </div>
+    <p class="line3 rv">NotebookLM 會擋有人臉的照片，被擋的那頁會變成色塊。</p>
+  </div>
+</section>
+
+<!-- 天燈範例：成品 -->
+<section id="s22N" data-t="範例 插畫短影音成品">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 剛剛實測 ｜ 14 張照片＋故事稿 ｜ <b class="demo">老師示範時間</b></p>
+    <div class="go style nshort">
+      <div class="rv"><video src="img/nlm-short14.mp4" poster="img/nlm-short14-poster.jpg" controls playsinline preload="none"></video></div>
+      <div>
+        <h2 class="rv">1 分多鐘的插畫短影音，<br>有旁白、有字幕</h2>
+        <div class="rows">
+          <div class="row rv"><span class="no">1</span><div><h3>手繪水彩風，直的</h3><p>照片的景色變成插畫</p></div></div>
+          <div class="row rv"><span class="no">2</span><div><h3>旁白照故事講</h3><p>沒有亂編情節</p></div></div>
+          <div class="row rv"><span class="no">3</span><div><h3>畫裡的人是 AI 畫的</h3><p>不是照片裡的本人</p></div></div>
+        </div>
+        <p class="rv" style="margin-top:10px"><a class="btn" href="https://notebook.google.com/notebook/9f110c84-1e6c-478d-91bc-d6f853207d83" target="_blank" rel="noopener">打開這份成品（登入 Google 就能看）</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 24 節氣 實測：簡報與資訊圖表 -->
+<section id="s22J" data-t="實測 24 節氣 簡報">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 剛剛實測 ｜ 心靈時曆 48 張風景照＋故事稿</p>
+    <h2 class="rv">風景照做簡報：<b>真的用原照片</b></h2>
+    <div class="go style jq1">
+      <figure class="rv"><img src="img/jq-slides.jpg" alt="NotebookLM 用陽明山二十四節氣風景照做的簡報，每頁滿版原照片加節氣名和詩句" loading="lazy"><figcaption><b>簡報</b>一個節氣一頁，照片滿版、詩句疊上去</figcaption></figure>
+      <figure class="rv"><img src="img/jq-info.jpg" alt="NotebookLM 做的二十四節氣一覽資訊圖表" loading="lazy"><figcaption><b>資訊圖表</b>24 格一覽，圖是 AI 重畫的</figcaption></figure>
+    </div>
+    <p class="glk rv"><a class="btn primary" href="https://notebook.google.com/notebook/b5f52d41-2133-4515-8516-f520b81c14df" target="_blank" rel="noopener">打開這份成品（登入 Google 就能看）</a> <a class="btn" href="files/#jieqi" target="_blank" rel="noopener">48 張照片在檔案區</a></p>
+  </div>
+</section>
+
+<!-- 24 節氣 實測：影片 -->
+<section id="s22J2" data-t="實測 24 節氣 影片">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 剛剛實測 ｜ 同一個筆記本做影片</p>
+    <h2 class="rv">影片會<b>挑幾段</b>講，不會 24 個都講</h2>
+    <div class="go style jq2">
+      <figure class="rv"><video src="img/jq-long.mp4" poster="img/jq-long-poster.jpg" controls playsinline preload="none"></video><figcaption><b>說明影片</b>1 分 6 秒，用到原照片</figcaption></figure>
+      <figure class="rv"><video src="img/jq-short.mp4" poster="img/jq-short-poster.jpg" controls playsinline preload="none"></video><figcaption><b>精簡</b>44 秒，全部畫成插畫</figcaption></figure>
+    </div>
+    <p class="note rv">這次兩支都只講冬天五個節氣。想講哪一段，就在「影片要以什麼內容為重心」寫清楚，例如「只講春天六個節氣」。</p>
+  </div>
+</section>
+
+<section id="dl-nlm" data-t="下載 NotebookLM">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 先把 NotebookLM 裝好</p>
+    <h2 class="rv">NotebookLM：官網、安卓、iPhone 三選一</h2>
+    <div class="dl-grid">
+      <div class="dl-cell dl-web rv"><img class="dl-qr" src="img/qr-app-nlm-web.png" alt="NotebookLM 官網 QR Code" width="200" height="200" loading="lazy"><h3>官網</h3><p>電腦、手機都能用</p><a class="btn dl-btn" href="https://notebooklm.google.com" target="_blank" rel="noopener">打開官網</a></div>
+<div class="dl-cell dl-and rv"><img class="dl-qr" src="img/qr-app-nlm-and.png" alt="NotebookLM 安卓手機 QR Code" width="200" height="200" loading="lazy"><h3>安卓手機</h3><p>Google Play 下載</p><a class="btn dl-btn" href="https://play.google.com/store/apps/details?id=com.google.android.apps.labs.language.tailwind" target="_blank" rel="noopener">打開安卓手機</a></div>
+<div class="dl-cell dl-ios rv"><img class="dl-qr" src="img/qr-app-nlm-ios.png" alt="NotebookLM iPhone QR Code" width="200" height="200" loading="lazy"><h3>iPhone</h3><p>App Store 下載</p><a class="btn dl-btn" href="https://apps.apple.com/tw/app/gemini-notebook/id6737527615" target="_blank" rel="noopener">打開iPhone</a></div>
+    </div>
+    <p class="note rv">手機掃 QR Code，或直接按按鈕。App 現在叫「Gemini Notebook」，是同一個。</p>
+  </div>
+</section>
+
+<!-- NotebookLM 打開 -->
+<section id="s22" data-t="打開 NotebookLM">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ NotebookLM ｜ Google 做的免費 AI</p>
+    <h2 class="rv">先打開 NotebookLM</h2>
+    <div class="rows">
+      <div class="row rv"><span class="no">1</span><div><h3>按下面「打開 NotebookLM」</h3><p>網址：notebooklm.google.com，會自動跳到 Gemini Notebook，是同一個</p></div></div>
+      <div class="row rv"><span class="no">2</span><div><h3>用 Google 帳號登入</h3><p>跟 Gemini 同一個帳號</p></div></div>
+      <div class="row rv"><span class="no">3</span><div><h3>按上面的「＋ 建立筆記本」</h3></div></div>
+    </div>
+    <div class="openqr rv"><img class="zoomqr" src="img/qr-app-nlm-web.png" alt="NotebookLM 官網 QR Code，點一下放大" width="170" height="170"><div><a class="btn primary" href="https://notebooklm.google.com" target="_blank" rel="noopener">打開 NotebookLM</a><p>手機掃左邊 QR Code 也可以。點 QR Code 會放大。</p></div></div>
+  </div>
+</section>
+
+<!-- NotebookLM 畫面 -->
+<section id="s22s" data-t="NotebookLM 長這樣">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ NotebookLM 的畫面分三塊</p>
+    <h2 class="rv">左放照片、中間問、右邊做成品</h2>
+    <div class="shots wide rv"><img src="img/nlm-studio.jpg" alt="NotebookLM 畫面：左邊來源、中間對話、右邊工作室" loading="lazy"></div>
+    <p class="line3 rv"><b>左「來源」</b>按「新增來源」放照片　<b>中「對話」</b>問它問題　<b>右「工作室」</b>做簡報、影片</p>
+  </div>
+</section>
+
+<!-- NotebookLM 看照片 -->
+<section id="s22t" data-t="NotebookLM 看照片">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ NotebookLM</p>
+    <h2 class="rv">把照片丟進去，<br>先請它看圖說故事</h2>
+    <div class="rows">
+      <div class="row rv"><span class="no">1</span><div><h3>按左邊「新增來源」，選「上傳檔案」</h3><p>挑三張<b>沒有人臉</b>的照片：風景、花、小東西</p></div></div>
+      <div class="row rv"><span class="no">2</span><div><h3>在中間的對話框貼這句：</h3><p><span id="pr-nlmask">請描述這幾張照片，幫我寫成 100 字的旅行小故事。</span> <button class="btn mini" data-copy="pr-nlmask">複製</button></p></div></div>
+    </div>
+    <p class="note rv">它會一張一張講照片裡有什麼，<b>很快、很準</b>。</p>
+  </div>
+</section>
+
+<!-- NotebookLM 照片被擋 -->
+<section id="s22x" data-t="照片變紅色">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 昨晚實測遇到的</p>
+    <div class="go style">
+      <div>
+        <h2 class="rv">照片變紅色，<br>就是它不收這張</h2>
+        <p class="lead rv">昨晚丟平溪天燈的照片，<b>有人的 7 張都被擋</b>，只收了沒有人的照片。</p>
+        <div class="rows">
+          <div class="row rv"><span class="no">換</span><div><h3>改放風景、街景、花、小東西的照片</h3><p>有人臉的照片，改用 Gamma（後面教）</p></div></div>
+        </div>
+      </div>
+      <div class="shots rv"><img src="img/nlm-reject.jpg" alt="NotebookLM 來源清單：平溪天燈照片裡，有人的 7 張（06、07、08、11、12、16、18）變紅色，代表不收" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- NotebookLM 工作室 -->
+<section id="s22b" data-t="NotebookLM 工作室">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 右邊的「工作室」</p>
+    <h2 class="rv">我們按「影片摘要」，做插畫短影音</h2>
+    <div class="grid g2">
+      <div class="card rv"><span class="tag blue">簡報</span><h3>故事簡報</h3><p>要等 5 分鐘左右</p></div>
+      <div class="card rv"><span class="tag">影片摘要</span><h3>插畫短影音（今天做這個）</h3><p>直的影片、有旁白，大約 15 分鐘</p></div>
+      <div class="card rv"><span class="tag green">語音摘要</span><h3>兩個人聊你的故事</h3><p>像廣播節目</p></div>
+      <div class="card rv"><span class="tag red">資訊圖表</span><h3>一張圖看懂</h3><p>把重點畫成一張圖</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- NotebookLM 簡報設定 -->
+<section id="s22f0" data-t="按影片摘要之後">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 按工作室的「影片摘要」，會跳出這個</p>
+    <h2 class="rv">三個紅圈要點對</h2>
+    <div class="go style">
+      <div class="rows">
+        <div class="row rv"><span class="no">1</span><div><h3>格式選「精簡」</h3><p>直的短影音，手機看剛好</p></div></div>
+        <div class="row rv"><span class="no">2</span><div><h3>語言選「中文（繁體）」</h3><p>不改會講英文</p></div></div>
+        <div class="row rv"><span class="no">3</span><div><h3>「影片要以什麼內容為重心？」貼下一頁那段</h3></div></div>
+        <div class="row rv"><span class="no">4</span><div><h3>按「立即生成」</h3><p>大約 15 分鐘，先去喝杯茶</p></div></div>
+      </div>
+      <div class="shots rv"><img src="img/nlm-short-form.jpg" alt="NotebookLM 自訂影片摘要視窗，紅圈在精簡、中文（繁體）、立即生成" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<!-- NotebookLM 說明欄 -->
+<section id="s22c" data-t="簡報說明怎麼寫">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 按「影片摘要」之後</p>
+    <h2 class="rv">把這段貼進「影片要以什麼內容為重心？」</h2>
+    <div class="prompt rv">
+      <pre id="pr-nlm">這是我的故事：（寫幾句：去了哪裡、跟誰、發生什麼事、心裡的感覺）
+
+請照我的故事順序，像說故事一樣溫暖地講，旁白只講我說過的事，不要加新的情節。
+畫面用溫暖的手繪插畫風格，參考我上傳照片的景色和顏色。</pre>
+      <div class="bar"><span>貼進去後，把第一行（ ）改成你自己的故事，再按「立即生成」</span><button class="btn" data-copy="pr-nlm">複製</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- NotebookLM 成品 -->
+<section id="s22r" data-t="風景照片簡報 成品">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 江江用自己的登山風景照片做的</p>
+    <h2 class="rv">自己拍的風景照，做成你的簡報</h2>
+    <div class="grid g2 shots">
+      <figure class="rv"><img src="img/nlm-result.jpg" alt="NotebookLM 用真實登山照片做的簡報其中一頁" loading="lazy"><figcaption><b>一頁一張真照片</b>標題和圖說它排</figcaption></figure>
+      <figure class="rv"><img src="img/nlm-video-form.jpg" alt="NotebookLM 影片摘要設定視窗" loading="lazy"><figcaption><b>做影片也一樣</b>語言改繁中，再寫說明</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 實測成品：櫻花簡報 -->
+<section id="s22q" data-t="實測 櫻花簡報">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 昨晚實測 ｜ 只用 2 張花的照片</p>
+    <h2 class="rv">5 分鐘，做出 10 頁繁體中文簡報</h2>
+    <div class="shots wide rv"><img src="img/nlm-sakura.jpg" alt="NotebookLM 用兩張櫻花照片做出的 10 頁簡報總覽：春日的約定" loading="lazy"></div>
+    <p class="line3 rv">每一頁都用我們給的照片。做好按右上角「⋮」，選「PDF」存成簡報檔，回家用手機就能打開看。</p>
+  </div>
+</section>
+<!-- 天燈範例：素材 -->
+<section id="s22L" data-t="範例 天燈旅行">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 下午的範例 ｜ 江江和星星去平溪放天燈 ｜ <b class="demo">老師示範時間</b></p>
+    <h2 class="rv">先準備兩樣：照片和故事</h2>
+    <div class="grid shots lgrid"><img class="rv" src="lantern/t-01.jpg" alt="平溪放天燈照片第 1 張" loading="lazy"><img class="rv" src="lantern/t-02.jpg" alt="平溪放天燈照片第 2 張" loading="lazy"><img class="rv" src="lantern/t-03.jpg" alt="平溪放天燈照片第 3 張" loading="lazy"><img class="rv" src="lantern/t-04.jpg" alt="平溪放天燈照片第 4 張" loading="lazy"><img class="rv" src="lantern/t-05.jpg" alt="平溪放天燈照片第 5 張" loading="lazy"><img class="rv" src="lantern/t-06.jpg" alt="平溪放天燈照片第 6 張" loading="lazy"><img class="rv" src="lantern/t-07.jpg" alt="平溪放天燈照片第 7 張" loading="lazy"><img class="rv" src="lantern/t-08.jpg" alt="平溪放天燈照片第 8 張" loading="lazy"><img class="rv" src="lantern/t-09.jpg" alt="平溪放天燈照片第 9 張" loading="lazy"><img class="rv" src="lantern/t-10.jpg" alt="平溪放天燈照片第 10 張" loading="lazy"><img class="rv" src="lantern/t-11.jpg" alt="平溪放天燈照片第 11 張" loading="lazy"><img class="rv" src="lantern/t-12.jpg" alt="平溪放天燈照片第 12 張" loading="lazy"><img class="rv" src="lantern/t-13.jpg" alt="平溪放天燈照片第 13 張" loading="lazy"><img class="rv" src="lantern/t-14.jpg" alt="平溪放天燈照片第 14 張" loading="lazy"><img class="rv" src="lantern/t-15.jpg" alt="平溪放天燈照片第 15 張" loading="lazy"><img class="rv" src="lantern/t-16.jpg" alt="平溪放天燈照片第 16 張" loading="lazy"><img class="rv" src="lantern/t-17.jpg" alt="平溪放天燈照片第 17 張" loading="lazy"><img class="rv" src="lantern/t-18.jpg" alt="平溪放天燈照片第 18 張" loading="lazy"><img class="rv" src="lantern/t-19.jpg" alt="平溪放天燈照片第 19 張" loading="lazy"><img class="rv" src="lantern/t-20.jpg" alt="平溪放天燈照片第 20 張" loading="lazy"><img class="rv" src="lantern/t-21.jpg" alt="平溪放天燈照片第 21 張" loading="lazy"></div>
+    <p class="line3 rv"><b>照片</b> 21 張，照旅程順序排好　<b>故事</b> 一頁一張照片、一兩句話</p>
+    <div class="lk rv" style="text-align:center"><button class="btn" data-copy="pr-lstory">複製故事稿</button></div>
+    <p class="note rv" style="text-align:center">照片是老師的，只給大家看。<b>大家都用自己手機裡的照片做</b>。</p><div hidden></div>
+    <pre id="pr-lstory" hidden>平溪．十分 放天燈
+我跟星星一起去平溪放天燈的旅程
+攝影：江昱德　模特：吳星瑩
+
+第 1 頁｜照片 01
+標題：平溪．十分 放天燈
+文字：天的可能，藏在飛裡；願望的可能，打開在誠心裡。
+
+第 2 頁｜照片 02
+標題：十分老街
+文字：我跟星星一起來平溪放天燈，老街上滿滿都是人。
+
+第 3 頁｜照片 03
+標題：在地店家
+文字：店家老闆拿著天燈，教我們怎麼寫願望。
+
+第 4 頁｜照片 04
+標題：寫下願望
+文字：星星拿起毛筆，一筆一筆寫在燈上。
+
+第 5 頁｜照片 05
+標題：一整間的天燈
+文字：店裡掛滿了各種顏色的天燈。
+
+第 6 頁｜照片 06
+標題：平安
+文字：大大的紅色天燈，寫著「平安」。
+
+第 7 頁｜照片 07
+標題：大家一起撐起來
+文字：在地的朋友幫忙撐開天燈，等火燒旺。
+
+第 8 頁｜照片 08
+標題：放手
+文字：星星克服了怕火，把天燈送上天。
+
+第 9 頁｜照片 09
+標題：飛上去了
+文字：紅色的天燈，慢慢飛向山的那一邊。
+
+第 10 頁｜照片 10
+標題：許願
+文字：雙手合十，把願望交給天空。
+
+第 11 頁｜照片 11
+標題：靜安吊橋
+文字：走到靜安吊橋，風把紗裙吹了起來。
+
+第 12 頁｜照片 12
+標題：在橋上跳舞
+文字：吊橋晃呀晃，星星在橋上轉圈。
+
+第 13 頁｜照片 13
+標題：十分車站
+文字：小火車站安安靜靜，等著傍晚的光。
+
+第 14 頁｜照片 14
+標題：天黑了
+文字：第一次拍完，我覺得還不夠美。
+
+第 15 頁｜照片 15
+標題：再來一次
+文字：星星說：「沒下雨的日子，我們已經很幸運了。」我向她道歉，約好再來一次。
+
+第 16 頁｜照片 16
+標題：一個禮拜後
+文字：我們等到一個回暖的大晴天，又回到平溪。
+
+第 17 頁｜照片 17
+標題：霞光
+文字：這一次，夕陽剛剛好。
+
+第 18 頁｜照片 18
+標題：火光
+文字：天燈透出火光，跟霞光一起亮起來。
+
+第 19 頁｜照片 19
+標題：升起
+文字：我們不做假的攝影天燈，用真的天燈，一次一次放。
+
+第 20 頁｜照片 20
+標題：最後一盞
+文字：紅色的天燈，在晴天裡往上飄。
+
+第 21 頁｜照片 21
+標題：謝謝
+文字：好作品要一直挑剔自己，也要一直接納自己。謝謝星星，陪我拍第二次。</pre>
+  </div>
+</section>
+<!-- 天燈範例：NotebookLM 排簡報 -->
+<section id="s22M" data-t="範例 NotebookLM 排簡報">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 照片和故事都好了 ｜ <b class="demo">老師示範時間</b></p>
+    <h2 class="rv">風景照加故事，做成<b>插畫短影音</b></h2>
+    <p class="line3 rv"><b>①</b> 「新增來源」放風景照和故事稿（老師挑第 1、9、13 張：天空、天燈飛遠、十分車站）　<b>②</b> 工作室按「影片摘要」，選「精簡」、中文（繁體）　<b>③</b> 重心欄貼這段，按「立即生成」，大約 15 分鐘</p>
+    <div class="prompt rv">
+      <pre id="pr-nlmlantern">照故事稿的順序，像說故事一樣溫暖地講給長輩聽，旁白只用故事稿裡的事，不要加新的情節。畫面用溫暖的手繪插畫風格，參考照片的景色和顏色。</pre>
+      <div class="bar"><span>貼在「影片要以什麼內容為重心？」</span><button class="btn" data-copy="pr-nlmlantern">複製</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 也可以做成網頁 -->
+<section id="s22W" data-t="ChatGPT 做成網頁">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 加碼 ｜ <b class="demo">老師示範時間</b></p>
+    <h2 class="rv">也可以請 ChatGPT 做成一頁網頁</h2>
+    <div class="prompt rv">
+      <pre id="pr-web">請用我上傳的照片和下面的故事，做成一頁旅行故事網頁。
+照片一張一張往下排，每張下面放那一頁的標題和文字。
+照片用原圖，不要重畫；字要大，手機看起來要順。
+只排我有上傳照片的段落，沒有照片的段落先跳過，不要猜照片內容。
+做成一個可以下載的 HTML 檔，照片要放進檔案裡，打開就看得到。做不到就直接告訴我，不要只給程式碼。
+
+故事：（貼上故事稿）</pre>
+      <div class="bar"><span>免費版一次大約只能傳 3 張照片</span><button class="btn" data-copy="pr-web">複製</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- Gamma 實測 -->
+<section id="s22X" data-t="實測 Gamma 有人臉也收">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 昨晚實測 ｜ Gamma 免費版</p>
+    <h2 class="rv">Gamma：<b>有人臉的照片也收</b></h2>
+    <p class="glk rv"><a class="btn primary" href="https://gamma.app/docs/5iay31jqo1jagaa" target="_blank" rel="noopener">打開 Gamma 網頁成品</a> <a class="btn" href="https://gamma.app/docs/qlnasm8rvwpa31x" target="_blank" rel="noopener">打開 Gamma 簡報成品</a></p>
+    <div class="go style gres one">
+      <div class="shots rv"><img src="img/gamma-web.jpg" alt="Gamma 做出的天燈網頁第 6 頁：滿版照片，寫著平安" loading="lazy"></div>
+    </div>
+    <div class="rows">
+      <div class="row rv"><span class="no">2</span><div><h3>照片和故事一起丟進去，簡報大約 2～5 分鐘做好</h3></div></div>
+      <div class="row rv"><span class="no">10</span><div><h3>免費版一份最多 10 頁</h3><p>照片挑 10 張以內、故事寫 10 頁以內，就不會卡</p></div></div>
+      <div class="row rv"><span class="no">400</span><div><h3>新帳號 400 點：這次實測一份用 30～252 點</h3><p>邀朋友註冊，兩個人各多 200 點</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="dl-gamma" data-t="下載 Gamma">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 先把 Gamma 裝好</p>
+    <h2 class="rv">Gamma：官網、安卓、iPhone 三選一</h2>
+    <div class="dl-grid">
+      <div class="dl-cell dl-web rv"><img class="dl-qr" src="img/qr-app-gamma-web.png" alt="Gamma 官網 QR Code" width="200" height="200" loading="lazy"><h3>官網</h3><p>電腦、手機都能用</p><a class="btn dl-btn" href="https://gamma.app/signup?r=bfkdqz20bz7cxpf" target="_blank" rel="noopener">打開官網</a></div>
+<div class="dl-cell dl-and rv"><img class="dl-qr" src="img/qr-app-gamma-and.png" alt="Gamma 安卓手機 QR Code" width="200" height="200" loading="lazy"><h3>安卓手機</h3><p>Google Play 下載</p><a class="btn dl-btn" href="https://play.google.com/store/apps/details?id=app.gamma.mobile" target="_blank" rel="noopener">打開安卓手機</a></div>
+<div class="dl-cell dl-ios rv"><img class="dl-qr" src="img/qr-app-gamma-ios.png" alt="Gamma iPhone QR Code" width="200" height="200" loading="lazy"><h3>iPhone</h3><p>App Store 下載</p><a class="btn dl-btn" href="https://apps.apple.com/tw/app/gamma-ai-slides-design/id6768404578" target="_blank" rel="noopener">打開iPhone</a></div>
+    </div>
+    <p class="note rv">手機掃 QR Code，或直接按按鈕。第一次註冊請用官網這個連結，兩人各多 200 點。</p>
+  </div>
+</section>
+
+<!-- 註冊 Gamma -->
+<section id="s22Y" data-t="註冊 Gamma">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ Gamma</p>
+    <div class="go">
+      <div>
+        <h2 class="rv">想用 Gamma，<br>先掃這裡註冊</h2>
+        <p class="lead rv">打開後按「<b>用 Google 繼續</b>」，選自己的 Google 帳號就好，不用另外設密碼。</p>
+        <p class="lead rv">用這個連結註冊，<b>你多 200 點</b>，江江也多 200 點。</p>
+        <p class="lead rv">或點連結：<br><a href="https://gamma.app/signup?r=bfkdqz20bz7cxpf" target="_blank" rel="noopener"><b>gamma.app/signup?r=bfkdqz20bz7cxpf</b></a></p>
+      </div>
+      <div class="qr rv"><img src="img/qr-gamma.png" alt="Gamma 邀請連結的 QR Code" width="300" height="300"><p>掃這裡註冊</p><div class="lk"><button class="btn" data-copy="url-gamma">複製連結</button><a class="btn" href="https://gamma.app/signup?r=bfkdqz20bz7cxpf" target="_blank" rel="noopener">打開</a></div><span id="url-gamma" hidden>https://gamma.app/signup?r=bfkdqz20bz7cxpf</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Gamma 第一次進去的問題 -->
+<section id="s22Z" data-t="Gamma 第一次進去">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ Gamma 第一次進去</p>
+    <h2 class="rv">會問你四個問題，照紅圈選就好</h2>
+    <div class="shots sung gq">
+      <figure class="rv"><img src="img/gamma-q1.jpg" alt="Gamma 問你打算如何使用，紅圈圈在個人用途" loading="lazy"><figcaption>① 怎麼用：個人用途</figcaption></figure>
+      <figure class="rv"><img src="img/gamma-q2.jpg" alt="Gamma 問組織有多少員工，紅圈圈在僅限本人使用" loading="lazy"><figcaption>② 幾個人：僅限本人使用</figcaption></figure>
+      <figure class="rv"><img src="img/gamma-q3.jpg" alt="Gamma 問你怎麼知道我們，紅圈圈在朋友或同事" loading="lazy"><figcaption>③ 怎麼知道：朋友或同事</figcaption></figure>
+      <figure class="rv"><img src="img/gamma-q4.jpg" alt="Gamma 問你的職位，紅圈圈在創作者" loading="lazy"><figcaption>④ 職位：創作者</figcaption></figure>
+    </div>
+    <p class="line3 rv">答完就到首頁「你今天的願景是什麼？」，下一頁教怎麼做。</p>
+  </div>
+</section>
+
+<!-- Gamma 怎麼做 -->
+<section id="s22G" data-t="Gamma 怎麼做">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ Gamma 做簡報</p>
+    <h2 class="rv">照片丟進去，按「簡報內容」</h2>
+    <div class="go style ghow">
+      <div class="shots rv"><img src="img/gamma-step-upload.jpg" alt="Gamma 首頁：照片已上傳到輸入框，紅圈圈在照片和下面的簡報內容、網頁按鈕" loading="lazy"></div>
+      <div class="rows">
+        <div class="row rv"><span class="no">1</span><div><h3>按「＋」上傳照片</h3><p>一次選好幾張，最多 10 張</p></div></div>
+        <div class="row rv"><span class="no">2</span><div><h3>下面按「簡報內容」</h3><p>想做網頁就按「網頁」</p></div></div>
+        <div class="row rv"><span class="no">3</span><div><h3>貼下一頁的指令，送出</h3></div></div>
+        <div class="row rv"><span class="no">4</span><div><h3>它先列大綱，按「生成」</h3><p>大約 4～5 分鐘</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Gamma 生活旅遊風格 -->
+<section id="s22H" data-t="Gamma 生活旅遊風格">
+  <div class="in">
+    <p class="cap rv">第三階段 ｜ 昨晚實測 ｜ 江江的 Gamma 帳號</p>
+    <h2 class="rv">生活旅遊風格<b>網頁</b>：照片又大又亮</h2>
+    <div class="go style glife">
+      <div class="shots rv"><img src="img/gamma-life-web.jpg" alt="Gamma 生活旅遊風格網頁：米色底，平安和放手兩張照片，照片明亮" loading="lazy"></div>
+      <div class="glinks rv">
+        <p class="gl-h">點了直接看成品</p>
+        <a class="btn" href="https://gamma.app/docs/5iay31jqo1jagaa" target="_blank" rel="noopener">打開 Gamma 網頁版</a>
+        <a class="btn" href="https://gamma.app/docs/qlnasm8rvwpa31x" target="_blank" rel="noopener">打開 Gamma 簡報版</a>
+        <p class="gl-s">老師帳號的成品，上課時老師打開給大家看。</p>
+      </div>
+    </div>
+    <div class="prompt rv">
+      <pre id="pr-life">請用我上傳的照片和下面的故事，做成「生活旅遊風格」的簡報。
+
+風格：像旅行雜誌、生活風格的相簿。溫暖、明亮、留白多，照片要大，字要大、好讀。照片不要壓暗，不要蓋深色漸層。
+結構：照故事的順序，一頁放一張照片，配那一頁的標題和文字。最多 10 頁。
+照片：直接用我上傳的原圖，不要重畫，不要生成新圖。
+文字：照我的故事，不要改寫，不要加句子。
+
+我的故事：（一頁寫一個標題、一兩句話，最多 10 頁）</pre>
+      <div class="bar"><span>網頁、簡報這次各用 84 點，大約 5 分鐘</span><button class="btn" data-copy="pr-life">複製這份指令</button></div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- Suno 範例：天燈 -->
+<section id="s22h" data-t="範例 天燈寫成歌">
+  <div class="in">
+    <p class="cap rv">第四階段 ｜ 範例 ｜ 江江和星星去平溪放天燈 ｜ <b class="demo">老師示範時間</b></p>
+    <h2 class="rv">〈天燈剛剛好〉</h2>
+    <div class="grid g2 song">
+      <div class="styles">
+        <p class="rv">打開「Custom（自訂）」才有這兩格。<b>曲風三選一</b>，貼在「Style（曲風）」。</p>
+        <div class="stl rv"><b>溫柔民謠</b><span id="pr-st-folk">溫柔民謠，木吉他和鋼琴，女聲，慢歌，溫暖懷舊，中文演唱</span><span class="stb"><button class="btn mini" data-copy="pr-st-folk">複製</button><a class="btn mini" href="https://suno.com/song/e3121878-ec46-4677-9ed1-8bedf07abe80?sh=qA3mlgrpDfBTIuxF" target="_blank" rel="noopener">▶ 聽成品</a></span></div><div class="stl rv"><b>空靈</b><span id="pr-st-ether">空靈，輕柔女聲，鋼琴和弦樂，很多迴響，像在山谷裡唱，慢歌，安靜溫柔，中文演唱</span><span class="stb"><button class="btn mini" data-copy="pr-st-ether">複製</button><a class="btn mini" href="https://suno.com/song/a9eee9c3-81f3-422d-b3b1-2e6bed7af6f1?sh=gJwL2LKMvtzvUIiJ" target="_blank" rel="noopener">▶ 聽成品</a></span></div><div class="stl rv"><b>LoFi</b><span id="pr-st-lofi">lofi hip hop，慵懶鼓點，溫暖電鋼琴，黑膠雜訊，輕柔女聲，慢板，放鬆，中文演唱</span><span class="stb"><button class="btn mini" data-copy="pr-st-lofi">複製</button><a class="btn mini" href="https://suno.com/song/4844c7e7-17d5-4475-a706-7a88f33ad82d?sh=kicuaArFGdt5Cb4B" target="_blank" rel="noopener">▶ 聽成品</a></span></div>
+      </div>
+      <div class="prompt rv">
+        <pre id="pr-lyrics" class="lyr">[Verse 1]
+一月的平溪 雨下個不停
+等了一整個月 才等到放晴
+老街的老闆 教我們寫字
+你拿起毛筆 寫下了平安
+
+[Chorus]
+天燈 天燈 慢慢飛
+把願望 交給天
+你說不怕火 也不怕冷
+有你在身邊 就是晴天
+
+[Verse 2]
+第一次拍完 我說不夠美
+你說能不下雨 已經很幸運
+我說對不起 我們再來一次
+這一次 我會好好看你
+
+[Verse 3]
+一個禮拜後 太陽回來了
+霞光剛剛好 火光也剛好
+靜安吊橋上 你轉了一圈
+紗裙被風 吹成了雲
+
+[Bridge]
+要挑剔自己 也要接納自己
+要互相鼓勵 也要互相提醒
+
+[Chorus]
+天燈 天燈 慢慢飛
+把願望 交給天
+你說不怕火 也不怕冷
+有你在身邊 就是晴天</pre>
+        <div class="bar"><span>貼在「Lyrics（歌詞）」那一格</span><button class="btn" data-copy="pr-lyrics">複製歌詞</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Suno 寫歌詞 -->
+<section id="s22f" data-t="寫成一首歌">
+  <div class="in">
+    <p class="cap rv">第四階段 ｜ 先請 AI 寫歌</p>
+    <h2 class="rv">把你的故事，寫成一首歌</h2>
+    <p class="line3 rv"><b>①</b> 在 ChatGPT 或 Gemini 上傳最喜歡的那張圖，貼這段　<b>②</b> 複製它回的那一段歌曲描述</p>
+    <div class="prompt rv">
+      <pre id="pr-song">請看我上傳的這張圖，這是今天畫的我。
+
+我的心情和故事：（寫一兩句真的發生的事和心情。不想寫就寫：只描述畫面）
+我想要的曲風：（例如 溫柔民謠、輕快流行、老歌的感覺。不知道就寫：請你選）
+
+請幫我寫一段可以直接貼進 Suno 的歌曲描述。這首歌要唱的是我的心情和故事。
+
+規則：
+1 只要一段話，繁體中文，80 個字以內。
+2 要講到：這首歌在唱什麼心情和故事、什麼曲風、用哪幾樣樂器、男聲或女聲、快歌或慢歌。
+3 要寫明「用中文演唱」。
+4 沒指定的曲風、樂器、聲音由你選，不用問我；不要從圖去猜我的經歷。
+5 只給我那一段話，前後不要加說明。</pre>
+      <div class="bar"><span>拿到的那段話，下一頁貼進 Suno</span><button class="btn" data-copy="pr-song">複製這份指令</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="dl-suno" data-t="下載 Suno">
+  <div class="in">
+    <p class="cap rv">第四階段 ｜ 先把 Suno 裝好</p>
+    <h2 class="rv">Suno：官網、安卓、iPhone 三選一</h2>
+    <div class="dl-grid">
+      <div class="dl-cell dl-web rv"><img class="dl-qr" src="img/qr-app-suno-web.png" alt="Suno 官網 QR Code" width="200" height="200" loading="lazy"><h3>官網</h3><p>電腦、手機都能用</p><a class="btn dl-btn" href="https://suno.com" target="_blank" rel="noopener">打開官網</a></div>
+<div class="dl-cell dl-and rv"><img class="dl-qr" src="img/qr-app-suno-and.png" alt="Suno 安卓手機 QR Code" width="200" height="200" loading="lazy"><h3>安卓手機</h3><p>Google Play 下載</p><a class="btn dl-btn" href="https://play.google.com/store/apps/details?id=com.suno.android" target="_blank" rel="noopener">打開安卓手機</a></div>
+<div class="dl-cell dl-ios rv"><img class="dl-qr" src="img/qr-app-suno-ios.png" alt="Suno iPhone QR Code" width="200" height="200" loading="lazy"><h3>iPhone</h3><p>App Store 下載</p><a class="btn dl-btn" href="https://apps.apple.com/tw/app/suno-ai-songs-music-lyrics/id6480136315" target="_blank" rel="noopener">打開iPhone</a></div>
+    </div>
+    <p class="note rv">手機掃 QR Code，或直接按按鈕。生日要選到滿 18 歲。</p>
+  </div>
+</section>
+
+<!-- Suno 截圖：登入 -->
+<section id="s22g1" data-t="Suno 登入 滿18歲">
+  <div class="in">
+    <p class="cap rv">第四階段 ｜ Suno 第一次用</p>
+    <h2 class="rv">登入時，生日要選到<b>滿 18 歲</b></h2>
+    <p class="rv" style="text-align:center;margin:6px 0 0"><a class="btn mini" href="https://suno.com" target="_blank" rel="noopener">打開 Suno</a></p>
+    <div class="shots sung">
+      <figure class="rv"><img src="img/suno-1-login.jpg" alt="Suno 登入畫面，紅圈圈在「登入」按鈕" loading="lazy"><figcaption>① iPhone 用 Apple 登入，安卓用 Google 登入</figcaption></figure>
+      <figure class="rv"><img src="img/suno-2-birthday.jpg" alt="Suno 問生日的畫面，紅圈圈在年份滾輪" loading="lazy"><figcaption>② 生日一開始停在今天，往上滑到你的出生年</figcaption></figure>
+    </div>
+  </div>
+</section>
+<!-- Suno 生成 -->
+<section id="s22g" data-t="貼進 Suno">
+  <div class="in">
+    <p class="cap rv">第四階段 ｜ Suno</p>
+    <h2 class="rv">貼進 Suno，等一兩分鐘就有歌</h2>
+    <div class="rows">
+      <div class="row rv"><span class="no">1</span><div><h3>打開 Suno，登入好</h3><p><a class="btn mini" href="https://suno.com" target="_blank" rel="noopener">打開 Suno</a></p></div></div>
+      <div class="row rv"><span class="no">2</span><div><h3>按「Create（建立）」，把那段話貼進描述欄，再按建立</h3></div></div>
+      <div class="row rv"><span class="no">3</span><div><h3>一次出兩首，挑喜歡的下載</h3></div></div>
+    </div>
+    <p class="note rv">免費版一天大約 10 首。可以分享給家人聽，<b>不能拿去賺錢</b>。</p>
+  </div>
+</section>
+
+
+<!-- Suno 截圖：換封面 -->
+<section id="s22g2" data-t="Suno 換封面">
+  <div class="in">
+    <p class="cap rv">第四階段 ｜ 歌做好了</p>
+    <h2 class="rv">記得<b>換封面</b>，放自己的照片</h2>
+    <div class="shots sung">
+      <figure class="rv"><img src="img/suno-3-cover.jpg" alt="Suno 換封面選單，紅圈圈在 Create Cover Art 和 Choose from Library" loading="lazy"><figcaption>① 按歌曲封面，選「Choose from Library」從相簿挑</figcaption></figure>
+      <figure class="rv"><img src="img/suno-4-cover-done.jpg" alt="換好封面的歌曲畫面，封面是平溪放天燈的照片" loading="lazy"><figcaption>② 封面就變成自己的照片</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- Suno 截圖：下載 MP4 -->
+<section id="s22g3" data-t="Suno 下載 MP4">
+  <div class="in">
+    <p class="cap rv">第四階段 ｜ 存到手機</p>
+    <h2 class="rv">下載選 <b>MP4 Video</b>，才會進相簿</h2>
+    <div class="shots sung s4">
+      <figure class="rv"><img src="img/suno-5-download.jpg" alt="Suno 歌曲選單，紅圈圈在 Download Song" loading="lazy"><figcaption>① 按「Download Song」</figcaption></figure>
+      <figure class="rv"><img src="img/suno-6-mp4.jpg" alt="下載格式畫面，紅圈圈在 MP4 Video" loading="lazy"><figcaption>② 選「MP4 Video」</figcaption></figure>
+      <figure class="rv"><img src="img/suno-7-save.jpg" alt="分享選單，紅圈圈在儲存影片" loading="lazy"><figcaption>③ 按「儲存影片」</figcaption></figure>
+      <figure class="rv"><img src="img/suno-8-allow.jpg" alt="手機詢問 Suno 能不能加入照片，紅圈圈在允許" loading="lazy"><figcaption>④ 第一次會問，按「允許」</figcaption></figure>
+    </div>
+    <p class="line3 rv">MP4 存進相簿，還有<b>動態歌詞</b>。MP3 會跑到「檔案」裡，比較難找。安卓相簿找不到，就到「檔案」或「下載」找。</p>
+    <div class="lk rv" style="text-align:center;margin-top:8px"><a class="btn" href="https://youtube.com/shorts/qTb0EiRJDCU" target="_blank" rel="noopener">▶ 看範例：下載下來的 MP4 長這樣</a></div>
+  </div>
+</section>
+
+
+
+<!-- 海報動起來 案例 -->
+<section id="s25x" data-t="海報動起來 案例">
+  <div class="in">
+    <p class="cap rv">第五階段 ｜ 先看案例 ｜ 海報變成會動的短片</p>
+    <h2 class="rv">你的海報，也可以動起來</h2>
+    <div class="cases5">
+      <figure class="rv"><video src="img/manus-poster-text.mp4" poster="img/gem-first.jpg" controls loop muted playsinline preload="metadata" aria-label="Manus 做的電影海報動態"></video><figcaption><b>Manus 免費版</b>5 秒，字都留著、大標發光</figcaption></figure>
+      <figure class="rv"><video src="img/flow-poster.mp4" poster="img/course-poster.jpg" controls loop muted playsinline preload="metadata" aria-label="Google Flow 做的課程海報動態"></video><figcaption><b>Google Flow</b>8 秒，人物抬頭微笑、照片飄</figcaption></figure>
+    </div>
+    <p class="note rv">按播放看看。等一下照著做：<b>上傳海報、貼提示詞</b>，就是這個效果。</p>
+  </div>
+</section>
+
+<section id="dl-manus" data-t="下載 Manus">
+  <div class="in">
+    <p class="cap rv">第五階段 ｜ 先把 Manus 裝好</p>
+    <h2 class="rv">Manus：官網、安卓、iPhone 三選一</h2>
+    <div class="dl-grid">
+      <div class="dl-cell dl-web rv"><img class="dl-qr" src="img/qr-app-manus-web.png" alt="Manus 官網 QR Code" width="200" height="200" loading="lazy"><h3>官網</h3><p>電腦、手機都能用</p><a class="btn dl-btn" href="https://manus.im/invitation/SD7EN6FTOTJNDS1" target="_blank" rel="noopener">打開官網</a></div>
+<div class="dl-cell dl-and rv"><img class="dl-qr" src="img/qr-app-manus-and.png" alt="Manus 安卓手機 QR Code" width="200" height="200" loading="lazy"><h3>安卓手機</h3><p>Google Play 下載</p><a class="btn dl-btn" href="https://play.google.com/store/apps/details?id=tech.butterfly.app" target="_blank" rel="noopener">打開安卓手機</a></div>
+<div class="dl-cell dl-ios rv"><img class="dl-qr" src="img/qr-app-manus-ios.png" alt="Manus iPhone QR Code" width="200" height="200" loading="lazy"><h3>iPhone</h3><p>App Store 下載</p><a class="btn dl-btn" href="https://apps.apple.com/tw/app/manus-ai/id6740909540" target="_blank" rel="noopener">打開iPhone</a></div>
+    </div>
+    <p class="note rv">手機掃 QR Code，或直接按按鈕。安卓 App 叫「Manus AI」，不是「Cue by Manus」。</p>
+  </div>
+</section>
+
+<!-- Manus 註冊 -->
+<section id="s23" data-t="註冊 Manus">
+  <div class="in">
+    <p class="cap rv">第五階段 ｜ Manus</p>
+    <div class="go">
+      <div>
+        <h2 class="rv">讓你的電影海報，<br>動起來</h2>
+        <p class="lead rv">先掃右邊的 QR Code 註冊，選<b>用 Google 帳號登入</b>，不用另外設密碼。</p>
+        <p class="lead rv">或點連結：<br><a href="https://manus.im/invitation/SD7EN6FTOTJNDS1" target="_blank" rel="noopener"><b>manus.im/invitation/SD7EN6FTOTJNDS1</b></a></p>
+      </div>
+      <div class="qr rv"><img src="img/qr-manus.png" alt="Manus 邀請連結的 QR Code" width="300" height="300"><p>掃這裡註冊</p><div class="lk"><button class="btn" data-copy="url-manus">複製連結</button><a class="btn" href="https://manus.im/invitation/SD7EN6FTOTJNDS1" target="_blank" rel="noopener">打開</a></div><span id="url-manus" hidden>https://manus.im/invitation/SD7EN6FTOTJNDS1</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Manus 步驟 -->
+<section id="s24" data-t="Manus 怎麼做">
+  <div class="in">
+    <p class="cap rv">第五階段 ｜ Manus</p>
+    <h2 class="rv">四步，讓一張圖動 5 秒</h2>
+    <div class="rows">
+      <div class="row rv"><span class="no">1</span><div><h3>註冊並登入</h3></div></div>
+      <div class="row rv"><span class="no">2</span><div><h3>按「＋」，上傳一張圖</h3><p>早上做的電影海報，或喜歡的插畫</p></div></div>
+      <div class="row rv"><span class="no">3</span><div><h3>貼「海報動起來」那頁的指令，送出</h3><p>它會直接做，不用再選</p></div></div>
+      <div class="row rv"><span class="no">4</span><div><h3>等一兩分鐘，做好按下載</h3><p>存進手機相簿</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 為什麼低畫質 -->
+<section id="s24b" data-t="為什麼選低畫質">
+  <div class="in center">
+    <p class="cap rv">第五階段 ｜ 小提醒</p>
+    <h2 class="rv">指令為什麼寫「低畫質」？</h2>
+    <div class="grid g2">
+      <div class="card rv"><span class="tag red">高畫質</span><h3>點數扣很快</h3><p>免費點數容易不夠用</p></div>
+      <div class="card rv"><span class="tag green">低畫質</span><h3>省點數、做得比較快</h3><p>指令裡已經寫好，不用自己選</p></div>
+    </div>
+    <p class="note rv">手機上看，<b>低畫質就很夠了</b>。免費版影片一天 1 段，早上 8 點恢復。</p>
+  </div>
+</section>
+
+<!-- Manus 動態指令 -->
+<section id="s25" data-t="讓海報動起來 指令">
+  <div class="in">
+    <p class="cap rv">第五階段 ｜ Manus</p>
+    <h2 class="rv">貼這段，海報動起來，<b>字都留著</b></h2>
+    <div class="prompt rv">
+      <pre id="pr-anim">請把這張電影海報做成會動的動態海報，直接生成，不用先給方案。
+
+規格：預覽版，5 秒、低畫質、直式 9:16。
+
+一定要做到：
+1 海報上原本的字全部留著，位置不變，不要裁掉、不要改字。
+2 大標題全程清楚看得到，加一道慢慢掃過的光，讓它發亮。字不要消失、不要變形、不要移動。
+3 人物、場景和畫面裡原本就有的東西都要輕輕動：例如頭髮和衣角被風吹、樹葉或雲在飄、光線慢慢變化、手上的東西反光一下。原圖沒有的東西不要加。
+4 人物的臉、髮型、衣服要跟原圖一模一樣，不要換人、不要改造型。
+5 不要另外加字幕和浮水印。</pre>
+      <div class="bar"><span>先上傳圖，再貼這段</span><button class="btn" data-copy="pr-anim">複製這份指令</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- Manus 實測成品 -->
+<section id="s25r" data-t="實測 海報動起來">
+  <div class="in">
+    <p class="cap rv">第五階段 ｜ 昨晚實測 ｜ Manus 免費版</p>
+    <h2 class="rv">字都留著，大標還會發光</h2>
+    <div class="go style mres">
+      <div class="shots rv"><img src="img/gem-first.jpg" alt="原本的電影海報：江江在京都秋天拍楓葉" loading="lazy"></div>
+      <div class="rv"><video src="img/manus-poster-text.mp4" poster="img/gem-first.jpg" controls loop muted playsinline preload="metadata" aria-label="Manus 做出的 5 秒短片"></video></div>
+      <div class="rows">
+        <div class="row rv"><span class="no">110</span><div><h3>做一次大約 80～110 點</h3><p>這支 5 秒，等 1 分鐘就好</p></div></div>
+        <div class="row rv"><span class="no">1</span><div><h3>免費版一天 1 段，早上 8 點恢復</h3></div></div>
+        <div class="row rv"><span class="no">1</span><div><h3>一次只能傳 1 個檔案</h3><p>傳多張或傳歌會要你升級</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Flow 實測：字留著 -->
+<section id="s25f" data-t="實測 Flow 海報動">
+  <div class="in">
+    <p class="cap rv">第五階段 ｜ <b class="demo">老師作品展示</b> ｜ Google Flow（用老師的 Google 會員點數，大家看就好）</p>
+    <h2 class="rv">字都留著，大標也在</h2>
+    <div class="go style mres">
+      <div class="shots rv"><img src="img/course-poster.jpg" alt="原本的課程海報：做自己的電影海報" loading="lazy"></div>
+      <div class="rv"><video src="img/flow-poster.mp4" poster="img/course-poster.jpg" controls loop muted playsinline preload="metadata" aria-label="Google Flow 做出的 8 秒海報動態"></video></div>
+      <div class="rows">
+        <div class="row rv"><span class="no">8</span><div><h3>做出 8 秒</h3><p>人物抬頭微笑、照片飄、夕陽變亮</p></div></div>
+        <div class="row rv"><span class="no">10</span><div><h3>花 10 點</h3><p>Google 會員方案的點數</p></div></div>
+        <div class="row rv"><span class="no">4</span><div><h3>大約等 4 分鐘</h3></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 成果頁 -->
+<section id="s27" data-t="大家的成果頁">
+  <div class="in">
+    <p class="cap rv">加碼 ｜ 全班一起 ｜ <b class="demo">老師示範時間</b></p>
+    <h2 class="rv">把大家的作品，做成一頁成果網頁</h2>
+    <p class="lead rv">大家把最喜歡的圖傳到群組，老師收齊來做。</p>
+    <div class="prompt rv">
+      <pre id="pr-page">我上傳了一堂課學員的作品圖片。請幫我做一頁「成果展」網頁。
+
+1 標題：（課程名稱和日期）
+2 每張圖一格，下面寫作者暱稱：照我給的名單寫；沒有名單就寫「作品 1、作品 2」，不要從檔名猜
+3 手機看起來要順，一排兩張，點圖可以放大
+4 配色溫暖、字要大
+5 做好給我一個可以分享的網址；做不到就直接說，不要編網址</pre>
+      <div class="bar"><span>多張照片做相簿，回家可以用 Gamma</span><button class="btn" data-copy="pr-page">複製</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 收尾 -->
+<section id="pend" data-t="帶回去">
+  <div class="in">
+    <p class="cap rv">今天帶回去</p>
+    <h2 class="rv">一張圖、一個故事、<br>一首歌、一段會動的圖</h2>
+    <div class="rows">
+      <div class="row rv"><h3>幫家人也做一張電影海報</h3></div>
+      <div class="row rv"><h3>下次出去玩，再做一次</h3></div>
+      <div class="row rv"><h3>卡住了就說「講簡單一點」</h3></div>
+    </div>
+    <p class="rv backto"><a class="btn mini" href="#s07">電影海報</a> <a class="btn mini" href="#s21c">排成五幕</a> <a class="btn mini" href="#s22k">做簡報</a> <a class="btn mini" href="#s22f">寫歌</a> <a class="btn mini" href="#s25">海報動起來</a></p>
+    <div hidden>
+    </div>
+    <p class="foot">講師：江昱德（江江教練）｜天翼國際培訓 手機 AI 一日工作坊</p>
+  </div>
+</section>
+
+<dialog id="lb" aria-label="看照片">
+  <div class="gal">
+    <button class="gal-x" id="lb-x" aria-label="關閉">✕</button>
+    <div class="gal-count" id="lb-count"></div>
+    <button class="gal-nav prev" id="lb-prev" aria-label="上一張">‹</button>
+    <img id="lb-img" alt="放大的圖">
+    <button class="gal-nav next" id="lb-next" aria-label="下一張">›</button>
+    <div class="gal-cap" id="lb-cap"></div>
+    <button class="btn primary gal-copy" id="lb-copy" hidden>複製這張的提示詞</button>
+    <div class="gal-thumbs" id="lb-thumbs"></div>
+  </div>
+</dialog>
+
+<nav class="parts" id="parts" aria-label="分區"></nav>
+<script>
+(function(){
+  var NAMES=['開始','① 第一張圖','② 講故事','③ 做簡報','④ 配首歌','⑤ 動起來','帶回去'];
+  var MAP={'第一階段':1,'第二階段':2,'中午休息':2,'第三階段':3,'第四階段':4,'第五階段':5,'加碼':6,'今天帶回去':6};
+  var secs=[].slice.call(document.querySelectorAll('section[id]'));
+  var grp=secs.map(function(sec){var c=sec.querySelector('.cap');var k=c?c.textContent.split('｜')[0].trim():'';return MAP[k]||0;});
+  for(var i=1;i<grp.length;i++){if(grp[i]<grp[i-1]&&grp[i]===0)grp[i]=grp[i-1];}
+  var page=document.getElementById('snPage'), list=document.getElementById('snTocList'), parts=document.getElementById('parts');
+  var first={};
+  NAMES.forEach(function(n,g){var idx=grp.indexOf(g);if(idx<0)return;first[g]=idx;var a=document.createElement('a');a.href='#'+secs[idx].id;a.textContent=n;a.dataset.g=g;parts.appendChild(a);
+    var h=document.createElement('li');h.className='sn-gh';h.textContent=n;list.appendChild(h);
+    secs.forEach(function(sec,j){if(grp[j]!==g)return;var li=document.createElement('li');li.dataset.i=j;var b=document.createElement('a');b.href='#'+sec.id;b.textContent=(j+1)+'. '+(sec.getAttribute('data-t')||sec.id);b.addEventListener('click',function(){closeAll();});li.appendChild(b);list.appendChild(li);});
+  });
+  function cur(){var y=window.innerHeight*0.4,k=0;for(var i=0;i<secs.length;i++){if(secs[i].getBoundingClientRect().top<=y)k=i;}page.textContent=(k+1)+' / '+secs.length;
+    [].forEach.call(parts.children,function(a){a.className=(+a.dataset.g===grp[k]?'on':'');});
+    [].forEach.call(list.querySelectorAll('li[data-i]'),function(li){li.className=(+li.dataset.i===k?'on':'');});}
+  window.addEventListener('scroll',cur,{passive:true});document.addEventListener('scroll',cur,{passive:true,capture:true});window.addEventListener('hashchange',function(){setTimeout(cur,400);});cur();
+  function closeAll(){document.getElementById('snQrBox').hidden=true;document.getElementById('snTocBox').hidden=true;}
+  document.getElementById('snQr').onclick=function(){closeAll();document.getElementById('snQrBox').hidden=false;};
+  document.getElementById('snToc').onclick=function(){closeAll();document.getElementById('snTocBox').hidden=false;var on=list.querySelector('li.on');if(on)on.scrollIntoView({block:'center'});};
+  [].forEach.call(document.querySelectorAll('.sn-over'),function(o){o.addEventListener('click',function(e){if(e.target===o||e.target.hasAttribute('data-close'))closeAll();});});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();});
+})();
+</script>
+
+<div class="sn-over" id="zoomBox" hidden><div class="sn-card"><img id="zoomImg" src="" alt="放大的 QR Code" style="width:min(460px,80vw);height:auto"><p>請大家用手機相機掃</p><button type="button" class="sn-btn" data-close>關閉</button></div></div>
+<script>
+(function(){
+  var box=document.getElementById('zoomBox'), im=document.getElementById('zoomImg');
+  [].forEach.call(document.querySelectorAll('img[src*="qr-"]'),function(q){
+    if(q.id==='zoomImg')return; q.style.cursor='zoom-in'; q.title='點一下放大';
+    q.addEventListener('click',function(e){e.preventDefault();im.src=q.src;box.hidden=false;});
+  });
+  box.addEventListener('click',function(e){if(e.target===box||e.target.hasAttribute('data-close'))box.hidden=true;});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')box.hidden=true;});
+})();
+</script>
+
+<script>
+(function(){
+  var secs=[].slice.call(document.querySelectorAll('section'));
+  var dots=document.getElementById('dots'),bar=document.getElementById('bar');
+  secs.forEach(function(s,i){
+    var a=document.createElement('a');a.href='#'+s.id;a.setAttribute('aria-label',s.dataset.t);
+    var l=document.createElement('span');l.className='lbl';l.textContent=(i<9?'0':'')+(i+1)+' · '+s.dataset.t;
+    a.appendChild(l);dots.appendChild(a);
+  });
+  var links=[].slice.call(dots.children),cur=0,timer;
+  function onScroll(){
+    var h=document.documentElement,max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0?h.scrollTop/max*100:0)+'%';
+    var mid=window.innerHeight/2;
+    secs.forEach(function(s,i){var r=s.getBoundingClientRect();if(r.top<=mid&&r.bottom>mid)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle('active',i===cur);});
+    dots.classList.add('scrolling');clearTimeout(timer);timer=setTimeout(function(){dots.classList.remove('scrolling');},1100);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();dots.classList.remove('scrolling');
+
+  // 進場動畫
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
+      var kids=[].slice.call(e.target.querySelectorAll('.rv'));
+      kids.forEach(function(k,i){setTimeout(function(){k.classList.add('on');},i*70);});io.unobserve(e.target);}});},{threshold:.15});
+    secs.forEach(function(s){io.observe(s);});
+  }else{[].forEach.call(document.querySelectorAll('.rv'),function(k){k.classList.add('on');});}
+
+  // 鍵盤翻頁（投影時用）：右鍵、下鍵、PageDown、空白＝下一頁；左鍵、上鍵、PageUp＝上一頁
+  document.addEventListener('keydown',function(e){
+    if(document.getElementById('lb').open)return;
+    var t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='BUTTON'||t==='A')return;
+    var d=0;
+    if(['ArrowRight','ArrowDown','PageDown',' '].indexOf(e.key)>-1)d=1;
+    if(['ArrowLeft','ArrowUp','PageUp'].indexOf(e.key)>-1)d=-1;
+    if(!d)return;
+    var s=secs[cur];
+    // 這一頁比螢幕長、還沒看到底，就先讓瀏覽器自己捲
+    if(d===1&&s.getBoundingClientRect().bottom>window.innerHeight+8)return;
+    if(d===-1&&s.getBoundingClientRect().top<-8)return;
+    var n=Math.max(0,Math.min(secs.length-1,cur+d));
+    if(n!==cur){e.preventDefault();secs[n].scrollIntoView();}
+  });
+
+  // 複製
+  [].forEach.call(document.querySelectorAll('[data-copy]'),function(b){
+    var label=b.textContent;
+    b.addEventListener('click',function(){
+      var txt=document.getElementById(b.dataset.copy).textContent;
+      function ok(){b.textContent='已複製';b.classList.add('copied');setTimeout(function(){b.textContent=label;b.classList.remove('copied');},1600);}
+      function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(_){b.textContent='請長按文字自己複製';}document.body.removeChild(ta);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fallback);}else{fallback();}
+    });
+  });
+
+  // 點圖放大：同一頁的照片連成一組，可左右滑、左右鍵、點縮圖切換（江江規則：連續圖片都要能這樣播放）
+  var lb=document.getElementById('lb'),lbi=document.getElementById('lb-img'),cnt=document.getElementById('lb-count'),
+      cap=document.getElementById('lb-cap'),th=document.getElementById('lb-thumbs'),set=[],idx=0;
+  function show(i){
+    idx=(i+set.length)%set.length;var im=set[idx];
+    lbi.src=im.src;lbi.alt=im.alt;cnt.textContent=(idx+1)+' / '+set.length;cap.textContent=im.alt||'';
+    [].forEach.call(th.children,function(c,k){c.classList.toggle('on',k===idx);});
+    var cur=th.children[idx];if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'});
+    var cp=document.getElementById('lb-copy'),pid=im.getAttribute('data-prompt');cp.hidden=!pid;cp.dataset.pid=pid||'';cp.textContent='複製這張的提示詞';cp.classList.remove('copied');
+    var one=set.length<2;document.getElementById('lb-prev').hidden=one;document.getElementById('lb-next').hidden=one;th.hidden=one;
+  }
+  [].forEach.call(document.querySelectorAll('.shots img'),function(im){
+    im.addEventListener('click',function(){
+      var sec=im.closest('section');set=[].slice.call(sec.querySelectorAll('.shots img'));
+      th.innerHTML='';set.forEach(function(x,k){var t=document.createElement('img');t.src=x.src;t.alt='';t.addEventListener('click',function(){show(k);});th.appendChild(t);});
+      if(lb.showModal)lb.showModal();show(set.indexOf(im));
+    });
+  });
+  document.getElementById('lb-prev').addEventListener('click',function(e){e.stopPropagation();show(idx-1);});
+  document.getElementById('lb-next').addEventListener('click',function(e){e.stopPropagation();show(idx+1);});
+  document.getElementById('lb-x').addEventListener('click',function(){lb.close();});
+  document.getElementById('lb-copy').addEventListener('click',function(e){
+    e.stopPropagation();var b=this,el=document.getElementById(b.dataset.pid);if(!el)return;var txt=el.textContent;
+    function ok(){b.textContent='已複製，貼到 AI 就能用';b.classList.add('copied');}
+    function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';lb.appendChild(ta);ta.select();try{document.execCommand('copy');ok();}catch(_){b.textContent='請到該頁長按文字複製';}lb.removeChild(ta);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fb);}else{fb();}
+  });
+  lb.addEventListener('click',function(e){if(e.target===lb)lb.close();});
+  document.addEventListener('keydown',function(e){
+    if(!lb.open)return;
+    if(e.key==='ArrowRight'){e.preventDefault();show(idx+1);}
+    else if(e.key==='ArrowLeft'){e.preventDefault();show(idx-1);}
+  });
+  var x0=null;
+  lbi.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
+  lbi.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(idx+(dx<0?1:-1));x0=null;});
+})();
+</script>
+<script src="/mika-chat-widget.js" defer></script>
+</body>
+</html>

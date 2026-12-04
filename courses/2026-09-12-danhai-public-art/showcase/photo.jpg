@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>如果公共藝術會說話｜9/12 藍海線成果發表</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="description" content="2026/9/12 淡海輕軌藍海線 AI 故事共創工作坊，學員成果發表。" />
+<style>
+:root{
+  --bg:#FAF3EF; --panel:#FFFBF8; --ink:#4E342E; --soft:#7A5C50; --line:#E8D6CD;
+  --accent:#D88C3A; --accent-dk:#B8722C; --sea:#5D4037; --deep:#3E2723; --gold:#E6B87D;
+  --rose:#F3E3DC; --rose-dk:#EAD0C5; --ok:#3F7D58; --bad:#B4503A;
+  --font:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.75;-webkit-text-size-adjust:100%}
+img{max-width:100%;display:block}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* 頁首 */
+header{background:linear-gradient(160deg,var(--rose),var(--rose-dk));color:var(--ink);padding:40px 0 38px;text-align:center;position:relative;border-bottom:1px solid var(--line)}
+header .cap{font-family:var(--mono);font-size:13px;letter-spacing:.22em;color:var(--accent-dk);margin-bottom:14px}
+header .back{position:absolute;left:18px;top:14px;font-size:14px;color:var(--accent-dk);text-decoration:none;border:1px solid var(--accent);border-radius:999px;padding:5px 12px;background:rgba(255,255,255,.5)}
+header h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.3;letter-spacing:.01em}
+header p{margin:14px auto 0;max-width:640px;font-size:17px;color:var(--soft)}
+@media (max-width:560px){header .back{position:static;display:inline-block;margin-bottom:12px}}
+
+/* 組別 */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:30px 0 10px}
+.tabs button{font:inherit;font-size:16px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--soft);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.grouphead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0 18px}
+.grouphead h2{margin:0;font-size:clamp(22px,3.6vw,30px)}
+.grouphead p{margin:2px 0 0;color:var(--soft);font-size:16px}
+
+/* 組長區：封面、歌、故事 */
+.leader{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0 18px}
+/* 組長區用深海藍底，跟學員的白格子一眼分開 */
+.leader{background:linear-gradient(160deg,var(--rose),var(--rose-dk));border:1px solid var(--rose-dk);border-radius:20px;padding:18px;color:var(--ink);position:relative}
+.leader .ltag{position:absolute;top:-13px;left:18px;background:var(--accent);color:#fff;font-size:13px;font-family:var(--mono);letter-spacing:.18em;font-weight:700;padding:4px 12px;border-radius:999px}
+.lbox{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-height:150px}
+.lbox.empty{border-style:dashed;border-color:var(--rose-dk);background:rgba(255,255,255,.35)}
+.lbox .lh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lbox h3{margin:0;font-size:14px;font-family:var(--mono);letter-spacing:.14em;color:var(--accent-dk)}
+.lbox .hint{color:#A8948A;font-size:15px}
+.lbox.cover img{width:100%;max-height:360px;object-fit:contain;border-radius:10px;background:#F1E4DD;cursor:zoom-in}
+.lbox.story{grid-column:1 / -1}
+.lbox .stitle{font-weight:700;font-size:20px}
+.lbox .cap{color:var(--ink)}
+.lbox iframe{width:100%;height:140px;border:0;border-radius:12px;display:block}
+.lbox .tags{font-family:var(--mono);font-size:14px;line-height:1.7;color:var(--accent-dk);word-break:break-word}
+.lbox pre{margin:8px 0 0;white-space:pre-wrap;font-family:var(--font);font-size:16px;line-height:1.85;max-height:280px;overflow:auto;color:var(--ink)}
+details.lyr summary{cursor:pointer;font-size:14px;font-family:var(--mono);letter-spacing:.1em;color:var(--accent-dk);list-style:none}
+details.lyr summary::-webkit-details-marker{display:none}
+details.lyr summary::before{content:"▸ ";}
+details.lyr[open] summary::before{content:"▾ ";}
+
+/* 作品格 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;padding-bottom:10px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.card.empty{border-style:dashed;background:#FCF6F2}
+.card.empty .body{padding-top:6px;padding-bottom:10px}
+.card.empty .seat{padding-top:14px}
+.card.dragging{opacity:.4}
+.card.over{outline:3px solid var(--accent)}
+.seat{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--accent-dk);padding:12px 16px 0}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line);margin-top:10px}
+.pics.one{grid-template-columns:1fr}
+.pics img{width:100%;aspect-ratio:3/4;object-fit:cover;background:#F3E9E3;cursor:zoom-in}
+.ph{min-height:92px;border-radius:8px;background:#F3E9E3;display:flex;align-items:center;justify-content:center;color:#A8948A;font-size:14px}
+.ph[hidden],img[hidden]{display:none!important}
+.body{padding:14px 16px 18px;flex:1;display:flex;flex-direction:column;gap:8px}
+.who{font-weight:700;font-size:17px}
+.cap{white-space:pre-wrap;color:var(--ink)}
+.cap.s{font-size:15px}.cap.m{font-size:17px}.cap.l{font-size:20px;line-height:1.7}
+.cap.center{text-align:center}
+.hint{color:#A8948A;font-size:15px}
+.card .act{padding:0 16px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.arr{display:none;position:absolute;top:8px;right:8px;gap:4px;z-index:2}
+body.arrange .arr{display:flex}
+body.arrange .card{cursor:grab}
+.arr button{font:inherit;font-size:18px;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.arr button:disabled{opacity:.3}
+.arr button.del{color:var(--bad);border-color:var(--bad)}
+.toolbar #addSeat{display:none}
+.toolbar.host{display:none;margin-top:12px}
+body.arrange .toolbar.host{display:flex}
+body.arrange .toolbar.host #gDel{color:var(--bad);border-color:var(--bad)}
+.toolbar.tcher{display:none;margin-top:12px}
+body.teacher .toolbar.tcher{display:flex}
+body.teacher .toolbar.tcher #gReset{color:var(--bad);border-color:var(--bad)}
+body.arrange .toolbar #addSeat{display:inline-block}
+.card .act .mv2{display:none}
+body.arrange .card .act .mv2{display:inline-block}
+[hidden]{display:none!important}
+.toolbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 0 0}
+body.arrange .toolbar #arrange{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* 按鈕 */
+button.btn,a.btn{font:inherit;font-size:16px;font-weight:700;padding:10px 18px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap}
+button.btn.ghost{background:#fff;color:var(--accent-dk)}
+button.btn.sea{background:var(--accent-dk);border-color:var(--accent-dk)}
+button.btn.sm{font-size:15px;padding:8px 14px}
+button.btn.xs{font-size:13px;padding:5px 11px}
+button.btn.danger{background:#fff;border-color:#E5C7BF;color:var(--bad)}
+button.btn:disabled{opacity:.5;cursor:default}
+input,textarea,select{font:inherit;font-size:17px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:120px;resize:vertical;line-height:1.7}
+label{display:block;font-size:14px;font-family:var(--mono);letter-spacing:.08em;color:var(--soft);margin:0 0 6px}
+.field{margin-bottom:16px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:15px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* 編輯抽屜 */
+dialog{border:0;border-radius:18px;padding:0;max-width:560px;width:calc(100% - 32px);max-height:88vh;overflow:auto;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(40,32,26,.62)}
+.dlg{padding:22px}
+.dlg h2{margin:0 0 4px;font-size:21px}
+.dlg .sub{color:var(--soft);font-size:15px;margin:0 0 18px}
+.upbox{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.upbox.one{grid-template-columns:1fr}
+.up{border:1px dashed var(--line);border-radius:12px;padding:12px;text-align:center;background:#FCF6F2}
+.up img{border-radius:8px;margin-bottom:8px;max-height:160px;object-fit:contain;width:100%;background:#F3E9E3;cursor:zoom-in}
+.upbox.one .up img{max-height:240px}
+.up .lab{font-size:14px;color:var(--soft);margin-bottom:8px}
+.dlgfoot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.dlgfoot .left{margin-right:auto}
+.msg{font-size:15px;min-height:1.4em;margin:10px 0 0}
+.msg.ok{color:var(--ok);font-weight:700}
+.msg.bad{color:var(--bad);font-weight:700}
+.mrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mrow input{flex:1;min-width:200px}
+
+/* 放大看 */
+.lb{position:fixed;inset:0;background:rgba(78,52,46,.92);display:none;align-items:center;justify-content:center;padding:24px;z-index:2147483647;cursor:zoom-out;touch-action:none;overscroll-behavior:contain}
+.lb.open{display:flex}
+.lb img{max-width:100%;max-height:92vh;width:auto;border-radius:10px;cursor:zoom-in;transform-origin:center center;user-select:none;-webkit-user-drag:none;touch-action:none}
+.lb.zoomed img{cursor:grab;border-radius:0}
+.lb.zoomed img.grabbing{cursor:grabbing}
+.lb .x{position:absolute;top:16px;right:18px;font-size:30px;background:none;border:0;color:#fff;cursor:pointer;line-height:1}
+.lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:32px;line-height:1;cursor:pointer}
+.lb .nav:hover{background:rgba(255,255,255,.3)}
+.lb .prev{left:14px}.lb .next{right:14px}
+.lb .nav[hidden]{display:none}
+.lb .n{position:absolute;bottom:76px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:14px;color:rgba(255,255,255,.8);text-align:center;white-space:nowrap}
+.lb .zc{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.28);border-radius:16px;padding:6px}
+.lb .zc button{width:48px;height:48px;border-radius:12px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:24px;line-height:1;cursor:pointer;font-family:inherit}
+.lb .zc button:hover{background:rgba(255,255,255,.34)}
+.lb .zc .lvl{font-family:var(--mono);font-size:15px;color:#fff;min-width:60px;text-align:center}
+@media (max-width:560px){.lb .nav{width:46px;height:46px;font-size:26px}.lb{padding:12px}.lb .n{bottom:74px;font-size:13px}}
+
+footer{text-align:center;color:var(--soft);font-size:15px;padding:44px 20px 60px}
+
+/* 投影模式 */
+.pres{position:fixed;inset:0;background:var(--bg);color:var(--ink);display:none;z-index:200;font-size:20px;line-height:1.7;user-select:none}
+.pres.on{display:block}
+.pres .sl{position:absolute;inset:0;display:none;padding:6vh 6vw 12vh;overflow:hidden}
+.pres .sl.on{display:grid}
+.pres .pcap{font-family:var(--mono);font-size:14px;letter-spacing:.24em;color:var(--accent-dk);margin-bottom:12px}
+.pres .sl.cover{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:4vw;align-items:center}
+.pres .sl.cover img{width:100%;max-height:82vh;object-fit:contain;border-radius:12px;background:#F1E4DD;box-shadow:0 10px 40px rgba(78,52,46,.15);cursor:zoom-in}
+.pres .sl.cover h1{margin:0;font-size:clamp(30px,5vw,64px);line-height:1.25}
+.pres .sl.cover .song{margin-top:18px;color:var(--soft);font-size:clamp(16px,1.6vw,22px)}
+.pres .sl.cover .song b{color:var(--ink)}
+.pres .sl.cover .tags{font-family:var(--mono);font-size:14px;color:var(--accent-dk);margin-top:6px;word-break:break-word}
+.pres .sl.cover .nocover{width:100%;aspect-ratio:4/3;border-radius:12px;background:linear-gradient(160deg,var(--rose),var(--rose-dk));display:flex;align-items:center;justify-content:center;font-size:clamp(28px,4vw,48px);color:var(--accent-dk)}
+.pres .sl.text{grid-template-columns:minmax(0,900px);justify-content:center;align-content:center}
+.pres .sl.text h2{margin:0 0 18px;font-size:clamp(26px,3.6vw,44px)}
+.pres .txt{white-space:pre-wrap;max-height:74vh;overflow:auto}
+.pres .txt.s{font-size:clamp(20px,2.2vw,30px)}.pres .txt.m{font-size:clamp(23px,2.8vw,38px)}.pres .txt.l{font-size:clamp(26px,3.4vw,46px);line-height:1.6}
+.pres .txt.center{text-align:center}
+.pres .sl.member{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:3vw;align-items:center}
+.pres .imgs{display:flex;gap:14px;align-items:center;justify-content:center;height:82vh;width:100%;min-width:0}
+.pres .imgs img{flex:none;max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;background:#F1E4DD;box-shadow:0 10px 40px rgba(78,52,46,.15);cursor:zoom-in}
+.pres .side{max-height:82vh;overflow:auto;min-width:0;align-self:start;margin-top:4vh}
+.pres.away .sl.member .side{max-height:calc(100vh - 10vh - 250px)}
+.pres .side .who{font-size:clamp(24px,2.6vw,36px);font-weight:700;margin-bottom:14px}
+.pres .sl.end{place-content:center;text-align:center}
+.pres .sl.end h1{margin:0;font-size:clamp(32px,6vw,72px)}
+.pres .sl.end p{color:var(--soft);font-size:clamp(18px,2vw,26px)}
+.presbar{position:absolute;left:0;right:0;bottom:0;padding:12px 18px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--soft);font-family:var(--mono);z-index:5;background:linear-gradient(transparent,rgba(250,243,239,.95))}
+.presbar .count{letter-spacing:.14em}
+.presbar button{font:inherit;font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.presbar .sp{flex:1}
+.player{position:absolute;right:18px;bottom:60px;width:min(46vw,420px);z-index:6;transition:width .25s,opacity .25s;background:#0E0B0A;border-radius:12px;box-shadow:0 8px 30px rgba(78,52,46,.3)}
+.player iframe{width:100%;height:140px;border:0;border-radius:12px;display:block}
+.player .tip{position:absolute;right:0;bottom:100%;margin-bottom:8px;font-size:14px;color:var(--accent-dk);white-space:nowrap}
+.pres.away .player{width:260px;opacity:.85}
+.pres.away .player .tip{display:none}
+.pres.noplayer .player{display:none}
+.pres .sl.member,.pres .sl.text{padding-right:calc(6vw + 0px)}
+.pres.away .sl.member .side{padding-bottom:0}
+
+@media (max-width:820px){
+  .leader{grid-template-columns:1fr}
+  /* 手機投影：內容區的底就是控制列的上緣（--dockh 由 JS 量），
+     所以文字永遠不會跑到播放器底下；圖片高度交還給 CSS，不再用 JS 算 px，
+     格子就不會被撐出去壓到底下的組別與名字 */
+  .pres .sl{top:0;left:0;right:0;bottom:var(--dockh,208px);padding:3vh 5vw 16px;overflow:auto}
+  .pres .sl.cover,.pres .sl.member{grid-template-columns:1fr;gap:14px;align-content:start}
+  .pres .sl.cover img{max-height:40vh;max-height:40svh}
+  .pres .imgs{height:auto;max-height:42vh;max-height:42svh;align-items:flex-start;flex-direction:row}
+  .pres .imgs img{width:auto!important;height:auto!important;max-width:100%;max-height:42vh;max-height:42svh}
+  .pres .txt{max-height:none;overflow:visible}
+  .pres .side{max-height:none;overflow:visible;align-self:auto;margin-top:0}
+  .pres.away .sl.member .side{max-height:none;align-self:auto;margin-top:0;padding-bottom:0}
+  .player{width:calc(100% - 24px);left:12px;right:12px;bottom:calc(var(--barh,52px) + 8px)}
+  .pres.away .player{width:calc(100% - 24px);opacity:1}
+  /* 手機一頁塞得下：圖再矮一點、字級收一級，長說明才不用捲 */
+  .pres .imgs{max-height:38vh;max-height:38svh}
+  .pres .imgs img{max-height:38vh;max-height:38svh}
+  .pres .txt.s{font-size:18px}
+  .pres .txt.m{font-size:20px}
+  .pres .txt.l{font-size:23px;line-height:1.6}
+  .pres .side .who{font-size:22px;margin-bottom:10px}
+  .pres .sl.text h2{font-size:24px}
+  .presbar{padding:10px 12px;gap:8px;font-size:13px;background:var(--bg);border-top:1px solid var(--line)}
+  .presbar .hint{display:none}
+  .presbar button{padding:6px 10px;font-size:13px;white-space:nowrap}
+}
+@media (max-width:560px){ body{font-size:17px} .dlg{padding:18px} .up{padding:10px} .up .lab{font-size:13px} }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="https://jiangyude.com/courses/2026-09-12-danhai-public-art/">← 9/12 課程頁</a>
+  <div class="cap">2026 · 09 · 12　淡海輕軌藍海線</div>
+  <h1>如果公共藝術會說話</h1>
+  <p>今天走過漁人碼頭、沙崙、台北海洋大學。每一組把封面、那首歌、那首詩，還有每個人的兩張圖放上來，這一頁就是我們的成果。</p>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" id="tabs" aria-label="組別"></nav>
+
+  <div class="grouphead">
+    <div><h2 id="gtitle">第 1 組</h2><p id="gsub"></p></div>
+    <button class="btn sea" id="present">▶ 投影這一組</button>
+  </div>
+
+  <section class="leader" id="leader"></section>
+
+  <main class="grid" id="grid"></main>
+
+  <div class="toolbar">
+    <button class="btn ghost" id="arrange">🛠 桌長編輯</button>
+    <button class="btn ghost" id="addSeat">＋ 這一組還要加人</button>
+  </div>
+
+  <div class="toolbar host">
+    <button class="btn ghost" id="gName">✎ 改這組名稱</button>
+    <button class="btn ghost" id="gLeft">◀ 這組往前排</button>
+    <button class="btn ghost" id="gRight">這組往後排 ▶</button>
+    <button class="btn ghost" id="gAdd">＋ 加一組（加在最後）</button>
+    <button class="btn ghost" id="gDel">🗑 刪掉這一組</button>
+  </div>
+
+  <div class="toolbar tcher">
+    <button class="btn ghost" id="gReset">♻ 重置這一組</button>
+  </div>
+</div>
+
+<footer>
+  自己的格子自己改。<b>桌長要幫人改格子、加人、刪人、排順序、把人搬到別組，還有加減組別、改組名、調組別順序，按上面那顆「🛠 桌長編輯」。</b><br />
+  <span style="font-size:14px">那顆按鈕只是防呆，避免有人不小心動到別人的作品，不是保密。</span><br />
+  <a href="#" id="tBtn" style="color:var(--soft);font-size:13px">講師編輯</a>
+</footer>
+
+<div class="lb" id="lb">
+  <button class="x" aria-label="關閉">×</button>
+  <button class="nav prev" aria-label="上一張">‹</button>
+  <img alt="放大檢視" />
+  <button class="nav next" aria-label="下一張">›</button>
+  <div class="n" id="lbn"></div>
+  <div class="zc" id="lbz">
+    <button type="button" data-z="out" aria-label="縮小" title="縮小">－</button>
+    <span class="lvl" id="lblvl">100%</span>
+    <button type="button" data-z="in" aria-label="放大" title="放大">＋</button>
+    <button type="button" data-z="reset" aria-label="回到原本大小" title="回到原本大小">↺</button>
+  </div>
+</div>
+
+<!-- 學員格編輯 -->
+<dialog id="dlg"><form method="dialog" class="dlg" id="dlgForm">
+  <h2 id="dlgTitle">第 1 組 · 第 1 位</h2>
+  <p class="sub">照片直接選手機裡的就好，會自動縮小再上傳。</p>
+  <div class="upbox">
+    <div class="up"><div class="lab">插畫版</div><img id="p1" alt="" hidden /><div class="ph" id="ph1" style="margin-bottom:8px">還沒有照片</div><button type="button" class="btn sm ghost" id="pick1">選照片</button><input type="file" id="f1" accept="image/*" hidden /></div>
+    <div class="up"><div class="lab">電影海報版</div><img id="p2" alt="" hidden /><div class="ph" id="ph2" style="margin-bottom:8px">還沒有照片</div><button type="button" class="btn sm ghost" id="pick2">選照片</button><input type="file" id="f2" accept="image/*" hidden /></div>
+  </div>
+  <div class="field"><label for="nm">你的名字（本名或暱稱都可以）</label><input id="nm" maxlength="40" placeholder="例如：淑芬" /></div>
+  <div class="field"><label for="cp">你想留下來的那一句</label><textarea id="cp" maxlength="2000" placeholder="早上走完，哪一件作品讓你最有感覺？寫下你最想留住的那句話。"></textarea></div>
+  <div class="field"><label>字體大小</label><div class="seg" id="segFont">
+    <button type="button" data-v="s">小</button><button type="button" data-v="m">中</button><button type="button" data-v="l">大</button></div></div>
+  <div class="field"><label>對齊</label><div class="seg" id="segAlign">
+    <button type="button" data-v="left">靠左</button><button type="button" data-v="center">置中</button></div></div>
+  <p class="msg" id="dlgMsg"></p>
+  <div class="dlgfoot">
+    <button type="button" class="btn sm danger left" id="remove">移除這一位</button>
+    <button type="button" class="btn ghost" id="cancel">關掉</button>
+    <button type="button" class="btn" id="save">確定，放上去</button>
+  </div>
+</form></dialog>
+
+<!-- 組封面 -->
+<dialog id="cdlg"><form method="dialog" class="dlg">
+  <h2 id="cdlgTitle">第 1 組的封面</h2>
+  <p class="sub">投影的第一頁會放這張。橫的直的都可以。</p>
+  <div class="upbox one">
+    <div class="up"><img id="cp1" alt="" hidden /><div class="ph" id="cph1" style="margin-bottom:8px">還沒有封面</div><button type="button" class="btn sm ghost" id="cpick">選照片</button><input type="file" id="cf1" accept="image/*" hidden /></div>
+  </div>
+  <p class="msg" id="cdlgMsg"></p>
+  <div class="dlgfoot">
+    <button type="button" class="btn ghost" id="ccancel">關掉</button>
+    <button type="button" class="btn" id="csave">確定，放上去</button>
+  </div>
+</form></dialog>
+
+<!-- 組的歌 -->
+<dialog id="mdlg"><form method="dialog" class="dlg">
+  <h2 id="mdlgTitle">第 1 組的歌</h2>
+  <p class="sub">在 Suno 按「分享」複製連結，貼進來。歌名、曲風、歌詞會自己跑出來。</p>
+  <div class="field"><label for="sunoUrl">Suno 連結</label><input id="sunoUrl" type="url" inputmode="url" placeholder="https://suno.com/s/xxxxxxxx" /></div>
+  <p class="msg" id="mdlgMsg"></p>
+  <div class="dlgfoot">
+    <button type="button" class="btn sm danger left" id="mclear" hidden>拿掉這首歌</button>
+    <button type="button" class="btn ghost" id="mcancel">關掉</button>
+    <button type="button" class="btn" id="msave">放上去</button>
+  </div>
+</form></dialog>
+
+<!-- 組的故事／詩 -->
+<dialog id="sdlg"><form method="dialog" class="dlg">
+  <h2 id="sdlgTitle">第 1 組的故事／詩</h2>
+  <p class="sub">下午串出來的那首詩、或那段故事，整段貼進來。投影時會放大成一整頁。</p>
+  <div class="field"><label for="st">標題（可以空著）</label><input id="st" maxlength="120" placeholder="例如：海風把我們吹進一八八四" /></div>
+  <div class="field"><label for="sb">內容</label><textarea id="sb" maxlength="6000" style="min-height:200px" placeholder="一行一行貼進來就好，換行會保留。"></textarea></div>
+  <div class="field"><label>字體大小</label><div class="seg" id="segSFont">
+    <button type="button" data-v="s">小</button><button type="button" data-v="m">中</button><button type="button" data-v="l">大</button></div></div>
+  <div class="field"><label>對齊</label><div class="seg" id="segSAlign">
+    <button type="button" data-v="left">靠左</button><button type="button" data-v="center">置中</button></div></div>
+  <p class="msg" id="sdlgMsg"></p>
+  <div class="dlgfoot">
+    <button type="button" class="btn ghost" id="scancel">關掉</button>
+    <button type="button" class="btn" id="ssave">確定，放上去</button>
+  </div>
+</form></dialog>
+
+<!-- 投影模式 -->
+<div class="pres" id="pres" aria-hidden="true">
+  <div id="slides"></div>
+  <div class="player" id="player"><div class="tip">↑ 按播放鍵開始放歌，翻頁不會斷</div></div>
+  <div class="presbar">
+    <span class="count" id="pcount">1 / 1</span>
+    <span class="hint">← → 翻頁　Esc 離開</span>
+    <span class="sp"></span>
+    <button type="button" id="ptoggle">🎵 收起播放器</button>
+    <button type="button" id="pexit">✕ 離開投影</button>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 桌長編輯模式打開時才帶 x-host，後端就讓他改別人的格子、加人、刪人、排順序（沒有密碼，純防呆）
+const hostOn = () => document.body.classList.contains('arrange');
+const teacherOn = () => document.body.classList.contains('teacher');
+const api = (p, o = {}) => fetch(p, {
+  ...o,
+  headers: {
+    ...(o.headers || {}),
+    ...(hostOn() || teacherOn() ? { 'x-host': '1' } : {}),
+    ...(teacherOn() ? { 'x-teacher': '1' } : {}),
+  },
+});
+
+let DATA = { slots: [], group: {}, groups: 6, glist: [1, 2, 3, 4, 5, 6] };
+let curGroup = Math.min(9, Math.max(1, +(location.hash.match(/^#g(\d)$/) || [])[1] || 1));
+let curId = null, curFont = 'm', curAlign = 'left', sFont = 'm', sAlign = 'left';
+let pending = { 1: null, 2: null }, coverPending = null, processing = 0;
+
+const myToken = (() => {
+  let t = localStorage.getItem('who');
+  if (!t) { t = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('who', t); }
+  return t;
+})();
+
+const G = g => DATA.group[g || curGroup] || {};
+const listOf = g => DATA.slots.filter(s => s.grp === (g || curGroup));
+// 畫面上的「第幾組」看的是排序後的位置；網址 #gN 用的是內部編號，調順序不會讓舊連結失效
+const gpos = g => DATA.glist.indexOf(g == null ? curGroup : g) + 1;
+const glabel = g => '第 ' + (gpos(g) || 1) + ' 組';
+function goGroup(g) { if (g) { curGroup = g; history.replaceState(null, '', '#g' + curGroup); } }
+
+/* ---------- 組別頁 ---------- */
+function renderTabs() {
+  $('#tabs').innerHTML = DATA.glist
+    .map((g, i) => '<button role="tab" data-g="' + g + '" aria-selected="' + (g === curGroup) + '">第 ' + (i + 1) + ' 組' + ((DATA.group[g] || {}).title ? '　' + esc(DATA.group[g].title) : '') + '</button>').join('');
+}
+function renderLeader() {
+  const g = G();
+  const cover = g.cover_key
+    ? '<img src="/api/img/' + g.cover_key + '" alt="' + glabel() + '封面" loading="lazy" />'
+    : '<div class="hint">組長放一張這一組的封面，投影第一頁用。</div>';
+  let music;
+  if (g.music_id) {
+    music = '<iframe src="https://suno.com/embed/' + esc(g.music_id) + '" allow="autoplay; encrypted-media; clipboard-write" loading="lazy" title="' + glabel() + '的歌"></iframe>' +
+      (g.music_title ? '<div class="stitle" style="font-size:17px">《' + esc(g.music_title) + '》</div>' : '') +
+      (g.music_tags ? '<div class="tags">' + esc(g.music_tags) + '</div>' : '') +
+      (g.music_lyrics ? '<details class="lyr"><summary>歌詞</summary><pre>' + esc(g.music_lyrics) + '</pre></details>' : '');
+  } else {
+    music = '<div class="hint">組長貼一條 Suno 連結，這一組的歌就會放在這裡。</div>';
+  }
+  const story = g.story
+    ? (g.story_title ? '<div class="stitle">' + esc(g.story_title) + '</div>' : '') +
+      '<div class="cap ' + (g.story_font || 'm') + ' ' + (g.story_align || 'left') + '">' + esc(g.story) + '</div>'
+    : '<div class="hint">組長把這一組串出來的詩或故事貼進來。</div>';
+  $('#leader').innerHTML =
+    '<div class="ltag">組長區　' + glabel() + '</div>' +
+    '<div class="lbox cover' + (g.cover_key ? '' : ' empty') + '"><div class="lh"><h3>封面</h3><button class="btn xs ghost" data-g="cover">' + (g.cover_key ? '換封面' : '放封面') + '</button></div>' + cover + '</div>' +
+    '<div class="lbox' + (g.music_id ? '' : ' empty') + '"><div class="lh"><h3>這一組的歌</h3><button class="btn xs ghost" data-g="music">' + (g.music_id ? '換一首' : '放音樂') + '</button></div>' + music + '</div>' +
+    '<div class="lbox story' + (g.story ? '' : ' empty') + '"><div class="lh"><h3>故事／詩</h3><button class="btn xs ghost" data-g="story">' + (g.story ? '改內容' : '放故事') + '</button></div>' + story + '</div>';
+}
+function renderGrid() {
+  const list = listOf();
+  const done = list.filter(s => s.img_key || s.img2_key || s.caption).length;
+  // 點圖都能放大
+  $('#gtitle').textContent = glabel() + (G().title ? '　' + G().title : '');
+  $('#gsub').textContent = done + ' / ' + list.length + ' 位已經放上來了';
+  $('#grid').innerHTML = list.map((s, i) => {
+    const has = s.img_key || s.img2_key || s.caption || s.name;
+    const pics = (s.img_key || s.img2_key)
+      ? '<div class="pics' + (s.img_key && s.img2_key ? '' : ' one') + '">' +
+        (s.img_key ? '<img src="/api/img/' + s.img_key + '" alt="' + esc(s.name) + ' 的插畫版" loading="lazy" />' : '') +
+        (s.img2_key ? '<img src="/api/img/' + s.img2_key + '" alt="' + esc(s.name) + ' 的電影海報版" loading="lazy" />' : '') + '</div>'
+      : '';
+    return '<article class="card' + (has ? '' : ' empty') + '" data-id="' + s.id + '" draggable="' + (document.body.classList.contains('arrange')) + '">' +
+      '<div class="arr"><button type="button" data-mv="-1" title="往前" ' + (i === 0 ? 'disabled' : '') + '>◀</button><button type="button" data-mv="1" title="往後" ' + (i === list.length - 1 ? 'disabled' : '') + '>▶</button>' +
+      '<button type="button" class="del" data-del="' + s.id + '" title="刪掉這一格">✕</button></div>' +
+      '<div class="seat">第 ' + (i + 1) + ' 位</div>' + pics +
+      '<div class="body">' +
+        (s.name ? '<div class="who">' + esc(s.name) + '</div>' : '<div class="hint">這一格還是空的</div>') +
+        (s.caption ? '<div class="cap ' + s.font_size + ' ' + s.align + '">' + esc(s.caption) + '</div>' : '') +
+      '</div>' +
+      '<div class="act"><button class="btn sm ghost" data-edit="' + s.id + '">' + (has ? '改這一格' : '我要放這一格') + '</button>' +
+        '<button class="btn sm ghost mv2" data-to="' + s.id + '">⇄ 搬到別組</button></div>' +
+      '</article>';
+  }).join('');
+}
+function renderAll() { renderTabs(); renderLeader(); renderGrid(); }
+
+/* ---------- 學員格編輯 ---------- */
+function openEdit(id) {
+  const s = DATA.slots.find(x => x.id === id); if (!s) return;
+  curId = id; pending = { 1: null, 2: null };
+  const idx = listOf(s.grp).findIndex(x => x.id === id) + 1;
+  $('#dlgTitle').textContent = '第 ' + s.grp + ' 組 · 第 ' + idx + ' 位';
+  $('#nm').value = s.name || ''; $('#cp').value = s.caption || '';
+  curFont = s.font_size || 'm'; curAlign = s.align || 'left';
+  segSet('#segFont', curFont); segSet('#segAlign', curAlign);
+  showPic('#p1', '#ph1', s.img_key ? '/api/img/' + s.img_key : null);
+  showPic('#p2', '#ph2', s.img2_key ? '/api/img/' + s.img2_key : null);
+  say('#dlgMsg', '');
+  $('#dlg').showModal();
+}
+function showPic(imgSel, phSel, url) {
+  const img = $(imgSel), ph = $(phSel);
+  if (url) { img.src = url; img.hidden = false; ph.hidden = true; }
+  else { img.hidden = true; ph.hidden = false; }
+}
+function segSet(sel, v) { document.querySelectorAll(sel + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }
+$('#segFont').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { curFont = b.dataset.v; segSet('#segFont', curFont); } });
+$('#segAlign').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { curAlign = b.dataset.v; segSet('#segAlign', curAlign); } });
+$('#segSFont').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sFont = b.dataset.v; segSet('#segSFont', sFont); } });
+$('#segSAlign').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sAlign = b.dataset.v; segSet('#segSAlign', sAlign); } });
+[['#p1', '#p2'], ['#cp1']].flat().forEach(sel => $(sel).addEventListener('click', () => { const el = $(sel); if (el.src) zoom(el.src); }));
+$('#pick1').addEventListener('click', () => $('#f1').click());
+$('#pick2').addEventListener('click', () => $('#f2').click());
+[1, 2].forEach(n => $('#f' + n).addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  processing++; say('#dlgMsg', '照片處理中…');
+  try { const blob = await shrink(f); pending[n] = blob; showPic('#p' + n, '#ph' + n, URL.createObjectURL(blob)); say('#dlgMsg', '照片好了，記得按「確定，放上去」'); }
+  catch { say('#dlgMsg', '這張讀不到，換一張試試', 'bad'); }
+  processing--;
+}));
+
+// 手機拍的圖很大，先在瀏覽器縮到 1600 寬再傳，海邊網路才撐得住
+async function shrink(file, max = 1600) {
+  const bmp = await createImageBitmap(file).catch(() => null);
+  if (!bmp) return file;
+  const sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(res => c.toBlob(b => res(b || file), 'image/jpeg', 0.84));
+}
+async function uploadBlob(blob, id, which) {
+  const fd = new FormData();
+  fd.append('file', blob, 'photo.jpg'); fd.append('id', id);
+  fd.append('which', String(which)); fd.append('token', myToken);
+  const r = await api('/api/upload', { method: 'POST', body: fd });
+  const d = await r.json(); if (!d.ok) throw new Error(d.error || '照片上傳失敗');
+  return d;
+}
+
+$('#cancel').addEventListener('click', () => $('#dlg').close());
+$('#save').addEventListener('click', async () => {
+  if (processing > 0) return say('#dlgMsg', '照片還在處理，等一下再按', 'bad');
+  $('#save').disabled = true; say('#dlgMsg', '上傳中，先別關掉…');
+  try {
+    for (const n of [1, 2]) if (pending[n]) await uploadBlob(pending[n], curId, n);
+    const r = await api('/api/slots', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: curId, name: $('#nm').value, caption: $('#cp').value, font_size: curFont, align: curAlign, token: myToken })
+    });
+    const d = await r.json(); if (!d.ok) throw new Error(d.error || '存不起來');
+    await load(); $('#dlg').close();
+  } catch (e) { say('#dlgMsg', e.message + (/別人的/.test(e.message) ? '。如果你是桌長，先按頁面下方那顆「🛠 桌長編輯」再改' : ''), 'bad'); }
+  $('#save').disabled = false;
+});
+$('#remove').addEventListener('click', async () => {
+  const s = DATA.slots.find(x => x.id === curId);
+  const label = s && s.name ? '「' + s.name + '」' : '這一格';
+  if (!confirm('確定要把 ' + label + ' 從' + glabel() + '移除？照片跟文字會一起拿掉。')) return;
+  say('#dlgMsg', '移除中…');
+  try {
+    const r = await api('/api/remove', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: curId, token: myToken }) });
+    const d = await r.json(); if (!d.ok) throw new Error(d.error || '移不掉');
+    await load(); $('#dlg').close();
+  } catch (e) { say('#dlgMsg', e.message, 'bad'); }
+});
+
+/* ---------- 組長區編輯 ---------- */
+$('#leader').addEventListener('click', e => {
+  const b = e.target.closest('[data-g]');
+  if (b) {
+    if (b.dataset.g === 'cover') openCover();
+    if (b.dataset.g === 'music') openMusic();
+    if (b.dataset.g === 'story') openStory();
+    return;
+  }
+  const img = e.target.closest('.lbox img'); if (img) zoom(img.src, groupSrcs(img));
+});
+function openCover() {
+  coverPending = null;
+  $('#cdlgTitle').textContent = glabel() + '的封面';
+  showPic('#cp1', '#cph1', G().cover_key ? '/api/img/' + G().cover_key : null);
+  say('#cdlgMsg', ''); $('#cdlg').showModal();
+}
+$('#cpick').addEventListener('click', () => $('#cf1').click());
+$('#cf1').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  processing++; say('#cdlgMsg', '照片處理中…');
+  try { coverPending = await shrink(f, 2000); showPic('#cp1', '#cph1', URL.createObjectURL(coverPending)); say('#cdlgMsg', '好了，記得按「確定，放上去」'); }
+  catch { say('#cdlgMsg', '這張讀不到，換一張試試', 'bad'); }
+  processing--;
+});
+$('#ccancel').addEventListener('click', () => $('#cdlg').close());
+$('#csave').addEventListener('click', async () => {
+  if (processing > 0) return say('#cdlgMsg', '照片還在處理，等一下再按', 'bad');
+  if (!coverPending) return say('#cdlgMsg', '先選一張照片', 'bad');
+  $('#csave').disabled = true; say('#cdlgMsg', '上傳中…');
+  try { await uploadBlob(coverPending, 'cover-g' + curGroup, 1); await load(); $('#cdlg').close(); }
+  catch (e) { say('#cdlgMsg', e.message, 'bad'); }
+  $('#csave').disabled = false;
+});
+
+function openMusic() {
+  $('#mdlgTitle').textContent = glabel() + '的歌';
+  $('#sunoUrl').value = G().music_url || '';
+  $('#mclear').hidden = !G().music_id;
+  say('#mdlgMsg', ''); $('#mdlg').showModal();
+}
+$('#mcancel').addEventListener('click', () => $('#mdlg').close());
+async function saveGroup(fields) {
+  const r = await api('/api/group', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ grp: curGroup, ...fields }) });
+  const d = await r.json(); if (!d.ok) throw new Error(d.error || '存不起來');
+}
+$('#msave').addEventListener('click', async () => {
+  const url = $('#sunoUrl').value.trim();
+  if (!url) return say('#mdlgMsg', '先把 Suno 連結貼進來', 'bad');
+  $('#msave').disabled = true; say('#mdlgMsg', '正在跟 Suno 要歌詞跟曲風…');
+  try {
+    const r = await api('/api/suno', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) });
+    const d = await r.json(); if (!d.ok) throw new Error(d.error || '拿不到這首歌');
+    await saveGroup({ music_url: url, music_id: d.id, music_title: d.title, music_tags: d.tags, music_lyrics: d.lyrics, music_cover: d.cover });
+    await load(); $('#mdlg').close();
+    if (d.detail === 'embed-only') alert('放上去了。這首抓不到歌詞跟曲風，只有播放器。');
+  } catch (e) { say('#mdlgMsg', e.message, 'bad'); }
+  $('#msave').disabled = false;
+});
+$('#mclear').addEventListener('click', async () => {
+  if (!confirm('確定要把' + glabel() + '的歌拿掉？')) return;
+  try { await saveGroup({ music_url: '', music_id: '', music_title: '', music_tags: '', music_lyrics: '', music_cover: '' }); await load(); $('#mdlg').close(); }
+  catch (e) { say('#mdlgMsg', e.message, 'bad'); }
+});
+
+function openStory() {
+  const g = G();
+  $('#sdlgTitle').textContent = glabel() + '的故事／詩';
+  $('#st').value = g.story_title || ''; $('#sb').value = g.story || '';
+  sFont = g.story_font || 'm'; sAlign = g.story_align || 'left';
+  segSet('#segSFont', sFont); segSet('#segSAlign', sAlign);
+  say('#sdlgMsg', ''); $('#sdlg').showModal();
+}
+$('#scancel').addEventListener('click', () => $('#sdlg').close());
+$('#ssave').addEventListener('click', async () => {
+  $('#ssave').disabled = true; say('#sdlgMsg', '存檔中…');
+  try { await saveGroup({ story_title: $('#st').value, story: $('#sb').value, story_font: sFont, story_align: sAlign }); await load(); $('#sdlg').close(); }
+  catch (e) { say('#sdlgMsg', e.message, 'bad'); }
+  $('#ssave').disabled = false;
+});
+
+/* ---------- 加人、排順序 ---------- */
+$('#addSeat').addEventListener('click', async () => {
+  const r = await api('/api/seat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ grp: curGroup }) });
+  const d = await r.json();
+  if (d.ok) { await load(); } else { alert(d.error || '加不了'); }
+});
+$('#arrange').addEventListener('click', () => {
+  const on = document.body.classList.toggle('arrange');
+  $('#arrange').textContent = on ? '✓ 編輯完成' : '🛠 桌長編輯';
+  renderGrid();
+});
+// 桌長編輯模式下，直接在格子右上角刪人
+async function delSlot(id) {
+  const s = DATA.slots.find(x => x.id === id);
+  const label = s && s.name ? '「' + s.name + '」' : '這一格';
+  if (!confirm('確定要把 ' + label + ' 從' + glabel() + '刪掉？照片跟文字會一起拿掉。')) return;
+  const r = await api('/api/remove', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, token: myToken }) });
+  const d = await r.json();
+  if (d.ok) { await load(); } else { alert(d.error || '刪不掉'); }
+}
+async function saveOrder(ids) {
+  const r = await api('/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ grp: curGroup, ids }) });
+  const d = await r.json(); if (!d.ok) alert(d.error || '順序存不起來');
+  await load();
+}
+function moveId(id, dir) {
+  const ids = listOf().map(s => s.id);
+  const i = ids.indexOf(id), j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  // 先在畫面上換，再存
+  const list = listOf(); const a = list[i], b = list[j];
+  DATA.slots = DATA.slots.map(s => s === a ? b : s === b ? a : s); renderGrid();
+  saveOrder(ids);
+}
+let dragId = null;
+$('#grid').addEventListener('dragstart', e => {
+  const c = e.target.closest('.card'); if (!c || !document.body.classList.contains('arrange')) return e.preventDefault();
+  dragId = c.dataset.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move';
+});
+$('#grid').addEventListener('dragend', () => { dragId = null; document.querySelectorAll('.card.dragging,.card.over').forEach(c => c.classList.remove('dragging', 'over')); });
+$('#grid').addEventListener('dragover', e => { const c = e.target.closest('.card'); if (c && dragId) { e.preventDefault(); c.classList.add('over'); } });
+$('#grid').addEventListener('dragleave', e => { const c = e.target.closest('.card'); if (c) c.classList.remove('over'); });
+$('#grid').addEventListener('drop', e => {
+  const c = e.target.closest('.card'); if (!c || !dragId || c.dataset.id === dragId) return;
+  e.preventDefault();
+  const ids = listOf().map(s => s.id);
+  const from = ids.indexOf(dragId), to = ids.indexOf(c.dataset.id);
+  ids.splice(from, 1); ids.splice(to, 0, dragId);
+  const byId = Object.fromEntries(listOf().map(s => [s.id, s]));
+  const others = DATA.slots.filter(s => s.grp !== curGroup);
+  DATA.slots = [...others, ...ids.map(id => byId[id])]; renderGrid();
+  saveOrder(ids);
+});
+
+/* ---------- 桌長：把一位組員搬到別組 ---------- */
+async function moveSlot(id) {
+  const s = DATA.slots.find(x => x.id === id); if (!s) return;
+  const label = s.name ? '「' + s.name + '」' : '這一格';
+  if (!(s.name || s.caption || s.img_key || s.img2_key)) return alert('這一格是空的，沒有東西可以搬');
+  const menu = DATA.glist.map((g, i) => (i + 1) + '＝第 ' + (i + 1) + ' 組' + ((DATA.group[g] || {}).title ? ' ' + DATA.group[g].title : '')).join('\n');
+  const v = prompt('要把 ' + label + ' 搬到第幾組？直接輸入數字：\n' + menu, '');
+  if (v === null) return;
+  const to = DATA.glist[Number(String(v).trim()) - 1];
+  if (!to) return alert('沒有這一組');
+  if (to === s.grp) return alert('本來就在這一組了');
+  const r = await api('/api/move', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, to }) });
+  const d = await r.json();
+  if (d.ok) { await load(); alert(label + ' 已經搬到第 ' + gpos(to) + ' 組，照片跟文字都跟著過去了'); }
+  else alert(d.error || '搬不過去');
+}
+
+/* ---------- 桌長：組別改名、調順序、加一組、刪一組 ---------- */
+async function gop(body) {
+  const r = await api('/api/groups', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  return r.json();
+}
+$('#gName').addEventListener('click', async () => {
+  const v = prompt(glabel() + '要叫什麼名字？（空白就只顯示「' + glabel() + '」）', G().title || '');
+  if (v === null) return;
+  try { await saveGroup({ title: v.trim().slice(0, 80) }); await load(); } catch (e) { alert(e.message); }
+});
+async function moveGroup(dir) {
+  const d = await gop({ op: 'move', grp: curGroup, dir });
+  if (d.ok) await load(); else alert(d.error || '搬不動');
+}
+$('#gLeft').addEventListener('click', () => moveGroup(-1));
+$('#gRight').addEventListener('click', () => moveGroup(1));
+$('#gAdd').addEventListener('click', async () => {
+  // 一律加在最後面，要插到中間就加完再用「往前排」搬
+  const d = await gop({ op: 'add' });
+  if (d.ok) { DATA.glist = d.glist; goGroup(d.grp); await load(); }
+  else alert(d.error || '加不了');
+});
+$('#gDel').addEventListener('click', async () => {
+  const here = glabel(), at = gpos();
+  if (DATA.glist.length <= 1) return alert('至少要留一組');
+  if (!confirm('要把' + here + '整組刪掉嗎？後面的組會往前遞補。')) return;
+  let d = await gop({ op: 'del', grp: curGroup });
+  if (!d.ok && d.need_force) {
+    if (!confirm(here + '裡面還有 ' + d.used + ' 格有東西，刪掉會連照片一起清掉，救不回來。確定？')) return;
+    d = await gop({ op: 'del', grp: curGroup, force: true });
+  }
+  if (d.ok) {
+    const left = d.glist || [];
+    DATA.glist = left;
+    goGroup(left[Math.min(at - 1, left.length - 1)] || left[0]);
+    await load();
+  } else alert(d.error || '刪不掉');
+});
+
+/* ---------- 講師編輯：整組重置 ---------- */
+async function teach(body) {
+  const r = await api('/api/teacher', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  return r.json();
+}
+$('#tBtn').addEventListener('click', e => {
+  e.preventDefault();
+  const on = document.body.classList.toggle('teacher');
+  $('#tBtn').textContent = on ? '關掉講師編輯' : '講師編輯';
+  // 講師模式順便把桌長編輯打開，不用按兩顆
+  document.body.classList.toggle('arrange', on);
+  $('#arrange').textContent = on ? '✓ 編輯完成' : '🛠 桌長編輯';
+  renderAll();
+});
+$('#gReset').addEventListener('click', async () => {
+  const at = gpos();
+  const v = prompt('要把' + glabel() + '整組清空（照片、文字、組長區全部刪掉）。\n確定的話，請輸入組號 ' + at + '：');
+  if (v === null) return;
+  if (v.trim() !== String(at)) return alert('輸入的組號不對，沒有清');
+  const d = await teach({ op: 'reset', grp: curGroup });
+  if (d.ok) { await load(); alert('第 ' + at + ' 組已經清空'); }
+  else alert(d.error || '清不掉');
+});
+
+/* ---------- 一般互動 ---------- */
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { curGroup = +b.dataset.g; history.replaceState(null, '', '#g' + curGroup); renderAll(); } });
+$('#grid').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]'); if (del) return delSlot(del.dataset.del);
+  const to = e.target.closest('[data-to]'); if (to) return moveSlot(to.dataset.to);
+  const mv = e.target.closest('[data-mv]'); if (mv) return moveId(mv.closest('.card').dataset.id, +mv.dataset.mv);
+  const b = e.target.closest('[data-edit]'); if (b) return openEdit(b.dataset.edit);
+  const img = e.target.closest('.card img'); if (img) zoom(img.src, groupSrcs(img));
+});
+let lbList = [], lbIdx = 0;
+// 點任何一張圖都放大；同一組（同一格、同一頁投影）可以左右翻
+function zoom(src, list) {
+  lbList = (list && list.length ? list : [src]).filter(Boolean);
+  lbIdx = Math.max(0, lbList.indexOf(src));
+  lbShow();
+  $('#lb').classList.add('open');
+}
+function lbShow() {
+  $('#lb img').src = lbList[lbIdx];
+  const many = lbList.length > 1;
+  $('#lbn').textContent = (many ? (lbIdx + 1) + ' / ' + lbList.length + '　' : '') + '雙點放大，放大後可拖曳';
+  zReset(false);
+}
+function lbMove(d) { if (lbList.length > 1) { lbIdx = (lbIdx + d + lbList.length) % lbList.length; lbShow(); } }
+function lbClose() { $('#lb').classList.remove('open'); zReset(false); }
+
+/* ---------- 燈箱：放大縮小與拖移（要看細節用）---------- */
+// 位置用 translate＋scale 一起算，原點是圖的中心；放大時以手指或游標那一點為準，
+// 那一點底下的畫素不會跑掉，才有「對著細節放大」的感覺。
+const ZMIN = 1, ZMAX = 6;
+let zs = 1, zx = 0, zy = 0, zDrag = null, zPinch = null, zMoved = false, zTapT = 0;
+const lbImg = () => $('#lb img');
+function zApply(anim) {
+  const im = lbImg();
+  im.style.transition = anim ? 'transform .14s ease-out' : 'none';
+  im.style.transform = 'translate(' + zx + 'px,' + zy + 'px) scale(' + zs + ')';
+  const big = zs > 1.01;
+  $('#lb').classList.toggle('zoomed', big);
+  $('#lblvl').textContent = Math.round(zs * 100) + '%';
+  // 放大時把左右翻頁鈕收起來，免得拖曳一直按到
+  const many = lbList.length > 1 && !big;
+  $('#lb .prev').hidden = !many; $('#lb .next').hidden = !many;
+}
+function zClamp() {
+  const im = lbImg();
+  const mx = Math.max(0, (im.offsetWidth * zs - innerWidth) / 2 + 24);
+  const my = Math.max(0, (im.offsetHeight * zs - innerHeight) / 2 + 24);
+  zx = Math.min(mx, Math.max(-mx, zx));
+  zy = Math.min(my, Math.max(-my, zy));
+}
+function zReset(anim) { zs = 1; zx = zy = 0; zApply(anim); }
+function zTo(ns, px, py, anim) {
+  ns = Math.min(ZMAX, Math.max(ZMIN, ns));
+  const cx = innerWidth / 2, cy = innerHeight / 2, k = ns / zs;
+  zx = px - cx - (px - cx - zx) * k;
+  zy = py - cy - (py - cy - zy) * k;
+  zs = ns;
+  if (zs <= 1.001) { zs = 1; zx = zy = 0; }
+  zClamp(); zApply(anim);
+}
+$('#lbz').addEventListener('click', e => {
+  const b = e.target.closest('button[data-z]'); if (!b) return;
+  e.stopPropagation();
+  const cx = innerWidth / 2, cy = innerHeight / 2;
+  if (b.dataset.z === 'in') zTo(zs * 1.5, cx, cy, true);
+  else if (b.dataset.z === 'out') zTo(zs / 1.5, cx, cy, true);
+  else zReset(true);
+});
+$('#lb').addEventListener('wheel', e => {
+  if (!$('#lb').classList.contains('open')) return;
+  e.preventDefault();
+  zTo(zs * (e.deltaY < 0 ? 1.14 : 1 / 1.14), e.clientX, e.clientY, false);
+}, { passive: false });
+$('#lb').addEventListener('dblclick', e => {
+  if (!e.target.closest('img')) return;
+  e.preventDefault();
+  if (zs > 1.01) zReset(true); else zTo(2.5, e.clientX, e.clientY, true);
+});
+$('#lb').addEventListener('mousedown', e => {
+  if (e.button !== 0 || zs <= 1.01 || !e.target.closest('img')) return;
+  zDrag = { x: e.clientX - zx, y: e.clientY - zy }; zMoved = false;
+  lbImg().classList.add('grabbing'); e.preventDefault();
+});
+addEventListener('mousemove', e => {
+  if (!zDrag) return;
+  zx = e.clientX - zDrag.x; zy = e.clientY - zDrag.y; zMoved = true; zClamp(); zApply(false);
+});
+addEventListener('mouseup', () => { if (zDrag) { zDrag = null; lbImg().classList.remove('grabbing'); } });
+const zDist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+const zMid = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+$('#lb').addEventListener('touchstart', e => {
+  if (e.target.closest('.zc,.nav,.x')) return;
+  const t = e.touches;
+  if (t.length === 2) { zPinch = { d: zDist(t) || 1, s: zs }; zDrag = null; zMoved = true; return; }
+  if (t.length !== 1) return;
+  zMoved = false;
+  const now = Date.now();
+  if (now - zTapT < 320) {               // 雙點：對著點到的位置放大／還原
+    e.preventDefault();
+    if (zs > 1.01) zReset(true); else zTo(2.5, t[0].clientX, t[0].clientY, true);
+    zMoved = true; zTapT = 0; return;
+  }
+  zTapT = now;
+  if (zs > 1.01) zDrag = { x: t[0].clientX - zx, y: t[0].clientY - zy };
+}, { passive: false });
+$('#lb').addEventListener('touchmove', e => {
+  const t = e.touches;
+  if (t.length === 2 && zPinch) {
+    e.preventDefault();
+    const m = zMid(t);
+    zTo(zPinch.s * (zDist(t) / zPinch.d), m[0], m[1], false);
+    zMoved = true;
+  } else if (t.length === 1 && zDrag) {
+    e.preventDefault();
+    zx = t[0].clientX - zDrag.x; zy = t[0].clientY - zDrag.y; zMoved = true; zClamp(); zApply(false);
+  }
+}, { passive: false });
+$('#lb').addEventListener('touchend', e => { if (!e.touches.length) { zPinch = null; zDrag = null; } }, { passive: true });
+// 從一張圖往上找同組的所有圖，讓燈箱能翻
+const groupSrcs = img => Array.from(img.closest('.pics, .imgs, .lbox, .card, .sl') ? img.closest('.pics, .imgs, .lbox, .card, .sl').querySelectorAll('img') : [img]).map(i => i.src);
+$('#lb').addEventListener('click', e => {
+  if (e.target.closest('.zc')) return;
+  const nav = e.target.closest('.nav');
+  if (nav) { e.stopPropagation(); return lbMove(nav.classList.contains('prev') ? -1 : 1); }
+  if (e.target.closest('.x')) return lbClose();
+  if (zMoved) { zMoved = false; return; }          // 剛剛在拖或縮放，不算點背景
+  if (e.target.tagName === 'IMG') return;
+  if (zs > 1.01) return;                            // 放大中點背景不關，避免看細節時誤觸
+  lbClose();
+});
+
+function say(sel, t, cls) { const el = $(sel); el.textContent = t; el.className = 'msg' + (cls ? ' ' + cls : ''); }
+
+/* ---------- 投影模式 ---------- */
+let SL = [], si = 0, presenting = false;
+// 投影用：字數多就自動降一級，免得一頁塞不下被播放器蓋掉
+function shrinkFont(f, text) {
+  const n = (text || '').length, order = ['s', 'm', 'l'];
+  let i = Math.max(0, order.indexOf(f || 'm'));
+  if (n > 60) i = Math.max(0, i - 1);
+  if (n > 130) i = 0;
+  return order[i];
+}
+function buildSlides() {
+  const g = G(), list = listOf().filter(s => s.img_key || s.img2_key || s.caption);
+  const parts = [];
+  const coverImg = g.cover_key ? '<img src="/api/img/' + g.cover_key + '" alt="" />' : '<div class="nocover">' + glabel() + '</div>';
+  parts.push('<div class="sl cover">' + coverImg + '<div class="ct"><div class="pcap">' + glabel() + '</div>' +
+    '<h1>' + esc(g.title || g.story_title || '如果公共藝術會說話') + '</h1>' +
+    (g.music_id ? '<div class="song">這一組的歌　<b>《' + esc(g.music_title || '') + '》</b>' + (g.music_tags ? '<div class="tags">' + esc(g.music_tags) + '</div>' : '') + '</div>' : '') +
+    '</div></div>');
+  if (g.story) parts.push('<div class="sl text"><div><div class="pcap">故事／詩</div>' + (g.story_title ? '<h2>' + esc(g.story_title) + '</h2>' : '') +
+    '<div class="txt ' + (g.story_font || 'm') + ' ' + (g.story_align || 'left') + '">' + esc(g.story) + '</div></div></div>');
+  if (g.music_lyrics) parts.push('<div class="sl text"><div><div class="pcap">歌詞　《' + esc(g.music_title || '') + '》</div><div class="txt s">' + esc(g.music_lyrics) + '</div></div></div>');
+  for (const s of list) {
+    const imgs = [s.img_key, s.img2_key].filter(Boolean).map(k => '<img src="/api/img/' + k + '" alt="" />').join('');
+    parts.push('<div class="sl member"><div class="imgs' + (s.img_key && s.img2_key ? '' : ' one') + '">' + imgs + '</div>' +
+      '<div class="side"><div class="pcap">' + glabel() + '</div>' + (s.name ? '<div class="who">' + esc(s.name) + '</div>' : '') +
+      (s.caption ? '<div class="txt ' + shrinkFont(s.font_size, s.caption) + ' ' + s.align + '">' + esc(s.caption) + '</div>' : '') + '</div></div>');
+  }
+  parts.push('<div class="sl end"><div><div class="pcap">2026 · 09 · 12　淡海輕軌藍海線</div><h1>謝謝' + glabel() + '</h1><p>如果公共藝術會說話</p></div></div>');
+  $('#slides').innerHTML = parts.join('');
+  SL = Array.from(document.querySelectorAll('#slides .sl'));
+  document.querySelectorAll('#slides .imgs img').forEach(i => i.addEventListener('load', fitCurrent));
+  // 播放器：只掛一次，翻頁不重載
+  const p = $('#player');
+  p.querySelector('iframe')?.remove();
+  if (g.music_id) {
+    const f = document.createElement('iframe');
+    f.src = 'https://suno.com/embed/' + g.music_id; f.allow = 'autoplay; encrypted-media'; f.title = glabel() + '的歌';
+    p.appendChild(f); $('#pres').classList.remove('noplayer'); $('#ptoggle').hidden = false;
+  } else { $('#pres').classList.add('noplayer'); $('#ptoggle').hidden = true; }
+}
+// 兩張圖不管是兩直、兩橫、一直一橫：並排跟上下疊各算一次能放多大，取面積大的那種
+function fitImgs(box) {
+  const imgs = Array.from(box.querySelectorAll('img'));
+  if (!imgs.length || !imgs.every(i => i.naturalWidth)) return;
+  // 手機直接讓 CSS 管高度（算 px 會在窄畫面把格子撐爆、壓到底下的文字）
+  if (innerWidth <= 820) {
+    imgs.forEach(i => { i.style.width = ''; i.style.height = ''; });
+    box.style.flexDirection = '';
+    return;
+  }
+  const W = box.clientWidth, H = box.clientHeight, gap = 14;
+  if (!W || !H) return;
+  const a = imgs.map(i => i.naturalWidth / i.naturalHeight);
+  const set = (i, w, h) => { i.style.width = w + 'px'; i.style.height = h + 'px'; };
+  if (imgs.length === 1) {
+    box.style.flexDirection = 'row';
+    const h = Math.min(H, W / a[0]); set(imgs[0], h * a[0], h); return;
+  }
+  const hRow = Math.min(H, (W - gap) / (a[0] + a[1]));           // 並排：同高
+  const areaRow = hRow * hRow * (a[0] + a[1]);
+  const wCol = Math.min(W, (H - gap) / (1 / a[0] + 1 / a[1]));   // 上下疊：同寬
+  const areaCol = wCol * wCol * (1 / a[0] + 1 / a[1]);
+  if (areaRow >= areaCol) { box.style.flexDirection = 'row'; imgs.forEach((i, k) => set(i, hRow * a[k], hRow)); }
+  else { box.style.flexDirection = 'column'; imgs.forEach((i, k) => set(i, wCol, wCol / a[k])); }
+}
+function fitCurrent() { const box = SL[si]?.querySelector('.imgs'); if (box) fitImgs(box); }
+addEventListener('resize', () => { if (presenting) requestAnimationFrame(fitCurrent); });
+document.addEventListener('fullscreenchange', () => { if (presenting) setTimeout(fitCurrent, 120); });
+
+// 手機用：把「控制列＋播放器」的實際高度量出來，投影內容只鋪到它上面
+function fitDock() {
+  const pres = $('#pres');
+  if (!pres.classList.contains('on')) return;
+  const bar = pres.querySelector('.presbar').offsetHeight || 52;
+  const pl = $('#player');
+  const showP = !pres.classList.contains('noplayer') && pl.style.display !== 'none';
+  pres.style.setProperty('--barh', bar + 'px');
+  pres.style.setProperty('--dockh', (showP ? bar + (pl.offsetHeight || 140) + 16 : bar + 8) + 'px');
+}
+
+function showSlide(n) {
+  si = Math.max(0, Math.min(SL.length - 1, n));
+  SL.forEach((el, i) => el.classList.toggle('on', i === si));
+  requestAnimationFrame(() => { fitDock(); fitCurrent(); });
+  $('#pcount').textContent = (si + 1) + ' / ' + SL.length;
+  $('#pres').classList.toggle('away', si !== 0);
+}
+function enterPres() {
+  buildSlides(); presenting = true;
+  $('#pres').classList.add('on'); $('#pres').setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  showSlide(0);
+  setTimeout(fitDock, 400);
+  try { document.documentElement.requestFullscreen?.(); } catch {}
+}
+function exitPres() {
+  presenting = false;
+  $('#pres').classList.remove('on'); $('#pres').setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  $('#player').querySelector('iframe')?.remove();
+  if (document.fullscreenElement) { try { document.exitFullscreen(); } catch {} }
+}
+$('#present').addEventListener('click', enterPres);
+$('#pexit').addEventListener('click', exitPres);
+$('#ptoggle').addEventListener('click', () => {
+  const p = $('#player'); p.style.display = p.style.display === 'none' ? '' : 'none';
+  $('#ptoggle').textContent = p.style.display === 'none' ? '🎵 顯示播放器' : '🎵 收起播放器';
+  fitDock(); requestAnimationFrame(fitCurrent);
+});
+addEventListener('resize', () => { if (presenting) { fitDock(); requestAnimationFrame(fitCurrent); } });
+addEventListener('orientationchange', () => setTimeout(() => { if (presenting) { fitDock(); fitCurrent(); } }, 300));
+$('#pres').addEventListener('click', e => {
+  if (e.target.closest('.player,.presbar')) return;
+  const img = e.target.closest('.sl img'); if (img) return zoom(img.src, groupSrcs(img));
+  const x = e.clientX / innerWidth;
+  showSlide(si + (x < 0.3 ? -1 : 1));
+});
+let tx = null, ty = null;
+$('#pres').addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+$('#pres').addEventListener('touchend', e => {
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = ty = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) showSlide(si + (dx < 0 ? 1 : -1));
+}, { passive: true });
+addEventListener('keydown', e => {
+  if ($('#lb').classList.contains('open')) {
+    const cx = innerWidth / 2, cy = innerHeight / 2;
+    if (e.key === 'Escape') { if (zs > 1.01) zReset(true); else lbClose(); }
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); zTo(zs * 1.5, cx, cy, true); }
+    else if (e.key === '-' || e.key === '_') { e.preventDefault(); zTo(zs / 1.5, cx, cy, true); }
+    else if (e.key === '0') { e.preventDefault(); zReset(true); }
+    else if (zs > 1.01 && ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      // 放大狀態下方向鍵改成移動畫面，不翻頁
+      e.preventDefault();
+      const step = 80;
+      if (e.key === 'ArrowRight') zx -= step; else if (e.key === 'ArrowLeft') zx += step;
+      else if (e.key === 'ArrowDown') zy -= step; else zy += step;
+      zClamp(); zApply(true);
+    }
+    else if (['ArrowRight', 'ArrowDown', ' '].includes(e.key)) { e.preventDefault(); lbMove(1); }
+    else if (['ArrowLeft', 'ArrowUp'].includes(e.key)) { e.preventDefault(); lbMove(-1); }
+    return;
+  }
+  if (!presenting) return;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); showSlide(si + 1); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); showSlide(si - 1); }
+  else if (e.key === 'Home') showSlide(0);
+  else if (e.key === 'End') showSlide(SL.length - 1);
+  else if (e.key === 'Escape') exitPres();
+});
+
+/* ---------- 載入 ---------- */
+async function load() {
+  const r = await fetch('/api/slots'); DATA = await r.json();
+  if (!Array.isArray(DATA.glist) || !DATA.glist.length) {
+    DATA.glist = Array.from({ length: Math.max(1, DATA.groups || 1) }, (_, i) => i + 1);
+  }
+  // 現在看的那組被刪掉（或網址指到不存在的組）就退回第一組
+  if (!DATA.glist.includes(curGroup)) goGroup(DATA.glist[0]);
+  renderAll();
+}
+load();
+setInterval(() => {
+  const busy = presenting || document.body.classList.contains('arrange') || document.querySelector('dialog[open]');
+  if (!busy) load();
+}, 25000);
+</script>
+</body>
+</html>

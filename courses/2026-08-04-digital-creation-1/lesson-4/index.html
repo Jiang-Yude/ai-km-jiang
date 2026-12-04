@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="陽光婦女 AI 多媒體數位培力 第四堂：進階剪輯與作品統整。上午進階剪輯加五項作品（個人風格照、學習心得資訊圖表、生活故事簡報、把故事寫成歌、隨手拍 Vlog），四組可直接複製的指令；下午成果發表與點評。" />
+<title>進階剪輯與作品統整｜陽光婦女數位創作課 第四堂</title>
+<!--
+  攝影構圖簡報（Gamma）：https://gamma.app/docs/-dhbeusql3u1piko?mode=doc
+  出現在 ACT 10 的大按鈕與 ACT 22 資源頁。
+-->
+<style>
+  :root {
+    --bg-1: #D7CCC8;
+    --bg-2: #EFEBE9;
+    --bg-3: #E8DED9;
+    --bg-4: #DDD0C9;
+    --bg-5: #C9BAB1;
+    --bg-dark: #4E342E;
+
+    --text:        #4E342E;
+    --text-strong: #3E2723;
+    --text-soft:   #5D4037;
+    --text-on-dark:#F5EDE0;
+
+    --accent:      #D88C3A;
+    --accent-light:#D4A574;
+    --subtle:      #BCAAA4;
+
+    --font-display: "PingFang TC","Noto Sans TC","Inter","Helvetica Neue",system-ui,sans-serif;
+    --font-body:    "PingFang TC","Noto Sans TC","Inter",system-ui,sans-serif;
+    --font-mono:    "JetBrains Mono","SF Mono",ui-monospace,monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    height: 100vh;
+    overflow-y: scroll;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--text);
+    background: var(--bg-1);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  section {
+    scroll-snap-align: start;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 88px 56px;
+    position: relative;
+  }
+  section[data-bg="1"] { background: var(--bg-1); }
+  section[data-bg="2"] { background: var(--bg-2); }
+  section[data-bg="3"] { background: var(--bg-3); }
+  section[data-bg="4"] { background: var(--bg-4); }
+  section[data-bg="5"] { background: var(--bg-5); }
+  section[data-bg="dark"] {
+    background: var(--bg-dark);
+    color: var(--text-on-dark);
+  }
+
+  .act-cap {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .act-cap::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
+
+  .display {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 6.4vw, 92px);
+    line-height: 1.04;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text-strong);
+    margin: 0 0 22px;
+  }
+  .display.sm { font-size: clamp(32px, 4.6vw, 62px); }
+  section[data-bg="dark"] .display { color: var(--text-on-dark); }
+
+  .h2 {
+    font-size: clamp(18px, 1.5vw, 21px);
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--text-strong);
+    margin: 0 0 8px;
+  }
+  section[data-bg="dark"] .h2 { color: var(--text-on-dark); }
+
+  .lead {
+    font-size: clamp(18px, 1.6vw, 23px);
+    line-height: 1.7;
+    color: var(--text-soft);
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  section[data-bg="dark"] .lead { color: rgba(245,237,224,0.8); }
+
+  .body {
+    font-size: clamp(15px, 1.15vw, 17px);
+    line-height: 1.68;
+    color: var(--text-soft);
+    margin: 0;
+  }
+  section[data-bg="dark"] .body { color: rgba(245,237,224,0.72); }
+
+  .wrap { width: 100%; max-width: 1080px; text-align: center; }
+  .wrap.wide { max-width: 1200px; }
+  .wrap.left { text-align: left; }
+
+  .dot-indicator {
+    position: fixed;
+    right: 26px; top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    z-index: 100;
+  }
+  .dot-indicator a {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: rgba(78, 52, 46, 0.22);
+    transition: all 0.35s cubic-bezier(0.22,1,0.36,1);
+    position: relative;
+  }
+  .dot-indicator a:hover { background: rgba(78, 52, 46, 0.5); }
+  .dot-indicator a.active {
+    background: var(--accent);
+    transform: scale(1.5);
+    box-shadow: 0 0 0 4px rgba(216, 140, 58, 0.18);
+  }
+  .dot-indicator a .lbl {
+    position: absolute;
+    right: 22px; top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--text-soft);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  .dot-indicator a:hover .lbl { opacity: 1; }
+  .dot-indicator.scrolling a.active .lbl { opacity: 1; }
+  body.on-dark .dot-indicator a { background: rgba(245,237,224,0.25); }
+  body.on-dark .dot-indicator a.active { background: var(--accent); box-shadow: 0 0 0 4px rgba(216,140,58,0.22); }
+  body.on-dark .dot-indicator a .lbl { color: rgba(245,237,224,0.7); }
+
+  .progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    z-index: 200;
+    transition: width 0.15s linear;
+  }
+
+  .grid-2, .grid-3 { display: grid; gap: 24px; margin-top: 36px; }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+  .card {
+    background: rgba(255, 248, 240, 0.55);
+    border: 1px solid var(--subtle);
+    border-radius: 16px;
+    padding: 26px 24px;
+    text-align: left;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(78,52,46,0.08); }
+  .card .num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .card.accent { border-color: var(--accent); background: rgba(216,140,58,0.09); }
+  section[data-bg="dark"] .card { background: rgba(255,248,240,0.06); border-color: rgba(245,237,224,0.18); }
+
+  .versus { display: grid; grid-template-columns: 1fr 56px 1fr; align-items: center; margin-top: 36px; }
+  .versus .mid {
+    font-family: var(--font-mono);
+    font-size: 20px; font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 32px; text-align: left; }
+  th, td { padding: 15px 14px; border-bottom: 1px solid var(--subtle); font-size: clamp(15px, 1.25vw, 19px); }
+  th {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid var(--accent);
+  }
+  td.n { font-family: var(--font-mono); color: var(--text-strong); font-weight: 700; white-space: nowrap; }
+
+  .timeline { display: grid; margin-top: 48px; position: relative; }
+  .timeline.t4 { grid-template-columns: repeat(4, 1fr); }
+  .timeline.t5 { grid-template-columns: repeat(5, 1fr); }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    top: 18px; left: 8%; right: 8%;
+    height: 1px;
+    background: repeating-linear-gradient(90deg, var(--subtle) 0, var(--subtle) 6px, transparent 6px, transparent 12px);
+  }
+  .step { text-align: center; position: relative; padding: 54px 10px 0; }
+  .step .dot {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 36px; height: 36px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-weight: 700; font-size: 14px;
+    display: grid; place-items: center;
+    box-shadow: 0 0 0 6px rgba(216,140,58,0.18);
+  }
+
+  .quote {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3.9vw, 50px);
+    line-height: 1.44;
+    font-weight: 700;
+    color: var(--text-strong);
+    max-width: 900px;
+    margin: 0 auto;
+    letter-spacing: -0.015em;
+  }
+  .quote::before { content:"「"; color: var(--accent); }
+  .quote::after { content:"」"; color: var(--accent); }
+
+  .tip {
+    max-width: 860px;
+    margin: 30px auto 0;
+    padding: 17px 24px;
+    border-left: 3px solid var(--accent);
+    background: rgba(255,248,240,0.5);
+    text-align: left;
+    font-size: clamp(15px, 1.28vw, 18px);
+    line-height: 1.6;
+    color: var(--text-strong);
+    border-radius: 0 12px 12px 0;
+  }
+  section[data-bg="dark"] .tip { background: rgba(255,248,240,0.06); color: var(--text-on-dark); }
+
+  /* 指令框 */
+  .promptbox {
+    position: relative;
+    margin-top: 26px;
+    padding: 26px 26px 24px;
+    background: rgba(255, 250, 244, 0.82);
+    border: 1px solid var(--subtle);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 14px 14px 0;
+    text-align: left;
+  }
+  .promptbox pre {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: clamp(12.5px, 1.02vw, 15px);
+    line-height: 1.72;
+    color: var(--text-strong);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .copybtn {
+    position: absolute;
+    right: 16px; top: 14px;
+    padding: 8px 18px;
+    border: none; border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: background 0.25s, transform 0.2s;
+  }
+  .copybtn:hover { background: var(--text-strong); transform: translateY(-1px); }
+  .copybtn.done { background: #6B8E5A; }
+
+  .bigbtn {
+    display: inline-block;
+    margin-top: 34px;
+    padding: 20px 46px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: clamp(17px, 1.5vw, 21px);
+    letter-spacing: 0.04em;
+    box-shadow: 0 10px 28px rgba(216,140,58,0.28);
+    transition: all 0.3s;
+  }
+  .bigbtn:hover { background: var(--text-strong); transform: translateY(-2px); }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    gap: 48px;
+    text-align: left;
+    margin-top: 44px;
+    max-width: 1080px; width: 100%;
+  }
+  .footer-grid h3 {
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 14px;
+    font-family: var(--font-mono);
+  }
+  .footer-grid ul { list-style: none; padding: 0; margin: 0; }
+  .footer-grid li { padding: 6px 0; font-size: 15px; color: rgba(245,237,224,0.78); }
+  .footer-grid a { color: var(--accent-light); text-decoration: none; border-bottom: 1px solid rgba(212,165,116,0.4); }
+  .footer-grid a:hover { color: #fff; }
+  .footer-bottom {
+    margin-top: 46px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(245,237,224,0.15);
+    width: 100%; max-width: 1080px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    color: rgba(245,237,224,0.5);
+    text-align: center;
+  }
+
+  .reveal { opacity: 1; transform: translateY(0); transition: opacity 0.7s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1); }
+  .js-on .reveal:not(.in) { opacity: 0; transform: translateY(36px); }
+  .reveal.d1 { transition-delay: 0.08s; }
+  .reveal.d2 { transition-delay: 0.16s; }
+  .reveal.d3 { transition-delay: 0.24s; }
+  .reveal.d4 { transition-delay: 0.32s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; scroll-snap-type: none; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+  }
+
+  @media (max-width: 900px) {
+    .timeline.t5 { grid-template-columns: repeat(2, 1fr); }
+    .timeline.t5::before { display: none; }
+  }
+  @media (max-width: 720px) {
+    section { padding: 74px 20px; }
+    .grid-2, .grid-3, .timeline.t4, .timeline.t5 { grid-template-columns: 1fr; gap: 16px; }
+    .timeline::before { display: none; }
+    .versus { grid-template-columns: 1fr; }
+    .versus .mid { padding: 10px 0; }
+    .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+    .dot-indicator { display: none; }
+    th, td { padding: 11px 8px; }
+    .promptbox { padding: 22px 18px; }
+    .copybtn { position: static; display: block; margin: 0 0 14px; width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+
+  <nav class="dot-indicator" id="dots" aria-label="章節導覽">
+    <a href="#act-01"><span class="lbl">01 · 封面</span></a>
+    <a href="#act-02"><span class="lbl">02 · 快速回顧</span></a>
+    <a href="#act-03"><span class="lbl">03 · 今天怎麼過</span></a>
+    <a href="#act-04"><span class="lbl">04 · 五個成果</span></a>
+    <a href="#act-05"><span class="lbl">05 · 一 個人風格照</span></a>
+    <a href="#act-06"><span class="lbl">06 · 二 心得資訊圖表</span></a>
+    <a href="#act-07"><span class="lbl">07 · 三 生活故事簡報</span></a>
+    <a href="#act-08"><span class="lbl">08 · 四 把故事寫成歌</span></a>
+    <a href="#act-09"><span class="lbl">09 · 五 隨手拍 Vlog</span></a>
+    <a href="#act-10"><span class="lbl">10 · 做幾個算幾個</span></a>
+    <a href="#act-11"><span class="lbl">11 · 先存起來</span></a>
+    <a href="#act-12"><span class="lbl">12 · 傳檔卡牌</span></a>
+    <a href="#act-13"><span class="lbl">13 · 卡牌四條規矩</span></a>
+    <a href="#act-14"><span class="lbl">14 · 老師做網頁</span></a>
+    <a href="#act-15"><span class="lbl">15 · 進階剪輯</span></a>
+    <a href="#act-16"><span class="lbl">16 · 剪輯 節奏</span></a>
+    <a href="#act-17"><span class="lbl">17 · 剪輯 轉場</span></a>
+    <a href="#act-18"><span class="lbl">18 · 剪輯 字幕收音</span></a>
+    <a href="#act-19"><span class="lbl">19 · 講這三句</span></a>
+    <a href="#act-20"><span class="lbl">20 · 發表與點評</span></a>
+    <a href="#act-21"><span class="lbl">21 · 四堂回顧</span></a>
+    <a href="#act-22"><span class="lbl">22 · 資源收尾</span></a>
+  </nav>
+
+  <!-- ACT 1 封面 -->
+  <section id="act-01" data-block data-bg="1">
+    <div class="wrap">
+      <div class="act-cap reveal">陽光婦女 AI 多媒體數位培力 · 第四堂</div>
+      <h1 class="display reveal d1">進階剪輯<br/>與作品統整</h1>
+      <p class="lead reveal d2">最後一堂。上午學進階剪輯、把作品統整出來，下午成果發表。</p>
+      <p class="body reveal d3" style="margin-top:40px; font-family:var(--font-mono); font-size:13px; letter-spacing:0.18em;">2026.08.25 ｜ 江昱德　江江教練</p>
+    </div>
+  </section>
+
+  <!-- ACT 2 快速回顧 -->
+  <section id="act-02" data-block data-bg="2">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 02 · 快速回顧</div>
+      <h2 class="display sm reveal d1">這四堂，你已經會這些了</h2>
+      <div class="timeline t4">
+        <div class="step reveal d1"><div class="dot">8/4</div><h3 class="h2">跟 AI 說話</h3><p class="body">個人設定檔、自己寫的提示詞。它現在認識你。</p></div>
+        <div class="step reveal d2"><div class="dot">8/11</div><h3 class="h2">分鏡與圖文卡</h3><p class="body">一個故事怎麼拆成一格一格。</p></div>
+        <div class="step reveal d3"><div class="dot">8/18</div><h3 class="h2">拍攝與剪輯</h3><p class="body">構圖、光線、快剪快播、調色、轉場。</p></div>
+        <div class="step reveal d4"><div class="dot">8/25</div><h3 class="h2">收成果</h3><p class="body">今天不學新工具，把前面三堂的東西變成看得到的作品。</p></div>
+      </div>
+      <p class="tip reveal d4">今天用的每一樣東西，前面三堂都摸過了。今天只是把它們接起來。</p>
+    </div>
+  </section>
+
+  <!-- ACT 3 今天怎麼過 -->
+  <section id="act-03" data-block data-bg="3">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 03 · 今天的安排</div>
+      <h2 class="display sm reveal d1">上午統整，下午發表</h2>
+      <div class="grid-2">
+        <div class="card reveal d1"><div class="num">上午</div><h3 class="h2">進階剪輯＋作品統整</h3><p class="body">五個項目，做得到幾個就做幾個，中間插進階剪輯。<b>中午下課前一定要傳完</b>，老師中午要把大家的東西整理起來。</p></div>
+        <div class="card reveal d2"><div class="num">下午</div><h3 class="h2">成果發表與點評</h3><p class="body">翻老師做好的簡報，每個人三分鐘，講完老師給你回饋。</p></div>
+      </div>
+      <p class="tip reveal d4">交上來的東西，老師會幫每個人做一個網頁。四堂課結束，你有一個自己的頁面。</p>
+    </div>
+  </section>
+
+  <!-- ACT 4 五個成果 -->
+  <section id="act-04" data-block data-bg="4">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 04 · 我們的成果發表</div>
+      <h2 class="display sm reveal d1">五個，從最簡單開始</h2>
+      <table class="reveal d2">
+        <tr><th></th><th>做什麼</th><th>用什麼工具</th><th>交出來是</th></tr>
+        <tr><td class="n">一</td><td>個人風格照，加一段自我介紹</td><td>ChatGPT 生圖</td><td>一張圖</td></tr>
+        <tr><td class="n">二</td><td>學習成長心得，做成資訊圖表</td><td>NotebookLM</td><td>一張圖</td></tr>
+        <tr><td class="n">三</td><td>把照片做成生活故事簡報</td><td>NotebookLM</td><td>一份 PDF</td></tr>
+        <tr><td class="n">四</td><td>把故事寫成歌</td><td>Suno AI</td><td>一首歌</td></tr>
+        <tr><td class="n">五</td><td>手機隨手拍，剪成 Vlog 短片</td><td>快剪快播</td><td>一支影片</td></tr>
+      </table>
+      <p class="tip reveal d3">第一項是最低要求，每個人都要有。第三加第四如果都做出來了，老師會幫你合成一份會唱歌的音樂簡報。</p>
+    </div>
+  </section>
+
+  <!-- ACT 5 第一項 -->
+  <section id="act-05" data-block data-bg="5">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 05 · 第一項</div>
+      <h2 class="display sm reveal d1">個人風格照<br/>加一段自我介紹</h2>
+      <p class="lead reveal d2" style="max-width:880px;">上一堂拍的正面側面照就是材料。上傳一張你的正面照，讓 ChatGPT 把你放進你想要的場景裡。</p>
+      <div class="promptbox reveal d3">
+        <button class="copybtn" type="button">複製指令</button>
+        <pre># 個人風格照 小助教 指令
+
+先上傳一張自己的正面照片，再貼上這段話。
+
+請一次問我這三題，不要一題一題問：
+1. 我想要的場景（例如 海邊夕陽、書房、廚房、山上、咖啡店）
+2. 我想給人的感覺（例如 溫暖、專業、自在、有活力）
+3. 我平常最常做的一件事
+
+我答完就直接生圖，不要再追問。
+
+規則：
+臉要看得出來是我，不要修到認不出來。
+畫面直式，等一下要放進簡報跟網頁。
+圖上不要加文字。
+生完問我一句：哪裡要調整。</pre>
+      </div>
+      <p class="tip reveal d4">自我介紹的那段話，用第一堂寫的個人設定檔請 AI 幫你整理成三句就好。這一項是最低要求，每個人都要有。</p>
+    </div>
+  </section>
+
+  <!-- ACT 6 第二項 -->
+  <section id="act-06" data-block data-bg="2">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 06 · 第二項</div>
+      <h2 class="display sm reveal d1">學習心得，<br/>做成一張資訊圖表</h2>
+      <p class="lead reveal d2" style="max-width:880px;">兩步。先把心得寫成一篇文章，再丟進 NotebookLM 變成圖表。</p>
+      <div class="promptbox reveal d3">
+        <button class="copybtn" type="button">複製指令</button>
+        <pre># 學習心得 小助教 指令（第一步：先寫成文章）
+
+我上了四堂 AI 創作課，要把學習心得寫成一篇 500 字左右的文章，等一下要丟到 NotebookLM 做成資訊圖表。
+
+請一次問我這四題，不要一題一題問：
+1. 我來上課之前，最不會的是什麼
+2. 這四堂裡面，哪一件事讓我最有感覺
+3. 我做出了什麼東西
+4. 我現在跟四堂課之前最大的差別是什麼
+
+我答完直接寫成一篇 500 字的文章，分成四段，每段有小標題。
+
+規則：
+用我說話的口氣，不要堆成語。
+我沒說到的事情不要自己編。</pre>
+      </div>
+      <div class="promptbox reveal d4">
+        <button class="copybtn" type="button">複製指令</button>
+        <pre># 第二步：把文章丟進 NotebookLM，選「資訊圖表」，貼這段
+
+請依照這份文章做一張資訊圖表。
+分成四塊，對應文章的四個段落。
+
+風格：（寫你要的，例如 溫暖手繪風、專業商務風、日系清爽風）
+配色：（例如 米色配深棕、粉色系、藍綠色系）
+給誰看：（例如 給我的家人看、給想學 AI 的朋友看）
+
+文字用繁體中文。</pre>
+      </div>
+      <p class="tip reveal d4">NotebookLM 的路徑：來源放文章，工作室選資訊圖表。生成要等一下，先去做別的，回頭再看。</p>
+    </div>
+  </section>
+
+  <!-- ACT 7 第三項 -->
+  <section id="act-07" data-block data-bg="3">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 07 · 第三項</div>
+      <h2 class="display sm reveal d1">把照片做成<br/>生活故事簡報</h2>
+      <p class="lead reveal d2" style="max-width:880px;">上禮拜挑的十張照片派上用場了。這一項有一個關鍵技巧，做對了成品差很多。</p>
+      <div class="promptbox reveal d3">
+        <button class="copybtn" type="button">複製指令</button>
+        <pre># 生活故事簡報 小助教 指令
+
+我要用自己的照片做一份生活故事簡報。
+
+請一次問我這四題，不要一題一題問：
+1. 這組照片是關於什麼（例如 我種的花、去年的旅行、我的孫子、我的手作）
+2. 大概有幾張，分別是什麼畫面
+3. 這個故事我想給誰看
+4. 看完之後我希望對方有什麼感覺
+
+我答完，幫我寫成一篇分段的故事文案，段落數量跟照片張數一樣。
+
+最重要的規則：
+每一段開頭要寫「這一段配：（照片檔名）」。
+AI 不會自己判斷哪張照片配哪一段，所以要在文案裡先講好。
+
+寫完提醒我：文案要跟照片一起丟進 NotebookLM，
+然後跟它說「依照文案的段落生成簡報，一段一張投影片，照片依照文案指定的配」。</pre>
+      </div>
+      <p class="tip reveal d4">關鍵在這裡：<b>哪一段配哪一張照片，要寫在文案裡</b>。AI 不會自己去看照片內容配對，你在文案裡指名，它才放得對。這是用真實照片做簡報最重要的一件事。</p>
+    </div>
+  </section>
+
+  <!-- ACT 8 第四項 -->
+  <section id="act-08" data-block data-bg="4">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 08 · 第四項</div>
+      <h2 class="display sm reveal d1">把故事寫成歌</h2>
+      <p class="lead reveal d2" style="max-width:880px;">先讓 AI 寫歌詞，再丟 Suno 生成。歌詞先寫好，Suno 唱出來才會是你的故事。</p>
+      <div class="promptbox reveal d3">
+        <button class="copybtn" type="button">複製指令</button>
+        <pre># 把故事寫成歌 小助教 指令
+
+我要把我的故事寫成一首歌，等一下要丟到 Suno AI 生成。
+
+請一次問我這三題，不要一題一題問：
+1. 這首歌是關於什麼
+2. 我希望它聽起來是什麼感覺（例如 溫暖、輕快、想哭、有力量）
+3. 有沒有哪一句話是我一定要放進歌裡的
+
+我答完，給我兩樣東西：
+
+第一，歌詞。分成主歌、副歌、主歌、副歌，繁體中文，不要太長。
+第二，一行給 Suno 用的風格描述，寫成英文，包含曲風、樂器、速度、女聲或男聲。
+
+規則：
+歌詞用我說話的口氣，不要堆成語。
+我沒說到的事情不要自己編。</pre>
+      </div>
+      <p class="tip reveal d4">做出第三項的簡報，又做出第四項的歌，把兩個都交上來，<b>老師幫你做成會唱歌的翻頁電子相簿</b>，一頁配一段歌詞。<a href="https://wuling-music-flipbook-jiang-coach.vercel.app/" target="_blank" rel="noopener">現場看範例</a></p>
+    </div>
+  </section>
+
+  <!-- ACT 9 第五項 -->
+  <section id="act-09" data-block data-bg="5">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 09 · 第五項</div>
+      <h2 class="display sm reveal d1">手機隨手拍，<br/>剪成一支 Vlog</h2>
+      <div class="grid-3">
+        <div class="card reveal d1"><div class="num">拍</div><h3 class="h2">三到五個鏡頭就夠</h3><p class="body">每鏡拍兩次，按下錄影先數三秒，結束再等三秒。手機靠著東西。</p></div>
+        <div class="card reveal d2"><div class="num">剪</div><h3 class="h2">快剪快播四步</h3><p class="body">全部匯入、排順序、修頭尾、配音樂。</p></div>
+        <div class="card reveal d3"><div class="num">交</div><h3 class="h2">30 秒以內</h3><p class="body">短的比長的好。發表時間只有三分鐘。</p></div>
+      </div>
+      <p class="tip reveal d4">今天上午老師會再教一段進階的剪法，等一下就用得上。</p>
+    </div>
+  </section>
+
+  <!-- ACT 10 做幾個算幾個 -->
+  <section id="act-10" data-block data-bg="2">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 10 · 不用五個都做</div>
+      <h2 class="display sm reveal d1">做得到幾個，就做幾個</h2>
+      <div class="grid-3">
+        <div class="card accent reveal d1"><div class="num">底線</div><h3 class="h2">第一項</h3><p class="body">一張個人風格照，加三句自我介紹。每個人都要有。</p></div>
+        <div class="card reveal d2"><div class="num">再多一點</div><h3 class="h2">加第二或第三項</h3><p class="body">一張圖表，或一份故事簡報。挑你比較有材料的那個。</p></div>
+        <div class="card reveal d3"><div class="num">想玩的</div><h3 class="h2">第四、第五項</h3><p class="body">歌跟影片。時間有剩再做，做不完回家做也可以。</p></div>
+      </div>
+      <p class="tip reveal d4">今天沒有人會空手上台。做一項也是成果，講出來就算數。</p>
+    </div>
+  </section>
+
+  <!-- ACT 11 先存起來 -->
+  <section id="act-11" data-block data-bg="3">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 11 · 做完一項就存一次</div>
+      <h2 class="display sm reveal d1">先存起來，<br/>不然它會不見</h2>
+      <p class="lead reveal d2">AI 生出來的東西，關掉視窗就可能找不回來。每完成一項，馬上存進手機。</p>
+      <div class="timeline t4">
+        <div class="step reveal d1"><div class="dot">圖</div><h3 class="h2">生好的圖</h3><p class="body">長按存到相簿，或按下載。存完到相簿確認看得到。</p></div>
+        <div class="step reveal d2"><div class="dot">PDF</div><h3 class="h2">NotebookLM 的簡報</h3><p class="body">工作室裡點三個點，按下載。PDF 最通用，優先存這個。</p></div>
+        <div class="step reveal d3"><div class="dot">歌</div><h3 class="h2">Suno 的音樂</h3><p class="body">生完按下載存成檔案。留在網站上不算存好。</p></div>
+        <div class="step reveal d4"><div class="dot">片</div><h3 class="h2">剪好的影片</h3><p class="body">快剪快播按匯出，存到相簿才算完成。</p></div>
+      </div>
+      <p class="tip reveal d4">存好了才傳得出去。下一頁講怎麼交給老師。</p>
+    </div>
+  </section>
+
+  <!-- ACT 12 傳檔卡牌 -->
+  <section id="act-12" data-block data-bg="4">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 12 · 怎麼交給老師</div>
+      <h2 class="display sm reveal d1">傳檔卡牌：<br/>一次一個人傳</h2>
+      <p class="lead reveal d2">全部傳到 LINE 群組，但是要照順序。教室裡有一張卡牌，卡牌在誰手上，就輪到誰傳。</p>
+      <p class="lead reveal d2" style="margin-top:18px;"><b>中午下課前一定要傳完。</b>老師中午要把大家的東西整理成一份簡報，下午發表就翻那一份。</p>
+      <div class="timeline t4">
+        <div class="step reveal d1"><div class="dot">01</div><h3 class="h2">拿到卡牌</h3><p class="body">從第一組第一個人開始。卡牌在你手上，才輪到你傳。</p></div>
+        <div class="step reveal d2"><div class="dot">02</div><h3 class="h2">先報名字</h3><p class="body">在群組打一則「○○○ 開始傳」。這是你的開頭。</p></div>
+        <div class="step reveal d3"><div class="dot">03</div><h3 class="h2">一次傳完</h3><p class="body">照片、影片、音樂連結，你有的通通傳。中間不要停。</p></div>
+        <div class="step reveal d4"><div class="dot">04</div><h3 class="h2">寫傳送完畢</h3><p class="body">打一則「○○○ 傳送完畢」，然後把卡牌交給下一個人。</p></div>
+      </div>
+      <p class="tip reveal d4">為什麼要這樣：二三十個人同時傳，訊息全部交叉在一起，老師分不出哪個檔案是誰的。有開頭有結尾，一個人一段，老師才收得乾淨。</p>
+    </div>
+  </section>
+
+  <!-- ACT 13 卡牌四條規矩 -->
+  <section id="act-13" data-block data-bg="5">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 13 · 卡牌的四條規矩</div>
+      <h2 class="display sm reveal d1">記這四條就好</h2>
+      <div class="grid-2">
+        <div class="card reveal d1"><div class="num">01</div><h3 class="h2">還沒好就跳過</h3><p class="body">輪到你但東西還沒做完，直接把卡牌給下一個人，等第二輪再傳。不用勉強，也不用不好意思。</p></div>
+        <div class="card reveal d2"><div class="num">02</div><h3 class="h2">卡牌不要放桌上</h3><p class="body">卡牌停在桌上，整班就停住了。旁邊沒有人要用，就拿給老師，老師來安排。</p></div>
+        <div class="card reveal d3"><div class="num">03</div><h3 class="h2">漏了的等第二輪</h3><p class="body">傳完才想到還有一個檔案，先不要補傳。那會插進別人的段落裡。等卡牌輪回你。</p></div>
+        <div class="card reveal d4"><div class="num">04</div><h3 class="h2">沒拿到卡牌就不要傳</h3><p class="body">這一條最重要。你先傳，後面每個人的東西都會跟你的混在一起。</p></div>
+      </div>
+      <p class="tip reveal d4">影片盡量傳 30 秒以內的。太長的傳很久，後面的人都在等你。<b>卡牌上午會跑兩輪，第一輪沒好的人第二輪一定要傳。</b></p>
+    </div>
+  </section>
+
+  <!-- ACT 14 老師做網頁 -->
+  <section id="act-14" data-block data-bg="4">
+    <div class="wrap">
+      <div class="act-cap reveal">ACT 14 · 交上來之後</div>
+      <h2 class="display reveal d1">每個人<br/>一個網頁</h2>
+      <p class="lead reveal d2">你交的東西，老師會幫你做成一個屬於你的頁面。照片、圖表、簡報、歌、影片，全部放在同一個網址裡。</p>
+      <p class="lead reveal d3" style="margin-top:24px;">傳給家人朋友，手機打開就看得到。這是四堂課帶回家的東西。</p>
+      <p class="tip reveal d4">怎麼把東西交給老師，等一下現場會說。你現在要做的只有兩件：把作品做出來，然後存好。</p>
+    </div>
+  </section>
+
+  <!-- ACT 15 進階剪輯 開場 -->
+  <section id="act-15" data-block data-bg="5">
+    <div class="wrap">
+      <div class="act-cap reveal">ACT 15 · 上午加課</div>
+      <h2 class="display sm reveal d1">進階剪輯：<br/>讓片子有節奏</h2>
+      <p class="lead reveal d2">上禮拜學的是「怎麼剪」。今天講的是「什麼時候剪」。</p>
+      <p class="lead reveal d3" style="margin-top:24px;">同樣五個鏡頭，切點差半秒，看起來就是兩支不同的片。</p>
+      <p class="tip reveal d4">接下來三件事：節奏、轉場、字幕跟收音。都是拿你手上的素材現場改。</p>
+    </div>
+  </section>
+
+  <!-- ACT 16 節奏 -->
+  <section id="act-16" data-block data-bg="2">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 16 · 進階一 · 節奏</div>
+      <h2 class="display sm reveal d1">卡點與長度</h2>
+      <div class="grid-3">
+        <div class="card reveal d1"><div class="num">01</div><h3 class="h2">跟著音樂切</h3><p class="body">鼓點或重拍的地方換鏡頭，片子立刻有精神。快剪快播可以看到音樂的波形。</p></div>
+        <div class="card reveal d2"><div class="num">02</div><h3 class="h2">一個鏡頭三秒上下</h3><p class="body">超過五秒，看的人會開始想滑走。長鏡頭留給最好看的那一顆。</p></div>
+        <div class="card reveal d3"><div class="num">03</div><h3 class="h2">動作剪接</h3><p class="body">人走到一半、東西落地的那一瞬間切，兩個鏡頭會接得像同一個動作。</p></div>
+      </div>
+      <p class="tip reveal d4">現場對照：同一批素材，先看隨便排的，再看跟著音樂排的。差別自己聽得出來。</p>
+    </div>
+  </section>
+
+  <!-- ACT 17 轉場 -->
+  <section id="act-17" data-block data-bg="3">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 17 · 進階二 · 轉場</div>
+      <h2 class="display sm reveal d1">轉場要用在哪裡</h2>
+      <table class="reveal d2">
+        <tr><th>轉場</th><th>什麼時候用</th></tr>
+        <tr><td class="n">直接切</td><td>大部分時候。同一個場景、同一段時間，直接切最自然</td></tr>
+        <tr><td class="n">疊化</td><td>換時間、換地點。從早上到傍晚，從家裡到海邊</td></tr>
+        <tr><td class="n">黑場</td><td>一段結束了。整支片最多用一兩次</td></tr>
+        <tr><td class="n">花俏的那些</td><td>幾乎不用。轉場太多，看的人會注意到轉場，不會注意到你的內容</td></tr>
+      </table>
+      <p class="tip reveal d3">判斷方法很簡單：你如果看得到轉場，那個轉場就太多了。</p>
+    </div>
+  </section>
+
+  <!-- ACT 18 字幕收音 -->
+  <section id="act-18" data-block data-bg="4">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 18 · 進階三 · 字幕與收音</div>
+      <h2 class="display sm reveal d1">看得懂，聽得清楚</h2>
+      <div class="grid-3">
+        <div class="card reveal d1"><div class="num">01</div><h3 class="h2">字幕自動生，人工改</h3><p class="body">快剪快播會自動辨識。名字、地名一定要自己校一遍，它常聽錯。</p></div>
+        <div class="card reveal d2"><div class="num">02</div><h3 class="h2">一行不超過十五個字</h3><p class="body">手機螢幕小。字太長，看的人來不及讀完就換頁了。</p></div>
+        <div class="card reveal d3"><div class="num">03</div><h3 class="h2">音樂要壓小</h3><p class="body">有人講話的地方，背景音樂調到兩三成。不然聽不清楚你在說什麼。</p></div>
+      </div>
+      <p class="tip reveal d4">大部分人是在手機上、沒開聲音的情況下看你的片。有字幕跟沒字幕，差的是有沒有人看完。</p>
+    </div>
+  </section>
+
+  <!-- ACT 19 講這三句 -->
+  <section id="act-19" data-block data-bg="5">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 19 · 下午 · 成果發表</div>
+      <h2 class="display sm reveal d1">等一下，講這三句就好</h2>
+      <div class="grid-3">
+        <div class="card reveal d1"><div class="num">第一句</div><h3 class="h2">我做的是什麼</h3><p class="body">一句話講完。「這是我孫子第一次去海邊。」</p></div>
+        <div class="card reveal d2"><div class="num">第二句</div><h3 class="h2">我想給誰看</h3><p class="body">家人、朋友，或是想讓不認識的人看見你。</p></div>
+        <div class="card reveal d3"><div class="num">第三句</div><h3 class="h2">做完之後我發現什麼</h3><p class="body">哪裡卡住、哪裡意外順利、哪裡跟你想的不一樣。</p></div>
+      </div>
+      <p class="tip reveal d4">不用講技術，不用講你用了哪個 App。講你的東西就好。</p>
+    </div>
+  </section>
+
+  <!-- ACT 20 發表與點評 -->
+  <section id="act-20" data-block data-bg="2">
+    <div class="wrap">
+      <div class="act-cap reveal">ACT 20 · 輪到你</div>
+      <h2 class="display reveal d1">每個人三分鐘</h2>
+      <p class="lead reveal d2">把你的東西投影出來，你在旁邊講那三句話。</p>
+      <p class="lead reveal d3" style="margin-top:24px;">講完老師給你一段點評：你這件作品最有力的地方在哪，還有一個可以再往前的方向。</p>
+      <p class="tip reveal d4">聽的人也有任務。每個人講完，至少一個人說一句具體的：你最喜歡哪一個地方。不用給建議。</p>
+    </div>
+  </section>
+
+  <!-- ACT 21 四堂回顧 -->
+  <section id="act-21" data-block data-bg="3">
+    <div class="wrap wide">
+      <div class="act-cap reveal">ACT 21 · 四堂回顧</div>
+      <h2 class="display sm reveal d1">你這四堂做了什麼</h2>
+      <div class="timeline t4">
+        <div class="step reveal d1"><div class="dot">8/4</div><h3 class="h2">讓 AI 認識你</h3><p class="body">個人設定檔、一段自己寫的提示詞</p></div>
+        <div class="step reveal d2"><div class="dot">8/11</div><h3 class="h2">圖影雙全</h3><p class="body">一組輪播圖文卡、分鏡的概念</p></div>
+        <div class="step reveal d3"><div class="dot">8/18</div><h3 class="h2">拍攝與剪輯</h3><p class="body">一支自己拍、自己剪的小影片</p></div>
+        <div class="step reveal d4"><div class="dot">8/25</div><h3 class="h2">成果發表</h3><p class="body">一個屬於你的網頁</p></div>
+      </div>
+      <p class="tip reveal d4">一開始很多人說「我不會用電腦」。四堂課之後，你手上有一個可以傳給家人看的網址。</p>
+    </div>
+  </section>
+
+  <!-- ACT 22 資源收尾 -->
+  <section id="act-22" data-block data-bg="dark">
+    <div class="wrap left">
+      <div class="act-cap reveal">ACT 22 · 帶回家的資源</div>
+      <h2 class="display sm reveal d1" style="text-align:left;">這些收好</h2>
+      <p class="lead reveal d2" style="text-align:left; margin:0;">四堂課到這裡。謝謝你們每一次都來。</p>
+
+      <div class="footer-grid">
+        <div class="reveal d1">
+          <h3>四堂課的簡報</h3>
+          <ul>
+            <li><a href="https://jiangyude.com/courses/2026-08-04-digital-creation-1/" target="_blank" rel="noopener">課程頁（四天都在這）</a></li>
+            <li><a href="https://gamma.app/docs/AI--p6p9e66axalrur0?mode=doc" target="_blank" rel="noopener">四堂課完整簡報</a></li>
+            <li><a href="https://gamma.app/docs/-dhbeusql3u1piko?mode=doc" target="_blank" rel="noopener">攝影構圖與分鏡概論</a></li>
+            <li><a href="https://gamma.app/docs/-uzyv7300cm6lv45" target="_blank" rel="noopener">影像剪輯與後製調光調色</a></li>
+          </ul>
+        </div>
+        <div class="reveal d2">
+          <h3>今天用到的工具</h3>
+          <ul>
+            <li>ChatGPT　個人風格照</li>
+            <li>NotebookLM　資訊圖表、故事簡報</li>
+            <li><a href="https://suno.com" target="_blank" rel="noopener">Suno</a>　把故事寫成歌</li>
+            <li>快剪快播　剪 Vlog</li>
+            <li><a href="https://jiangyude.com/articles/notebooklm-real-photo-slides/" target="_blank" rel="noopener">用真實照片做簡報的完整做法</a></li>
+          </ul>
+        </div>
+        <div class="reveal d3">
+          <h3>四堂課</h3>
+          <ul>
+            <li>8/04　數位起步走</li>
+            <li>8/11　圖影雙全</li>
+            <li>8/18　拍攝與剪輯</li>
+            <li>8/25　進階剪輯與作品統整</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom reveal d4">
+        陽光婦女 AI 多媒體數位培力 · 第四堂 進階剪輯與作品統整 · 2026.08.25 · 江昱德
+      </div>
+    </div>
+  </section>
+
+<script>
+(function () {
+  document.documentElement.classList.add('js-on');
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-block]'));
+  var dotsHost = document.getElementById('dots');
+  var dots = Array.prototype.slice.call(dotsHost.querySelectorAll('a'));
+  var progress = document.getElementById('progress');
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduced) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+        }
+      });
+    }, { threshold: 0.25 });
+    sections.forEach(function (s) { io.observe(s); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+  }
+
+  var navIo = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        var i = sections.indexOf(e.target);
+        dots.forEach(function (d, idx) { d.classList.toggle('active', idx === i); });
+        document.body.classList.toggle('on-dark', e.target.getAttribute('data-bg') === 'dark');
+      }
+    });
+  }, { threshold: 0.5 });
+  sections.forEach(function (s) { navIo.observe(s); });
+
+  var scroller = document.scrollingElement || document.documentElement;
+  var ticking = false, labelTimer;
+  function updateProgress() {
+    var max = scroller.scrollHeight - scroller.clientHeight;
+    progress.style.width = (max > 0 ? (scroller.scrollTop / max) * 100 : 0) + '%';
+    ticking = false;
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { requestAnimationFrame(updateProgress); ticking = true; }
+    dotsHost.classList.add('scrolling');
+    clearTimeout(labelTimer);
+    labelTimer = setTimeout(function () { dotsHost.classList.remove('scrolling'); }, 1100);
+  }, { passive: true });
+  updateProgress();
+
+  // 複製指令
+  document.querySelectorAll('.copybtn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.parentNode.querySelector('pre').innerText;
+      function done() {
+        btn.textContent = '已複製';
+        btn.classList.add('done');
+        setTimeout(function () { btn.textContent = '複製指令'; btn.classList.remove('done'); }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else { fallback(); }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (err) { btn.textContent = '請手動選取'; }
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  // 鍵盤翻頁
+  function goToSection(dir) {
+    var cur = 0, best = Infinity;
+    sections.forEach(function (s, i) {
+      var d = Math.abs(s.getBoundingClientRect().top);
+      if (d < best) { best = d; cur = i; }
+    });
+    var next = Math.max(0, Math.min(sections.length - 1, cur + dir));
+    sections[next].scrollIntoView({ behavior: 'smooth' });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'BUTTON') return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].indexOf(e.key) > -1) { e.preventDefault(); goToSection(1); }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp'].indexOf(e.key) > -1) { e.preventDefault(); goToSection(-1); }
+    if (e.key === 'Home') { e.preventDefault(); sections[0].scrollIntoView({ behavior: 'smooth' }); }
+    if (e.key === 'End') { e.preventDefault(); sections[sections.length - 1].scrollIntoView({ behavior: 'smooth' }); }
+    if (e.key.toLowerCase() === 'f') {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -196,7 +196,7 @@ window.COURSES = [
     summary: "一支手機、免費版 AI，用自己的照片做電影海報、插畫短影音和自己的歌。每場 10:00 到 12:00、14:00 到 16:00。",
     detail_url: null,
     materials: [
-      { label: "上課簡報 ↗", url: "https://mobile-ai-workshop-cgo9yd.pages.dev/tianyi/class/" }
+      { label: "上課簡報 ↗", url: "https://jiangyude.com/courses/tianyi-mobile-ai/class/" }
     ],
     registration: {
       status: "private",
@@ -287,7 +287,7 @@ window.COURSES = [
     summary: "把 LINE 群組接到 AI：群組裡有人改時間、交代事情，自動進行事曆與待辦並先查撞期；群組檔案存進自己的 Google 雲端硬碟。有錄影回放，送技能包與講義。",
     detail_url: null,
     materials: [
-      { label: "課程說明與操作畫面 ↗", url: "https://lyca-lineai-dpwu9o.pages.dev/#course" }
+      { label: "課程說明與操作畫面 ↗", url: "https://jiangyude.com/courses/line-ai-agent/#course" }
     ],
     registration: {
       status: "open",
@@ -358,7 +358,8 @@ window.COURSES = [
     detail_url: null,
     materials: [
       { label: "文章｜網路上一半以上的訪問已經不是人了 ↗", url: "https://jiangyude.com/articles/agent-web-turning-point/" },
-      { label: "文章｜AI 開始會用網站了，我當天把官網接上（WebMCP） ↗", url: "https://jiangyude.com/articles/webmcp-day-one/" }
+      { label: "文章｜AI 開始會用網站了，我當天把官網接上（WebMCP） ↗", url: "https://jiangyude.com/articles/webmcp-day-one/" },
+      { label: "上課簡報 ↗", url: "https://jiangyude.com/courses/2026-09-21-more-bots-than-people/" }
     ],
     registration: {
       status: "private",
@@ -437,7 +438,8 @@ window.COURSES = [
     detail_url: "courses/2026-09-ai-series/",
     detail_label: "完整課程內容 ↗",
     materials: [
-      { label: "第零堂上課簡報（9/13）", url: "https://jiangyude.com/courses/2026-09-ai-series/lesson-0/" }
+      { label: "第零堂上課簡報（9/13）", url: "https://jiangyude.com/courses/2026-09-ai-series/lesson-0/" },
+      { label: "第四堂上課簡報（10/18）", url: "https://jiangyude.com/courses/2026-09-ai-series/lesson-4/" }
     ],
     registration: {
       status: "ended",
@@ -503,7 +505,8 @@ window.COURSES = [
     detail_url: "courses/2026-09-12-danhai-public-art/",
     detail_label: "上課簡報與課程預告 ↗",
     materials: [
-      { label: "三站場景照片複製區", url: "https://jiangyude.com/courses/2026-09-12-danhai-public-art/scenes/" }
+      { label: "三站場景照片複製區", url: "https://jiangyude.com/courses/2026-09-12-danhai-public-art/scenes/" },
+      { label: "9/12 成果發表頁（封存版）", url: "https://jiangyude.com/courses/2026-09-12-danhai-public-art/showcase/" }
     ],
     registration: {
       status: "ended",
@@ -593,7 +596,9 @@ window.COURSES = [
     summary: "給只用手機的中高齡學員的四天課：讓 AI 認識你、做形象照，接著圖文創作、剪輯與社群發布。",
     detail_url: null,
     materials: [
-      { label: "上課簡報 ↗", url: "https://jiangyude.com/courses/2026-08-04-digital-creation-1/" }
+      { label: "上課簡報 ↗", url: "https://jiangyude.com/courses/2026-08-04-digital-creation-1/" },
+      { label: "第四堂上課簡報（8/25）", url: "https://jiangyude.com/courses/2026-08-04-digital-creation-1/lesson-4/" },
+      { label: "學員作品集（29 位學員）", url: "https://jiangyude.com/courses/2026-08-04-digital-creation-1/showcase/" }
     ],
     registration: {
       status: "private",

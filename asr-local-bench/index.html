@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>本機語音辨識八種配置實測｜江江教練</title>
+<meta name="description" content="同一段 405 秒會議錄音，八種本機語音辨識配置的速度與品質實測。免費開源方案能跑到什麼程度。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--ink:#1a1612;--paper:#fefcf8;--muted:#6a635a;--line:#d8cdb8;--green:#5f7553;--blue:#5689b8;--orange:#e85a4f;--soft:#faf5ec;--dark:#2a2018;--shadow:0 18px 45px rgba(107,74,42,.14)}
+
+/* 官網共用導航列 nav.top */
+nav.top{position:sticky;top:0;background:rgba(254,252,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #d8cdb8;z-index:100}
+nav.top .container{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;padding:14px 32px}
+.nav-brand-img{justify-self:start;display:flex;align-items:center;text-decoration:none;flex-shrink:0;transition:opacity .2s}
+.nav-brand-img:hover{opacity:.8}.nav-brand-img img{height:40px;width:auto;display:block}
+nav.top ul.nav-menu{justify-self:end;display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:.95rem;white-space:nowrap}
+nav.top ul.nav-menu a{color:#3a342d;text-decoration:none;transition:color .2s;font-weight:500;white-space:nowrap}
+nav.top ul.nav-menu a:hover{color:#1a1612}nav.top ul.nav-menu a.active{color:#1a1612;font-weight:700}
+.nav-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative}
+.nav-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:#1a1612;border-radius:2px;transition:transform .25s,opacity .25s,top .25s}
+.nav-toggle span:nth-child(1){top:11px}.nav-toggle span:nth-child(2){top:17px}.nav-toggle span:nth-child(3){top:23px}
+.nav-toggle.open span:nth-child(1){top:17px;transform:rotate(45deg)}.nav-toggle.open span:nth-child(2){opacity:0}.nav-toggle.open span:nth-child(3){top:17px;transform:rotate(-45deg)}
+@media(max-width:860px){
+ nav.top .container{grid-template-columns:auto 1fr auto;padding:10px 16px;gap:12px}
+ .nav-brand-img img{height:32px}
+ .nav-toggle{display:block;justify-self:end}
+ nav.top ul.nav-menu{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(254,252,248,.98);backdrop-filter:blur(14px);border-bottom:1px solid #d8cdb8;flex-direction:column;gap:0;padding:8px 0;box-shadow:0 10px 24px rgba(107,74,42,.08)}
+ nav.top ul.nav-menu.open{display:flex}
+ nav.top ul.nav-menu li{border-bottom:1px solid #e8dfc9}
+ nav.top ul.nav-menu li:last-child{border-bottom:none}
+ nav.top ul.nav-menu a{display:block;padding:14px 20px;font-size:1.06rem}
+}
+/* 滑鼠暖光暈（官網同款） */
+body.spotlight::after{content:'';position:fixed;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),hsla(35,50%,60%,.15) 0%,hsla(35,50%,68%,.03) 45%,transparent 75%);pointer-events:none;z-index:9999;mix-blend-mode:multiply;transition:background .06s linear}
+/* 官網頁尾 */
+.footer-brand{font-weight:900;font-size:15px;margin-bottom:10px;color:var(--ink)}
+.footer-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:14px}
+.footer-links a{color:var(--blue);font-weight:900;text-decoration:none;font-size:14px}
+.footer-note{font-size:13px;line-height:1.7}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Segoe UI",sans-serif}
+a{color:var(--blue)}
+.hero{position:relative;overflow:hidden;padding:72px clamp(20px,6vw,88px) 56px;background:linear-gradient(180deg,#fffcf0 0%,#f9e9d2 100%);border-bottom:1px solid var(--line)}
+.hero .wc{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}
+.hero .wc1{width:420px;height:360px;top:-120px;right:-80px;background:#e8884b;opacity:.15}
+.hero .wc2{width:360px;height:300px;bottom:-110px;left:-70px;background:#5f7553;opacity:.13}
+.hero>div{position:relative;z-index:2;width:min(1060px,100%);margin:0 auto}
+.kicker{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.5rem;color:#7a5c3a;font-weight:500;letter-spacing:.01em}
+.hero h1{margin:14px 0 16px;font-size:clamp(32px,5vw,58px);line-height:1.1}
+.hero p.lead{font-size:clamp(17px,1.7vw,21px);line-height:1.65;color:#3a342d;max-width:840px;margin:0}
+.statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:32px}
+.stat{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:12px;padding:18px 16px}
+.stat b{display:block;font-size:clamp(26px,3.4vw,38px);line-height:1.05;color:var(--green);font-variant-numeric:tabular-nums}
+.stat span{display:block;margin-top:6px;font-size:14px;line-height:1.5;color:var(--muted)}
+.section{padding:52px clamp(20px,6vw,88px);border-top:1px solid var(--line)}
+.inner{width:min(1060px,100%);margin:0 auto}
+.section h2{font-size:clamp(24px,3.6vw,40px);line-height:1.15;margin:0 0 10px}
+.section h3{font-size:clamp(19px,2.4vw,26px);margin:34px 0 12px}
+.sub{font-size:17px;line-height:1.7;color:var(--muted);margin:0 0 26px;max-width:820px}
+.section p{font-size:17px;line-height:1.75;color:#3a342d}
+/* 長條圖 */
+.chart{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px 26px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.brow{display:grid;grid-template-columns:190px 1fr 74px;align-items:center;gap:14px;margin-bottom:11px}
+.brow .lbl{font-size:15px;line-height:1.3;text-align:right;color:#3a342d}
+.brow .lbl em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px}
+.track{background:var(--soft);border-radius:6px;height:30px;position:relative;overflow:hidden}
+.fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#7d9470,#5f7553)}
+.fill.paid{background:linear-gradient(90deg,#f0937f,#e85a4f)}
+.fill.vibe{background:linear-gradient(90deg,#7fb0d8,#5689b8)}
+.brow .val{font:700 16px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+/* 散佈圖 */
+.scatter{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;height:430px;margin-top:8px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.scatter .grid-h,.scatter .grid-v{position:absolute;background:#f0e9db}
+.scatter .grid-h{left:64px;right:24px;height:1px}
+.scatter .grid-v{top:24px;bottom:56px;width:1px}
+.pt{position:absolute;width:15px;height:15px;border-radius:50%;transform:translate(-50%,50%);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.pt.free{background:var(--green)}.pt.paid{background:var(--orange)}.pt.vibe{background:var(--blue)}
+.ptlbl{position:absolute;font-size:12.5px;line-height:1.25;color:#3a342d;transform:translate(-50%,50%);white-space:nowrap;font-weight:600}
+.ptlbl.edge-l{left:10px!important;transform:translateY(50%)}
+.ptlbl.edge-r{left:auto!important;right:10px;transform:translateY(50%)}
+.axl{position:absolute;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.axtitle{position:absolute;font-size:13px;font-weight:700;color:var(--muted)}
+.sweet{position:absolute;border:2px dashed rgba(95,117,83,.5);border-radius:14px;background:rgba(95,117,83,.06);pointer-events:none}
+/* 表格 */
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:20px 0;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.tablewrap table{border-collapse:collapse;width:100%;min-width:640px;font-size:16px;line-height:1.6}
+.tablewrap th,.tablewrap td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;color:#3a342d}
+.tablewrap thead th{background:var(--soft);font-weight:900;font-size:15px;color:var(--ink);white-space:nowrap}
+.tablewrap tbody tr:last-child td{border-bottom:none}
+.tablewrap tbody tr.hi{background:rgba(95,117,83,.07)}
+.num{font:600 15px/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:var(--green);font-weight:800}.no{color:var(--orange);font-weight:800}
+.wrong{color:var(--orange);font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14.5px}
+.right{color:var(--green);font-weight:800}
+.over{color:#a8791f;font-weight:800}
+.over .note{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px}
+.tablewrap thead th:first-child{position:sticky;left:0;z-index:3;background:var(--soft)}
+.tablewrap tbody td:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 var(--line)}
+.tablewrap tbody tr.hi td:first-child{background:#eef1ea}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
+.pill.free{color:var(--green);border-color:#b9c9b0;background:rgba(95,117,83,.09)}
+.pill.paid{color:var(--orange);border-color:#f0bcb5;background:rgba(232,90,79,.08)}
+/* 卡片 */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.card.a{border-color:var(--orange)}.card.b{border-color:var(--green)}
+.card small{display:block;font:900 12px/1.2 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;margin-bottom:8px}
+.card.a small{color:var(--orange)}.card.b small{color:var(--green)}
+.card b.t{display:block;font-size:20px;line-height:1.3;margin-bottom:10px}
+.card ul{margin:0;padding-left:1.2em;font-size:16px;line-height:1.7}.card li{margin-bottom:6px}
+.meaning{margin:22px 0;padding:16px 18px;border-left:5px solid var(--blue);background:rgba(86,137,184,.12);border-radius:6px;line-height:1.72;font-size:17px}
+.meaning b{display:block;color:var(--blue);margin-bottom:4px}
+.caveat{margin:16px 0;padding:16px 18px;border-left:5px solid var(--orange);background:rgba(232,90,79,.1);border-radius:6px;line-height:1.72;font-size:16px}
+.caveat b{display:block;color:var(--orange);margin-bottom:4px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.step{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.step small{display:block;color:var(--orange);font:900 12px/1.2 ui-monospace,Menlo,monospace;margin-bottom:8px}
+.step b{display:block;font-size:16px;margin-bottom:7px}
+.step p{margin:0;font-size:15px;line-height:1.6;color:#3a342d}
+.codeblock{background:var(--dark);color:#f3ead9;border-radius:8px;padding:16px 18px;font:500 13.5px/1.7 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:pre-wrap;margin:18px 0}
+.footer{padding:28px clamp(20px,6vw,88px);font-size:14px;color:var(--muted);background:#fff;border-top:1px solid var(--line)}
+.footer-inner{width:min(1060px,100%);margin:0 auto;line-height:1.7}
+@media(max-width:880px){
+ .statrow{grid-template-columns:repeat(2,1fr)}
+ .duo{grid-template-columns:1fr}.steps{grid-template-columns:1fr}
+ .brow{grid-template-columns:130px 1fr 62px;gap:9px}.brow .lbl{font-size:13.5px}
+ .scatter{height:390px}.ptlbl{font-size:11px}
+ .section{padding:40px 20px}
+}
+</style>
+</head>
+<body class="spotlight">
+
+
+<nav class="top">
+  <div class="container">
+    <a class="nav-brand-img" href="https://jiangyude.com/"><img src="https://jiangyude.com/images/footer-signature.png" alt="江江教練 | 江昱德"></a>
+    <button class="nav-toggle" aria-label="選單"><span></span><span></span><span></span></button>
+    <ul class="nav-menu">
+      <li><a href="https://jiangyude.com/">首頁</a></li>
+      <li><a href="https://jiangyude.com/knowledge-architecture.html">知識架構</a></li>
+      <li><a href="https://jiangyude.com/courses.html">課程</a></li>
+      <li><a href="https://jiangyude.com/articles.html">深度文章</a></li>
+      <li><a href="https://jiangyude.com/skills.html">技能包下載</a></li>
+      <li><a href="https://jiangyude.com/offers.html">服務方案</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wc wc1"></div><div class="wc wc2"></div>
+  <div>
+    <div class="kicker">2026-09-05 本機實測 · 內部參考</div>
+    <h1>免費的本機逐字稿，到底能跑到什麼程度</h1>
+    <p class="lead">同一段 405 秒的真實會議錄音，八種配置跑一輪。從免費開源的 Vibe、whisper.cpp，到付費的 MacWhisper 與本機 Qwen3-ASR，全部離線、不上傳、不用帳號。這份報告只回答兩件事：多快，以及錯在哪。</p>
+    <div class="statrow">
+      <div class="stat"><b>24<span style="font-size:.5em"> 秒</span></b><span>最快的堪用配置<br>large-v3-turbo</span></div>
+      <div class="stat"><b>16.9×</b><span>換算實時倍速<br>一小時錄音約 3.5 分鐘</span></div>
+      <div class="stat"><b>0 <span style="font-size:.45em">元</span></b><span>Vibe 授權費<br>MIT 開源、已過 Apple 公證</span></div>
+      <div class="stat"><b>0 / 8</b><span>答對「永力」的配置<br>含付費版與 Qwen</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="inner">
+    <h2>一、速度：免費的不比付費的慢</h2>
+    <p class="sub">數值為實時倍速，越長越快。405 秒音檔，Apple M2 Pro 16GB，全部單獨計時、無其他運算任務干擾。</p>
+    <div class="chart">
+      <div class="brow"><div class="lbl">whisper.cpp small<em>免費</em></div><div class="track"><div class="fill" style="width:100%"></div></div><div class="val">23.8×</div></div>
+      <div class="brow"><div class="lbl">whisper.cpp large-v3-turbo<em>免費</em></div><div class="track"><div class="fill" style="width:71%"></div></div><div class="val">16.9×</div></div>
+      <div class="brow"><div class="lbl">whisper.cpp medium<em>免費</em></div><div class="track"><div class="fill" style="width:47%"></div></div><div class="val">11.2×</div></div>
+      <div class="brow"><div class="lbl">whisper.cpp medium + 繁體提示<em>免費</em></div><div class="track"><div class="fill" style="width:46%"></div></div><div class="val">10.9×</div></div>
+      <div class="brow"><div class="lbl">MacWhisper large-v3<em>付費 · 含講者分離</em></div><div class="track"><div class="fill paid" style="width:45%"></div></div><div class="val">10.7×</div></div>
+      <div class="brow"><div class="lbl">Vibe 原生 CLI turbo<em>免費 · MIT</em></div><div class="track"><div class="fill vibe" style="width:44%"></div></div><div class="val">10.4×</div></div>
+      <div class="brow"><div class="lbl">whisper.cpp large-v1<em>免費</em></div><div class="track"><div class="fill" style="width:29%"></div></div><div class="val">6.8×</div></div>
+      <div class="brow"><div class="lbl">Qwen3-ASR 1.7B<em>免費 · 本機</em></div><div class="track"><div class="fill" style="width:12%"></div></div><div class="val">2.9×</div></div>
+      <div class="legend">
+        <span><i style="background:#5f7553"></i>免費開源</span>
+        <span><i style="background:#5689b8"></i>Vibe 原生 CLI</span>
+        <span><i style="background:#e85a4f"></i>付費（MacWhisper）</span>
+      </div>
+    </div>
+    <div class="meaning"><b>這張圖的意思</b>付費版的速度優勢不存在。MacWhisper 跑 10.7 倍，免費的 turbo 跑 16.9 倍，比它快。付費買到的是講者分離與介面，不是速度。</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="inner">
+    <h2>二、速度與品質的取捨</h2>
+    <p class="sub">橫軸為速度（越右越快），縱軸為與人工清理稿的字元相似度（越上越接近）。右上角是理想區。圖中七點；第八種配置「medium + 繁體提示」（10.9×／87.9%）位置與 Vibe CLI 幾乎重疊，為免標籤打架未另標，數據見上一節長條圖。</p>
+    <div class="scatter">
+      <div class="grid-h" style="bottom:56px"></div>
+      <div class="grid-h" style="bottom:150px"></div>
+      <div class="grid-h" style="bottom:244px"></div>
+      <div class="grid-h" style="bottom:338px"></div>
+      <div class="sweet" style="left:54.7%;right:6%;bottom:179px;height:94px"></div>
+
+      <span class="axl" style="left:22px;bottom:50px">83%</span>
+      <span class="axl" style="left:22px;bottom:144px">87%</span>
+      <span class="axl" style="left:22px;bottom:238px">91%</span>
+      <span class="axl" style="left:22px;bottom:332px">95%</span>
+      <span class="axtitle" style="left:14px;top:14px">相似度</span>
+      <span class="axl" style="left:8.4%;bottom:32px">3×</span>
+      <span class="axl" style="left:46.3%;bottom:32px">12×</span>
+      <span class="axl" style="right:14px;bottom:32px">24×</span>
+      <span class="axtitle" style="right:24px;bottom:10px">速度（實時倍速）→</span>
+
+      <span class="pt free" style="left:24.4%;bottom:330px"></span>
+      <span class="ptlbl" style="left:24.4%;bottom:358px">large-v1 · 6.8× · 94.9%</span>
+      <span class="pt free" style="left:42.9%;bottom:250px"></span>
+      <span class="ptlbl" style="left:42.9%;bottom:278px">medium · 11.2× · 91.5%</span>
+      <span class="pt free" style="left:66.9%;bottom:196px"></span>
+      <span class="ptlbl" style="left:66.9%;bottom:224px">turbo · 16.9× · 89.2%</span>
+      <span class="pt vibe" style="left:39.6%;bottom:170px"></span>
+      <span class="ptlbl" style="left:39.6%;bottom:142px">Vibe CLI · 10.4× · 88.1%</span>
+      <span class="pt paid" style="left:40.8%;bottom:109px"></span>
+      <span class="ptlbl" style="left:40.8%;bottom:81px">MacWhisper · 10.7× · 85.5%</span>
+      <span class="pt free" style="left:8.0%;bottom:90px"></span>
+      <span class="ptlbl edge-l" style="bottom:118px">Qwen3 · 2.9×</span>
+      <span class="pt free" style="left:96.0%;bottom:69px"></span>
+      <span class="ptlbl edge-r" style="bottom:97px">small · 23.8×</span>
+    </div>
+    <div class="legend" style="border:none;padding-top:12px">
+      <span><i style="background:#5f7553"></i>免費開源</span>
+      <span><i style="background:#5689b8"></i>Vibe 原生 CLI</span>
+      <span><i style="background:#e85a4f"></i>付費</span>
+      <span><i style="background:rgba(95,117,83,.35);border:2px dashed rgba(95,117,83,.6)"></i>速度品質平衡區</span>
+    </div>
+    <div class="caveat"><b>這個縱軸不能當品質排名</b>相似度的比對基準是人工清理稿，而那份清理稿的文字骨架來自 9/3 一次 whisper 的輸出，所以對 whisper 家族有系統性優勢，Qwen 的 84.7% 被低估。跨家族比要看下一節的專有名詞，那才是人工確認過的答案。</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="inner">
+    <h2>三、專有名詞：八個配置全軍覆沒</h2>
+    <p class="sub">這是整份實測最重要的一張表。人工確認的正確詞放第一欄，後面是各配置實際辨識出來的字。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>正確詞</th><th>small</th><th>medium<br><span style="font-weight:400;font-size:12px;color:#6a635a">含繁體提示版</span></th><th>large-v1</th><th>turbo</th><th>Vibe 原生<br>CLI</th><th>MacWhisper<br><span class="pill paid">付費</span></th><th>Qwen3-ASR</th></tr></thead>
+        <tbody>
+          <tr><td><b>永力</b>（智庫）</td><td class="wrong">勇力</td><td class="wrong">永利</td><td class="wrong">永利</td><td class="wrong">永利</td><td class="wrong">永利</td><td class="wrong">永利</td><td class="wrong">永利 / 永立</td></tr>
+          <tr><td><b>田祖</b></td><td class="wrong">天主</td><td class="wrong">田主</td><td class="wrong">填組 / 田主</td><td class="wrong">田主</td><td class="wrong">田主</td><td class="wrong">田主</td><td class="wrong">填主 / 田主</td></tr>
+          <tr><td><b>落差</b>（3 次）</td><td class="wrong">洛莎 0/3</td><td class="wrong">1/3</td><td class="right">3/3</td><td class="wrong">1/3</td><td class="wrong">落殺 0/3</td><td class="wrong">0/3</td><td class="right">3/3</td></tr>
+          <tr><td><b>陪跑</b>（5 次）</td><td class="wrong">3/5</td><td class="right">5/5</td><td class="wrong">2/5</td><td class="wrong">賠跑 0/5</td><td class="wrong">PayPal 0/5</td><td class="wrong">0/5</td><td class="over">6 次<br><span class="note">多於原文</span></td></tr>
+          <tr><td><b>問卷</b>（2 次）</td><td class="wrong">問卻 0/2</td><td class="right">2/2</td><td class="right">2/2</td><td class="right">2/2</td><td class="right">2/2</td><td class="right">2/2</td><td class="over">3 次<br><span class="note">多於原文</span></td></tr>
+          <tr><td><b>工作坊</b>（2 次）</td><td class="right">2/2</td><td class="right">2/2</td><td class="right">2/2</td><td class="right">2/2</td><td class="right">2/2</td><td class="right">2/2</td><td class="right">2/2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="caveat"><b>「多於原文」不等於辨識得更好</b>Qwen 的「陪跑」出現 6 次、「問卷」3 次，都高於人工稿的次數。多出來的那幾次是它把別的音也聽成了這個詞，屬於誤判不是加分，所以標成黃色而不是綠色。</div>
+    <div class="meaning"><b>兩個名字，沒有任何一個引擎答對</b>「永力」被八個配置一致聽成「永利」或「勇力」，「田祖」一致聽成「田主」。這種<strong>一致地錯</strong>是交叉比對抓不到的：兩份稿拿來對照，會發現它們完全同意，然後一起錯下去。這也是為什麼受控詞彙表不能省。</div>
+    <div class="caveat"><b>一個要複驗的反例</b>本次 Qwen3-ASR 在專有名詞上沒有勝出（永利、永立兩種寫法混用）。這跟技能包 Mode 8 記載的「Qwen 專有名詞幾乎全對」不一致。但本次只有 6 分 46 秒一段素材，不足以推翻那份 3 小時 40 分的全量實測，先列為待複驗。</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="inner">
+    <h2>四、免費方案的真正天花板</h2>
+    <p class="sub">不是速度，也不是錯字，是這一欄。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>能力</th><th>Vibe / whisper.cpp<span class="pill free" style="margin-left:6px">免費</span></th><th>MacWhisper<span class="pill paid" style="margin-left:6px">付費</span></th></tr></thead>
+        <tbody>
+          <tr><td>離線轉錄、不上傳</td><td class="ok">可以</td><td class="ok">可以</td></tr>
+          <tr><td>時間軸 SRT / VTT</td><td class="ok">可以</td><td class="ok">可以</td></tr>
+          <tr><td>速度</td><td class="ok">最快 16.9×</td><td>10.7×</td></tr>
+          <tr class="hi"><td><b>講者分離（誰在說話）</b></td><td class="no">做不到</td><td class="ok">可以，分出 4 到 7 人</td></tr>
+          <tr><td>專有名詞正確率</td><td class="no">會錯</td><td class="no">一樣會錯</td></tr>
+          <tr><td>批次佇列、字幕編輯介面</td><td class="no">陽春</td><td class="ok">完整</td></tr>
+          <tr><td>價格</td><td class="ok">0 元</td><td>約 1,600 元</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="duo">
+      <div class="card b"><small>免費方案做得完的事</small><b class="t">單人錄音、講座、口述筆記</b>
+        <ul><li>自己的語音備忘錄、單人講稿</li><li>不需要標「誰說的」的會議摘要</li><li>先轉出文字，再用免費 AI 清稿抓重點</li></ul></div>
+      <div class="card a"><small>免費方案卡住的地方</small><b class="t">多人會議的逐字稿</b>
+        <ul><li>寫不出「執行長說⋯」這種歸屬</li><li>Vibe CLI 預設輸出是無標點的整塊文字</li><li>要分講者只能換工具或人工標</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="inner">
+    <h2>五、這份實測沒有回答的事</h2>
+    <p class="sub">先寫在這裡，避免拿著這份報告去講超出證據範圍的話。</p>
+    <div class="caveat"><b>GUI 沒測到</b>本次全部走命令列。Vibe 的圖形介面預設參數可能跟 CLI 不同（CLI 預設吐出無標點的整塊文字，GUI 通常會給 SRT）。要驗 GUI 得在螢幕解鎖的狀態下實際點一次。</div>
+    <div class="caveat"><b>只有一段素材</b>405 秒、台灣口音、兩到三人、室內。換成吵雜環境、口音更重、專業術語更密的錄音，結論可能不一樣。</div>
+    <div class="caveat"><b>相似度的基準有偏誤</b>已在第二節說明，數字對 whisper 家族有利。</div>
+    <div class="caveat"><b>Vibe 原生 CLI 比 whisper-cli 慢 62%</b>同一顆模型、同一段音檔，24 秒對 39 秒。原因沒查（可能是預設開了語音活動偵測或其他前處理），這個差距不影響結論但值得記一筆。</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="inner">
+    <h2>六、學員裝得起來嗎</h2>
+    <p class="sub">實際跑一次安裝流程，記錄每一步的摩擦點。這關比效能重要，因為裝不起來就沒有後面。</p>
+    <div class="steps">
+      <div class="step"><small>STEP 1</small><b>下載</b><p>官方 GitHub 下載 dmg，37MB，實測 33 秒下載完。要選對晶片版本（Apple Silicon 選 aarch64）。</p></div>
+      <div class="step"><small>STEP 2</small><b>拖進 Applications</b><p>標準 macOS 安裝，沒有安裝精靈、沒有註冊、不用帳號。</p></div>
+      <div class="step"><small>STEP 3</small><b>開啟</b><p><span class="right">已通過 Apple 公證</span>，雙擊直接開，不會跳「來自未識別的開發者」。這是它跟多數開源工具最大的差別。</p></div>
+      <div class="step"><small>STEP 4</small><b>下載模型</b><p>App 本身不含模型。首次使用要另外抓，turbo 約 1.6GB。這是學員最可能卡住的一步。</p></div>
+    </div>
+    <div class="meaning"><b>公證這件事值得講</b>大部分 GitHub 上的免費工具沒付 Apple 的開發者費用，學員裝完會撞到系統警告，得教他們去「系統設定 → 隱私權與安全性」按允許，現場很容易亂。Vibe 花錢做了公證（Developer ID：Jacob Kolani），這一關直接消失。</div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>項目</th><th>實測結果</th></tr></thead>
+        <tbody>
+          <tr><td>版本</td><td class="num">v3.2.1（2026-09-04 發布，昨天）</td></tr>
+          <tr><td>GitHub 星數</td><td class="num">7,307</td></tr>
+          <tr><td>授權</td><td class="num">MIT</td></tr>
+          <tr><td>安裝檔大小</td><td class="num">37 MB（不含模型）</td></tr>
+          <tr><td>Gatekeeper</td><td><span class="right">accepted · Notarized Developer ID</span></td></tr>
+          <tr><td>底層引擎</td><td>whisper.cpp（App 自己的 CLI 說明就這樣寫）</td></tr>
+          <tr><td>支援平台</td><td>macOS（Intel / Apple Silicon）、Windows、Linux</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+
+<section class="section">
+  <div class="inner">
+    <h2>七、給課程設計的三個判斷</h2>
+    <div class="duo" style="grid-template-columns:1fr">
+      <div class="card b"><small>判斷一</small><b class="t">免費方案教得起來，而且不需要打折扣</b>
+      <p style="margin:0;font-size:16.5px;line-height:1.75">速度贏過付費版，品質差距在專有名詞，而專有名詞連付費版也錯。學員用免費工具跑出來的稿，跟花 1,600 元跑出來的，在錯字這件事上是同一個水準。</p></div>
+      <div class="card b"><small>判斷二</small><b class="t">課程價值在轉錄之後，不在轉錄本身</b>
+      <p style="margin:0;font-size:16.5px;line-height:1.75">轉錄只是第一步，而且已經免費了。真正要教的是拿到一份有錯字、沒有講者標記的稿之後怎麼辦：怎麼建自己的受控詞彙表、怎麼用免費 AI 清稿、怎麼把流水帳變成可用的會議紀錄。這段全程不用付費工具。</p></div>
+      <div class="card a"><small>判斷三</small><b class="t">要講者分離就是免費方案的邊界，要誠實說</b>
+      <p style="margin:0;font-size:16.5px;line-height:1.75">不要在課堂上假裝免費方案什麼都能做。明確告訴學員：需要「誰說了什麼」的時候，才是考慮付費工具的時機，在那之前免費的就夠。</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">江江教練 · AI 知識管理</div>
+    <div class="footer-links">
+      <a href="https://jiangyude.com/">首頁</a>
+      <a href="https://jiangyude.com/articles.html">深度文章</a>
+      <a href="https://jiangyude.com/learn.html">自學資源</a>
+      <a href="https://jiangyude.com/skills.html">技能包下載</a>
+      <a href="https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ" target="_blank" rel="noopener">LINE 社群 ↗</a>
+      <a href="https://www.threads.com/@jiang_yude_coach" target="_blank" rel="noopener">Threads ↗</a>
+      <a href="https://vocus.cc/salon/Jiang_Coach" target="_blank" rel="noopener">方格子 ↗</a>
+    </div>
+    <div class="footer-note">
+      <b>實測條件</b>：Apple M2 Pro 16GB · macOS · 音檔 405 秒 16kHz mono WAV · 全部單獨計時<br>
+      比對基準：同一段音檔的人工清理稿（2,347 字）· 相似度為字元級 SequenceMatcher · 中文字數以 Python len() 計<br>
+      測試日期 2026-09-05 · 本頁為實測記錄，數據可複驗
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var t=document.querySelector('.nav-toggle'), m=document.querySelector('nav.top ul.nav-menu');
+  if(t&&m){t.addEventListener('click',function(){t.classList.toggle('open');m.classList.toggle('open');});}
+  var b=document.body;
+  window.addEventListener('pointermove',function(e){
+    b.style.setProperty('--mx',e.clientX+'px');
+    b.style.setProperty('--my',e.clientY+'px');
+  },{passive:true});
+})();
+</script>
+<script src="/mika-chat-widget.js" defer></script>
+</body>
+</html>
