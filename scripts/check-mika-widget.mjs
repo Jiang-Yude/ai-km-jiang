@@ -32,6 +32,9 @@ const EXEMPT = [
   // /linecard 是對方掃 QR 看到的名片頁、/lineapp 是江江手機用的口袋頁（大 QR＋五張名片＋傳名片），浮動聊天視窗會蓋到內容。
   'linecard/',
   'lineapp/',
+  // 江江 2026-12-04 親自看過放行的兩份課後簡報（舊 Pages 照原樣搬入）：放行收據綁整頁雜湊，加掛載行會讓放行失效，維持原樣。
+  'courses/2026-08-04-digital-creation-1/lesson-4/index.html',
+  'courses/2026-09-21-more-bots-than-people/index.html',
 ];
 
 // 非「對外頁面」的 HTML：不是給訪客看的，不在本關範圍。
