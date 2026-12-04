@@ -145,21 +145,22 @@ function paint(){
   document.querySelectorAll('[data-ticker]').forEach(el=>{
     const dots = Array.from({length:MAX_VOTES},(_,i)=>
       `<span class="dot ${i < MAX_VOTES-left ? 'used':''}"></span>`).join('');
-    el.innerHTML = left > 0
+    el.innerHTML = STATS.closed ? `<span>投票已經結束了</span>`
+      : left > 0
       ? `<span>你還有 ${left} 票</span><span class="dots">${dots}</span>`
       : `<span>兩票都投完了，謝謝你</span><span class="dots">${dots}</span>`;
     el.classList.toggle('done', left === 0);
   });
 
   document.querySelectorAll('[data-dock-left]').forEach(el=>{
-    el.innerHTML = left > 0 ? `你還有 <b>${left}</b> 票` : `<b>兩票投完了</b>`;
+    el.innerHTML = STATS.closed ? `<b>投票已結束</b>` : left > 0 ? `你還有 <b>${left}</b> 票` : `<b>兩票投完了</b>`;
   });
 
   document.querySelectorAll('[data-vote]').forEach(btn=>{
     const voted = Mine.has(btn.dataset.vote);
     btn.classList.toggle('on', voted);
-    btn.disabled = voted || left === 0;
-    btn.textContent = voted ? '✓ 已投給他' : (left === 0 ? '票投完了' : '投他一票');
+    btn.disabled = STATS.closed || voted || left === 0;
+    btn.textContent = STATS.closed ? '投票已結束' : voted ? '✓ 已投給他' : (left === 0 ? '票投完了' : '投他一票');
   });
 
   document.querySelectorAll('[data-votecount]').forEach(el=>{

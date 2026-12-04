@@ -224,7 +224,7 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding:44px 20px 60px
 @media (max-width:560px){ body{font-size:17px} .dlg{padding:18px} .up{padding:10px} .up .lab{font-size:13px} }
 
 /* 封存版：藏起編輯按鈕 */
-.toolbar,#tBtn,footer,[data-edit],.act button,[data-g]{display:none!important}
+.toolbar,#tBtn,footer,[data-edit],.act button,.lh button[data-g]{display:none!important}
 
 /* 相簿：下面一排小縮圖 */
 .lb .lbt{position:absolute;left:0;right:0;bottom:66px;z-index:3;display:flex;gap:6px;justify-content:center;overflow-x:auto;padding:0 12px}
@@ -1064,10 +1064,7 @@ async function load() {
   renderAll();
 }
 load();
-setInterval(() => {
-  const busy = presenting || document.body.classList.contains('arrange') || document.querySelector('dialog[open]');
-  if (!busy) load();
-}, 25000);
+// 封存版：資料不會再變，不輪詢
 </script>
 <script src="/mika-chat-widget.js" defer></script>
 </body>
