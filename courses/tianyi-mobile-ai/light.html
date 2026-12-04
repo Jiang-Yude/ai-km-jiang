@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="robots" content="noindex,nofollow" />
+<title>AI 手機應用工作坊｜江江教練</title>
+<meta name="description" content="給平常只用手機的婦女朋友：3 小時體驗用 AI 做自己品牌形象的圖卡；一整天可選圖文影音創作或行政工作流程。AI 用免費版 ChatGPT 或 Gemini。" />
+<style>
+  :root {
+    --bg-1:#F5EDE7; --bg-2:#EFEBE9; --bg-3:#E8DED9; --bg-9:#3E2723;
+    --ink:#4E342E; --ink-soft:#5D4037; --ink-light:rgba(245,237,224,0.86);
+    --paper:#FFF8F0; --accent:#D88C3A; --accent-on-dark:#E6B87D;
+    --line:rgba(78,52,46,0.14);
+    --font:"PingFang TC","Noto Sans TC","Helvetica Neue",system-ui,sans-serif;
+    --mono:"SF Mono",ui-monospace,monospace;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:var(--font); background:var(--bg-1); color:var(--ink); -webkit-font-smoothing:antialiased; font-size:19px; line-height:1.8; }
+  img { max-width:100%; display:block; }
+  a { color:inherit; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 24px; }
+  section { padding:76px 0; }
+  .band-2 { background:var(--bg-2); } .band-3 { background:var(--bg-3); }
+  .band-dark { background:var(--bg-9); color:var(--ink-light); }
+  .cap { font-family:var(--mono); font-size:14px; letter-spacing:.18em; color:var(--accent); font-weight:700; margin-bottom:14px; }
+  h1 { font-size:clamp(38px,6vw,68px); line-height:1.18; font-weight:800; margin:0 0 20px; }
+  h2 { font-size:clamp(30px,4vw,46px); line-height:1.25; font-weight:800; margin:0 0 16px; }
+  .lead { font-size:clamp(20px,2vw,23px); color:var(--ink-soft); margin:0 0 26px; }
+
+  .hero { padding:56px 0 70px; }
+  .hero-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:44px; align-items:center; }
+  .hero-img { width:100%; max-width:420px; justify-self:center; border-radius:22px; box-shadow:0 18px 40px rgba(62,39,35,.16); }
+  .pills { display:flex; flex-wrap:wrap; gap:10px; list-style:none; margin:0; padding:0; }
+  .pills li { background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:8px 18px; font-size:17px; }
+  .pills b { color:var(--accent); }
+
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .card { background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:26px; }
+  .card .k { font-family:var(--mono); font-size:14px; letter-spacing:.12em; color:var(--accent); font-weight:700; }
+  .card h3 { font-size:23px; margin:6px 0 8px; line-height:1.4; }
+  .card p { margin:0; color:var(--ink-soft); font-size:18px; }
+
+  .plans { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .plan { background:var(--paper); border:1px solid var(--line); border-radius:22px; padding:30px; }
+  .plan .k { font-family:var(--mono); font-size:14px; letter-spacing:.14em; color:var(--accent); font-weight:700; }
+  .plan h3 { font-size:28px; margin:6px 0 10px; line-height:1.3; }
+  .plan p { margin:0 0 14px; color:var(--ink-soft); }
+  .flow { list-style:none; margin:0; padding:0; counter-reset:f; }
+  .flow li { position:relative; padding:8px 0 8px 46px; color:var(--ink-soft); }
+  .flow li::before { counter-increment:f; content:counter(f); position:absolute; left:0; top:9px; width:30px; height:30px; border-radius:50%; background:var(--accent); color:#fff; font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .route { margin:4px 0 8px; }
+  .route h4 { font-size:21px; margin:0 0 6px; }
+  .route .out { display:inline-block; font-size:16px; background:rgba(216,140,58,.16); border-radius:10px; padding:4px 12px; margin-bottom:6px; }
+  .plan.solo { margin-bottom:34px; }
+  .sets { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; padding:4px 6px; }
+  .set { display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; border:0; background:none; cursor:pointer; font:inherit; color:inherit; text-align:center; }
+  .pile { position:relative; display:block; width:78%; aspect-ratio:4/5; margin:14px 0 10px; }
+  .pile img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:10px; border:3px solid #fff; box-shadow:0 6px 16px rgba(60,40,20,.22); transition:transform .25s ease; }
+  .pile .c3 { transform:rotate(-8deg) translate(-10px,4px); }
+  .pile .c2 { transform:rotate(5deg) translate(9px,2px); }
+  .pile .c1 { transform:rotate(-1deg); }
+  .set:hover .c3, .set:focus-visible .c3 { transform:rotate(-13deg) translate(-18px,6px); }
+  .set:hover .c2, .set:focus-visible .c2 { transform:rotate(10deg) translate(16px,4px); }
+  .badge { position:absolute; right:-6px; top:-8px; background:var(--accent); color:#fff; font-size:13px; font-weight:700; padding:3px 9px; border-radius:999px; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+  .set-t { font-weight:700; font-size:15px; line-height:1.35; }
+  .set-n { font-size:13px; color:var(--accent); }
+  .viewer { position:fixed; inset:0; background:rgba(20,14,8,.88); display:none; z-index:50; flex-direction:column; align-items:center; justify-content:center; padding:16px; }
+  .viewer.on { display:flex; }
+  .v-top { width:min(520px,100%); display:flex; justify-content:space-between; align-items:center; color:#F5EDE0; margin-bottom:10px; font-size:16px; }
+  .v-close { background:none; border:0; color:#F5EDE0; font-size:30px; line-height:1; cursor:pointer; padding:4px 8px; }
+  .v-track { width:min(520px,100%); display:flex; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; border-radius:14px; scrollbar-width:none; }
+  .v-track::-webkit-scrollbar { display:none; }
+  .v-track img { flex:0 0 100%; width:100%; max-height:72vh; object-fit:contain; scroll-snap-align:center; }
+  .v-nav { width:min(520px,100%); display:flex; justify-content:space-between; margin-top:12px; }
+  .v-nav button { background:#F5EDE0; color:#3A2A1C; border:0; border-radius:999px; padding:10px 22px; font-size:17px; font-weight:700; cursor:pointer; }
+  .v-nav button:disabled { opacity:.35; cursor:default; }
+
+  .ex-cap { margin:18px 0 8px; font-size:16px; color:var(--ink-soft); }
+  .carousel { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:8px; -webkit-overflow-scrolling:touch; }
+  .carousel img { flex:0 0 auto; width:220px; border-radius:12px; scroll-snap-align:start; border:1px solid var(--line); }
+  .note { margin:8px 0 0; font-size:15px; color:var(--ink-soft); }
+  .half-list { margin:8px 0 0; padding-left:1.2em; color:var(--ink-soft); }
+  .half-list li { padding:4px 0; }
+
+  .day-title { font-size:26px; margin:0 0 6px; }
+  .half { margin-top:16px; }
+  .half .t { font-weight:700; color:var(--ink); margin-bottom:2px; }
+  .half ul { margin:0; padding-left:1.2em; color:var(--ink-soft); }
+  .half li { padding:3px 0; }
+
+  .gallery { display:grid; grid-template-columns:repeat(2,1fr); gap:22px; }
+  .gallery figure { margin:0; background:var(--paper); border:1px solid var(--line); border-radius:18px; overflow:hidden; cursor:zoom-in; }
+  .gallery img { width:100%; height:auto; }
+  .gallery .wide { grid-column:1 / -1; }
+  .gallery figcaption { padding:14px 18px; font-size:17px; color:var(--ink-soft); }
+
+  .teacher { display:grid; grid-template-columns:200px 1fr; gap:28px; align-items:center; }
+  .teacher img { border-radius:16px; }
+  .teacher h3 { font-size:28px; margin:0 0 4px; color:#F5EDE0; }
+  .teacher .role { color:var(--accent-on-dark); font-weight:700; margin:0 0 10px; font-size:17px; }
+  .teacher p { margin:0 0 10px; }
+  .roles { list-style:none; margin:10px 0 12px; padding:0; display:grid; gap:6px; font-size:17px; color:#E8DCCB; }
+  .roles b { color:#F5EDE0; }
+  .exp { list-style:none; margin:26px 0 0; padding:0; display:grid; gap:10px; }
+  .exp li { border-left:3px solid var(--accent-on-dark); padding:4px 0 4px 16px; font-size:17.5px; }
+  .exp b { color:#F5EDE0; }
+  .links { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .links a { text-decoration:none; font-size:15px; border:1px solid rgba(245,237,224,.3); border-radius:999px; padding:4px 14px; color:var(--accent-on-dark); }
+
+  footer { padding:36px 0 48px; text-align:center; background:var(--bg-9); color:rgba(245,237,224,.6); font-size:15px; border-top:1px solid rgba(245,237,224,.12); }
+  footer a { color:var(--accent-on-dark); }
+
+  .lb { position:fixed; inset:0; z-index:50; background:rgba(30,18,15,.94); display:none; align-items:center; justify-content:center; padding:24px; }
+  .lb.on { display:flex; }
+  .lb img { max-height:90vh; width:auto; border-radius:8px; }
+
+  @media(max-width:860px){
+    .hero-grid, .plans, .grid-3, .gallery, .teacher { grid-template-columns:1fr; }
+    .teacher img { max-width:200px; }
+    section { padding:56px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="cap">婦女培力 · 手機 AI 課</div>
+      <h1>AI 手機應用工作坊</h1>
+      <p class="lead">AI 工具一直在變，不用一直追著工具跑。先懂 AI 怎麼運作，再把自己的資料準備好，像是自己的介紹、常用文件、行程，AI 就能來幫你的忙。</p>
+      <ul class="pills">
+        <li>只要<b>一支手機</b></li>
+        <li>AI 工具用<b>免費版</b>就好</li>
+        <li>沒碰過 AI <b>也可以</b></li>
+      </ul>
+    </div>
+    <img class="hero-img" src="img/cover.jpg" alt="AI 手機應用工作坊封面：咪卡指著手機，螢幕上有品牌圖卡、行事曆提醒和短片" />
+  </div>
+</header>
+
+<section class="band-2">
+  <div class="wrap">
+    <div class="cap">這堂課在做什麼</div>
+    <h2>從自己的介紹、照片和文件，開始用 AI</h2>
+    <div class="grid-3">
+      <div class="card"><div class="k">給誰學</div><h3>平常只用手機的人</h3><p>會拍照、會傳 LINE 就能上。不用電腦基礎。</p></div>
+      <div class="card"><div class="k">基礎</div><h3>AI 概念和基本工具</h3><p>老師從免費版 AI 工具帶起，先懂 AI 怎麼運作、基本工具怎麼用。</p></div>
+      <div class="card"><div class="k">核心</div><h3>把自己的資料準備好</h3><p>不再一直追著 AI 工具跑。把自己的介紹、常用文件、行程準備好，就能交給 AI 幫忙。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="plans">
+  <div class="wrap">
+    <div class="cap">課程大綱</div>
+    <h2>先體驗 3 小時，或一整天做出作品</h2>
+    <p class="lead">主辦單位依活動時間選一種。每個方案都先認識 AI，再用自己的資料做出作品。AI 工具用免費版 ChatGPT 或 Gemini。</p>
+
+    <div class="plan solo">
+      <div class="k">3 小時｜體驗課</div>
+      <h3>用 AI 做自己品牌形象的圖卡</h3>
+      <div class="route"><div class="out">做出來的作品：一組 5 到 10 張、可以發在社群上的圖卡</div></div>
+      <ol class="flow">
+        <li>認識 AI 怎麼運作，怎麼確認 AI 沒有騙你</li>
+        <li>準備自己的主題和照片</li>
+        <li>用 AI 寫貼文，拆成一張一張的內容</li>
+        <li>讓同一個角色出現在每一張圖卡上，做出自己的風格</li>
+      </ol>
+      <p class="ex-cap">範例：江江教練的圖卡，每一張都是同一隻貓咪角色「咪卡」。點一組就能一張一張往下看</p>
+      <div class="sets"><button class="set" type="button" data-set="money" data-n="9" data-title="賺錢一路拆到槓桿思維"><span class="pile"><img class="c3" src="img/money-03.jpg" alt="" loading="lazy"><img class="c2" src="img/money-02.jpg" alt="" loading="lazy"><img class="c1" src="img/money-01.jpg" alt="賺錢一路拆到槓桿思維 封面" loading="lazy"><span class="badge">9 張</span></span><span class="set-t">賺錢一路拆到槓桿思維</span><span class="set-n">點開，一張一張滑</span></button><button class="set" type="button" data-set="grok" data-n="12" data-title="Grok Bot Galaxy 第三天懶人包"><span class="pile"><img class="c3" src="img/grok-03.jpg" alt="" loading="lazy"><img class="c2" src="img/grok-02.jpg" alt="" loading="lazy"><img class="c1" src="img/grok-01.jpg" alt="Grok Bot Galaxy 第三天懶人包 封面" loading="lazy"><span class="badge">12 張</span></span><span class="set-t">Grok Bot Galaxy 第三天懶人包</span><span class="set-n">點開，一張一張滑</span></button><button class="set" type="button" data-set="agent10" data-n="9" data-title="使用 Agent 的十個層次"><span class="pile"><img class="c3" src="img/agent10-03.jpg" alt="" loading="lazy"><img class="c2" src="img/agent10-02.jpg" alt="" loading="lazy"><img class="c1" src="img/agent10-01.jpg" alt="使用 Agent 的十個層次 封面" loading="lazy"><span class="badge">9 張</span></span><span class="set-t">使用 Agent 的十個層次</span><span class="set-n">點開，一張一張滑</span></button></div>
+    </div>
+
+    <h3 class="day-title">一整天（8 小時）：兩條路線選一條</h3>
+    <p class="lead">上午 4 小時、下午 4 小時。</p>
+    <div class="plans">
+      <div class="plan">
+        <div class="k">路線一</div>
+        <h3>圖文影音創作</h3>
+        <div class="route"><div class="out">做出來的作品：一組品牌形象圖卡，加上個人介紹網站、一支短片或一首歌</div></div>
+        <div class="half"><div class="t">上午 4 小時｜視覺設計</div><ul>
+          <li>認識 AI 怎麼運作，怎麼確認 AI 沒有騙你</li>
+          <li>準備自己的主題和照片</li>
+          <li>用 AI 做自己品牌形象的圖卡，角色前後一致</li>
+        </ul></div>
+        <div class="half"><div class="t">下午 4 小時｜延伸創作，選一種做</div><ul>
+          <li>介紹 Grok、Suno、Gemini 等熱門手機 AI 應用</li>
+          <li>用上午的圖文，做成個人介紹網站</li>
+          <li>寫分鏡腳本，用 AI 生成短片</li>
+          <li>用 AI 做一首自己的歌</li>
+        </ul>
+        <p class="note">工具要看上課的時候，哪一個 AI 工具比較好用，我們就用哪一種。</p></div>
+      </div>
+      <div class="plan">
+        <div class="k">路線二</div>
+        <h3>行政工作流程</h3>
+        <div class="route"><div class="out">做出來的作品：一份旅遊行程、一個 AI 小秘書、一份文件或簡報</div></div>
+        <div class="half"><div class="t">上午 4 小時｜生活行程</div><ul>
+          <li>認識 AI 怎麼運作，怎麼確認 AI 沒有騙你</li>
+          <li>讓 AI 認識自己，剛好就能幫我們做事情</li>
+          <li>範例：用 AI 規劃行程，練習查證景點、交通和時間</li>
+          <li>做自己的 AI 小秘書：用 ChatGPT 連動自己的 Google 行事曆，管理行程</li>
+        </ul></div>
+        <div class="half"><div class="t">下午 4 小時｜行政文書</div><ul>
+          <li>用 AI 做行政專案管理</li>
+          <li>連動 Google 文件、做簡報，讓 AI 直接幫我們做事情</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="band-dark" id="teacher">
+  <div class="wrap">
+    <div class="cap" style="color:var(--accent-on-dark)">講師</div>
+    <div class="teacher">
+      <img src="img/jiang.jpg" alt="講師江昱德（江江教練）">
+      <div>
+        <h3>江昱德（江江教練）</h3>
+        <p class="role">AI 教練｜iPAS 經濟部認證 AI 應用規劃師</p>
+        <ul class="roles">
+          <li><b>永力智庫 知識架構師</b>　知識架構、企業陪跑</li>
+          <li><b>個人品牌「江江教練」</b>　隱性知識提煉師，推廣 AI 知識庫的搭建與 Agent 工作流的設計</li>
+        </ul>
+        <div class="links"><a href="https://jiangyude.com/" target="_blank" rel="noopener">官網</a><a href="https://www.instagram.com/jiang_yude_coach/" target="_blank" rel="noopener">Instagram</a><a href="https://www.threads.com/@jiang_yude_coach" target="_blank" rel="noopener">Threads</a></div>
+      </div>
+    </div>
+    <ul class="exp">
+      <li><b>政府與公部門</b>　桃園市政府政風處（AI 講座）、台北聯合醫院（Gemini × NotebookLM AI 應用）、嘉義縣政府勞工暨青年發展處（嘉我好漾青創課）、新北市衛生局</li>
+      <li><b>大學</b>　文藻外語大學（講師的 Agent 工作流；德文系教師 AI 工作坊，11 月開課）、國立聯合大學（演講）、臺北科技大學、臺北市立大學、中國文化大學、國立中央大學、淡江大學、醒吾科技大學（競賽與證照輔導）</li>
+      <li><b>協會與基金會</b>　台中市陽光婦女協會（婦女培力數位創作課，四堂）、財團法人社區電腦推廣教育基金會（樂齡 AI 工作坊）、星奇兒創藝協會（親子 AI 故事工作坊）</li>
+      <li><b>社區與社團</b>　旅學堂（淡水公共藝術 AI 創作課、淡海輕軌走讀 × AI 故事共創）、台北永續影響力扶輪社（AI 應用工作坊）</li>
+    </ul>
+  </div>
+</section>
+
+<footer>江江教練（江昱德）　<a href="https://jiangyude.com/" target="_blank" rel="noopener">jiangyude.com</a></footer>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="輪播卡檢視">
+  <div class="v-top"><span id="v-title"></span><span><span id="v-count"></span><button class="v-close" id="v-close" aria-label="關閉">×</button></span></div>
+  <div class="v-track" id="v-track"></div>
+  <div class="v-nav"><button id="v-prev" type="button">上一張</button><button id="v-next" type="button">下一張</button></div>
+</div>
+<script>
+(function(){
+  const v=document.getElementById('viewer'), tr=document.getElementById('v-track'), ct=document.getElementById('v-count'), tt=document.getElementById('v-title');
+  const prev=document.getElementById('v-prev'), next=document.getElementById('v-next');
+  let n=0;
+  const idx=()=>Math.round(tr.scrollLeft/tr.clientWidth);
+  const upd=()=>{const i=idx(); ct.textContent=(i+1)+' / '+n+'　'; prev.disabled=i<=0; next.disabled=i>=n-1;};
+  document.querySelectorAll('.set').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.set; n=+b.dataset.n; tt.textContent=b.dataset.title; tr.innerHTML='';
+    for(let i=1;i<=n;i++){const im=document.createElement('img'); im.src='img/'+k+'-'+String(i).padStart(2,'0')+'.jpg'; im.alt=b.dataset.title+' 第 '+i+' 張'; tr.appendChild(im);}
+    v.classList.add('on'); document.body.style.overflow='hidden'; tr.scrollLeft=0; upd();
+  }));
+  const go=d=>tr.scrollTo({left:(idx()+d)*tr.clientWidth,behavior:'smooth'});
+  prev.onclick=()=>go(-1); next.onclick=()=>go(1);
+  tr.addEventListener('scroll',()=>{clearTimeout(tr._t); tr._t=setTimeout(upd,80);});
+  const close=()=>{v.classList.remove('on'); document.body.style.overflow='';};
+  document.getElementById('v-close').onclick=close;
+  v.addEventListener('click',e=>{if(e.target===v) close();});
+  document.addEventListener('keydown',e=>{if(!v.classList.contains('on'))return; if(e.key==='Escape')close(); if(e.key==='ArrowRight')go(1); if(e.key==='ArrowLeft')go(-1);});
+})();
+</script>
+</body>
+</html>
