@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>想要一個 24 小時幫你做事的 AI 員工，怎麼做最省？｜我讓 Claude Code 整理、Grok Bot 當窗口、Trello 當中繼台</title>
+<meta name="description" content="把所有事丟給一個雲端 AI 員工，額度很快就爆。整理自 11/29 免費講座：雲端 AI 員工與家裡一台 24 小時開著的電腦兩種思路各適合什麼，我讓 Claude Code 在家裡電腦整理信箱、LINE、行事曆放進 Trello，手機上的 Grok Bot 只當提醒窗口；再加上唯一真相來源，讓好幾個 AI 都查同一份。附可直接貼給 AI 的設定指令。">
+<link rel="canonical" href="https://jiangyude.com/articles/ai-employee-24h-division/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="想要一個 24 小時幫你做事的 AI 員工，怎麼做最省？｜我讓 Claude Code 整理、Grok Bot 當窗口、Trello 當中繼台｜江江教練">
+<!-- 分享封面：hero 文字填好後在 repo 根目錄跑 `node scripts/og-shot.mjs ai-employee-24h-division` 自動截 1200×630 到 images/og/ai-employee-24h-division.jpg（見 README「文章分享封面（OG 圖）機制」）。別退回 intro-jiang.png 直式人像，會被裁成只剩脖子。 -->
+<meta property="og:image" content="https://jiangyude.com/images/og/ai-employee-24h-division.jpg">
+<meta property="og:description" content="把所有事丟給一個雲端 AI 員工，額度很快就爆。整理自 11/29 免費講座：雲端 AI 員工與家裡一台 24 小時開著的電腦兩種思路各適合什麼，我讓 Claude Code 在家裡電腦整理信箱、LINE、行事曆放進 Trello，手機上的 Grok Bot 只當提醒窗口；再加上唯一真相來源，讓好幾個 AI 都查同一份。附可直接貼給 AI 的設定指令。">
+<meta property="og:url" content="https://jiangyude.com/articles/ai-employee-24h-division/">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="江江教練｜AI 教練・企業陪跑・知識管理">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="想要一個 24 小時幫你做事的 AI 員工，怎麼做最省？｜我讓 Claude Code 整理、Grok Bot 當窗口、Trello 當中繼台｜江江教練">
+<meta name="twitter:image" content="https://jiangyude.com/images/og/ai-employee-24h-division.jpg">
+<meta name="twitter:description" content="把所有事丟給一個雲端 AI 員工，額度很快就爆。整理自 11/29 免費講座：雲端 AI 員工與家裡一台 24 小時開著的電腦兩種思路各適合什麼，我讓 Claude Code 在家裡電腦整理信箱、LINE、行事曆放進 Trello，手機上的 Grok Bot 只當提醒窗口；再加上唯一真相來源，讓好幾個 AI 都查同一份。附可直接貼給 AI 的設定指令。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"想要一個 24 小時幫你做事的 AI 員工，怎麼做最省？｜我讓 Claude Code 整理、Grok Bot 當窗口、Trello 當中繼台","description":"把所有事丟給一個雲端 AI 員工，額度很快就爆。整理自 11/29 免費講座：雲端 AI 員工與家裡一台 24 小時開著的電腦兩種思路各適合什麼，我讓 Claude Code 在家裡電腦整理信箱、LINE、行事曆放進 Trello，手機上的 Grok Bot 只當提醒窗口；再加上唯一真相來源，讓好幾個 AI 都查同一份。附可直接貼給 AI 的設定指令。","datePublished":"2026-12-07","dateModified":"2026-12-07","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@aipkmcc","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/articles/ai-employee-24h-division/"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--ink:#1a1612;--paper:#fefcf8;--muted:#6a635a;--line:#d8cdb8;--green:#5f7553;--blue:#5689b8;--orange:#e85a4f;--soft:#faf5ec;--dark:#2a2018;--shadow:0 18px 45px rgba(107,74,42,.14);--sp-shadow:hsla(35,50%,60%,.15);--sp-shadow-edge:hsla(35,50%,68%,.03);--sp-radius:400px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Segoe UI",sans-serif}
+a{color:inherit}
+/* 官網共用導航列 nav.top（與首頁/文章總站同一條） */
+nav.top{position:sticky;top:0;background:rgba(254,252,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #d8cdb8;z-index:100}
+nav.top .container{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;padding:14px 32px}
+.nav-brand-img{justify-self:start;display:flex;align-items:center;text-decoration:none;flex-shrink:0;transition:opacity .2s}
+.nav-brand-img:hover{opacity:.8}.nav-brand-img img{height:40px;width:auto;display:block}
+nav.top ul.nav-menu{justify-self:end;display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:.95rem;white-space:nowrap}
+nav.top ul.nav-menu a{color:#3a342d;text-decoration:none;transition:color .2s;font-weight:500;white-space:nowrap}
+nav.top ul.nav-menu a:hover{color:#1a1612}nav.top ul.nav-menu a.active{color:#1a1612;font-weight:700}
+.nav-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative}
+.nav-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:#1a1612;border-radius:2px;transition:transform .25s,opacity .25s,top .25s}
+.nav-toggle span:nth-child(1){top:11px}.nav-toggle span:nth-child(2){top:17px}.nav-toggle span:nth-child(3){top:23px}
+.nav-toggle.open span:nth-child(1){top:17px;transform:rotate(45deg)}.nav-toggle.open span:nth-child(2){opacity:0}.nav-toggle.open span:nth-child(3){top:17px;transform:rotate(-45deg)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:22px 0;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.tablewrap table{border-collapse:collapse;width:100%;min-width:600px;font-size:18px;line-height:1.65}
+.tablewrap .zh{display:block;margin-top:5px;font-size:16px;line-height:1.55;color:var(--muted);font-weight:400}
+.tablewrap th,.tablewrap td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;color:#3a342d}
+.tablewrap thead th{background:var(--soft);font-weight:900;font-size:18px;color:#1a1612;white-space:nowrap}
+.tablewrap tbody tr:last-child td{border-bottom:none}
+.tablewrap td code,.section code{background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font:500 15px/1.5 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.inline-figure.wide{max-width:1000px}
+.inline-figure.portrait{max-width:430px}
+.toc{margin:26px 0 0;padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.toc>b{display:block;font-size:15px;letter-spacing:.05em;color:var(--green);margin-bottom:10px}
+.toc ol{margin:0;padding-left:1.35em;font-size:18px;line-height:1.7}
+.toc li{margin-bottom:7px;color:#3a342d}
+.toc a{color:var(--blue);font-weight:700;text-decoration:none}.toc a:hover{text-decoration:underline}
+.toc-hint{margin:12px 0 0!important;font-size:18px!important;color:var(--muted)!important;border-top:1px solid var(--line);padding-top:12px}
+.readmore{margin-top:24px;padding:20px 22px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.readmore.near{margin:26px 0 6px;background:rgba(86,137,184,.07);border-color:#bcd0e2}
+.readmore.near b{color:var(--blue);font-size:18px}
+.readmore.near li{font-size:17px;line-height:1.7;margin-bottom:10px}
+.readmore b{display:block;margin-bottom:10px;font-size:19px}
+.readmore ul{margin:0;padding-left:1.25em}
+.readmore a{color:var(--blue);font-weight:700;text-decoration:none}
+.readmore a:hover{text-decoration:underline}
+@media(max-width:820px){.tablewrap table{min-width:560px;font-size:18px}.tablewrap{position:relative}.tablewrap::after{content:"表格可左右滑動 →";position:sticky;left:0;display:block;font-size:15px;color:var(--muted);background:var(--soft);border-top:1px solid var(--line);padding:7px 12px;width:100%}}
+@media(max-width:860px){
+ nav.top .container{grid-template-columns:auto 1fr auto;padding:10px 16px;gap:12px}
+ .nav-brand-img img{height:32px}
+ .nav-toggle{display:block;justify-self:end}
+ nav.top ul.nav-menu{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(254,252,248,.98);backdrop-filter:blur(14px);border-bottom:1px solid #d8cdb8;flex-direction:column;gap:0;padding:8px 0;box-shadow:0 10px 24px rgba(107,74,42,.08)}
+ nav.top ul.nav-menu.open{display:flex}
+ nav.top ul.nav-menu li{border-bottom:1px solid #e8dfc9}
+ nav.top ul.nav-menu li:last-child{border-bottom:none}
+ nav.top ul.nav-menu a{display:block;padding:14px 20px;font-size:1.06rem}
+}
+/* 滑鼠暖光暈（與首頁同一支 spotlight.js） */
+body.spotlight::after{content:'';position:fixed;inset:0;background:radial-gradient(var(--sp-radius) circle at var(--mx,50%) var(--my,50%),var(--sp-shadow) 0%,var(--sp-shadow-edge) 45%,transparent 75%);pointer-events:none;z-index:9999;mix-blend-mode:multiply;transition:background .06s linear}
+.hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:72px;padding:96px clamp(20px,6vw,88px) 80px;background:linear-gradient(180deg,#fffcf0 0%,#f9e9d2 100%);color:#1a1612;border-bottom:1px solid #d8cdb8}
+.hero .wc{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}
+.hero .wc1{width:420px;height:360px;top:-120px;right:-80px;background:#e8884b;opacity:.15}
+.hero .wc2{width:360px;height:300px;bottom:-110px;left:-70px;background:#5f7553;opacity:.13}
+.hero .wc3{width:280px;height:260px;top:34%;left:14%;background:#a08144;opacity:.10}
+.hero>div{flex:none;width:860px;max-width:100%;position:relative;z-index:2}
+.hero-figure{margin:0;width:620px;flex:none;position:relative;z-index:2}
+.hero-figure img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid #d8cdb8;box-shadow:0 18px 45px rgba(107,74,42,.16);cursor:zoom-in}
+.hero-figure figcaption{margin-top:10px;font-size:14px;line-height:1.6;color:#6a635a}
+.inline-figure{margin:30px auto 8px;max-width:820px}
+.inline-figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff;cursor:zoom-in}
+.inline-figure figcaption{font-size:14px;line-height:1.6;color:var(--muted);margin-top:10px}
+.lightbox{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:56px 16px 14px;background:#111;touch-action:pan-x pinch-zoom;overscroll-behavior:contain}
+.lightbox.open{display:flex}
+.lightbox #lightbox-img{max-width:min(96vw,1400px);max-height:calc(100vh - 160px);max-height:calc(100svh - 160px);object-fit:contain;border-radius:10px}
+.lightbox.single #lightbox-img{max-height:calc(100vh - 90px);max-height:calc(100svh - 90px)}
+.lightbox button{border:none;color:#fff;cursor:pointer;font-family:inherit;line-height:1}
+.lightbox-close{position:fixed;top:14px;right:18px;background:none;font-size:34px;font-weight:700;opacity:.85;padding:4px 10px}
+.lb-count{position:fixed;top:22px;left:24px;color:#ddd;font-size:18px}
+.lb-nav{position:fixed;top:45%;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.6);font-size:34px}
+.lb-nav.prev{left:10px}.lb-nav.next{right:10px}
+.lb-thumbs{display:flex;flex:none;gap:8px;max-width:100%;overflow-x:auto;padding:4px}
+.lightbox .lb-thumbs img{width:76px;height:54px;flex:none;object-fit:cover;border-radius:4px;border:2px solid transparent;opacity:.5;cursor:pointer}
+.lightbox .lb-thumbs img.on{opacity:1;border-color:#f2b24c}
+.lightbox.single .lb-nav,.lightbox.single .lb-count,.lightbox.single .lb-thumbs{display:none}
+.kicker{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.55rem;color:#7a5c3a;font-weight:500}
+.hero h1{max-width:none;margin:16px 0 18px;font-size:clamp(36px,6vw,72px);line-height:1.08;overflow-wrap:anywhere}
+.hero p{max-width:none;font-size:clamp(18px,2vw,23px);line-height:1.62;color:#3a342d}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.cta a{display:inline-flex;align-items:center;text-decoration:none;border-radius:8px;padding:12px 16px;font-weight:900}
+.cta .primary{background:#fff;color:#1a1612}.cta .ghost{border:1px solid rgba(255,255,255,.32);color:#fff;background:rgba(255,255,255,.08)}
+.section{padding:54px clamp(20px,6vw,88px);border-top:1px solid var(--line)}
+.inner{width:min(1000px,100%);margin:0 auto}
+.section h2{font-size:clamp(26px,4.2vw,48px);line-height:1.12;margin:0 0 18px}
+.section h3{font-size:clamp(21px,3vw,30px);line-height:1.2;margin:30px 0 12px}
+.lead{font-size:clamp(18px,1.6vw,22px);line-height:1.7;color:#3a342d;max-width:900px}
+.section p{font-size:18px;line-height:1.74;color:#3a342d}.section p+p{margin-top:14px}
+.section ul,.section ol{padding-left:1.4em;font-size:18px;line-height:1.74;color:#3a342d}.section li{margin-bottom:8px}
+.meaning{margin:22px 0;padding:16px 18px;border-left:5px solid var(--blue);background:rgba(86,137,184,.12);border-radius:6px;line-height:1.7;font-size:19px}
+.meaning b{display:block;color:var(--blue);margin-bottom:4px}
+.caveat{margin:0 0 8px;padding:16px 18px;border-left:5px solid var(--orange);background:rgba(232,90,79,.1);border-radius:6px;line-height:1.7;font-size:18px;color:#3a342d}
+.caveat b{display:block;color:var(--orange);margin-bottom:4px}
+.infocard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 24px 22px;box-shadow:0 8px 22px rgba(107,74,42,.08);margin-top:8px}
+.infocard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.info-item{padding:18px 14px 0}
+.info-item b{display:block;font-size:14px;font-weight:900;letter-spacing:.04em;margin-bottom:7px;text-transform:uppercase}
+.info-item:nth-child(1) b{color:var(--green)}.info-item:nth-child(2) b{color:var(--orange)}.info-item:nth-child(3) b{color:var(--blue)}
+.info-item p{margin:0;font-size:17px;line-height:1.6;color:#3a342d}
+.tagrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.tag{font-size:14px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.duo.stack{grid-template-columns:1fr}
+.duo .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.duo .card.a{border-color:var(--orange)}.duo .card.b{border-color:var(--green);box-shadow:0 8px 24px rgba(95,117,83,.16)}
+.duo .card small{display:block;font:900 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;margin-bottom:9px}
+.duo .card.a small{color:var(--orange)}.duo .card.b small{color:var(--green)}
+.duo .card b{display:block;font-size:22px;line-height:1.3;margin-bottom:12px}.duo .card.a b{color:#c0512f}.duo .card.b b{color:#4a7a59}
+.duo .card p{margin:0;color:#3a342d;line-height:1.75;font-size:18px}
+.workflow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.workflow-step{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.workflow-step small{display:block;color:var(--orange);font:900 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:9px}
+.workflow-step b{display:block;font-size:18px;line-height:1.3;margin-bottom:9px}
+.workflow-step p{margin:0;color:#3a342d;line-height:1.6;font-size:16px}
+.codeblock{background:var(--dark);color:#f3ead9;border-radius:8px;padding:18px 20px;font:500 14px/1.65 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:pre-wrap;margin:20px 0;box-shadow:0 8px 22px rgba(107,74,42,.12)}
+.codeblock .c{color:#f6d7a6;font-weight:600}
+.skillcard{background:#fff;border:1px solid var(--green);border-radius:12px;padding:24px;box-shadow:0 10px 26px rgba(95,117,83,.16);margin-top:8px}
+.skillcard b{display:block;font-size:21px;margin-bottom:8px}
+.skillcard p{margin:0 0 16px;font-size:17px;line-height:1.65;color:#3a342d}
+.cta-band{background:#e6f0e5;color:#3a342d}.cta-band .section{border-top:none}
+.cta-band .inner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:26px;align-items:start}
+.cta-band h2{font-size:clamp(26px,4vw,44px);margin:0 0 16px}.cta-band p,.cta-band .lead{color:rgba(58,52,45,.9);font-size:18px;line-height:1.72}
+.cta-card{border:1px solid #cfe0d2;background:#fbfdfa;border-radius:8px;padding:22px}
+.cta-card b{display:block;color:#48b178;margin-bottom:10px;font-size:18px}.cta-card p{margin:0 0 14px}
+.footer{padding:30px clamp(20px,6vw,88px);font-size:14px;color:var(--muted);background:#fff;border-top:1px solid var(--line)}
+.footer-inner{width:min(1000px,100%);margin:0 auto}
+.footer-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:14px}.footer-links a{color:var(--blue);font-weight:900;text-decoration:none;font-size:14px}
+.footer-brand{font-weight:900;font-size:15px;margin-bottom:10px}.footer-note{font-size:13px;line-height:1.6}
+@media(max-width:820px){.inline-figure.portrait{max-width:340px}.infocard-grid{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.workflow-grid{grid-template-columns:1fr}.cta-band .inner{grid-template-columns:1fr}.section{padding:40px 20px}.hero{min-height:52vh;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:24px}.hero>div{width:100%}.hero-figure{width:100%;max-width:560px}}
+@media(max-width:820px){html,body{overflow-x:hidden}.hero h1{word-break:break-word}}
+/* 直式圖左右排（02-design-system「直式圖在桌機的左右排版」）：輪播卡上官網預設用 .media-row，圖左圖右看段落交替；連續兩張用 .figure-pair */
+.figure-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:30px auto 8px;max-width:820px}.figure-pair .inline-figure{margin:0;max-width:none}@media(max-width:640px){.figure-pair{grid-template-columns:1fr}.figure-pair .inline-figure{max-width:340px;margin:0 auto}}
+.media-row{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:36px;align-items:center;margin:28px 0}.media-row.img-right{grid-template-columns:minmax(0,1fr) minmax(0,340px)}.media-row .inline-figure{margin:0;max-width:none}.media-row .media-text>*:first-child{margin-top:0}.media-row .media-text>*:last-child{margin-bottom:0}@media(max-width:820px){.media-row,.media-row.img-right{grid-template-columns:1fr;gap:18px}.media-row.img-right .media-fig{order:-1}.media-row .inline-figure{max-width:340px;margin:0 auto}}
+.hero h1{font-size:clamp(28px,3.1vw,42px)}@media(min-width:821px){.hero{gap:44px}.hero>div{width:500px}.hero-figure{width:540px}}
+/* 早上接力動畫 */
+.relay{margin:30px 0 6px;padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.rl-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.rl-head b{font-size:20px;color:#4a7a59;flex:1 1 260px}
+.rl-clock{font:700 26px/1 "JetBrains Mono",ui-monospace,monospace;color:#c0512f;min-width:5.2em;text-align:center;white-space:nowrap}
+.rl-play{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 14px;cursor:pointer}
+.rl-track{display:flex;align-items:stretch;gap:6px}
+.rn{flex:1 1 0;min-width:0;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center;opacity:.35;transform:translateY(6px);transition:opacity .45s,transform .45s,border-color .45s,background .45s;cursor:pointer}
+.rn small{display:block;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:4px}.rn b{display:block;font-size:17px;line-height:1.3;margin-bottom:4px}.rn span{display:block;font-size:14px;line-height:1.5;color:var(--muted)}
+.rn.on{opacity:1;transform:none;border-color:var(--green);background:rgba(95,117,83,.08)}
+.rn.phone.on{border-color:var(--blue);background:rgba(86,137,184,.08)}
+.rn.now{box-shadow:0 0 0 4px rgba(232,90,79,.18)}
+.ra{align-self:center;font-size:24px;color:var(--line);transition:color .45s;flex:0 0 auto}.ra.on{color:var(--muted)}
+.rl-cap{min-height:3.4em;margin:14px 0 6px!important;font-size:18px!important;line-height:1.65!important;color:#3a342d!important}
+.rl-legend{margin:0!important;font-size:15px!important;color:var(--muted)!important;line-height:1.8!important}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}.dot.g{background:var(--green)}.dot.b{background:var(--blue);margin-left:10px}
+/* 兩種思路架構圖 */
+.arch2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}
+.ax{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 8px 22px rgba(107,74,42,.08)}.ax.a{border-color:var(--orange)}.ax.b{border-color:var(--green)}
+.ax-h{font-weight:900;font-size:19px;margin-bottom:14px}.ax.a .ax-h{color:#c0512f}.ax.b .ax-h{color:#4a7a59}
+.ax-row{display:grid;grid-template-columns:72px minmax(40px,1fr) minmax(0,1.6fr);align-items:center;gap:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-weight:800;font-size:16px;background:var(--soft)}.box span{display:block;font-weight:400;font-size:14px;line-height:1.5;color:var(--muted);margin-top:4px}
+.box.phone{background:rgba(86,137,184,.1);border-color:#bcd0e2}.box.cloud{background:rgba(232,90,79,.07)}.box.home{background:rgba(95,117,83,.1)}
+.wire{position:relative;height:28px;display:flex;align-items:center;justify-content:center}.wire::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed var(--line)}
+.wire em{position:relative;font-style:normal;font-size:12px;color:var(--muted);background:#fff;padding:0 4px;top:-14px;white-space:nowrap}
+.wire i{position:absolute;top:50%;left:0;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--blue);animation:wire 2.4s ease-in-out infinite alternate}
+@keyframes wire{to{left:calc(100% - 10px)}}
+.ax-fit{margin:14px 0 0!important;font-size:16px!important;line-height:1.65!important}
+/* 講座截圖 */
+.video-embed{position:relative;width:100%;aspect-ratio:16/9;margin:22px 0 8px;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#000}.video-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.shots{display:grid;grid-template-columns:1fr;margin:22px auto 8px;max-width:300px}.shots .inline-figure{margin:0;max-width:none}.shots .inline-figure img{border:0;box-shadow:none;background:transparent;border-radius:0}
+/* 唯一真相來源 */
+.hub{margin:22px 0;padding:18px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 22px rgba(107,74,42,.08);text-align:center}
+.hub-in{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.hub-in span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:16px;background:var(--soft)}
+.hub-arrow{margin:12px 0;font-weight:800;color:var(--muted)}
+.hub-src{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.src{border:2px solid var(--green);border-radius:12px;padding:12px;background:rgba(95,117,83,.08)}.src b{display:block;font-size:18px}.src span{font-size:15px;color:var(--muted)}
+@media(max-width:820px){.rl-track{flex-direction:column}.ra{transform:rotate(90deg);align-self:center}.rn{text-align:left;display:grid;grid-template-columns:70px minmax(0,1fr);column-gap:10px}.rn small{grid-row:span 2;margin:2px 0 0}.rn b,.rn span{grid-column:2}
+.arch2{grid-template-columns:1fr}.ax-row{grid-template-columns:60px minmax(28px,1fr) minmax(0,2fr)}.hub-src{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.wire i{animation:none;left:calc(50% - 5px)}.rn{transition:none}}
+</style>
+</head>
+<body class="spotlight">
+<!-- 官網共用導航列 nav.top：與首頁/總站同一條，文章不要自己另做極簡 topbar（江江 2026-06-25：要同一個框架、同一條導航列）。把對應頁面的 class="active" 標在自己那欄。
+     ⚠️ 下面 ul.nav-menu 整塊由 preflight 第 5 關 check-bilingual-nav.mjs 做「逐字比對」，
+        塞任何註解、多一個空白、換行位置不同都會被判導航不一致而擋下發布。要說明就寫在 <ul> 外面（像這裡）。
+        2026-08-16 修：原本的 EN 那行說明註解就夾在 <ul> 裡面，導致照範本起手的新文章一律卡第 5 關
+        （llm-rag-agent-mcp 與 rag-three-retrieval-modes 兩篇同時中招）。註解已移出來，<ul> 內保持乾淨。
+        萬一還是被擋，直接跑：node scripts/check-bilingual-nav.mjs --write --only=<你的檔案路徑> -->
+<nav class="top">
+  <div class="container">
+    <a class="nav-brand-img" href="../../index.html"><img src="../../images/footer-signature.png" alt="江江教練 | 江昱德"></a>
+    <button class="nav-toggle" aria-label="選單"><span></span><span></span><span></span></button>
+    <ul class="nav-menu">
+      <li><a href="../../index.html">首頁</a></li>
+      <li><a href="../../offers.html">付費服務</a></li>
+      <li><a href="../../social-marketing.html">社群行銷</a></li>
+      <li><a href="../../courses.html">各式講座</a></li>
+      <li><a href="../../articles.html" class="active">教學文章</a></li>
+      <li><a href="../../knowledge-architecture.html">知識架構</a></li>
+      <li><a href="../../skills.html">小工具</a></li>
+      <li><a href="/members/" rel="nofollow"><svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>會員登入</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wc wc1"></div>
+  <div class="wc wc2"></div>
+  <div class="wc wc3"></div>
+  <div>
+    <div class="kicker">AI 員工 / 工作分工</div>
+    <h1>想要一個 24 小時幫你做事的 AI 員工，怎麼做最省？｜我讓 Claude Code 整理、Grok Bot 當窗口、Trello 當中繼台</h1>
+    <p>重活交給家裡那台不關機電腦上額度多的 AI，手機上的 AI 員工只當窗口，中間用一塊看板接起來。我現在每天早上的 AI 秘書就是這樣分工，用量省很多。</p>
+  </div>
+  <figure class="hero-figure">
+    <img src="../../images/articles/ai-employee-24h-division-cover.jpg" alt="封面插畫：標題「讓 AI 員工 24 小時上班」，朵拉把整理好的卡片釘上看板，咪卡坐在沙發上拿手機準備按 B，後方一台小小的家用電腦亮著燈" loading="lazy">
+    <figcaption>重活交給家裡那台一直開著的電腦，手機上的 AI 員工只當窗口。</figcaption>
+  </figure>
+</section>
+
+<main>
+<section class="section" id="start"><div class="inner">
+<h2>這篇在講什麼</h2>
+<p class="lead">想要一個隨時幫你做事、還會主動提醒你的 AI 員工，最直覺的做法是把所有事都丟給一個雲端 AI 員工。我試過，額度撐不住。這篇整理自我 2026 年 11 月 29 日的免費線上講座「AI 員工是什麼？」，講我現在的省錢分工：家裡一台 24 小時開著的電腦，用額度比較多的 Claude Code 把信箱、LINE、行事曆整理好，放到 Trello 這塊中繼看板；手機上的 Grok Bot 只負責讀這塊看板、跳出來提醒我。最後再講讓好幾個 AI 不會各說各話的做法：唯一真相來源。</p>
+<div class="duo stack">
+  <div class="card a"><b>適合誰</b><ul>
+    <li>每天訊息、信件、群組多到看不完，想要有人先幫你挑出重要的事的人</li>
+    <li>試過雲端 AI 員工，覺得好用但額度很快用完、或每月費用下不了手的人</li>
+    <li>同時用好幾個 AI、好幾台電腦，常常發現它們講的進度對不起來的人</li>
+  </ul></div>
+  <div class="card b"><b>你可以帶走什麼</b><ul>
+    <li>雲端 AI 員工和家裡一台不關機電腦，兩種思路各適合什麼工作</li>
+    <li>我的分工流程：誰整理、誰傳話、中間放在哪，每一步幾點做</li>
+    <li>讓所有 AI 查同一份資料的做法，和一段可以直接貼給 AI 的設定指令</li>
+  </ul></div>
+</div>
+<!-- 影片 2026-12-07 14:00（台灣時間）YouTube 公開，到點才顯示，免得先露出無法播放的私人影片 -->
+<div id="video-block" hidden>
+<p>這篇也有影片版，約 5 分鐘，是 11/29 講座的精華：</p>
+<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/FBiLuH57YkU" title="24 小時的 AI 員工怎麼做最省？｜重活給家裡電腦，Grok Bot 只當窗口" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+</div>
+<script>if(Date.now()>=Date.parse("2026-12-07T14:00:00+08:00"))document.getElementById("video-block").hidden=false;</script>
+<div class="relay" aria-label="早上的接力動畫：誰整理、誰傳話、我做什麼">
+  <div class="rl-head"><b>一張圖看懂：重活交給額度多的，窗口交給手機好用的</b><span class="rl-clock">06:45</span><button type="button" class="rl-play">重新播放</button></div>
+  <div class="rl-track">
+    <div class="rn" data-t="06:45" data-cap="家裡那台一直開著的電腦，時間到自己開始：Claude Code 把昨晚進來的信、LINE、行事曆讀完、整理好，大約十幾分鐘。"><small>家裡電腦</small><b>Claude Code 整理</b><span>信、LINE、行事曆</span></div>
+    <div class="ra">→</div>
+    <div class="rn" data-t="07:45" data-cap="整理好的結果放上 Trello 看板，一件事一張卡：發生什麼、要我決定什麼。"><small>中繼台</small><b>放上 Trello</b><span>一件事一張卡</span></div>
+    <div class="ra">→</div>
+    <div class="rn phone" data-t="08:00" data-cap="8 點，手機上的 Grok Bot 去讀那幾張卡，跳出來提醒我，附上 A／B 選項。它只讀整理好的卡片，不用自己翻全部的信箱和群組。"><small>手機</small><b>Grok Bot 提醒我</b><span>只讀卡片，給 A／B</span></div>
+    <div class="ra">→</div>
+    <div class="rn phone" data-t="我有空時" data-cap="我按一個選項，或寫一句決定，例如「A 活動先取消，請幫我轉告」，寫回 Trello。"><small>我</small><b>按 B 就結束</b><span>決定寫回 Trello</span></div>
+    <div class="ra">→</div>
+    <div class="rn" data-t="每小時" data-cap="Claude Code 每小時來巡一次看板，把我寫回來、不緊急的事處理掉。真的很急的，我讓 Grok Bot 直接處理。"><small>家裡電腦</small><b>每小時巡一次</b><span>不急的照決定做完</span></div>
+  </div>
+  <p class="rl-cap">家裡那台一直開著的電腦，時間到自己開始：Claude Code 把昨晚進來的信、LINE、行事曆讀完、整理好，大約十幾分鐘。</p>
+  <p class="rl-legend"><i class="dot g"></i>綠色是家裡電腦在做，用我本來就有付費的 Claude Code 額度　<i class="dot b"></i>藍色是手機上的 AI 員工，只當窗口</p>
+</div>
+</div></section>
+
+<section class="section" id="secretary"><div class="inner">
+<h2>早上八點，AI 秘書幫我把一個改約處理到只剩按一個鍵</h2>
+<p>我很討厭專注的時候被打擾。通知一開，訊息、email 就一直跳，所以我現在全部關靜音，都不看。</p>
+<figure class="inline-figure wide"><img src="../../images/articles/ai-employee-24h-division-slide16.jpg" alt="講座投影片：我很討厭看訊息，所以我需要小秘書。沒有小秘書：訊息一直跳、注意力疲乏，Email 被各種信塞爆，乾脆全部關靜音都不看；有小秘書：先告訴它誰是重要的人，重要的才主動跳出來，其他的等我有空再看" loading="lazy"><figcaption>講座簡報：沒有小秘書和有小秘書的差別。</figcaption></figure>
+<p>可是人在外面，總是要收訊息。所以 AI 秘書對我來說真的很重要：我先告訴它什麼叫重要、什麼叫輕重緩急，它看我的行事曆，判斷要不要跳訊息來吵我。</p>
+<p>最近好幾次是這樣。早上八點，它跟我說：</p>
+<div class="meaning"><b>AI 秘書的早報</b>「江江教練，昨天晚上 9 點多有人緊急傳訊息跟你說……下禮拜三的那個行程，他臨時有事要改約下下禮拜。我幫你看了下下禮拜還可以，你要不要快點回覆他？如果可以的話，我就幫你回訊，跟對方說你下下禮拜可以，並且幫你把下禮拜的行程改到下下禮拜。」</div>
+<p>像 Grok Bot 還會把這件事做成選項：A 不改期，我自己再回時間；B 可以改期，它自動回訊。我按一個 B 就結束了。</p>
+<p>這是我最喜歡的功能：訊息我不用一則一則看，只要按一個選項。</p>
+</div></section>
+
+<section class="section" id="quota"><div class="inner">
+<h2>全部交給一個雲端 AI 員工，整理 LINE、信箱、行事曆，額度很快就爆</h2>
+<p>手機上能做到這樣跳通知、給選項的，目前我用過的是 ChatGPT 的 Dot 和 Grok Bot。Grok Bot 是 xAI 推出的 AI 員工服務，附一台雲端電腦。</p>
+<p>問題是，我的 LINE 群組很多、Gmail 的信很多、Google 行事曆也很滿。如果叫 Grok Bot 自己去讀這些、整理這些，額度絕對爆炸。Grok Bot 正式使用要付費方案，最低一檔每月 30 美元。</p>
+<p>為什麼 AI 員工這麼燒額度，原因跟它「主動」的程度有關，我另外寫在姊妹篇。這篇只講我怎麼分工，讓它不爆。</p>
+<div class="readmore near"><b>就近延伸閱讀</b><ul>
+  <li><a href="../why-ai-employees-burn-quota/">AI 員工為什麼這麼燒額度？</a>：這一段只講會爆，那篇講為什麼越主動越燒、多久巡一次差多少。</li>
+</ul></div>
+</div></section>
+
+<section class="section" id="division"><div class="inner">
+<h2>我的解法：Claude Code 整理，Grok Bot 只當窗口</h2>
+<p>雲端 AI 員工的手機體驗好，家裡電腦的額度多、做得了複雜的事。所以我現在讓兩邊各做擅長的：</p>
+<figure class="inline-figure wide"><img src="../../images/articles/ai-employee-24h-division-slide25.jpg" alt="講座投影片：我現在的做法，Claude Code 整理，Grok Bot 當窗口。收資料（LINE、Gmail、行事曆、社群留言）→ Claude Code（Mac mini 排程定時整理）→ Trello 卡（早報、晚報）→ Grok Bot（讀卡片、提醒我，只當窗口）。活全部在本機幹完，Grok Bot 只當窗口、不幹重活，所以免費版的額度也還夠用" loading="lazy"><figcaption>講座簡報：收資料、整理、放上 Trello、手機提醒，四步。</figcaption></figure>
+<div class="meaning"><b>Grok Bot 的位置</b>「Grok Bot 他只是當窗口來提醒我，他就是一個聰明、積極主動的窗口而已。」</div>
+<p>重活全部交給額度比較多的 Claude Code。我用的是 Claude Code，你也可以換成 Gemini，像 Google 的 Antigravity（反重力）裡面就能用 Gemini。</p>
+<div class="meaning"><b>我在講座上這樣說</b>「如果我只是希望有一個可以不停幫我幹活的 AI 員工的話，其實我覺得現在最務實的方案是有一台電腦 24 小時開著，然後排自動排程。」</div>
+<p>尤其是工作流程比較長、比較複雜的，桌面版 Agent 能執行的工作目前還是最複雜的。</p>
+<div class="media-row">
+  <div class="media-fig"><figure class="inline-figure portrait"><img src="../../images/articles/ai-employee-24h-division-morning.jpg" alt="四格圖：我的 AI 秘書早上分工。7:30 電腦整理：朵拉在一台小小的家用電腦前，把信、訊息、行事曆整理成卡片，咪卡還在睡；貼上看板：朵拉把卡片釘上看板；8:00 手機提醒：咪卡拿著手機，螢幕上有 A、B 兩個按鈕；按 B 就結束：咪卡按下 B，朵拉在看板上打勾" loading="lazy"><figcaption>咪卡扮老闆、朵拉扮 AI：一個早上就這四格。</figcaption></figure></div>
+  <div class="media-text">
+    <p>這樣分工，Grok Bot 只讀整理好的卡片，不用自己去翻全部的信箱和群組，用量就超省。所有整理資料的雜活，交給我本來就有付費訂閱、額度比較多的 AI。</p>
+    <p>所以這套省錢的前提是：你本來就有一個額度比較多的電腦端 AI。不一定要跟我一樣訂到每月 200 美元，講座上我也說，大家應該多少都有一款付費的 AI，用那個額度比較多的來做重活就好。我現在 Grok Bot 沒有付那 30 美元，是用我帳號目前拿得到的免費額度在跑（官方說明正式使用要付費方案，免費帳號最多是試用額度，能用多久以官方為準）。我在講座上也實測過，用免費帳號的 Grok Bot 進得了 Google Meet 會議；官方說明裡會議功能列在付費方案，一樣以官方為準。</p>
+  </div>
+</div>
+</div></section>
+
+<section class="section" id="two-ways"><div class="inner">
+<h2>雲端 AI 員工和家裡一台不關機的電腦，兩種思路各適合什麼</h2>
+<p>要讓 AI 不停做事，它需要一個環境可以用工具工作。最簡單、最穩定、最通用的，就是給它一台電腦。這台電腦可以是雲端的，也可以是你家裡的。</p>
+<div class="arch2">
+  <div class="ax a">
+    <div class="ax-h">思路一：雲端 AI 員工</div>
+    <div class="ax-row"><div class="box phone">手機</div><div class="wire"><i></i></div><div class="box cloud">廠商的雲端電腦<span>AI 員工在這裡做事：開 Chrome、登入帳號</span></div></div>
+    <p class="ax-fit">適合：不想先買電腦、只想試試看，或工作全在網路上。你的電腦關了，它照樣做。</p>
+  </div>
+  <div class="ax b">
+    <div class="ax-h">思路二：家裡一台 24 小時開著的電腦</div>
+    <div class="ax-row"><div class="box phone">手機</div><div class="wire"><i></i><em>遠端連線</em></div><div class="box home">家裡的 Mac mini<span>Codex、Claude Code 在這裡做事，讀得到我的知識庫</span></div></div>
+    <p class="ax-fit">適合：要讀你電腦裡的資料、排程比較多、流程比較長。電腦要一直開著。</p>
+  </div>
+</div>
+
+<h3>雲端 AI 員工：不想先買電腦，或工作全在網路上</h3>
+<p>有些人會想：我事情沒有很多，只是想試試看，買了電腦不如意怎麼辦？所以就出現雲端電腦，廠商直接幫 AI 準備好一台。Meta 的 Muse 就是每位使用者一台專屬的雲端電腦；前面提到的 dots 和 Grok Bot 也都附雲端電腦。雲端電腦裡可以裝小工具、開 Chrome、登入帳號。</p>
+<p>我之前的分工是這樣：</p>
+<div class="tablewrap"><table>
+<thead><tr><th>交給誰</th><th>做什麼</th><th>為什麼</th></tr></thead>
+<tbody>
+<tr><td>ChatGPT 的 Dot（我取名 Coco）</td><td>秘書、私人行程、知識庫</td><td>它串手機、筆電、桌機、網頁版，再串我的行事曆，可以直接讀我的電腦</td></tr>
+<tr><td>Grok Bot</td><td>市場調查、行銷、社群小編</td><td>這些工作都在網路上：爬資料、排給我看、剪輯、發文，幾乎不用碰我的電腦</td></tr>
+</tbody></table></div>
+<p>ChatGPT 跨環境這件事做得最好：網頁版、桌面版、手機版是一致的，要讀我的筆電或桌機，旁邊按一個授權就可以。Grok Bot 要讀我的電腦比較麻煩、比較耗額度，我試過讓它回讀我的知識庫，效率太差，後來就放棄了；但它的雲端電腦對外連接比較多，那時候它對我來說更像一個全自動的行銷外包團隊。</p>
+<p>要注意的是，現在送的雲端電腦，記憶體和容量空間都偏小，想下載模型來玩不太夠。</p>
+
+<h3>家裡一台 24 小時開著的電腦：工作流程長、複雜</h3>
+<p>我推薦 Mac 系列。我在講座上給的參考是：二手 M 系列晶片的 Mac mini，建議 M2，M1 是最低標準，大約台幣一萬五到兩萬（實際以市場價為準）。放在家裡當伺服器，24 小時不關機，耗電低又穩定。Apple 官方能耗報告寫，M1 的 Mac mini 開著螢幕閒置時大約 6 瓦多；官方也有說明 Mac mini 停電恢復後可以設定自動開機。</p>
+<p>我以前也請過不少助理。工作如果可以很明確劃分，跟請真人助理比起來，真的便宜很多。</p>
+<div class="readmore near"><b>就近延伸閱讀</b><ul>
+  <li><a href="../mac-for-agent-beginners/">想學 Agent，我為什麼會先推薦 Mac？</a>：要選一台放家裡一直開著的電腦之前，可以先看。</li>
+</ul></div>
+
+</div></section>
+
+
+<section class="section" id="phone"><div class="inner">
+<h2>人在外面，手機連回家裡那台電腦上的 Codex 或 Claude Code</h2>
+<figure class="inline-figure wide"><img src="../../images/articles/ai-employee-24h-division-slide13.jpg" alt="講座投影片：第一次體會，拿起手機就能叫家裡的 AI 做事。手機掃一下 QR code，遠端連線超無腦，家裡電腦上 Codex 在做事。好的地方：Codex 手機版的操作介面真的是最好用的；可惜的地方：Codex 腦袋不是很聰明，叫它派工給 Claude Code，效果都很差" loading="lazy"><figcaption>講座簡報：我第一次用手機叫家裡的 AI 做事。</figcaption></figure>
+<p>家裡的電腦開著之後，我人在外面用手機就能叫它做事。講座上我示範了兩種開法：</p>
+<div class="tablewrap"><table>
+<thead><tr><th>手機 App</th><th>怎麼連</th><th>特色</th></tr></thead>
+<tbody>
+<tr><td>ChatGPT</td><td>家裡電腦的 Codex 設定裡找「連線」，打開「控制這台 Mac」，手機掃 QR Code 配對；之後手機點 Codex、選 Mac mini、新增對話</td><td>步驟少；Codex 設定裡另有讓這台 Mac 維持喚醒的選項</td></tr>
+<tr><td>Claude</td><td>家裡電腦的 Claude Code 打開遠端控制（Remote Control），再開執行時保持喚醒；手機點 Claude Code、選裝置</td><td>步驟多一點；桌機跟筆電可以分開，手機可以同時操作</td></tr>
+</tbody></table></div>
+<h3>ChatGPT 手機版連 Codex</h3>
+<figure class="inline-figure wide"><img src="../../images/articles/ai-employee-24h-division-codex-set.jpg" alt="Codex 桌面版設定的「連線」頁：控制這台 Mac 分頁，允許連線已打開，下面列出可控制這台 Mac 的裝置（macOS、iPhone、iPad、Mac），其他設定裡有「讓這台 Mac 維持喚醒狀態」" loading="lazy"><figcaption>家裡電腦的 Codex：設定 → 連線 → 控制這台 Mac，打開允許連線；最下面是維持喚醒。</figcaption></figure>
+<div class="shots"><figure class="inline-figure "><img src="../../images/articles/ai-employee-24h-division-phone-codex.jpg" alt="手機上的 Codex 新對話畫面，輸入框上方顯示連到 Mac-mini.local 的江昱德主知識庫" loading="lazy"><figcaption>手機上的 Codex 新對話，輸入框上方寫的就是家裡那台 Mac mini。</figcaption></figure></div>
+<h3>Claude 手機版連 Claude Code</h3>
+<figure class="inline-figure wide"><img src="../../images/articles/ai-employee-24h-division-claude-set.jpg" alt="Claude 桌面版設定的 Code 頁：將新工作階段連接至 Remote Control、允許您的手機和 claude.ai 在此啟動工作階段，都已打開；睡眠區有 Claude 執行時保持電腦喚醒、讓此電腦保持喚醒狀態以便使用 Remote Control" loading="lazy"><figcaption>家裡電腦的 Claude：設定 → Code，打開 Remote Control，再開保持喚醒。</figcaption></figure>
+<div class="shots"><figure class="inline-figure "><img src="../../images/articles/ai-employee-24h-division-phone-claude.jpg" alt="手機上的 Claude Code 畫面，問「我們要建置什麼？」，裝置選的是 Mac-mini" loading="lazy"><figcaption>手機點 Claude Code、選 Mac-mini 這台裝置，就能派工。</figcaption></figure></div>
+
+<p>手機上新增的那個對話，連的就是我家裡 Mac mini 上的主知識庫。兩種都是在手機上派工給家裡電腦上的 Codex 或 Claude Code、看結果、按確認；電腦桌面本身不會出現在手機上。</p>
+<div class="meaning"><b>手機連回家裡電腦做起來之後</b>「如果這個地方有做起來的話，其實對於雲端的 AI 員工就沒有那麼大的剛需了。」</div>
+<figure class="inline-figure wide"><img src="../../images/articles/ai-employee-24h-division-slide15.jpg" alt="講座投影片：那為什麼我沒續 100 美金？100 美金實在太貴，而且我發現最核心的任務只有三個：小秘書（即時提醒，手機 App 跳通知超讚）、畫畫（用 AI 生圖）、跨模型互審（一家寫、另一家審）。以前只有 Claude Code 跟 ChatGPT 夠聰明；現在 Gemini 變聰明了，互審改成 Claude Code 加 Gemini Neon" loading="lazy"><figcaption>講座簡報：我沒續 ChatGPT 100 美元方案的原因。</figcaption></figure>
+<p>這也是我後來停掉雲端 AI 員工的一個很大的原因。雲端 AI 員工比較偏一般生活情境跟輕度工作，我的工作排程已經有點複雜，雲端的不夠跑。我現在 Claude 訂到每月 200 美元那一檔，九成的工作都在 Claude Code 完成；ChatGPT 只剩畫圖跟模型互審，模型互審最近又交給 Gemini，所以 ChatGPT 降到 20 美元，額度還是很夠。</p>
+<div class="readmore near"><b>就近延伸閱讀</b><ul>
+  <li><a href="../ai-agent-when-computer-off/">電腦關了，AI 還會幫你做事嗎？</a>：這一段只講我的兩種開法，那篇有四種操作方式的比較，和出門前要準備的四件事。</li>
+</ul></div>
+</div></section>
+
+<section class="section" id="relay"><div class="inner">
+<h2>早上的接力：Claude Code 和 Grok Bot 靠 Trello 連動</h2>
+<figure class="inline-figure wide"><img src="../../images/articles/ai-employee-24h-division-slide26.jpg" alt="講座投影片：Claude Code 和 Grok Bot 靠 Trello 連動。① Claude Code 每天 06:45、16:45 掃 LINE、信箱、行事曆、留言 → ② 寫進 Trello 早報晚報卡、要回的訊息一則一張 → ③ Grok Bot 讀卡、傳到我手機讓我點 A 或 B → ④ 我回覆打勾，下一輪 Claude Code 看到就收掉。Trello 分三種卡：早晚報、收件匣、辦" loading="lazy"><figcaption>講座簡報：Claude Code 和 Grok Bot 靠 Trello 連動的四步，和 Trello 的三種卡。</figcaption></figure>
+<p>流程就是開頭那張圖：早上 06:45 Claude Code 開始整理大約十幾分鐘，放上 Trello（講座上我口頭說 7 點半左右，簡報上寫的排程是 06:45 和 16:45）；8:00 Grok Bot 去讀、在手機上提醒我；我的決定寫回 Trello，Claude Code 每小時來巡一次，把不緊急的處理掉。真的很急的，我讓 Grok Bot 直接快速處理。</p>
+<p>我在講座簡報上列過，Trello 上分三種卡：早晚報（一天兩張總整理）、收件匣（要我回的 LINE、私訊、留言，一則一張）、要辦的事（我自己要做的，排在日期底下）。跟人有約的才放 Google 行事曆。</p>
+<p>早晚報後來固定一天兩次：早上 8 點、下午 5 點，這是我真的會看的兩個時間。報告最上面先放「要你回」的事，最多 5 條，我先回完這幾條，其他再往下看。</p>
+<p>中繼台我用 Trello，它是專案管理看板，也可以換成 Notion 或 Google 文件，隨便放一個大家都讀得到的地方就好。</p>
+</div></section>
+
+<section class="section" id="single-source"><div class="inner">
+<h2>好幾個 AI 一起用，資料會對不起來：所有 AI 都查同一份</h2>
+<p>我用到最後發現一件很痛苦的事：我有好幾個 Agent、好幾個環境，筆電跟桌機的檔案有時候會對不太起來。解決方案是唯一真相來源：同一件事只放一個地方，所有 AI 都去查那一份。</p>
+<div class="hub" aria-label="唯一真相來源示意：各家 AI 都去讀同一份">
+  <div class="hub-in"><span>Claude Code</span><span>Codex</span><span>Grok Bot</span><span>桌機、筆電</span></div>
+  <div class="hub-arrow">都去讀 ↓</div>
+  <div class="hub-src"><div class="src"><b>Google 行事曆</b><span>行程只看這一份</span></div><div class="src"><b>Trello</b><span>工作進度只看這一份，做了就打勾</span></div></div>
+</div>
+<p>AI 不用記得上次聊過什麼，去看板查就知道事實；分工的兩個 AI 也靠同一張看板交接，定時一小時來查一次，不用即時互相通訊。用 Hermes 或其他家的 Agent 也一樣，整體流程跟機制大部分是通用的。</p>
+<div class="readmore near"><b>我跟朵拉的發文看板長什麼樣子，寫在第一篇</b><ul>
+  <li><a href="../why-ai-employees-burn-quota/#single-source">AI 員工為什麼這麼燒額度？（唯一真相來源那一段）</a>：這一段只講原則，那篇有看板截圖，和「打勾就是發了」怎麼避免 AI 亂講。</li>
+</ul></div>
+</div></section>
+
+<section class="section" id="limits"><div class="inner">
+<h2>這套省錢分工哪裡有把握，哪裡要自己顧</h2>
+<ul>
+  <li><b>不是即時的</b>：不緊急的事最晚要等下一次整理或下一次巡看板，大約一小時。真的很急的，我才讓 Grok Bot 直接處理。</li>
+  <li><b>家裡那台電腦要開著</b>：關機、睡著、當機，整理就停了。所以要插電、開保持喚醒。</li>
+  <li><b>兩邊都碰得到你的信和行程</b>：先講清楚它可以自己回訊、改行程到什麼程度。像改約這種，我是讓它給選項，我按了它才動。</li>
+  <li><b>方案和功能會變</b>：Grok Bot、ChatGPT dots、Codex、Claude Code 的方案、價格與功能，以上是 2026 年 11 月底查官方說明的情況，要用之前先看一次官方目前的說明。</li>
+</ul>
+</div></section>
+
+<section class="section" id="start-now"><div class="inner">
+<h2>今天就能開始：先讓電腦上的 AI 每天早上整理一次，放到一個地方</h2>
+<div class="workflow-grid">
+  <div class="workflow-step"><small>今天</small><b>列出訊息來源</b><p>信箱、LINE、行事曆，各寫一句「什麼算重要」。</p></div>
+  <div class="workflow-step"><small>這週</small><b>選一個中繼台</b><p>Trello、Notion、Google 文件都可以，讓電腦上的 Agent 每天早上整理一次放上去。</p></div>
+  <div class="workflow-step"><small>下一步</small><b>接上手機窗口</b><p>讓手機上的 AI 去讀那一份、跳出來提醒你，你的決定寫回同一個地方。</p></div>
+</div>
+<p>可以直接貼給在你電腦上跑的 AI（例如 Claude Code、Codex 桌面版）。它要裝在電腦上、能設排程，也要先接得到你的信箱和行事曆；貼到網頁版的聊天視窗，它不會每天自己跑。LINE 訊息怎麼讀是另一個故事，我錄了一套 LINE 的 AI 應用課程，影片正在校稿。要讓 AI 去讀 LINE 之前，可以先看<a href="../line-web-agent-risk/">〈用 AI 操作 LINE 會被停權嗎？〉</a>，裡面整理了條款禁止哪三件事。</p>
+<div class="codeblock">我想讓你每天早上 06:45 幫我整理一次訊息，整理好放到一個中繼台，讓我手機上的 AI 去讀。
+1. 來源：我的信箱、行事曆（我會告訴你要接哪些）。
+2. 先問我：哪些人、哪類事情算重要、算緊急。我講完你再開始。
+3. 整理好的結果放到我指定的地方（例如 Trello 的一張看板），每件事寫成一張卡：發生什麼、要我決定什麼、給我 A／B 選項。
+4. 之後每小時來看一次這張看板，我寫回來的決定，不緊急的照做，做完打勾；看不懂的留言問我。
+5. 不要自己回覆別人、不要改我的行程，除非我在卡片上選了要你做。</div>
+
+<div class="readmore"><b>這篇提到過的</b><ul>
+  <li><a href="../why-ai-employees-burn-quota/">AI 員工為什麼這麼燒額度？</a>：同一場講座的第一篇，講越主動越燒額度的原因，和控制主動程度的做法；有約 5 分鐘的影片版。</li>
+  <li><a href="../ai-agent-when-computer-off/">電腦關了，AI 還會幫你做事嗎？</a>：人在電腦操作、遠端操作、雲端操作、雲端電腦四種方式怎麼選。</li>
+  <li><a href="../mac-for-agent-beginners/">想學 Agent，我為什麼會先推薦 Mac？</a>：選家裡那台電腦之前先看。</li>
+</ul>
+<b style="margin-top:16px">再往前後延伸</b><ul>
+  <li><a href="../make-your-ai-secretary/">怎麼做一個 AI 小秘書｜Gmail、行事曆、LINE 群的進度都幫你盯著</a>：從零開始設一個每天早上整理信和行程的排程。</li>
+  <li><a href="../where-is-my-server/">我的 Server 架在哪裡？</a>：一台 Mac mini 當本機工作中樞的完整架構。</li>
+  <li><a href="../line-web-agent-risk/">用 AI 操作 LINE 會被停權嗎？</a>：讓 AI 讀 LINE 之前，先看條款禁止哪三件事。</li>
+  <li><a href="../team-codex-quota-allocation/">公司的 Codex 額度，有人不夠用、有人用不完，老闆可以怎麼調？</a>：團隊一起用 AI 時，額度怎麼分配。</li>
+  <li><a href="../../courses/2026-11-29-ai-employee/">11/29 免費講座「AI 員工是什麼？」課程頁</a>：這篇的出處，有課後簡報。</li>
+</ul></div>
+</div></section>
+
+<div class="cta-band"><section class="section"><div class="inner">
+  <div>
+    <h2>想直接問我你的情況？</h2>
+    <p class="lead">這篇整理自我的免費線上講座。講座每個月固定兩場、主題輪流，現場可以帶著自己的情況來問：要不要放一台電腦一直開著、哪些事交給雲端 AI 員工比較省事。</p>
+  </div>
+  <div class="cta-card">
+    <b>免費講座與 LINE 社群</b>
+    <p>場次會先在 LINE 社群公布，也可以到官網講座頁看時間。</p>
+    <div class="cta"><a class="primary" href="../../courses.html">看講座時間 →</a><a class="primary" href="https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ" target="_blank" rel="noopener">加入 LINE 社群 ↗</a></div>
+  </div>
+</div></section></div>
+
+<script>
+(function(){
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function whenSeen(el,fn){
+    if(!('IntersectionObserver' in window)){fn();return;}
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.disconnect();fn();}});},{threshold:.35});
+    io.observe(el);
+  }
+  document.querySelectorAll('.relay').forEach(function(R){
+    var nodes=[].slice.call(R.querySelectorAll('.rn')),arrows=[].slice.call(R.querySelectorAll('.ra')),
+        clock=R.querySelector('.rl-clock'),cap=R.querySelector('.rl-cap'),timer=null;
+    function show(k){
+      nodes.forEach(function(n,i){n.classList.toggle('on',i<=k);n.classList.toggle('now',i===k);});
+      arrows.forEach(function(a,i){a.classList.toggle('on',i<k);});
+      clock.textContent=nodes[k].dataset.t;cap.textContent=nodes[k].dataset.cap;
+    }
+    function play(){
+      clearInterval(timer);
+      if(reduce){show(nodes.length-1);return;}
+      var k=0;show(0);
+      timer=setInterval(function(){k++;if(k>=nodes.length){clearInterval(timer);return;}show(k);},2200);
+    }
+    nodes.forEach(function(n,i){n.addEventListener('click',function(){clearInterval(timer);show(i);});});
+    R.querySelector('.rl-play').addEventListener('click',play);
+    show(0);
+    whenSeen(R,play);
+  });
+})();
+</script>
+
+<style>
+dialog#lb{padding:0;border:0;border-radius:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#111;margin:0}
+dialog#lb::backdrop{background:#111}
+#lb .gal{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 70px 12px;box-sizing:border-box;touch-action:pan-y}
+#lb #lb-img{max-width:100%;max-height:calc(100vh - 200px);object-fit:contain;border-radius:4px;margin:0 auto;cursor:default}
+#lb .gal-x{position:absolute;top:10px;right:14px;font-size:30px;background:none;border:none;color:#fff;cursor:pointer;padding:4px 12px}
+#lb .gal-count{position:absolute;top:16px;left:20px;color:#ddd;font-size:18px}
+#lb .gal-nav{position:absolute;top:45%;transform:translateY(-50%);font-size:48px;line-height:1;background:rgba(255,255,255,.12);border:none;color:#fff;cursor:pointer;border-radius:50%;width:60px;height:60px}
+#lb .gal-nav.prev{left:10px}#lb .gal-nav.next{right:10px}
+#lb .gal-cap{color:#eee;font-size:16px;line-height:1.6;margin:10px 0 8px;text-align:center;max-width:90%}
+#lb .gal-thumbs{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:4px}
+#lb .gal-thumbs img{width:80px;height:56px;object-fit:cover;opacity:.5;cursor:pointer;border-radius:4px;flex:none;border:2px solid transparent}
+#lb .gal-thumbs img.on{opacity:1;border-color:#f2b24c}
+@media (max-width:900px){#lb .gal{padding:50px 8px 10px}#lb .gal-nav{width:44px;height:44px;font-size:34px}}
+</style>
+<dialog id="lb" aria-label="看圖">
+  <div class="gal">
+    <button type="button" class="gal-x" id="lb-x" aria-label="關閉">✕</button>
+    <div class="gal-count" id="lb-count"></div>
+    <button type="button" class="gal-nav prev" id="lb-prev" aria-label="上一張">‹</button>
+    <img id="lb-img" alt="">
+    <button type="button" class="gal-nav next" id="lb-next" aria-label="下一張">›</button>
+    <div class="gal-cap" id="lb-cap"></div>
+    <div class="gal-thumbs" id="lb-thumbs"></div>
+  </div>
+</dialog>
+<script>
+(function(){
+  var lb=document.getElementById('lb');if(!lb||!lb.showModal)return;
+  var imgs=[].slice.call(document.querySelectorAll('.inline-figure img, .hero-figure img'));
+  var big=document.getElementById('lb-img'),cap=document.getElementById('lb-cap'),cnt=document.getElementById('lb-count'),th=document.getElementById('lb-thumbs'),k=0;
+  imgs.forEach(function(im,i){
+    var t=document.createElement('img');t.src=im.src;t.alt='';t.addEventListener('click',function(){show(i);});th.appendChild(t);
+    im.style.cursor='zoom-in';
+    im.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();show(i);if(!lb.open)lb.showModal();},true);
+  });
+  function show(i){k=(i+imgs.length)%imgs.length;var im=imgs[k];big.src=im.src;big.alt=im.alt;
+    var fc=im.closest('figure')&&im.closest('figure').querySelector('figcaption');cap.textContent=fc?fc.textContent:'';
+    cnt.textContent=(k+1)+' / '+imgs.length;
+    [].forEach.call(th.children,function(t,j){t.className=j===k?'on':'';if(j===k)t.scrollIntoView({block:'nearest',inline:'center'});});}
+  document.getElementById('lb-prev').onclick=function(){show(k-1);};
+  document.getElementById('lb-next').onclick=function(){show(k+1);};
+  document.getElementById('lb-x').onclick=function(){lb.close();};
+  lb.addEventListener('click',function(e){if(e.target===lb||e.target.classList.contains('gal'))lb.close();});
+  document.addEventListener('keydown',function(e){if(!lb.open)return;if(e.key==='ArrowRight')show(k+1);else if(e.key==='ArrowLeft')show(k-1);});
+  var x0=null;
+  lb.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
+  lb.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40)show(d<0?k+1:k-1);});
+})();
+</script>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">江江教練｜AI 教練・企業陪跑・知識管理</div>
+    <div class="footer-links">
+      <a href="../../articles.html">← 回深度文章總站</a>
+      <a href="../../index.html">首頁</a>
+      <a href="../../learn.html">自學資源</a>
+      <a href="../../skills.html">小工具</a>
+      <a href="https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ" target="_blank" rel="noopener">LINE 社群 ↗</a>
+      <a href="https://www.threads.com/@jiang_yude_coach" target="_blank" rel="noopener">Threads ↗</a>
+      <a href="https://vocus.cc/salon/Jiang_Coach" target="_blank" rel="noopener">方格子 ↗</a>
+    </div>
+    <div class="footer-note">這是一篇教學文章，整理我對「想要一個 24 小時幫你做事的 AI 員工，怎麼做最省？｜我讓 Claude Code 整理、Grok Bot 當窗口、Trello 當中繼台」的看法，供你參考。</div>
+  </div>
+</footer>
+
+<!-- 點圖放大相簿（hero 與內文圖通用，已內建，不用每篇重加）：深色底、左右鍵與手機左右滑、下方小縮圖、第幾張；全頁只有一張圖時只做放大 -->
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="看圖片">
+  <button type="button" class="lightbox-close" aria-label="關閉">×</button>
+  <span class="lb-count" aria-live="polite"></span>
+  <button type="button" class="lb-nav prev" aria-label="上一張">‹</button>
+  <img id="lightbox-img" alt="放大檢視">
+  <button type="button" class="lb-nav next" aria-label="下一張">›</button>
+  <div class="lb-thumbs"></div>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('lightbox'),boxImg=document.getElementById('lightbox-img'),
+      count=box.querySelector('.lb-count'),thumbs=box.querySelector('.lb-thumbs'),
+      set=[].slice.call(document.querySelectorAll('.hero-figure img,.inline-figure img')),
+      many=set.length>1,idx=0,x0=null,y0=null,pageOverflow='';
+  box.classList.toggle('single',!many);
+  function show(i){
+    idx=(i+set.length)%set.length;
+    var img=set[idx];boxImg.src=img.currentSrc||img.src;boxImg.alt=img.alt||'放大檢視';
+    count.textContent=(idx+1)+' / '+set.length;
+    [].forEach.call(thumbs.children,function(t,k){t.classList.toggle('on',k===idx);});
+    var on=thumbs.children[idx];
+    if(on)thumbs.scrollLeft=on.offsetLeft-thumbs.offsetLeft-(thumbs.clientWidth-on.offsetWidth)/2;
+  }
+  // 縮圖第一次打開才建，不影響頁面的圖片延後載入
+  function buildThumbs(){
+    if(!many||thumbs.children.length)return;
+    set.forEach(function(img,k){
+      var t=document.createElement('img');t.src=img.currentSrc||img.src;t.alt='第 '+(k+1)+' 張';
+      t.addEventListener('click',function(){show(k);});thumbs.appendChild(t);
+    });
+  }
+  set.forEach(function(img,k){
+    img.addEventListener('click',function(){buildThumbs();open();show(k);});
+  });
+  // 打開時鎖住背後文章的捲動，關閉後讀者停在原位置
+  function open(){
+    if(box.classList.contains('open'))return;
+    pageOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+    box.classList.add('open');box.setAttribute('aria-hidden','false');
+  }
+  function close(){
+    if(!box.classList.contains('open'))return;
+    if(box.contains(document.activeElement))document.activeElement.blur();
+    box.classList.remove('open');box.setAttribute('aria-hidden','true');boxImg.removeAttribute('src');
+    document.documentElement.style.overflow=pageOverflow;
+  }
+  box.querySelector('.lightbox-close').addEventListener('click',close);
+  box.querySelector('.prev').addEventListener('click',function(){show(idx-1);});
+  box.querySelector('.next').addEventListener('click',function(){show(idx+1);});
+  box.addEventListener('click',function(e){if(e.target===box)close();});
+  box.addEventListener('touchstart',function(e){
+    // 兩指縮放、滑縮圖列都不算換張
+    var ok=e.touches.length===1&&!thumbs.contains(e.target);
+    x0=ok?e.touches[0].clientX:null;y0=ok?e.touches[0].clientY:null;
+  },{passive:true});
+  box.addEventListener('touchcancel',function(){x0=null;},{passive:true});
+  box.addEventListener('touchend',function(e){
+    if(x0===null||!many)return;
+    var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(window.visualViewport&&window.visualViewport.scale>1.05)return;  // 放大看細節時拖曳是在移動畫面
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))show(idx+(dx<0?1:-1));
+  },{passive:true});
+  document.addEventListener('keydown',function(e){
+    if(!box.classList.contains('open'))return;
+    if(e.key==='Escape')close();
+    else if(many&&e.key==='ArrowLeft')show(idx-1);
+    else if(many&&e.key==='ArrowRight')show(idx+1);
+  });
+})();
+</script>
+
+<script src="../../image-interactions.js"></script>
+
+<!-- 官網共用：滑鼠暖光暈 + 導航列漢堡選單 -->
+<script src="../../spotlight.js"></script>
+
+<!-- 文章自動互聯（相關文章）：兩支已內建，順序不可顛倒，不用再另外加 -->
+<script src="../../articles-data.js"></script>
+<script src="../../related-render.js"></script>
+  <script src="/mika-chat-widget.js" defer></script>
+  <script src="/member-comments.js" defer></script>
+<!-- tracking:cloudflare -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3e3c857121d416ab405270557d017d3"}'></script>
+<!-- tracking:views-counter -->
+<script src="/views.js"></script>
+</body>
+</html>
