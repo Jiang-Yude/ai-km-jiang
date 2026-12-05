@@ -24,7 +24,7 @@ const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { ...headersBase(), 'Content-Type': 'application/json; charset=utf-8' } });
 const ID_RE = /^jyc_[A-Za-z0-9_-]{20,40}$/;
 const UNIT_RE = /^[a-z0-9][a-z0-9-]{1,80}$/;
-const OFFER_RE = /^(unit:)?[a-z0-9][a-z0-9-]{1,80}$/;
+const OFFER_RE = /^((unit|combo):)?[a-z0-9][a-z0-9-]{1,80}$/;
 const RECHECK_AFTER = 15_000;
 const INTENT_TTL = 35 * 60_000; // 傳送門 session 30 分鐘過期，多留 5 分鐘
 const REUSE_WITHIN = 27 * 60_000; // 沿用待付款結帳頁的期限（傳送門 30 分鐘過期，留 3 分鐘給學員付完）
@@ -219,25 +219,44 @@ export async function reconcileIntent(cfg, intent, { fetchImpl, now, session }) 
 
 // ── 咪卡選課（規則式） ──
 export function advise(topic, answers, owned, cat = CATALOG) {
+  // 2026-12-05 按需購買版：題目可帶 when（前一題選到才問）；選項帶 wants（目標技能）、knows（已會）、prefer（同技能多版本時選哪張）
   const spec = cat.ADVISOR[topic];
   if (!spec) return null;
-  const pick = qid => { const q = spec.questions.find(x => x.id === qid); return q && q.options.find(o => o.value === answers?.[qid]); };
-  const done = pick('done'), goal = pick('goal'), code = pick('code');
-  if (!done || !goal || !code) return null;
+  const vals = k => { const v = answers?.[k]; return Array.isArray(v) ? v.slice(0, 10).map(String) : v == null ? [] : [String(v)]; };
+  const asked = q => !q.when || Object.entries(q.when).every(([k, vs]) => vals(k).some(v => vs.includes(v)));
+  const picked = [];
+  for (const q of spec.questions) {
+    if (!asked(q)) continue;
+    const vs = vals(q.id);
+    if (!vs.length || (!q.multi && vs.length > 1)) return null;
+    for (const v of vs) { const o = q.options.find(x => x.value === v); if (!o) return null; picked.push(o); }
+  }
   const { units } = catalogTools(cat);
-  const knows = new Set(done.knows || []);
+  const wants = new Set(picked.flatMap(o => o.wants || []));
+  const knows = new Set(picked.flatMap(o => o.knows || []));
+  const prefer = picked.filter(o => o.prefer);
   const topicUnits = cat.UNITS.filter(u => u.topic === topic && u.status !== 'hidden');
-  // 目標單元＋往回補先修（只補在目錄裡的，避免推不存在的課）
+  let targets = topicUnits.filter(u => u.skills.some(s => wants.has(s)));
+  // 同一個技能有多個版本（02 Gemini／03 ChatGPT），照 prefer 只留一張
+  if (prefer.length) targets = targets.filter(u => !targets.some(v => v !== u && v.skills.some(s => u.skills.includes(s))) || prefer.some(o => o.prefer === u.id));
   const need = new Set();
   const add = id => { if (need.has(id) || !units.has(id)) return; need.add(id); (units.get(id).prereq || []).forEach(add); };
-  topicUnits.filter(u => u.skills.some(s => (goal.wants || []).includes(s))).forEach(u => add(u.id));
+  targets.forEach(u => add(u.id));
   const path = topicUnits.filter(u => need.has(u.id)).sort((a, b) => a.level - b.level);
-  const item = (u, status, reason) => ({ unit: u.id, title: u.title, status, reason, forSale: u.status === 'live' });
+  const why = Object.fromEntries(prefer.filter(o => o.why).map(o => [o.prefer, o.why]));
+  const generalWhy = picked.filter(o => o.why && !o.prefer).map(o => o.why);
+  const notes = picked.filter(o => o.note).map(o => o.note);
+  const item = (u, status, reason) => ({ unit: u.id, no: u.no || '', title: u.title, status, reason, needs: u.needs || '', forSale: u.status === 'live' });
   const out = path.map(u => owned.has(u.id) ? item(u, 'owned', '你已經買過，可以直接看')
     : u.skills.every(s => knows.has(s)) ? item(u, 'skip', '你說已經做到這一步，可以跳過；想複習再買')
-      : item(u, 'recommend', u.prereq.length ? '這是你目標的前一步' : '從這裡開始'));
-  const tip = code.value === 'guided' ? '建議照順序一個一個看，每個單元做完再往下。' : '可以直接從「建議」的第一個開始，跳過的之後再補。';
-  return { topic, title: spec.title, path: out, tip };
+      : item(u, 'recommend', why[u.id] || (targets.includes(u) ? '這張就是你要的' : generalWhy[0] || '這是前一步，先把 LINE 接好')));
+  // 建議買的卡剛好等於某個方案（情境組合或單張）就直接推那個方案
+  const buy = out.filter(p => p.status === 'recommend').map(p => p.unit).sort();
+  const match = buy.length ? cat.OFFERS.find(o => o.units.length === buy.length && [...o.units].sort().every((id, i) => id === buy[i])) : null;
+  const offer = match ? { id: match.id, kind: match.kind || 'unit', title: match.title, price: match.price, forSale: match.status === 'live' } : null;
+  const tip = !buy.length ? '你要的卡都已經有了，直接去「我的課程」看。'
+    : out.some(p => p.status === 'skip') ? '已經會的那張不用買，只買你缺的。' : '照順序看，每張做完再往下。';
+  return { topic, title: spec.title, path: out, offer, tip, notes };
 }
 
 // ── 主入口 ──
@@ -264,12 +283,21 @@ export async function handleCourse(context, deps = {}) {
     const user = mcfg.enabled ? await currentUser(request, redisClient(mcfg, fetchImpl)) : null;
 
     if (path === '/member/course/catalog' && method === 'GET') {
+      // 按需購買版：列出主題下所有卡與方案（草稿也列，標 forSale:false＋價格暫定），讓學員先看懂架構；能不能買只看 sellable
       const topic = url.searchParams.get('topic') || '';
       const owned = user ? await ownedUnits(cfg.db, user.sub) : new Set();
-      const offers = cat.OFFERS.filter(o => tools.sellable(o, cfg.mode) && (!topic || o.units.some(id => tools.units.get(id)?.topic === topic)))
-        .map(o => ({ id: o.id, title: o.title, price: o.price, units: o.units.map(id => ({ id, title: tools.units.get(id).title, owned: owned.has(id) })),
+      const inTopic = id => !topic || tools.units.get(id)?.topic === topic;
+      const units = cat.UNITS.filter(u => u.status !== 'hidden' && inTopic(u.id)).map(u => ({ id: u.id, no: u.no || '', title: u.title,
+        outcome: u.outcome || '', check: u.check || '', needs: u.needs || '', format: u.format || '', prereq: u.prereq || [], owned: owned.has(u.id), live: u.status === 'live' }));
+      const offers = cat.OFFERS.filter(o => o.status !== 'hidden' && o.units.some(inTopic))
+        .map(o => ({ id: o.id, kind: o.kind || 'unit', listed: o.listed !== false, title: o.title, scenario: o.scenario || '', price: o.price, forSale: tools.sellable(o, cfg.mode),
+          units: o.units.map(id => ({ id, no: tools.units.get(id).no || '', title: tools.units.get(id).title, owned: owned.has(id) })),
           ownedAll: o.units.every(id => owned.has(id)) }));
-      return json({ loggedIn: !!user, offers, terms: cat.TERMS_VERSION });
+      const future = (cat.FUTURE || []).map(f => ({ id: f.id, title: f.title, outcome: f.outcome }));
+      const names = new Map([...tools.units.values()].map(u => [u.id, u.title]).concat((cat.FUTURE || []).map(f => [f.id, f.title])));
+      const cross = (cat.CROSS_EXAMPLES || []).map(x => ({ title: x.title, note: x.note || '',
+        cards: x.cards.map(id => ({ id, title: names.get(id) || id, ready: tools.units.has(id) })) }));
+      return json({ loggedIn: !!user, units, offers, future, cross, terms: cat.TERMS_VERSION });
     }
 
     if (path === '/member/course/advisor') {
@@ -277,13 +305,13 @@ export async function handleCourse(context, deps = {}) {
       if (method === 'GET') {
         const spec = cat.ADVISOR[topic];
         if (!spec) return json({ error: 'unknown topic' }, 404);
-        return json({ topic, title: spec.title, questions: spec.questions.map(q => ({ id: q.id, text: q.text, options: q.options.map(o => ({ value: o.value, label: o.label })) })) });
+        return json({ topic, title: spec.title, questions: spec.questions.map(q => ({ id: q.id, text: q.text, multi: !!q.multi, when: q.when || null, options: q.options.map(o => ({ value: o.value, label: o.label })) })) });
       }
       if (method !== 'POST') return json({ error: 'method not allowed' }, 405);
       const body = await readJson(request);
       const owned = user ? await ownedUnits(cfg.db, user.sub) : new Set();
       const r = advise(String(body.topic || ''), body.answers || {}, owned, cat);
-      if (!r) return json({ error: '請三題都選' }, 400);
+      if (!r) return json({ error: '題目還沒選完' }, 400);
       return json({ ...r, loggedIn: !!user });
     }
 
@@ -304,6 +332,9 @@ export async function handleCourse(context, deps = {}) {
       if (body.agree !== true) return json({ error: '請先閱讀並同意購買說明' }, 400);
       const owned = await ownedUnits(cfg.db, user.sub);
       if (offer.units.every(id => owned.has(id))) return json({ error: '你已經擁有這個方案的全部單元', owned: true }, 409);
+      // 組合裡有已經買過的卡，就不讓買組合（避免重複付費），請改買剩下的單張
+      const have = offer.units.filter(id => owned.has(id));
+      if (have.length) return json({ error: '你已經有「' + have.map(id => tools.units.get(id).title).join('、') + '」，改買剩下的單張就好', owned: have }, 409);
       // 同一人同方案 30 分鐘內已有待付款，就沿用那筆結帳網址，避免開兩張單重複扣款
       // 同人同方案只能有一筆待付款（資料庫唯一索引擋並發）。27 分鐘內沿用；更舊的先問傳送門那張單的實際狀態，確定不會再被付款才換新單
       const recent = await cfg.db.prepare("SELECT * FROM purchase_intents WHERE member_sub = ? AND offer_id = ? AND status = 'pending' LIMIT 1").bind(user.sub, offer.id).first();

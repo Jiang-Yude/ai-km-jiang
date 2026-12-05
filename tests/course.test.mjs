@@ -131,17 +131,20 @@ await t('總開關：沒開 COURSE_ENABLED 或缺 D1 全部 503；缺金鑰時�
   assert.equal((await call('/member/course/checkout', { method: 'POST', cookie: login('k1'), body: { offerId: 'full', agree: true }, e: noKey })).status, 503);
 });
 
-await t('真的目錄現在全是草稿：目錄是空的，結帳一律「尚未開賣」', async () => {
+await t('真的目錄現在全是草稿：目錄全部標不可買，結帳一律「尚未開賣」', async () => {
   const req = new Request(ORIGIN + '/member/course/catalog');
   const r = await handleCourse({ request: req, env }, { fetch: fetchImpl, now: () => clock });
-  assert.deepEqual((await r.json()).offers, []);
-  const r2 = await handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login('k2') }, body: JSON.stringify({ offerId: 'line-ai-full', agree: true }) }), env }, { fetch: fetchImpl, now: () => clock });
+  const offs = (await r.json()).offers;
+  assert.ok(offs.length > 0 && offs.every(o => o.forSale === false));
+  const r2 = await handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login('k2') }, body: JSON.stringify({ offerId: 'combo:line-secretary-gemini', agree: true }) }), env }, { fetch: fetchImpl, now: () => clock });
   assert.equal(r2.status, 404);
 });
 
-await t('目錄只列在賣的方案；草稿不出現', async () => {
+await t('目錄列出所有卡與方案；草稿標 forSale:false（按需購買版，先讓人看懂架構）', async () => {
   const d = await (await call('/member/course/catalog?topic=line-ai')).json();
-  assert.deepEqual(d.offers.map(o => o.id), ['full', 'unit:u-ai']);
+  assert.deepEqual(d.offers.filter(o => o.forSale).map(o => o.id), ['full', 'unit:u-ai']);
+  assert.equal(d.offers.find(o => o.id === 'draft').forSale, false);
+  assert.equal(d.units.length, 3);
   assert.equal(d.loggedIn, false);
 });
 
@@ -215,6 +218,17 @@ await t('已全部擁有就不讓再買（409）；目錄標出已擁有', async
   assert.equal((await call('/member/course/checkout', { method: 'POST', cookie: login('amy'), body: { offerId: 'unit:u-ai', agree: true } })).status, 409);
   const d = await (await call('/member/course/catalog', { cookie: login('amy') })).json();
   assert.equal(d.offers.find(o => o.id === 'full').ownedAll, true);
+});
+
+await t('組合裡有已買過的卡就不給買組合（409），請改買剩下的單張', async () => {
+  const CAT2 = { ...CAT, UNITS: [...CAT.UNITS, { id: 'u-new', topic: 'line-ai', title: '新卡', level: 2, skills: ['new'], prereq: [], minutes: 5, streamUid: '', status: 'live' }],
+    OFFERS: [...CAT.OFFERS, { id: 'combo:xx', kind: 'combo', version: 1, title: '組合', units: ['u-hook', 'u-new'], price: 500, portalyPlanId: { test: 'plan_c', live: '' }, status: 'live' }] };
+  const owned = ['u-hook'];
+  const r = await handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login('amy') }, body: JSON.stringify({ offerId: 'combo:xx', agree: true }) }), env }, { fetch: fetchImpl, now: () => clock, catalog: CAT2 });
+  const j = await r.json();
+  assert.equal(r.status, 409, JSON.stringify(j));
+  assert.match(j.error, /Webhook.*改買剩下的單張/);
+  void owned;
 });
 
 await t('通知漏接：返回頁 15 秒後主動向傳送門補查，查到 completed 就開課', async () => {
@@ -484,29 +498,40 @@ await t('Codex 確認修正：結帳時查到上一筆已付款（completed）�
   assert.equal(intentRow(d.intent).status, 'paid');
 });
 
-await t('咪卡選課：已會的跳過、已買的標已買、自動補先修、不推目錄外的課', async () => {
-  const owned = new Set(['u-hook']);
-  const r = advise('line-ai', { done: 'oa', goal: 'auto-reply', code: 'guided' }, owned, CAT);
-  assert.deepEqual(r.path.map(p => [p.unit, p.status]), [['u-setup', 'skip'], ['u-hook', 'owned'], ['u-ai', 'recommend']]);
-  assert.match(r.tip, /照順序/);
-  const goalMissing = advise('line-ai', { done: 'none', goal: 'service', code: 'yes' }, new Set(), CAT);
-  assert.deepEqual(goalMissing.path, [], '目錄沒有客服單元就不硬推');
-  assert.equal(advise('line-ai', { done: 'none' }, new Set(), CAT), null);
-  assert.equal(advise('nope', {}, new Set(), CAT), null);
-  const api = await (await call('/member/course/advisor', { method: 'POST', cookie: login('amy'), body: { topic: 'line-ai', answers: { done: 'none', goal: 'auto-reply', code: 'yes' } } })).json();
-  assert.ok(api.path.every(p => p.status === 'recommend'), 'amy 退款後沒有任何單元，全部建議');
+await t('咪卡選課（真目錄）：複選目標、AI 版本二選一、已會跳過、已買標已買、吻合方案就推方案', async () => {
+  const a = advise('line-ai', { goal: ['secretary'], ai: 'gemini', done: 'none' }, new Set());
+  assert.deepEqual(a.path.map(p => [p.unit, p.status]), [['line-ai-01-basic', 'recommend'], ['line-ai-02-secretary-gemini', 'recommend']]);
+  assert.equal(a.offer.id, 'combo:line-secretary-gemini');
+  const b = advise('line-ai', { goal: ['secretary'], ai: 'plus', done: 'sheet' }, new Set());
+  assert.deepEqual(b.path.map(p => p.status), ['skip', 'recommend']);
+  assert.equal(b.offer.id, 'unit:line-ai-03-secretary-chatgpt');
+  const c = advise('line-ai', { goal: ['secretary', 'backup'], ai: 'free', done: 'oa' }, new Set());
+  assert.equal(c.offer.id, 'combo:line-secretary-gemini-backup');
+  assert.match(c.path.find(p => p.unit === 'line-ai-02-secretary-gemini').reason, /Plus/);
+  const d = advise('line-ai', { goal: ['secretary'], ai: 'plus', done: 'none' }, new Set(['line-ai-01-basic']));
+  assert.equal(d.path[0].status, 'owned'); assert.equal(d.offer.id, 'unit:line-ai-03-secretary-chatgpt');
+  const v = advise('line-ai', { goal: ['video'], done: 'unsure' }, new Set());
+  assert.equal(v.offer.id, 'combo:line-photo-backup'); assert.match(v.notes[0], /照片快速套版/);
+  assert.equal(advise('line-ai', { goal: ['secretary'], done: 'none' }, new Set()), null, '選了小秘書就要回答 AI 題');
+  assert.equal(advise('line-ai', { goal: ['backup'], done: 'none' }, new Set()).path.length, 2, '沒選小秘書就不用答 AI 題');
+  assert.equal(advise('line-ai', { goal: ['nope'], done: 'none' }, new Set()), null);
+  assert.equal(advise('line-ai', { goal: ['backup'], done: ['none', 'sheet'] }, new Set()), null, '單選題不能送兩個');
+  assert.equal(advise('nope', {}, new Set()), null);
   const q = await (await call('/member/course/advisor?topic=line-ai')).json();
   assert.equal(q.questions.length, 3);
-  assert.ok(!JSON.stringify(q).includes('knows'), '題目不露出內部規則');
+  assert.ok(!/knows|wants|prefer/.test(JSON.stringify(q)), '題目不露出內部規則');
 });
 
 await t('真的目錄自我檢查：先修都存在、方案單元都存在、選課規則能跑', async () => {
   const ids = new Set(REAL_CATALOG.UNITS.map(u => u.id));
   for (const u of REAL_CATALOG.UNITS) u.prereq.forEach(p => assert.ok(ids.has(p), u.id + ' 先修 ' + p));
   for (const o of REAL_CATALOG.OFFERS) o.units.forEach(id => assert.ok(ids.has(id), o.id + ' 單元 ' + id));
-  const r = advise('line-ai', { done: 'none', goal: 'service', code: 'yes' }, new Set());
-  assert.ok(r.path.length >= 4);
+  const r = advise('line-ai', { goal: ['secretary', 'backup'], ai: 'gemini', done: 'none' }, new Set());
+  assert.ok(r.path.length >= 3);
   assert.ok(r.path.every(p => p.forSale === false), '草稿階段都標不可購買');
+  for (const o of REAL_CATALOG.OFFERS) assert.ok(/^((unit|combo):)?[a-z0-9][a-z0-9-]{1,80}$/.test(o.id), '方案 id 格式 ' + o.id);
+  const sets = REAL_CATALOG.OFFERS.map(o => [...o.units].sort().join('+'));
+  assert.equal(new Set(sets).size, sets.length, '同一組卡不能有兩個方案');
 });
 
 console.log(`\n全部 ${pass} 項通過`);

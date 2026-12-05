@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
 <title>線上課｜江江教練</title>
-<!-- 2026-12-05 線上課：購買、付款返回、咪卡三題選課、我的課程。後端 cloudflare/course.mjs；草稿階段不進導覽列、不進 sitemap -->
+<!-- 2026-12-05 線上課（按需購買版）：能力卡、情境組合、咪卡三題選卡、之後會有、我的課程。後端 cloudflare/course.mjs；草稿階段不進導覽列、不進 sitemap -->
 <style>
 :root{--bg:#fefcf8;--soft:#faf5ec;--ink:#1a1612;--faint:#635c53;--line:#e8dfc9;--accent:#c9402f;--coral:#e85a4f;--blue:#5689b8}
 *{box-sizing:border-box}
@@ -39,6 +39,28 @@ a{color:var(--blue)}
 .tag.recommend{background:#fde8e5;color:var(--accent)}.tag.owned{background:#e3f2e8;color:#2f7a4a}.tag.skip{background:#eee;color:var(--faint)}
 .player{position:relative;padding-top:56.25%;margin:10px 0;border-radius:12px;overflow:hidden;background:#000}
 .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.hero{background:var(--soft);border-radius:18px;padding:22px 22px 18px;margin:0 0 8px}
+.hero .lead{font-size:20px;font-weight:700;margin:0 0 6px}
+.hero p{margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.draft-note{font-size:14px;color:var(--accent);background:#fde8e5;border-radius:10px;padding:6px 12px;display:inline-block;margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.grid .card{margin:0;display:flex;flex-direction:column}
+.grid .card .grow{flex:1}
+.no{display:inline-block;font-weight:700;font-size:14px;color:#fff;background:var(--ink);border-radius:8px;padding:0 8px;margin-right:6px;vertical-align:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:#fff}
+.chip.soon{border-style:dashed;color:var(--faint)}
+.chip.mine{background:#e3f2e8;border-color:#bfe0c9;color:#2f7a4a}
+.plus{color:var(--faint);font-weight:700}
+.hint{font-size:15px;background:#f3f7fb;border-left:3px solid var(--blue);padding:6px 10px;border-radius:6px;margin:6px 0}
+.warn{font-size:15px;background:#fff4e0;border-left:3px solid #d9902f;padding:6px 10px;border-radius:6px;margin:6px 0}
+.future .card{background:#fbfaf7;border-style:dashed}
+.result{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:16px 18px;margin:12px 0}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;margin:8px 0;padding-left:36px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
+.muted-price{color:var(--faint);font-weight:700}
 /* 官網共用導航列 nav.top（A 版，2026-12-05 從文章頁複製） */
 /* 官網共用導航列 nav.top（與首頁/文章總站同一條） */
 nav.top{position:sticky;top:0;background:rgba(254,252,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #d8cdb8;z-index:100}
@@ -81,12 +103,28 @@ nav.top ul.nav-menu a.nav-member{background:#1a1612;color:#fefcf8;padding:6px 16
   </div>
 </nav>
 <main class="wrap">
-<h1>線上課</h1>
-<p class="meta">登入官網會員就能買，付完回到這頁課程就開好。買過的課隨時在<a href="/members/">會員專區</a>看得到。</p>
+<section class="hero" aria-labelledby="oc-h1">
+<h1 id="oc-h1">線上課</h1>
+<p class="lead">只買你現在用得上的那幾張卡，不用為用不到的章節付整套的錢。</p>
+<p>每個單元是一張能力卡：一支短影片加一份互動網頁簡報，學完就能做到一件具體的事。卡跟卡可以組合，你想做成什麼，就挑那幾張；已經會的、已經買過的，不用再買。</p>
+<div class="row"><a class="btn" href="#oc-mika-h">30 秒找出我要哪幾張</a><a class="btn ghost" href="#oc-cards-h">直接看所有卡</a></div>
+<div id="oc-draft"></div>
+</section>
 <div id="oc-banner"></div>
-<section aria-labelledby="oc-mika-h"><h2 id="oc-mika-h">咪卡幫你選課</h2><p class="note">回答三題，咪卡照你做到哪、想做什麼，排出該看的單元。已經會的跳過，買過的不重複推。</p><div id="oc-mika"><p class="note">載入中…</p></div></section>
-<section aria-labelledby="oc-shop-h"><h2 id="oc-shop-h">課程方案</h2><div id="oc-shop"><p class="note">載入中…</p></div></section>
+<section aria-labelledby="oc-mika-h"><h2 id="oc-mika-h">咪卡幫你選卡</h2><p class="note">回答三題，咪卡照你想做到什麼、現在做到哪，排出該買的卡。已經會的跳過，買過的不重複推。</p><div id="oc-mika"><p class="note">載入中…</p></div></section>
+<section aria-labelledby="oc-combo-h"><h2 id="oc-combo-h">我想做到這件事</h2><p class="note">常見的組合先幫你配好。組合價目前就是單張加總，只是一次買齊。</p><div id="oc-combo" class="grid"><p class="note">載入中…</p></div></section>
+<section aria-labelledby="oc-cards-h"><h2 id="oc-cards-h">所有能力卡</h2><p class="note">LINE 接 AI 應用。先修只是建議，你已經會了就可以直接買後面那張。</p><div id="oc-cards" class="grid"><p class="note">載入中…</p></div></section>
+<section class="future" aria-labelledby="oc-future-h"><h2 id="oc-future-h">之後會有</h2><p class="note">還在做的卡。上線後一樣按需加購，現在買的卡不包含這些。</p><div id="oc-cross"></div><div id="oc-future" class="grid"></div></section>
 <section aria-labelledby="oc-my-h"><h2 id="oc-my-h">我的課程</h2><div id="oc-my"><p class="note">載入中…</p></div></section>
+<section aria-labelledby="oc-how-h"><h2 id="oc-how-h">怎麼買</h2>
+<ol class="steps">
+<li>挑好卡或組合，確認金額。</li>
+<li>用 Google 登入官網會員（買過的卡會跟著你的帳號）。</li>
+<li>勾選購買說明，同一個分頁前往傳送門付款。</li>
+<li>付完自動回到這頁，卡片開通，「我的課程」就看得到。</li>
+</ol>
+<p class="note">付完超過一小時還沒開通，請聯絡江江並附上付款時間。</p>
+</section>
 </main>
 <script src="/spotlight.js" defer></script>
 <script src="/online-course/online-course.js" defer></script>
