@@ -335,6 +335,10 @@ export async function handleCourse(context, deps = {}) {
       // 組合裡有已經買過的卡，就不讓買組合（避免重複付費），請改買剩下的單張
       const have = offer.units.filter(id => owned.has(id));
       if (have.length) return json({ error: '你已經有「' + have.map(id => tools.units.get(id).title).join('、') + '」，改買剩下的單張就好', owned: have }, 409);
+      // 別的方案還有沒付完的單、而且包含同一張卡（例：先開了 01 單張付款頁，又來買含 01 的組合），擋下避免兩張都付
+      const others = await cfg.db.prepare("SELECT id, offer_id, created_at FROM purchase_intents WHERE member_sub = ? AND status = 'pending' AND offer_id != ?").bind(user.sub, offer.id).all();
+      const clash = (others?.results || []).find(r => now - r.created_at < SESSION_LIFE && (tools.offers.get(r.offer_id)?.units || []).some(id => offer.units.includes(id)));
+      if (clash) return json({ error: '你有一筆還沒付完的訂單包含同一張卡。先把那筆付完，或等它過期（約 30 分鐘）再買，避免重複付款', intent: clash.id }, 409);
       // 同一人同方案 30 分鐘內已有待付款，就沿用那筆結帳網址，避免開兩張單重複扣款
       // 同人同方案只能有一筆待付款（資料庫唯一索引擋並發）。27 分鐘內沿用；更舊的先問傳送門那張單的實際狀態，確定不會再被付款才換新單
       const recent = await cfg.db.prepare("SELECT * FROM purchase_intents WHERE member_sub = ? AND offer_id = ? AND status = 'pending' LIMIT 1").bind(user.sub, offer.id).first();

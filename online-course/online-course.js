@@ -145,8 +145,9 @@
       fut.appendChild(c);
     });
   }
+  var catReady = null;
   function loadShop() {
-    api('/member/course/catalog?topic=' + TOPIC).then(function (d) {
+    catReady = api('/member/course/catalog?topic=' + TOPIC).then(function (d) {
       if (d._status !== 200 || !d.units) {
         ['oc-combo', 'oc-cards'].forEach(function (id) { clear($(id)).appendChild(el('p', 'note', d._status === 503 ? '線上課準備中，還沒開賣。' : '暫時載入不了，請稍後再試。')); });
         return;
@@ -220,7 +221,8 @@
       var out = el('div');
       go.addEventListener('click', function () {
         go.disabled = true;
-        api('/member/course/advisor', { topic: TOPIC, answers: answers }).then(function (r) {
+        // 等目錄載好再顯示推薦（推薦結果要用目錄裡的價格與購買區）
+        Promise.all([api('/member/course/advisor', { topic: TOPIC, answers: answers }), catReady]).then(function (all) { var r = all[0];
           go.disabled = false; clear(out);
           if (r._status !== 200) { out.appendChild(el('p', 'msg', r.error || '暫時排不出來')); return; }
           var res = el('div', 'result');
@@ -248,5 +250,5 @@
     }).catch(function () { clear(box).appendChild(el('p', 'note', '選卡小幫手準備中。')); });
   }
 
-  handleReturn(); loadMika(); loadShop(); loadMy();
+  handleReturn(); loadShop(); loadMika(); loadMy();
 })();

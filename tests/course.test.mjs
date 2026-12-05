@@ -231,6 +231,20 @@ await t('組合裡有已買過的卡就不給買組合（409），請改買剩�
   void owned;
 });
 
+await t('別的方案還有沒付完的單包含同一張卡，就不給開新付款頁（防重複付費）', async () => {
+  const nu = { id: 'u-z', topic: 'line-ai', title: '新卡Z', level: 2, skills: ['z'], prereq: [], minutes: 5, streamUid: '', status: 'live' };
+  const nu2 = { ...nu, id: 'u-z2', title: '新卡Z2', skills: ['z2'] };
+  const CAT3 = { ...CAT, UNITS: [...CAT.UNITS, nu, nu2], OFFERS: [...CAT.OFFERS,
+    { id: 'unit:u-z', kind: 'unit', version: 1, title: 'Z', units: ['u-z'], price: 300, portalyPlanId: { test: 'plan_z', live: '' }, status: 'live' },
+    { id: 'combo:zz', kind: 'combo', version: 1, title: 'Z 組合', units: ['u-z', 'u-z2'], price: 600, portalyPlanId: { test: 'plan_zz', live: '' }, status: 'live' }] };
+  portaly.plans.plan_z = { id: 'plan_z', billingPeriod: 'one-time', status: 'active', amount: 300, currency: 'TWD' };
+  portaly.plans.plan_zz = { id: 'plan_zz', billingPeriod: 'one-time', status: 'active', amount: 600, currency: 'TWD' };
+  const go = offerId => handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login('zed') }, body: JSON.stringify({ offerId, agree: true }) }), env }, { fetch: fetchImpl, now: () => clock, catalog: CAT3 });
+  const a = await go('unit:u-z'); assert.equal(a.status, 200, JSON.stringify(await a.clone().json()));
+  const b = await go('combo:zz'); const j = await b.json();
+  assert.equal(b.status, 409, JSON.stringify(j)); assert.match(j.error, /還沒付完/);
+});
+
 await t('通知漏接：返回頁 15 秒後主動向傳送門補查，查到 completed 就開課', async () => {
   const c = login('bob');
   const d = await (await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).json();
