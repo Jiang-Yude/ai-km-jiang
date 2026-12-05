@@ -116,7 +116,7 @@ function showcasePage() {
 }
 // 會員區裡要登入才看得到的頁（私密項目、暱稱頁）：維持 401，給登入鈕，另附會員能做什麼的連結
 const loginPage = ret => page('會員登入', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員</span><h1>這頁要先登入</h1>
-<p class="lead">用 Google 帳號登入後就能看。學員和合作夥伴會依開通的權限看到自己的資料。</p><div class="cta">${gBtn(ret)}<a href="/members/">看看會員能做什麼</a></div></section>
+<p class="lead">這頁要開通權限才看得到。學員和合作夥伴用 Google 登入後，會看到自己被開通的資料。</p><div class="cta">${gBtn(ret)}<a href="/members/">看看會員能做什麼</a></div></section>
 <p><small>拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p>`, 401);
 
 export function areaConfig(env, host) {
@@ -369,7 +369,7 @@ export async function handleMembers(context, deps = {}) {
       const names = { notice: '該你注意的', doc: '該你看的', recommend: '推薦你看的', todo: '你要做的' };
       const render = list => Object.entries(list).filter(([, v]) => v.length).map(([k2, v]) => `<h3>${names[k2]}</h3><ul>${v.map(x =>
         `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? ` <small>${esc(x.status)}</small>` : ''}${x.purpose.length ? ` <small>可拿去：${esc(x.purpose.join('、'))}</small>` : ''}</li>`).join('')}</ul>`).join('') || '<p>目前沒有項目。</p>';
-      const itemsSec = `<section class="sec"><h2>給你的資料</h2><p class="sub">依開通的權限列出，只有你看得到。</p>${render(listFor(items, id))}</section>`;
+      const itemsSec = `<section class="sec"><h2>給你的資料</h2><p class="sub">依開通的權限列出，只有被開通的人看得到。</p>${render(listFor(items, id))}</section>`;
       if (!id.admin) return page('會員專區', (head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p></section>`) + userBody + itemsSec + userTail + linkLogin);
       // 管理員（江江 2026-12-02）：三大區＝①學員看到的樣子 ②工作夥伴看到的樣子 ③江江後台；?as=標籤 只給管理員用，模擬那個標籤的人看到的清單
       const tagsIn = prefix => [...new Set(items.flatMap(i => i.allow).filter(t => t.startsWith(prefix)))].sort();
