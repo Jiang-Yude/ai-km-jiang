@@ -37,7 +37,7 @@
     p.featOk = !!p.best && p.best.likes >= (p.know ? C.featLikesKnow : C.featLikesGeneral);
   });
 
-  /* 每週精選（海巡形象案例）：2026-12-05 江江「點讚破百都可以」→ 不再只看上一週、不限篇數；
+  /* 精選（海巡形象案例，12-05 晚由「每週精選」改名）：2026-12-05 江江「點讚破百都可以」→ 不再只看上一週、不限篇數；
      所有達門檻的都放（泛流量讚 featLikesGeneral 以上、知識型讚 featLikesKnow 以上），新到舊，同一天讚多的在前 */
   var featured = D.posts.filter(function (p) { return p.featOk; })
     .sort(function (a, b) { return (b.date > a.date) - (b.date < a.date) || b.best.likes - a.best.likes; });
@@ -48,9 +48,9 @@
      左＝第一張圖卡縮圖（角標共 N 張）＋案例截圖小縮圖；右＝文字、成效、連結 */
   function card(p) {
     var badges = "";
-    if (p.featured) badges += '<span class="ta-badge ta-b-feat">每週精選</span>';
+    if (p.featured) badges += '<span class="ta-badge ta-b-feat">精選</span>';
     if (p.state === "observe") badges += '<span class="ta-badge ta-b-obs">觀察中</span>';
-    else if (p.effective) badges += '<span class="ta-badge ta-b-ok">有效</span>';
+    /* 2026-12-05 江江：「有效」標籤拿掉（有效與否仍用來決定要不要收起） */
     var main = p.replies[0] || {};
     var links = '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">原文 ↗</a>';
     p.replies.forEach(function (r, i) {
@@ -128,7 +128,7 @@
     var listed = D.posts.filter(function (p) { return p.state !== "collapsed" && !p.featured; });
     var col = D.posts.filter(function (p) { return p.state === "collapsed"; });
     put("ta-lists",
-      '<section class="ta-sec ta-soft"><div class="container"><h2 class="ta-h2">每週精選｜海巡形象案例</h2>' + feat + "</div></section>" +
+      '<section class="ta-sec ta-soft"><div class="container"><h2 class="ta-h2">精選｜海巡形象案例</h2>' + feat + "</div></section>" +
       '<section class="ta-sec"><div class="container"><h2 class="ta-h2">全部議題分析</h2>' +
       '<p class="ta-sec-note">每一篇都是：別人的熱門貼文，我把留言區整理成圖卡，回在原作者底下。卡片上有原文、我的那則留言、二刷追抓與案例截圖；點圖可以放大左右滑。共 ' + listed.length + " 篇，新的在前；發出未滿 " + C.observeHours + " 小時、還沒達門檻的標「觀察中」。</p>" +
       '<div class="ta-grid">' + listed.map(card).join("") + "</div>" +
