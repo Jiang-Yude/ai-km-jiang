@@ -28,12 +28,21 @@
     p.images = (p.cards || []).concat(p.recheck || []).concat((p.cases || []).map(function (c) { return c.src; }));
   });
 
-  /* 每週精選：上一個完整週（週一到週日）有效的前幾名；上週沒有就往前找 */
+  /* 知識型判斷：照海巡選文門檻（主知識庫 _agent/tools/threads-comment-radar/tiers.py 的 PRO＋KNOW 關鍵字），原文命中就算知識型，其餘算泛流量。
+     關鍵字只是線索，會漏也會誤抓；改門檻時兩邊一起改。 */
+  var PRO = /(^|[^A-Za-z])AI(?![A-Za-z])|人工智慧|ChatGPT|Claude|Gemini|GPT|Codex|Agent|智能體|工作流|自動化|提示詞|prompt|知識庫|知識管理|第二大腦|Obsidian|Notion|一人公司|個人品牌|生成式|LLM|大模型|AI ?課/i;
+  var KNOW = /小技巧|技巧|冷知識|冷門知識|小知識|知識|教學|懶人包|攻略|撇步|密技|捷徑|你知道|步驟|必學|一次整理|方法|怎麼做|教你/;
+  D.posts.forEach(function (p) {
+    p.know = PRO.test(p.text || "") || KNOW.test(p.text || "");
+    p.featOk = !!p.best && p.best.likes >= (p.know ? C.featLikesKnow : C.featLikesGeneral);
+  });
+
+  /* 每週精選（海巡行銷案例）：上一個完整週（週一到週日）達精選門檻的前幾名；上週沒有就往前找 */
   function weekStart(t) { var d = new Date(t + 8 * 3600000); var wd = (d.getUTCDay() + 6) % 7; return tw(ymd(t)) - wd * DAY; }
   var thisWeek = weekStart(now), featured = [], fw = null;
   for (var w = 1; w <= 8 && !featured.length; w++) {
     var s = thisWeek - w * 7 * DAY, e = s + 7 * DAY;
-    var pick = D.posts.filter(function (p) { var t = tw(p.date); return p.effective && t >= s && t < e; })
+    var pick = D.posts.filter(function (p) { var t = tw(p.date); return p.featOk && t >= s && t < e; })
       .sort(function (a, b) { return b.score - a.score; }).slice(0, C.featuredPerWeek);
     if (pick.length) { featured = pick; fw = [s, e - DAY]; }
   }
@@ -118,12 +127,12 @@
   function lists() {
     var fwLabel = fw ? md(ymd(fw[0])) + "～" + md(ymd(fw[1])) : "";
     var feat = featured.length
-      ? '<p class="ta-sec-note">' + fwLabel + " 這週裡，數字最好的 " + featured.length + " 篇（讚超過 " + C.likeMin + " 或分享超過 " + C.shareMin + "）。</p><div class=\"ta-grid\">" + featured.map(card).join("") + "</div>"
+      ? '<p class="ta-sec-note">' + fwLabel + " 這週裡，數字最好的 " + featured.length + " 篇（知識型的讚 " + C.featLikesKnow + " 以上、泛流量的讚 " + C.featLikesGeneral + " 以上）。</p><div class=\"ta-grid\">" + featured.map(card).join("") + "</div>"
       : '<p class="ta-sec-note">這幾週還沒有達到門檻的分析。</p>';
     var listed = D.posts.filter(function (p) { return p.state !== "collapsed" && !p.featured; });
     var col = D.posts.filter(function (p) { return p.state === "collapsed"; });
     put("ta-lists",
-      '<section class="ta-sec ta-soft"><div class="container"><h2 class="ta-h2">每週精選</h2>' + feat + "</div></section>" +
+      '<section class="ta-sec ta-soft"><div class="container"><h2 class="ta-h2">每週精選｜海巡行銷案例</h2>' + feat + "</div></section>" +
       '<section class="ta-sec"><div class="container"><h2 class="ta-h2">全部議題分析</h2>' +
       '<p class="ta-sec-note">每一篇都是：別人的熱門貼文，我把留言區整理成圖卡，回在原作者底下。卡片上有原文、我的那則留言、二刷追抓與案例截圖；點圖可以放大左右滑。共 ' + listed.length + " 篇，新的在前；發出未滿 " + C.observeHours + " 小時、還沒達門檻的標「觀察中」。</p>" +
       '<div class="ta-grid">' + listed.map(card).join("") + "</div>" +
