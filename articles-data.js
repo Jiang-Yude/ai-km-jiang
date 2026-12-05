@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-only-small-tasks",
+    url: "articles/ai-only-small-tasks/",
+    date: "2026-12-05",
+    updated: "2026-12-05",
+    title: "AI 很強，為什麼大家只敢交小事？｜先寫下你的判斷標準和流程，AI 才接得住大題目",
+    problem: "用 AI 用了一陣子，還是只敢叫它摘要、潤稿，大一點的題目交給它，做出來都不是自己要的。",
+    audience: "想把自己的工作方法交給 AI，或要幫團隊、客戶導入 AI，得先把做法整理出來的人。",
+    summary: "很多人只敢交小事給 AI，原因是 AI 不懂你的工作流程，也不曉得你的標準跟原則。我分享自己的做法：交資料前先確認有沒有你的判斷、有沒有權限；用五問釐清法寫出判斷標準；把流程整理成技能（附雷總管、春總編、風組長三個角色的實際字數）；把每次糾正寫成規則檔，不綁任何一家 AI；重要成果用跨家審稿（寫的 AI 跟審的 AI 不同公司）；高階模型提煉、便宜模型驗證。附今天就能開始的四件事與影片版。",
+    tags: {
+      topic: ["知識管理", "AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-role-play-vs-real-workflow", "ai-memory-not-shared-agents-md", "skill-pack-three-layers", "ai-understands-ei-ha", "three-levels-of-cross-review", "book-to-ai-consultant"],
+    cover: { wide: "images/articles/ai-only-small-tasks-cover.jpg" }
+  },
+
+  {
     id: "ai-role-play-vs-real-workflow",
     url: "articles/ai-role-play-vs-real-workflow/",
     date: "2026-12-03",
@@ -546,7 +565,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-understands-ei-ha", "after-ai-says-remembered", "claude-skills-knowledge-assets", "rules-need-an-engine", "ai-handoff-instructions", "ai-data-red-lines", "youtube-english-dub-own-voice", "cheap-model-for-chores", "ai-waiting-or-stuck"],
+    related: ["ai-understands-ei-ha", "after-ai-says-remembered", "claude-skills-knowledge-assets", "rules-need-an-engine", "ai-handoff-instructions", "ai-data-red-lines", "youtube-english-dub-own-voice", "cheap-model-for-chores", "ai-waiting-or-stuck", "ai-only-small-tasks"],
     cover: { tall: "images/articles/ai-memory-not-shared-agents-md-01.jpg" }
   },
 
@@ -944,7 +963,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["knowledge-workers-new-model-guide", "how-to-verify-ai-rule-changes", "rule-file-rebound", "claude-skills-knowledge-assets", "ai-handoff-instructions"],
+    related: ["knowledge-workers-new-model-guide", "how-to-verify-ai-rule-changes", "rule-file-rebound", "claude-skills-knowledge-assets", "ai-handoff-instructions", "ai-only-small-tasks"],
     cover: { wide: "images/articles/skill-pack-three-layers-cover.jpg" }
   },
 
@@ -1665,7 +1684,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["at-a-glance", "build-your-own-dictionary", "semantic-rules-before-prompt-templates", "ai-handoff-instructions", "ai-rule-file-slimming", "ai-memory-not-shared-agents-md"],
+    related: ["at-a-glance", "build-your-own-dictionary", "semantic-rules-before-prompt-templates", "ai-handoff-instructions", "ai-rule-file-slimming", "ai-memory-not-shared-agents-md", "ai-only-small-tasks"],
     cover: { wide: "images/articles/ai-understands-ei-ha-cover.jpg" }
   },
 
@@ -2855,7 +2874,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["books-videos-pdf-ai-advisor", "elon-musk-live-skill", "liberal-arts-agent-framework"]
+    related: ["books-videos-pdf-ai-advisor", "elon-musk-live-skill", "liberal-arts-agent-framework", "ai-only-small-tasks"]
   },
 
   {
@@ -3149,7 +3168,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["after-ai-says-remembered", "long-document-review-layers", "mobile-to-desktop-publish-loop", "ai-said-it-watched-the-video", "cross-ai-review-both-wrong", "webmcp-day-one", "how-to-verify-ai-rule-changes", "let-ai-review-itself", "ai-rule-file-slimming", "fixed-test-set-for-ai", "reevaluate-models-same-test", "one-sentence-ai-website-workflow", "one-sentence-video-to-deep-article", "debate-summary-video-prompts"]
+    related: ["after-ai-says-remembered", "long-document-review-layers", "mobile-to-desktop-publish-loop", "ai-said-it-watched-the-video", "cross-ai-review-both-wrong", "webmcp-day-one", "how-to-verify-ai-rule-changes", "let-ai-review-itself", "ai-rule-file-slimming", "fixed-test-set-for-ai", "reevaluate-models-same-test", "one-sentence-ai-website-workflow", "one-sentence-video-to-deep-article", "debate-summary-video-prompts", "ai-only-small-tasks"]
   },
 
   {
