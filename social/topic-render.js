@@ -37,7 +37,7 @@
     p.featOk = !!p.best && p.best.likes >= (p.know ? C.featLikesKnow : C.featLikesGeneral);
   });
 
-  /* 每週精選（海巡行銷案例）：2026-12-05 江江「點讚破百都可以」→ 不再只看上一週、不限篇數；
+  /* 每週精選（海巡形象案例）：2026-12-05 江江「點讚破百都可以」→ 不再只看上一週、不限篇數；
      所有達門檻的都放（泛流量讚 featLikesGeneral 以上、知識型讚 featLikesKnow 以上），新到舊，同一天讚多的在前 */
   var featured = D.posts.filter(function (p) { return p.featOk; })
     .sort(function (a, b) { return (b.date > a.date) - (b.date < a.date) || b.best.likes - a.best.likes; });
@@ -123,12 +123,12 @@
   function lists() {
     var fwLabel = fw ? md(ymd(fw[0])) + "～" + md(ymd(fw[1])) : "";
     var feat = featured.length
-      ? '<p class="ta-sec-note">' + fwLabel + " 達門檻的 " + featured.length + " 篇，新到舊（泛流量的讚 " + C.featLikesGeneral + " 以上、知識型的讚 " + C.featLikesKnow + " 以上）。</p><div class=\"ta-grid\">" + featured.map(card).join("") + "</div>"
+      ? '<p class="ta-sec-note">' + fwLabel + " 讚破 " + C.featLikesGeneral + " 的 " + featured.length + " 篇，新到舊。</p><div class=\"ta-grid\">" + featured.map(card).join("") + "</div>"
       : '<p class="ta-sec-note">這幾週還沒有達到門檻的分析。</p>';
     var listed = D.posts.filter(function (p) { return p.state !== "collapsed" && !p.featured; });
     var col = D.posts.filter(function (p) { return p.state === "collapsed"; });
     put("ta-lists",
-      '<section class="ta-sec ta-soft"><div class="container"><h2 class="ta-h2">每週精選｜海巡行銷案例</h2>' + feat + "</div></section>" +
+      '<section class="ta-sec ta-soft"><div class="container"><h2 class="ta-h2">每週精選｜海巡形象案例</h2>' + feat + "</div></section>" +
       '<section class="ta-sec"><div class="container"><h2 class="ta-h2">全部議題分析</h2>' +
       '<p class="ta-sec-note">每一篇都是：別人的熱門貼文，我把留言區整理成圖卡，回在原作者底下。卡片上有原文、我的那則留言、二刷追抓與案例截圖；點圖可以放大左右滑。共 ' + listed.length + " 篇，新的在前；發出未滿 " + C.observeHours + " 小時、還沒達門檻的標「觀察中」。</p>" +
       '<div class="ta-grid">' + listed.map(card).join("") + "</div>" +
