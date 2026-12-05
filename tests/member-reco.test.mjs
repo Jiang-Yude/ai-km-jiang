@@ -215,8 +215,9 @@ await t('state 帶回閱讀紀錄', async () => {
 });
 await t('會員區：繼續閱讀（讀到一半）、上次看過、讀完、按讚過', async () => {
   const html = await (await members('/members/', amy.cookie)).text();
-  assert.match(html, /繼續閱讀/); assert.match(html, /Agent 進階<\/a> <small>讀到 62%/);
-  assert.match(html, /上次看過/); assert.match(html, /讀完 <small>1 篇/); assert.match(html, /知識管理入門<\/a> <small>系統判定讀完/);
+  assert.match(html, /繼續閱讀/); assert.match(html, /Agent 進階<\/a><small>讀到 62%<\/small><div class="bar"><i style="width:62%">/);
+  assert.match(html, /<b>1<\/b><span>讀完<\/span>/, '數字磚：讀完 1 篇');
+  assert.match(html, /上次看過/); assert.match(html, /讀完 <span class="tag">1 篇/); assert.match(html, /知識管理入門<\/a><small>系統判定讀完/);
   assert.match(html, /按讚過/);
   assert.match(html, /只有你和江江看得到/);
 });
@@ -254,8 +255,11 @@ await t('一般登入讀者進 /members/：看到推薦與收藏，私密項目�
   const sec = await members('/members/partners/x/', amy.cookie);
   assert.ok([401, 403].includes(sec.status));
 });
-await t('沒登入進 /members/ 仍是登入頁', async () => {
-  assert.equal((await members('/members/')).status, 401);
+await t('沒登入進 /members/：公開預覽，不露任何人的紀錄', async () => {
+  const r = await members('/members/');
+  assert.equal(r.status, 200);
+  const html = await r.text();
+  assert.match(html, /示意畫面/); assert.ok(!html.includes('Agent 進階') && !html.includes('amy'));
 });
 await t('管理員：後台有讀者回饋排行，只有次數', async () => {
   const html = await (await members('/members/', boss.cookie)).text();

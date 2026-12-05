@@ -112,8 +112,13 @@ await t('主管標籤只管自己組織', async () => {
   assert.ok(!tagMatches(['role:aibi:manager'], ['org:meihua']));
   assert.ok(!tagMatches(['role:aibi:manager'], ['role:meihua:manager']));
 });
-await t('沒登入：首頁給登入頁、HTML 給登入頁、圖片 PDF 回 401', async () => {
-  const r = await get('/members/'); assert.equal(r.status, 401); assert.match(await r.text(), /用 Google 登入/);
+await t('沒登入：首頁給公開預覽（示意畫面＋Google 登入）、私密 HTML 給登入頁、圖片 PDF 回 401', async () => {
+  const r = await get('/members/'); assert.equal(r.status, 200);
+  const pub = await r.text();
+  assert.match(pub, /使用 Google 登入/); assert.match(pub, /示意畫面｜數字與文章都是示意/); assert.match(pub, /class="nav-member"[^>]*><span class="g"><svg/);
+  assert.ok(!pub.includes('<script'), '會員頁不跑 JS');
+  assert.ok(!/艾筆|勵馨|meihua|aibi/.test(pub), '公開預覽不露任何私密項目');
+  const sub = await get('/members/partners/aibi/'); assert.match(await sub.text(), /這頁要先登入/);
   assert.equal((await get('/members/partners/aibi/')).status, 401);
   assert.equal((await get('/members/partners/aibi/img/a.png')).status, 401);
   assert.equal((await get('/members/partners/aibi/doc.pdf')).status, 401);
