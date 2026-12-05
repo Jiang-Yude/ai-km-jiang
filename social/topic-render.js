@@ -37,15 +37,11 @@
     p.featOk = !!p.best && p.best.likes >= (p.know ? C.featLikesKnow : C.featLikesGeneral);
   });
 
-  /* 每週精選（海巡行銷案例）：上一個完整週（週一到週日）達精選門檻的前幾名；上週沒有就往前找 */
-  function weekStart(t) { var d = new Date(t + 8 * 3600000); var wd = (d.getUTCDay() + 6) % 7; return tw(ymd(t)) - wd * DAY; }
-  var thisWeek = weekStart(now), featured = [], fw = null;
-  for (var w = 1; w <= 8 && !featured.length; w++) {
-    var s = thisWeek - w * 7 * DAY, e = s + 7 * DAY;
-    var pick = D.posts.filter(function (p) { var t = tw(p.date); return p.featOk && t >= s && t < e; })
-      .sort(function (a, b) { return b.score - a.score; }).slice(0, C.featuredPerWeek);
-    if (pick.length) { featured = pick; fw = [s, e - DAY]; }
-  }
+  /* 每週精選（海巡行銷案例）：2026-12-05 江江「點讚破百都可以」→ 不再只看上一週、不限篇數；
+     所有達門檻的都放（泛流量讚 featLikesGeneral 以上、知識型讚 featLikesKnow 以上），新到舊，同一天讚多的在前 */
+  var featured = D.posts.filter(function (p) { return p.featOk; })
+    .sort(function (a, b) { return (b.date > a.date) - (b.date < a.date) || b.best.likes - a.best.likes; });
+  var fw = featured.length ? [tw(featured[featured.length - 1].date), tw(featured[0].date)] : null;
   featured.forEach(function (p) { p.featured = true; });
 
   /* 卡片左右兩欄（江江 11-30：太長，截圖小小的點了再放大，資訊放旁邊）
@@ -127,7 +123,7 @@
   function lists() {
     var fwLabel = fw ? md(ymd(fw[0])) + "～" + md(ymd(fw[1])) : "";
     var feat = featured.length
-      ? '<p class="ta-sec-note">' + fwLabel + " 這週裡，數字最好的 " + featured.length + " 篇（知識型的讚 " + C.featLikesKnow + " 以上、泛流量的讚 " + C.featLikesGeneral + " 以上）。</p><div class=\"ta-grid\">" + featured.map(card).join("") + "</div>"
+      ? '<p class="ta-sec-note">' + fwLabel + " 達門檻的 " + featured.length + " 篇，新到舊（泛流量的讚 " + C.featLikesGeneral + " 以上、知識型的讚 " + C.featLikesKnow + " 以上）。</p><div class=\"ta-grid\">" + featured.map(card).join("") + "</div>"
       : '<p class="ta-sec-note">這幾週還沒有達到門檻的分析。</p>';
     var listed = D.posts.filter(function (p) { return p.state !== "collapsed" && !p.featured; });
     var col = D.posts.filter(function (p) { return p.state === "collapsed"; });
