@@ -4,10 +4,12 @@
 (function () {
   'use strict';
   var page = location.pathname;
-  if (!/^\/(articles|ai-trends)\/[a-z0-9][a-z0-9-]*\/$/.test(page)) return;
+  /* 2026-12-05 江江：會員專區要能改暱稱和頭像。/members/profile/ 只掛暱稱頭像編輯，不掛留言、回饋列、文章結尾區塊 */
+  var PROFILE = page === '/members/profile/';
+  if (!PROFILE && !/^\/(articles|ai-trends)\/[a-z0-9][a-z0-9-]*\/$/.test(page)) return;
   /* 2026-11-19：文章結尾行動區塊（article-cta.js）由這裡帶進來，每篇文章都已載入本檔，不必逐篇改 HTML。
      行動區塊不看會員開關，留言區關著也會出現。 */
-  if (!document.querySelector('script[src="/article-cta.js"]')) {
+  if (!PROFILE && !document.querySelector('script[src="/article-cta.js"]')) {
     var ctaJs = document.createElement('script');
     ctaJs.src = '/article-cta.js'; ctaJs.defer = true;
     document.head.appendChild(ctaJs);
@@ -82,7 +84,7 @@
     '#jy-comments .jc-act{background:none!important;border:0!important;color:var(--ink-soft,#635c53)!important;padding:0!important;font-size:.88rem!important;text-decoration:underline;margin-left:10px}';
 
   // 上傳頭像：10MB 以內的照片都可以，網站自動處理；跳出裁切框讓讀者拖動位置、放大縮小，
-  // 確定後在瀏覽器裡轉成 256px 小圖再送（重新繪製也會去掉照片裡的拍攝地點等 EXIF 資訊）
+  // 確定後在瀏覽器裡轉成 256px、100KB 以內的小圖再送（重新繪製也會去掉照片裡的拍攝地點等 EXIF 資訊）
   var PHOTO_MAX = 10 * 1024 * 1024;
   function loadImage(file) {
     return new Promise(function (resolve, reject) {
@@ -95,11 +97,14 @@
       img.src = url;
     });
   }
+  /* 2026-12-05 江江：頭像 256px、100KB 以內，網站自己轉檔壓縮。能出 WebP 就用 WebP（同畫質比較小），不行改 JPG，畫質一路往下調到夠小 */
+  var AVATAR_LIMIT = 95 * 1024;
   function encodeAvatar(canvas) {
-    var out = canvas.toDataURL('image/webp', 0.85);
-    if (out.indexOf('data:image/webp') !== 0) out = canvas.toDataURL('image/jpeg', 0.85);
-    var q = 0.75;
-    while (out.length * 0.75 > 280 * 1024 && q > 0.3) { out = canvas.toDataURL('image/jpeg', q); q -= 0.15; }
+    var bytes = function (u) { return Math.ceil((u.length - u.indexOf(',') - 1) * 0.75); };
+    var type = canvas.toDataURL('image/webp', 0.85).indexOf('data:image/webp') === 0 ? 'image/webp' : 'image/jpeg';
+    var q = 0.85, out = canvas.toDataURL(type, q);
+    while (bytes(out) > AVATAR_LIMIT && q > 0.3) { q -= 0.1; out = canvas.toDataURL(type, q); }
+    if (bytes(out) > AVATAR_LIMIT && type !== 'image/jpeg') out = canvas.toDataURL('image/jpeg', 0.5);
     return out;
   }
   // 裁切框：拖動調位置、滑桿調大小；回傳 Promise<dataURL>，取消回傳 null
@@ -177,9 +182,9 @@
   function mount(data) {
     var style = el('style'); style.textContent = css; document.head.appendChild(style);
     var sec = el('section'); sec.id = 'jy-comments'; sec.setAttribute('aria-label', '留言');
-    mountReco(sec, data.user);
-    sec.appendChild(el('h2', null, '留言'));
-    sec.appendChild(el('p', 'jc-note', '用 Google 帳號登入就能留言，登入後可以自己取暱稱、上傳頭像照片。不會顯示 email。請不要在留言裡放個資。'));
+    if (!PROFILE) mountReco(sec, data.user);
+    sec.appendChild(el('h2', null, PROFILE ? '暱稱與頭像' : '留言'));
+    sec.appendChild(el('p', 'jc-note', PROFILE ? '你留言時大家看到的名字和頭像。不會顯示 email。' : '用 Google 帳號登入就能留言，登入後可以自己取暱稱、上傳頭像照片。不會顯示 email。請不要在留言裡放個資。'));
     var box = el('div', 'jc-box'); sec.appendChild(box);
     var list = el('ol'); sec.appendChild(list);
     var empty = el('p', 'jc-note', '還沒有留言，歡迎當第一個。');
@@ -190,18 +195,19 @@
       if (!user) {
         var p = el('p', null, '想留言或提問？');
         var a = el('a', 'jc-login', '用 Google 登入');
-        a.href = '/member/login?return=' + encodeURIComponent(page + '#jy-comments');
+        a.href = '/member/login?return=' + encodeURIComponent(PROFILE ? page : page + '#jy-comments');
         p.appendChild(document.createTextNode(' ')); p.appendChild(a);
         box.appendChild(p);
         return;
       }
       var me = el('div', 'jc-me');
       me.appendChild(avatar(user.name, user.picture, user.emoji));
-      me.appendChild(el('span', null, '以「' + user.name + '」留言'));
+      me.appendChild(el('span', null, PROFILE ? '目前顯示為「' + user.name + '」' : '以「' + user.name + '」留言'));
       var editBtn = el('button', 'jc-act', '編輯暱稱與頭像'); editBtn.type = 'button';
       me.appendChild(editBtn);
       box.appendChild(me);
       editBtn.addEventListener('click', function () { openEditor(); });
+      if (PROFILE) { openEditor(); return; }
       var ta = el('textarea'); ta.maxLength = MAX * 2; ta.placeholder = '想說什麼？';
       ta.setAttribute('aria-label', '留言內容');
       var row = el('div', 'jc-row');
@@ -290,7 +296,7 @@
       row.appendChild(msg); row.appendChild(right); ed.appendChild(row);
       box.insertBefore(ed, box.firstChild.nextSibling);
       input.focus();
-      cancel.addEventListener('click', function () { ed.parentNode.removeChild(ed); });
+      cancel.addEventListener('click', function () { if (PROFILE) { location.href = '/members/'; return; } ed.parentNode.removeChild(ed); });
       save.addEventListener('click', function () {
         save.disabled = true; msg.textContent = '';
         var first = (chosen === 'upload' && newImage)
@@ -342,17 +348,21 @@
     }
 
     function render(comments) {
+      if (PROFILE) return;
       list.textContent = '';
       if (!comments.length) list.appendChild(empty);
       comments.forEach(function (c) { addItem(c, false); });
     }
     function refresh() {
+      if (PROFILE) { msgSaved(); return; }
       api('/member/comments?page=' + encodeURIComponent(page)).then(function (d) {
         if (d._status === 200) { user = d.user; renderBox(); render(d.comments || []); }
       });
     }
 
+    function msgSaved() { var ok = el('p', 'jc-note', '已儲存。'); var back = el('a', null, '回會員專區'); back.href = '/members/'; ok.appendChild(document.createTextNode(' ')); ok.appendChild(back); box.appendChild(ok); }
     renderBox(); render(data.comments || []);
+    if (PROFILE) { var slot = document.getElementById('jy-profile'); if (slot) { slot.textContent = ''; slot.appendChild(sec); return; } }
     var anchor = document.querySelector('footer.footer') || document.querySelector('footer');
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor);
     else document.body.appendChild(sec);
@@ -421,12 +431,14 @@
     api('/member/config').then(function (cfg) {
       if (!cfg || cfg.enabled !== true) return;
       recoCfg = cfg.reco === true;
+      if (PROFILE) return api('/member/me').then(function (d) { if (d._status === 200) mount({ user: d.user || null, comments: [] }); });
       return api('/member/comments?page=' + encodeURIComponent(page)).then(function (d) {
         if (d._status === 200) mount(d);
       });
     }).catch(function () { /* 服務連不上就整區不出現 */ });
   }
-  if ('IntersectionObserver' in window && document.querySelector('footer')) {
+  if (PROFILE) start();
+  else if ('IntersectionObserver' in window && document.querySelector('footer')) {
     var io = new IntersectionObserver(function (es) {
       if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
     }, { rootMargin: '1200px 0px' });

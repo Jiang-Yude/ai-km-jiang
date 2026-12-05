@@ -14,7 +14,7 @@
 //   - 沒登記在 manifest 的路徑一律擋；不存在與沒權限都回 403，不透露存在與否。
 // 預設全擋：MEMBERS_AREA_ENABLED 不是 "1"、缺 ACCESS_SECRET、缺 MEMBER_FILES、會員登入沒啟用，整區都不開，沒有「關掉就全開」的開關。
 
-import { memberConfig, redisClient, currentUser, isAdmin, readCookie } from './member.mjs';
+import { memberConfig, redisClient, currentUser, isAdmin, readCookie, memberDisplay } from './member.mjs';
 import { landingData, aggTop } from './member-reco.mjs';
 
 const LINK_COOKIE = '__Host-jy_link';
@@ -33,11 +33,13 @@ const TYPES = {
   woff2: 'font/woff2', txt: 'text/plain; charset=utf-8',
 };
 // 私密 HTML 不准跑腳本、不准連線、不准送表單：就算頁面被放進惡意內容，也讀不到 /member/my 或其他人的檔案
-const HTML_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; script-src 'none'; connect-src 'none'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+const HTML_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://lh3.googleusercontent.com; media-src 'self'; script-src 'none'; connect-src 'none'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
 // 江江自己做的陪跑網站多半靠腳本切分頁（2026-12-02 搬家）：manifest 標 scripts:true 的項目才准跑同站腳本，
 // 仍不准連到別的網站（connect-src 只限本站）、不准送表單、不准被嵌框；只給管理員自己登記的頁用，不給學員上傳的內容用
 // 氖哥第三輪審（2026-12-02）：腳本與連線都鎖在該項目自己的資料夾，讀不到 /member/my 或別的資料夾
 const scriptCsp = scope => `default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; script-src ${scope} 'unsafe-inline'; connect-src ${scope}; frame-src https://www.youtube.com https://www.youtube-nocookie.com; form-action 'none'; base-uri 'none'; frame-ancestors 'none'`;
+// 會員專區「暱稱與頭像」頁（2026-12-05 江江選 A）：會員區唯一能跑 JS 的頁，只載入站內 /member-comments.js，只連站內 API
+const PROFILE_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lh3.googleusercontent.com; script-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
 const FILE_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox";
 
 const enc = new TextEncoder();
@@ -193,6 +195,27 @@ function listFor(items, id) {
 }
 const who = id => ({ label: id.label || (id.user ? id.user.name : '') || (id.link ? id.link.label : ''), masked: id.masked, admin: id.admin, viaLink: !id.tags.length && !id.admin && !!id.link });
 
+// 會員專區「我的資料」：暱稱與頭像（2026-11-04 留言區做的那套，這裡只顯示；頁面不跑 JS，編輯在文章底下留言區）
+const AV_CSS = 'display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#f3ece2;font-size:28px;overflow:hidden;vertical-align:middle;margin-right:12px';
+function profileHtml(u) {
+  const d = memberDisplay(u) || { name: '讀者', picture: '', emoji: '' };
+  const face = d.picture ? `<img src="${esc(d.picture)}" alt="" width="56" height="56" style="${AV_CSS};object-fit:cover" referrerpolicy="no-referrer">`
+    : `<span style="${AV_CSS}" aria-hidden="true">${esc(d.emoji || [...String(d.name || '讀')][0])}</span>`;
+  return `<h2>我的資料</h2><p>${face}<b>${esc(d.name)}</b>${u.nick ? '' : ' <small>（還沒取暱稱，先用 Google 名稱）</small>'}</p>`
+    + '<p><a class="btn" href="/members/profile/">改暱稱與頭像</a> <small>你留言時大家看到的樣子，不會顯示 email。</small></p>';
+}
+// 會員專區「我的課程」：買過的、還沒買的都列；課程功能沒開就整段不出現
+function coursesHtml(o) {
+  if (!o) return '';
+  const owned = o.owned.length
+    ? `<ul>${o.owned.map(c => `<li>✅ ${esc(c.title)}${c.minutes ? ` <small>${c.minutes} 分鐘</small>` : ''}${c.playable ? '' : ' <small>影片準備中</small>'}</li>`).join('')}</ul>`
+    : '<p><small>還沒有買過的課。</small></p>';
+  const not = o.notOwned.length
+    ? `<h3>還沒買的</h3><ul>${o.notOwned.map(c => `<li>${esc(c.title)}${c.offers.length ? ` <small>${c.offers.map(f => `${esc(f.title)} NT$${f.price}`).join('、')}</small>` : ' <small>尚未開賣</small>'}</li>`).join('')}</ul>`
+    : '';
+  return `<h2>我的課程</h2><h3>買過的</h3>${owned}${not}`;
+}
+
 export async function handleMy(context, deps = {}) {
   const { request, env } = context;
   const fetchImpl = deps.fetch || fetch;
@@ -204,9 +227,11 @@ export async function handleMy(context, deps = {}) {
   try {
     const redis = redisClient(cfg, fetchImpl);
     const id = await resolveIdentity(request, redis, cfg, now);
-    if (!hasIdentity(id)) return json({ error: '請先登入', login: '/member/login?return=/members/' }, 401);
-    const items = await loadManifest(cfg.files);
-    return json({ who: who(id), items: listFor(items, id) });
+    // 線上課（2026-12-05）：買過課的一般會員也能拿到自己的課程清單；不改私密項目的權限判斷
+    const courses = id.user && deps.myCourses ? await deps.myCourses(env, id.user).catch(() => null) : null;
+    if (!hasIdentity(id) && !(courses && courses.length)) return json({ error: '請先登入', login: '/member/login?return=/members/' }, 401);
+    const items = hasIdentity(id) ? listFor(await loadManifest(cfg.files), id) : { notice: [], doc: [], recommend: [], todo: [] };
+    return json({ who: who(id), items, ...(courses ? { courses } : {}) });
   } catch {
     return json({ error: 'service temporarily unavailable' }, 503);
   }
@@ -245,6 +270,12 @@ export async function handleMembers(context, deps = {}) {
       return new Response(null, { status: 302, headers: secureHeaders({ Location: clean }) });
     }
     const id = await resolveIdentity(request, redis, cfg, now);
+    if (parsed.rel === 'profile' || parsed.rel === 'profile/') {
+      if (parsed.rel === 'profile') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/profile/' }) });
+      if (!id.user) return loginPage('/members/profile/');
+      return page('暱稱與頭像', '<h1>我的資料</h1><div id="jy-profile"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-comments.js" defer></script>',
+        200, { 'Content-Security-Policy': PROFILE_CSP });
+    }
     const items = await loadManifest(cfg.files);
     if (parsed.rel === '') {
       // 文章推薦（2026-12-02）：只影響首頁顯示；hasIdentity／canSee 不動，一般登入讀者看不到任何私密項目
@@ -255,15 +286,18 @@ export async function handleMembers(context, deps = {}) {
         : `<h2>推薦你看的文章</h2><ul>${reco.recs.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a> <small>${esc(a.reason)}</small></li>`).join('')}</ul>`
           + `<h2>我的收藏</h2>${reco.saved.length ? `<ul>${reco.saved.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a></li>`).join('')}</ul>` : '<p><small>還沒有收藏。在文章底下按「⭐ 收藏」就會出現在這裡。</small></p>'}`
           + '<p><small>你按的讚、收藏、難度只有你自己看得到，用來幫你挑文章。想清掉紀錄，到任何一篇文章底下按「清除我的紀錄」。</small></p>';
+      // 我的資料＋我的課程（2026-12-05）：暱稱、頭像沿用留言區那套；課程列出買過的與還沒買的
+      const overview = id.user && deps.courseOverview ? await deps.courseOverview(env, id.user).catch(() => null) : null;
+      const mineHtml = id.user ? profileHtml(id.user) + coursesHtml(overview) : '';
       if (!hasIdentity(id)) {
-        if (id.user && reco) return page('會員專區', `<h1>會員專區</h1><p>${esc(id.user.nick || id.user.name || '你好')}</p>${recoHtml}`);
+        if (id.user) return page('會員專區', `<h1>會員專區</h1>${mineHtml}${recoHtml}`);
         return loginPage('/members/');
       }
       const names = { notice: '該你注意的', doc: '該你看的', recommend: '推薦你看的', todo: '你要做的' };
       const render = list => Object.entries(list).filter(([, v]) => v.length).map(([k2, v]) => `<h3>${names[k2]}</h3><ul>${v.map(x =>
         `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? ` <small>${esc(x.status)}</small>` : ''}${x.purpose.length ? ` <small>可拿去：${esc(x.purpose.join('、'))}</small>` : ''}</li>`).join('')}</ul>`).join('') || '<p>目前沒有項目。</p>';
       const w = who(id);
-      if (!id.admin) return page('會員專區', `<h1>會員專區</h1><p>${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${render(listFor(items, id))}${recoHtml}`);
+      if (!id.admin) return page('會員專區', `<h1>會員專區</h1><p>${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${mineHtml}${render(listFor(items, id))}${recoHtml}`);
       // 管理員（江江 2026-12-02）：三大區＝①學員看到的樣子 ②工作夥伴看到的樣子 ③江江後台；?as=標籤 只給管理員用，模擬那個標籤的人看到的清單
       const tagsIn = prefix => [...new Set(items.flatMap(i => i.allow).filter(t => t.startsWith(prefix)))].sort();
       const as = url.searchParams.get('as') || '';
@@ -284,6 +318,7 @@ export async function handleMembers(context, deps = {}) {
 <h2>2. 工作夥伴看到的樣子</h2><p><small>選一個夥伴，看他登入後看到什麼。</small></p>${pick('org:', '夥伴')}
 <h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p>${aggHtml}
 <h3>會員區全部項目</h3>${render(listFor(items, id))}
+${mineHtml}
 <h2>你自己的推薦（試用）</h2>${recoHtml}`);
     }
     if (!hasIdentity(id)) {
