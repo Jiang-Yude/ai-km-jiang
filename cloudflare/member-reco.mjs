@@ -4,7 +4,13 @@
    - 回饋與清除各用一支 Redis 腳本（EVAL）一次原子完成：讀舊值、寫新值、全站累計增減（Codex 審程式碼 FIX：
      原本的短鎖解鎖不是原子、pipeline 可能只成功一半）。腳本不用 cjson，值存成「讚|收藏|難度|時間」。
    - 回饋不設過期（過期會讓全站累計對不上）；看過紀錄 180 天過期（不進全站累計）。
-   - 推薦是純規則（recommend），不用 AI。 */
+   - 推薦是純規則（recommend），不用 AI。
+   2026-12-05 閱讀紀錄（江江：「他读过的自动记录，然后他也可以手动选择…读到一半的，我觉得记个十篇就好了」）：
+   - 每人一個 hash（member:reco:read:<sub>），值「過半|系統判讀完|本人勾讀完|分享次數|讀到哪(0-100)|時間」。
+   - 讀完分兩個來源分開存：系統判定（捲到 90%＋前景有在讀的時間夠，前端算，伺服器再擋 pos<90）、本人勾選。
+   - 全站累計多兩種：done（讀完人數，任一來源算一次）、share（分享次數）。
+   - member:reco:active 記每位讀者最後活動時間，給江江後台列「最近的讀者」。
+   - 閱讀紀錄跟讚、收藏一樣不設過期；「清除我的紀錄」一起清。規格：知識庫 _agent/tmp/2026-12-05 會員課程串接架構/2026-12-05-1313 設計… */
 
 export const LEVELS = ['零基礎入門', '基礎', '進階', '專業'];
 export const PICKED = '江江精選';
@@ -17,7 +23,11 @@ const K = {
   seen: sub => 'member:reco:seen:' + sub,
   agg: kind => 'member:reco:agg:' + kind,
   rl: (sub, kind, win) => `member:reco:rl:${sub}:${kind}:${win}`,
+  read: sub => 'member:reco:read:' + sub,
+  active: 'member:reco:active',
 };
+const READ_MAX = 2000, ACTIVE_MAX = 5000;
+const READ_AGG = ['done', 'share'];
 const AGG_KINDS = ['like', 'save', 'hard', 'easy'];
 
 // KEYS: fb, agg:like, agg:save, agg:hard, agg:easy｜ARGV: page, like(1/0/空=不變), save, diff(hard/ok/easy/none/空=不變), now, max
@@ -55,7 +65,43 @@ end
 return nl .. '|' .. ns .. '|' .. nd
 `;
 
-// KEYS: fb, seen, agg:like, agg:save, agg:hard, agg:easy
+// KEYS: read, agg:done, agg:share｜ARGV: page, op(progress/manual/share), pos(0-100), auto(1/0), manual(1/0), now, max
+export const LUA_READ = `
+local raw = redis.call('HGET', KEYS[1], ARGV[1])
+local h, a, m, sh, pos = 0, 0, 0, 0, 0
+if raw then
+  local x1, x2, x3, x4, x5 = string.match(raw, '^([01])|([01])|([01])|(%d+)|(%d+)|')
+  if x1 then h = tonumber(x1); a = tonumber(x2); m = tonumber(x3); sh = tonumber(x4); pos = tonumber(x5) end
+elseif redis.call('HLEN', KEYS[1]) >= tonumber(ARGV[7]) then
+  return 'FULL'
+end
+local was = (a == 1 or m == 1)
+local op = ARGV[2]
+if op == 'progress' then
+  local p = tonumber(ARGV[3])
+  if p > pos then pos = p end
+  if pos >= 50 then h = 1 end
+  if ARGV[4] == '1' and p >= 90 then a = 1 end
+elseif op == 'manual' then
+  m = tonumber(ARGV[5])
+elseif op == 'share' then
+  sh = sh + 1
+  redis.call('ZINCRBY', KEYS[3], 1, ARGV[1])
+end
+local now = (a == 1 or m == 1)
+if now and not was then
+  redis.call('ZINCRBY', KEYS[2], 1, ARGV[1])
+elseif was and not now then
+  local c = tonumber(redis.call('ZINCRBY', KEYS[2], -1, ARGV[1]))
+  if c <= 0 then redis.call('ZREM', KEYS[2], ARGV[1]) end
+end
+local v = h .. '|' .. a .. '|' .. m .. '|' .. sh .. '|' .. pos .. '|' .. ARGV[6]
+redis.call('HSET', KEYS[1], ARGV[1], v)
+return v
+`;
+
+// KEYS: fb, seen, agg:like, agg:save, agg:hard, agg:easy, read, agg:done, agg:share, active｜ARGV: sub（從最近讀者名單移除）
+// 所有 key 都要從 KEYS 傳進來：預覽站前綴只加在 KEYS 上，腳本裡寫死的 key 會跑到正式站的資料
 export const LUA_CLEAR = `
 local all = redis.call('HGETALL', KEYS[1])
 local kinds = {'like', 'save', 'hard', 'easy'}
@@ -73,7 +119,24 @@ for i = 1, #all, 2 do
     end
   end
 end
-redis.call('DEL', KEYS[1], KEYS[2])
+local rd = redis.call('HGETALL', KEYS[7])
+for i = 1, #rd, 2 do
+  n = n + 1
+  local x1, x2, x3, x4 = string.match(rd[i + 1], '^([01])|([01])|([01])|(%d+)|')
+  if x1 then
+    if x2 == '1' or x3 == '1' then
+      local v = tonumber(redis.call('ZINCRBY', KEYS[8], -1, rd[i]))
+      if v <= 0 then redis.call('ZREM', KEYS[8], rd[i]) end
+    end
+    local s = tonumber(x4)
+    if s > 0 then
+      local v = tonumber(redis.call('ZINCRBY', KEYS[9], -s, rd[i]))
+      if v <= 0 then redis.call('ZREM', KEYS[9], rd[i]) end
+    end
+  end
+end
+redis.call('DEL', KEYS[1], KEYS[2], KEYS[7])
+redis.call('ZREM', KEYS[10], ARGV[1])
 return n
 `;
 const aggKeys = () => AGG_KINDS.map(k => K.agg(k));
@@ -178,6 +241,14 @@ const parseFb = raw => {
   return fb;
 };
 
+// 閱讀紀錄值「過半|系統判讀完|本人勾讀完|分享次數|讀到最遠哪裡(只增不減)|時間」，例如 1|0|1|2|63|1764660000000
+export const parseRead = s => {
+  const m = String(s || '').match(/^([01])\|([01])\|([01])\|(\d+)\|(\d+)\|(\d*)$/);
+  if (!m) return null;
+  return { h: Number(m[1]), a: Number(m[2]), m: Number(m[3]), sh: Number(m[4]), pos: Math.min(100, Number(m[5])), t: Number(m[6]) || 0 };
+};
+const readOut = v => ({ half: !!(v && v.h), auto: !!(v && v.a), manual: !!(v && v.m), pos: v ? v.pos : 0 });
+
 export async function loadUserData(redis, sub) {
   const [rawFb, rawSeen] = await redis(['HGETALL', K.fb(sub)], ['ZRANGE', K.seen(sub), 0, -1]);
   return { fb: parseFb(rawFb), seen: new Set(Array.isArray(rawSeen) ? rawSeen : []) };
@@ -205,9 +276,9 @@ export async function handleReco({ path, method, request, url, redis, env, now, 
     const page = url.searchParams.get('page') || '';
     if (!index.has(page)) return json({ error: 'invalid page' }, 400);
     if (await rateLimit(redis, u.sub, 'r', now, RL_READ_10M, 0)) return json({ error: '太頻繁，請稍後再試' }, 429);
-    const [raw] = await redis(['HGET', K.fb(u.sub), page]);
+    const [raw, rawRead] = await redis(['HGET', K.fb(u.sub), page], ['HGET', K.read(u.sub), page]);
     const v = (raw && parseVal(raw)) || { l: 0, s: 0, d: '' };
-    return json({ user: true, like: !!v.l, save: !!v.s, diff: v.d });
+    return json({ user: true, like: !!v.l, save: !!v.s, diff: v.d, read: readOut(rawRead && parseRead(rawRead)) });
   }
 
   if (method !== 'POST') return json({ error: 'not found' }, 404);
@@ -220,10 +291,33 @@ export async function handleReco({ path, method, request, url, redis, env, now, 
   if (path === '/member/reco/seen') {
     const page = String(input.page || '');
     if (!index.has(page)) return json({ error: 'invalid page' }, 400);
+    // 2026-12-05 改：30 分鐘內重送不重記（原 24 小時），超過就更新時間，會員區才排得出「上次看過」
     const [prev] = await redis(['ZSCORE', K.seen(u.sub), page]);
-    if (prev && now - Number(prev) < 86_400_000) return json({ ok: true, dup: true });
-    await redis(['ZADD', K.seen(u.sub), now, page], ['ZREMRANGEBYRANK', K.seen(u.sub), 0, -(SEEN_MAX + 1)], ['EXPIRE', K.seen(u.sub), SEEN_TTL]);
+    if (prev && now - Number(prev) < 1_800_000) return json({ ok: true, dup: true });
+    await redis(['ZADD', K.seen(u.sub), now, page], ['ZREMRANGEBYRANK', K.seen(u.sub), 0, -(SEEN_MAX + 1)], ['EXPIRE', K.seen(u.sub), SEEN_TTL],
+      ['ZADD', K.active, now, u.sub], ['ZREMRANGEBYRANK', K.active, 0, -(ACTIVE_MAX + 1)]);
     return json({ ok: true });
+  }
+
+  // 閱讀紀錄（2026-12-05）：progress＝前端回報讀到哪、系統是否判讀完；done＝本人勾選；share＝按了分享
+  if (path === '/member/reco/progress' || path === '/member/reco/done' || path === '/member/reco/share') {
+    const page = String(input.page || '');
+    if (!index.has(page)) return json({ error: 'invalid page' }, 400);
+    let op, pos = 0, auto = 0, manual = 0;
+    if (path === '/member/reco/progress') {
+      if (!Number.isInteger(input.pos) || input.pos < 0 || input.pos > 100) return json({ error: 'invalid request' }, 400);
+      if ('auto' in input && typeof input.auto !== 'boolean') return json({ error: 'invalid request' }, 400);
+      op = 'progress'; pos = input.pos; auto = input.auto ? 1 : 0;
+    } else if (path === '/member/reco/done') {
+      if (typeof input.done !== 'boolean') return json({ error: 'invalid request' }, 400);
+      op = 'manual'; manual = input.done ? 1 : 0;
+    } else op = 'share';
+    const [res] = await redis(['EVAL', LUA_READ, 3, K.read(u.sub), K.agg('done'), K.agg('share'), page, op, pos, auto, manual, now, READ_MAX],
+      ['ZADD', K.active, now, u.sub], ['ZREMRANGEBYRANK', K.active, 0, -(ACTIVE_MAX + 1)]);
+    if (res === 'FULL') return json({ error: '紀錄太多了，請先清除一些' }, 400);
+    const v = parseRead(String(res));
+    if (!v) return json({ error: 'service temporarily unavailable' }, 503);
+    return json({ ok: true, read: readOut(v) });
   }
 
   if (path === '/member/reco/feedback') {
@@ -243,7 +337,7 @@ export async function handleReco({ path, method, request, url, redis, env, now, 
   }
 
   if (path === '/member/reco/clear') {
-    const [n] = await redis(['EVAL', LUA_CLEAR, 6, K.fb(u.sub), K.seen(u.sub), ...aggKeys()]);
+    const [n] = await redis(['EVAL', LUA_CLEAR, 10, K.fb(u.sub), K.seen(u.sub), ...aggKeys(), K.read(u.sub), K.agg('done'), K.agg('share'), K.active, u.sub]);
     return json({ ok: true, cleared: Number(n) || 0 });
   }
 
@@ -258,14 +352,58 @@ export async function landingData(redis, env, origin, sub, now) {
   const { fb, seen } = await loadUserData(redis, sub);
   const recs = recommend(index, fb, seen, { now });
   const saved = [...fb].filter(([p, v]) => v.s && index.has(p)).sort((a, b) => b[1].t - a[1].t).slice(0, 50).map(([p]) => index.get(p));
-  return { recs, saved };
+  return { recs, saved, ...await readingOf(redis, index, sub, fb) };
+}
+
+// 閱讀紀錄清單（會員自己看、江江後台看同一份）：上次看過 10 篇、讀到一半最近 10 篇、讀完、讚過
+export async function readingOf(redis, index, sub, fb) {
+  const cmds = [['ZRANGE', K.seen(sub), 0, 9, 'REV', 'WITHSCORES'], ['HGETALL', K.read(sub)]];
+  if (!fb) cmds.push(['HGETALL', K.fb(sub)]);
+  const [rawSeen, rawRead, rawFb] = await redis(...cmds);
+  if (!fb) fb = parseFb(rawFb);
+  const lastSeen = [];
+  for (let i = 0; Array.isArray(rawSeen) && i + 1 < rawSeen.length; i += 2) if (index.has(rawSeen[i])) lastSeen.push({ ...index.get(rawSeen[i]), t: Number(rawSeen[i + 1]) });
+  const pairs = Array.isArray(rawRead) ? rawRead : rawRead && typeof rawRead === 'object' ? Object.entries(rawRead).flat() : [];
+  const rows = [];
+  for (let i = 0; i + 1 < pairs.length; i += 2) { const v = parseRead(pairs[i + 1]); if (v && index.has(pairs[i])) rows.push({ ...index.get(pairs[i]), ...v }); }
+  rows.sort((a, b) => b.t - a.t);
+  const done = rows.filter(r => r.a || r.m);
+  // 讀到一半＝過半但還沒讀完（含捲到 95% 但系統還沒判讀完的），照最近讀的時間排，只留 10 篇（Codex 審 FIX）
+  const half = rows.filter(r => !r.a && !r.m && r.h).slice(0, 10);
+  const liked = [...fb].filter(([p, v]) => v.l && index.has(p)).sort((a, b) => b[1].t - a[1].t).map(([p, v]) => ({ ...index.get(p), t: v.t }));
+  const savedAll = [...fb].filter(([p, v]) => v.s && index.has(p)).sort((a, b) => b[1].t - a[1].t).map(([p, v]) => ({ ...index.get(p), t: v.t }));
+  return { lastSeen, half, done: done.slice(0, 50), doneCount: done.length, liked: liked.slice(0, 50), likedCount: liked.length,
+    savedCount: savedAll.length, savedAll: savedAll.slice(0, 50), shared: rows.filter(r => r.sh > 0).slice(0, 50) };
+}
+
+// 江江後台：最近有動作的讀者（只有管理員頁會呼叫）
+export async function recentReaders(redis, n = 30) {
+  const raw = await redis(['ZRANGE', K.active, 0, n - 1, 'REV', 'WITHSCORES']);
+  const list = raw[0] || [], out = [];
+  for (let i = 0; i + 1 < list.length; i += 2) out.push({ sub: list[i], t: Number(list[i + 1]) });
+  if (!out.length) return out;
+  const users = await redis(...out.map(r => ['GET', 'member:user:' + r.sub]), ...out.map(r => ['HLEN', K.read(r.sub)]));
+  out.forEach((r, i) => {
+    let u = null; try { u = users[i] ? JSON.parse(users[i]) : null; } catch { u = null; }
+    r.name = u ? String(u.nick || u.name || '讀者') : '（已刪除的帳號）';
+    r.reads = Number(users[out.length + i]) || 0;
+  });
+  return out;
+}
+export async function readerDetail(redis, env, origin, sub, now) {
+  if (!recoEnabled(env)) return null;
+  const index = await loadIndex(env, origin, now);
+  if (!index) return null;
+  const [rawUser] = await redis(['GET', 'member:user:' + sub]);
+  let u = null; try { u = rawUser ? JSON.parse(rawUser) : null; } catch { u = null; }
+  return { name: u ? String(u.nick || u.name || '讀者') : '（已刪除的帳號）', ...await readingOf(redis, index, sub, null) };
 }
 
 export async function aggTop(redis, env, origin, now, n = 10) {
   if (!recoEnabled(env)) return null;
   const index = await loadIndex(env, origin, now);
   if (!index) return null;
-  const kinds = AGG_KINDS;
+  const kinds = [...AGG_KINDS, ...READ_AGG];
   const rows = await redis(...kinds.map(k => ['ZRANGE', K.agg(k), 0, -1, 'WITHSCORES']));
   const out = {};
   kinds.forEach((k, i) => {

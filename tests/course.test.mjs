@@ -1,0 +1,512 @@
+// 線上課測試：官方簽章向量、結帳、付款通知、補查、退款、我的課程、看課權限、咪卡選課
+// 用法：node tests/course.test.mjs（D1 用 node:sqlite 跑真的 SQL；傳送門、Stream、Upstash 都是假的）
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { stableJson, signCallback, verifyCallback, keyMode } from '../cloudflare/portaly.mjs';
+import { handleCourse, myCourses, advise, courseOverview, reconcileIntent } from '../cloudflare/course.mjs';
+import { handleMy, handleMembers } from '../cloudflare/member-access.mjs';
+import * as REAL_CATALOG from '../cloudflare/course-catalog.mjs';
+
+const ORIGIN = 'https://jiangyude.com';
+const NOW0 = Date.parse('2026-12-05T04:00:00.000Z');
+let clock = NOW0;
+let pass = 0; const t = async (name, fn) => { await fn(); pass++; console.log('  ✅', name); };
+
+// ── 假 D1（node:sqlite 包成 D1 介面） ──
+function fakeD1() {
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync(new URL('../migrations/course/0001_init.sql', import.meta.url), 'utf8'));
+  const stmt = (sql, args = []) => ({
+    bind: (...a) => stmt(sql, a),
+    first: async () => db.prepare(sql).get(...args) ?? null,
+    all: async () => ({ results: db.prepare(sql).all(...args) }),
+    run: async () => { const r = db.prepare(sql).run(...args); return { success: true, meta: { changes: r.changes } }; },
+    _exec: () => db.prepare(sql).run(...args),
+  });
+  return {
+    raw: db,
+    prepare: sql => stmt(sql),
+    batch: async list => { db.exec('BEGIN'); try { list.forEach(s => s._exec()); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; } return []; },
+  };
+}
+
+// ── 假 Upstash（只放登入 session） ──
+const kv = new Map();
+const login = sub => { const sid = ('S' + sub).padEnd(44, 'x'); kv.set('member:sess:' + sid, sub); kv.set('member:user:' + sub, JSON.stringify({ sub, name: sub })); return '__Host-jy_sess=' + sid; };
+
+// ── 假傳送門＋假 Stream ──
+const portaly = { sessions: new Map(), created: [], failCreate: false, sessionGets: 0,
+  plans: { plan_t: { id: 'plan_t', billingPeriod: 'one-time', status: 'active', amount: 990, currency: 'TWD' }, plan_t2: { id: 'plan_t2', billingPeriod: 'one-time', status: 'active', amount: 390, currency: 'TWD' } }, createAmount: null };
+let streamCalls = 0;
+const fetchImpl = async (url, opt = {}) => {
+  const u = String(url);
+  if (u === 'https://redis.test/pipeline') {
+    return Response.json(JSON.parse(opt.body).map(([cmd, key]) => ({ result: cmd === 'GET' ? (kv.get(key) ?? null) : 1 })));
+  }
+  if (u === 'https://portaly.ai/api/creator-subscription/checkout-sessions' && opt.method === 'POST') {
+    assert.match(opt.headers.Authorization, /^Bearer pcs_test_/);
+    if (portaly.failCreate) return Response.json({ error: { code: 'X' } }, { status: 500 });
+    const body = JSON.parse(opt.body);
+    portaly.created.push(body);
+    const sessionId = 'sess_' + portaly.created.length;
+    const amount = portaly.createAmount ?? portaly.plans[body.planId].amount;
+    portaly.sessions.set(sessionId, { sessionId, status: 'checkout_ready', amount, currency: 'TWD', mode: 'test', merchantOrderNumber: body.merchantOrderNumber });
+    return Response.json({ data: { sessionId, status: 'checkout_ready', checkoutUrl: 'https://portaly.ai/checkout/subscription/' + sessionId, amount } });
+  }
+  const pm = u.match(/^https:\/\/portaly\.ai\/api\/creator-subscription\/plans\/(.+)$/);
+  if (pm) { const pl = portaly.plans[decodeURIComponent(pm[1])]; return pl ? Response.json({ data: pl }) : Response.json({}, { status: 404 }); }
+  const m = u.match(/^https:\/\/portaly\.ai\/api\/creator-subscription\/checkout-sessions\/(.+)$/);
+  if (m) { portaly.sessionGets++; const s = portaly.sessions.get(decodeURIComponent(m[1])); return s ? Response.json({ data: s }) : Response.json({}, { status: 404 }); }
+  if (u.startsWith('https://api.cloudflare.com/client/v4/accounts/acct/stream/')) { streamCalls++; return Response.json({ result: { token: 'signed-token' } }); }
+  throw new Error('unexpected fetch ' + u);
+};
+
+// ── 測試用目錄（真的目錄全是草稿，賣不了） ──
+const CAT = {
+  TERMS_VERSION: 't1',
+  UNITS: [
+    { id: 'u-setup', topic: 'line-ai', title: '開帳號', level: 0, skills: ['oa-setup'], prereq: [], minutes: 10, streamUid: 'vid1', status: 'live' },
+    { id: 'u-hook', topic: 'line-ai', title: 'Webhook', level: 1, skills: ['webhook'], prereq: ['u-setup'], minutes: 20, streamUid: 'vid2', status: 'live' },
+    { id: 'u-ai', topic: 'line-ai', title: '接 AI', level: 1, skills: ['ai-reply'], prereq: ['u-hook'], minutes: 20, streamUid: '', status: 'live' },
+  ],
+  OFFERS: [
+    { id: 'full', version: 1, title: '完整版', units: ['u-setup', 'u-hook', 'u-ai'], price: 990, portalyPlanId: { test: 'plan_t', live: '' }, status: 'live' },
+    { id: 'unit:u-ai', version: 1, title: '接 AI', units: ['u-ai'], price: 390, portalyPlanId: { test: 'plan_t2', live: '' }, status: 'live' },
+    { id: 'draft', version: 1, title: '草稿', units: ['u-ai'], price: null, portalyPlanId: { test: 'p', live: '' }, status: 'draft' },
+  ],
+  ADVISOR: REAL_CATALOG.ADVISOR,
+};
+
+const SECRET = 'pcs_cb_test_secret_for_unit_tests_only';
+const D1 = fakeD1();
+const env = {
+  MEMBER_ENABLED: '1', GOOGLE_CLIENT_ID: 'c', GOOGLE_CLIENT_SECRET: 's', UPSTASH_REDIS_REST_URL: 'https://redis.test', UPSTASH_REDIS_REST_TOKEN: 't',
+  CF_SITE_MODE: 'production', CF_PROD_KEYS: 'original',
+  COURSE_ENABLED: '1', COURSE_DB: D1, PORTALY_API_KEY: 'pcs_test_fake', PORTALY_CALLBACK_SECRET: SECRET,
+  STREAM_ACCOUNT_ID: 'acct', STREAM_API_TOKEN: 'st', STREAM_CUSTOMER_CODE: 'abc',
+};
+const call = (path, { method = 'GET', cookie = '', body, headers = {}, e = env } = {}) => {
+  const h = new Headers(headers); if (cookie) h.set('Cookie', cookie);
+  if (method === 'POST' && !headers.raw) { h.set('Origin', ORIGIN); h.set('X-JY-Member', '1'); }
+  const req = new Request(ORIGIN + path, { method, headers: h, body: body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body)) });
+  return handleCourse({ request: req, env: e }, { fetch: fetchImpl, now: () => clock, catalog: CAT });
+};
+const signed = async (payload, { secret = SECRET, ts = new Date(clock).toISOString(), event = payload.event, sig } = {}) => {
+  const s = sig ?? await signCallback(secret, ts, payload);
+  return call('/member/course/portaly-callback', { method: 'POST', body: JSON.stringify(payload), headers: { raw: '', 'x-portaly-event': event, 'x-portaly-timestamp': ts, 'x-portaly-signature': s } });
+};
+const completed = (intent, over = {}) => ({ event: 'creator_subscription.checkout.completed', sessionId: intent.session_id, status: 'completed', mode: 'test',
+  merchantOrderNumber: intent.id, amount: intent.amount, currency: 'TWD', paymentReference: 'txn_1', customerEmail: 'other-email@example.com', ...over });
+const intentRow = id => D1.raw.prepare('SELECT * FROM purchase_intents WHERE id = ?').get(id);
+
+console.log('線上課測試');
+
+await t('官方簽章測試向量全部通過（stableJson 與 HMAC）', async () => {
+  const vec = JSON.parse(readFileSync(new URL('./fixtures/portaly-callback-signature-v1-vectors.json', import.meta.url), 'utf8')).vectors;
+  assert.ok(vec.length >= 5);
+  for (const v of vec) {
+    assert.equal(stableJson(v.payload), v.stableJson, v.id + ' stableJson');
+    assert.equal(await signCallback(v.secret, v.timestamp, v.payload), v.signature, v.id + ' signature');
+  }
+});
+
+await t('驗章：缺標頭、時間超過 5 分鐘、簽章錯、event 不符都擋', async () => {
+  const p = { event: 'x', a: 1 }; const ts = new Date(clock).toISOString();
+  const sig = await signCallback(SECRET, ts, p);
+  const h = (o = {}) => new Headers({ 'x-portaly-event': 'x', 'x-portaly-timestamp': ts, 'x-portaly-signature': sig, ...o });
+  assert.deepEqual(await verifyCallback({ secret: SECRET, headers: h(), bodyText: JSON.stringify(p), now: clock }), p);
+  await assert.rejects(verifyCallback({ secret: SECRET, headers: new Headers({ 'x-portaly-event': 'x' }), bodyText: '{}', now: clock }));
+  await assert.rejects(verifyCallback({ secret: SECRET, headers: h(), bodyText: JSON.stringify(p), now: clock + 6 * 60_000 }));
+  await assert.rejects(verifyCallback({ secret: 'wrong', headers: h(), bodyText: JSON.stringify(p), now: clock }));
+  await assert.rejects(verifyCallback({ secret: SECRET, headers: h({ 'x-portaly-event': 'y' }), bodyText: JSON.stringify(p), now: clock }));
+  assert.equal(keyMode('pcs_test_x'), 'test'); assert.equal(keyMode('pcs_live_x'), 'live'); assert.equal(keyMode('sk_x'), '');
+});
+
+await t('總開關：沒開 COURSE_ENABLED 或缺 D1 全部 503；缺金鑰時能看目錄但不能結帳', async () => {
+  assert.equal((await call('/member/course/catalog', { e: { ...env, COURSE_ENABLED: '0' } })).status, 503);
+  assert.equal((await call('/member/course/catalog', { e: { ...env, COURSE_DB: undefined } })).status, 503);
+  const noKey = { ...env, PORTALY_API_KEY: '' };
+  assert.equal((await call('/member/course/catalog', { e: noKey })).status, 200);
+  assert.equal((await call('/member/course/checkout', { method: 'POST', cookie: login('k1'), body: { offerId: 'full', agree: true }, e: noKey })).status, 503);
+});
+
+await t('真的目錄現在全是草稿：目錄是空的，結帳一律「尚未開賣」', async () => {
+  const req = new Request(ORIGIN + '/member/course/catalog');
+  const r = await handleCourse({ request: req, env }, { fetch: fetchImpl, now: () => clock });
+  assert.deepEqual((await r.json()).offers, []);
+  const r2 = await handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login('k2') }, body: JSON.stringify({ offerId: 'line-ai-full', agree: true }) }), env }, { fetch: fetchImpl, now: () => clock });
+  assert.equal(r2.status, 404);
+});
+
+await t('目錄只列在賣的方案；草稿不出現', async () => {
+  const d = await (await call('/member/course/catalog?topic=line-ai')).json();
+  assert.deepEqual(d.offers.map(o => o.id), ['full', 'unit:u-ai']);
+  assert.equal(d.loggedIn, false);
+});
+
+await t('結帳：沒登入 401、沒同意 400、草稿 404、跨站 403', async () => {
+  assert.equal((await call('/member/course/checkout', { method: 'POST', body: { offerId: 'full', agree: true } })).status, 401);
+  const c = login('amy');
+  assert.equal((await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full' } })).status, 400);
+  assert.equal((await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'draft', agree: true } })).status, 404);
+  const h = new Headers({ Cookie: c, Origin: 'https://evil.example', 'X-JY-Member': '1' });
+  const r = await handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: h, body: '{"offerId":"full","agree":true}' }), env }, { fetch: fetchImpl, now: () => clock, catalog: CAT });
+  assert.equal(r.status, 403);
+});
+
+let amyIntent;
+await t('結帳：金額由伺服器定、訂單號帶給傳送門、拿到付款網址；30 分鐘內再按沿用同一張', async () => {
+  const c = login('amy');
+  const r = await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true, price: 1 } });
+  assert.equal(r.status, 200);
+  const d = await r.json();
+  assert.match(d.checkoutUrl, /^https:\/\/portaly\.ai\/checkout\//);
+  const sent = portaly.created.at(-1);
+  assert.equal(sent.planId, 'plan_t');
+  assert.equal(sent.merchantOrderNumber, d.intent);
+  assert.equal(sent.callbackUrl, ORIGIN + '/member/course/portaly-callback');
+  assert.equal(typeof sent.metadata.tracking, 'string');
+  assert.ok(!('customerEmail' in sent), '不把 email 傳給傳送門');
+  amyIntent = intentRow(d.intent);
+  assert.equal(amyIntent.amount, 990); assert.equal(amyIntent.mode, 'test'); assert.equal(amyIntent.member_sub, 'amy');
+  const again = await (await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).json();
+  assert.equal(again.intent, d.intent); assert.equal(portaly.created.length, 1);
+});
+
+await t('付款通知：驗章失敗 401 不開課；返回網址本身不算付款', async () => {
+  const r = await signed(completed(amyIntent), { sig: 'a'.repeat(64) });
+  assert.equal(r.status, 401);
+  const s = await (await call('/member/course/status?id=' + amyIntent.id, { cookie: login('amy') })).json();
+  assert.equal(s.status, 'pending');
+  assert.equal(D1.raw.prepare('SELECT COUNT(*) n FROM entitlements').get().n, 0);
+});
+
+await t('付款通知：金額被改、模式不符、別人的訂單號，都不開課並記異常', async () => {
+  await signed(completed(amyIntent, { amount: 1 }));
+  assert.equal(intentRow(amyIntent.id).status, 'pending');
+  D1.raw.exec("DELETE FROM payment_events");
+  await signed(completed(amyIntent, { mode: 'live' }));
+  assert.equal(intentRow(amyIntent.id).status, 'pending');
+  const ev = D1.raw.prepare('SELECT result FROM payment_events').all().map(r => r.result);
+  assert.deepEqual(ev, ['anomaly:mode']);
+  D1.raw.exec("DELETE FROM payment_events");
+});
+
+await t('付款通知：驗章過就開課；付款 email 跟登入 email 不同也沒關係；重送不重複', async () => {
+  const r = await signed(completed(amyIntent));
+  assert.equal(r.status, 200);
+  assert.equal(intentRow(amyIntent.id).status, 'paid');
+  const ents = D1.raw.prepare("SELECT unit_id FROM entitlements WHERE member_sub='amy' AND status='active' ORDER BY unit_id").all().map(r => r.unit_id);
+  assert.deepEqual(ents, ['u-ai', 'u-hook', 'u-setup']);
+  const again = await (await signed(completed(amyIntent))).json();
+  assert.equal(again.duplicate, true);
+  assert.equal(D1.raw.prepare('SELECT COUNT(*) n FROM entitlements').get().n, 3);
+  assert.equal(D1.raw.prepare('SELECT COUNT(*) n FROM orders').get().n, 1);
+});
+
+await t('付款返回頁查狀態：只能查自己的', async () => {
+  const mine = await (await call('/member/course/status?id=' + amyIntent.id, { cookie: login('amy') })).json();
+  assert.equal(mine.status, 'paid'); assert.equal(mine.units.length, 3);
+  assert.equal((await call('/member/course/status?id=' + amyIntent.id, { cookie: login('bob') })).status, 404);
+});
+
+await t('已全部擁有就不讓再買（409）；目錄標出已擁有', async () => {
+  assert.equal((await call('/member/course/checkout', { method: 'POST', cookie: login('amy'), body: { offerId: 'unit:u-ai', agree: true } })).status, 409);
+  const d = await (await call('/member/course/catalog', { cookie: login('amy') })).json();
+  assert.equal(d.offers.find(o => o.id === 'full').ownedAll, true);
+});
+
+await t('通知漏接：返回頁 15 秒後主動向傳送門補查，查到 completed 就開課', async () => {
+  const c = login('bob');
+  const d = await (await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).json();
+  const row = intentRow(d.intent);
+  portaly.sessions.get(row.session_id).status = 'completed';
+  let s = await (await call('/member/course/status?id=' + d.intent, { cookie: c })).json();
+  assert.equal(s.status, 'pending', '剛建立還沒到補查時間');
+  clock += 20_000;
+  s = await (await call('/member/course/status?id=' + d.intent, { cookie: c })).json();
+  assert.equal(s.status, 'paid');
+  assert.equal(D1.raw.prepare("SELECT COUNT(*) n FROM entitlements WHERE member_sub='bob'").get().n, 3);
+  // 之後真的通知到了也不會重複
+  await signed(completed(intentRow(d.intent)));
+  assert.equal(D1.raw.prepare("SELECT COUNT(*) n FROM entitlements WHERE member_sub='bob'").get().n, 3);
+});
+
+await t('傳送門開單失敗：回 502，待付款紀錄標 failed', async () => {
+  portaly.failCreate = true;
+  const r = await call('/member/course/checkout', { method: 'POST', cookie: login('cat'), body: { offerId: 'full', agree: true } });
+  portaly.failCreate = false;
+  assert.equal(r.status, 502);
+  assert.equal(D1.raw.prepare("SELECT status FROM purchase_intents WHERE member_sub='cat'").get().status, 'failed');
+});
+
+await t('看課：沒買 403；買了拿到短效播放網址；影片沒上傳回準備中', async () => {
+  assert.equal((await call('/member/course/play?unit=u-setup', { cookie: login('dan') })).status, 403);
+  const ok = await (await call('/member/course/play?unit=u-setup', { cookie: login('amy') })).json();
+  assert.equal(ok.iframe, 'https://customer-abc.cloudflarestream.com/signed-token/iframe');
+  assert.ok(ok.exp > clock / 1000);
+  assert.equal((await call('/member/course/play?unit=u-ai', { cookie: login('amy') })).status, 404);
+  assert.equal((await call('/member/course/play?unit=../x', { cookie: login('amy') })).status, 404);
+});
+
+await t('退款通知：撤銷這張訂單的權益；晚到的付款通知不能再開回來', async () => {
+  await signed({ event: 'creator_subscription.payment.refunded', orderId: 'po_1', merchantOrderNumber: amyIntent.id });
+  assert.equal(D1.raw.prepare("SELECT COUNT(*) n FROM entitlements WHERE member_sub='amy' AND status='active'").get().n, 0);
+  assert.equal((await call('/member/course/play?unit=u-setup', { cookie: login('amy') })).status, 403);
+  D1.raw.exec("DELETE FROM payment_events WHERE event LIKE '%completed'");
+  await signed(completed(amyIntent));
+  assert.equal(D1.raw.prepare("SELECT COUNT(*) n FROM entitlements WHERE member_sub='amy' AND status='active'").get().n, 0);
+});
+
+await t('退款對不到官網訂單：不動任何權益，記異常', async () => {
+  const before = D1.raw.prepare("SELECT COUNT(*) n FROM entitlements WHERE status='active'").get().n;
+  await signed({ event: 'creator_subscription.payment.refunded', orderId: 'po_unknown' });
+  assert.equal(D1.raw.prepare("SELECT COUNT(*) n FROM entitlements WHERE status='active'").get().n, before);
+  assert.ok(D1.raw.prepare("SELECT 1 FROM payment_events WHERE result='anomaly:refund-unmatched'").get());
+});
+
+await t('我的課程：/member/course/my 與 /member/my 都看得到；沒買的一般會員照舊 401', async () => {
+  const mine = await (await call('/member/course/my', { cookie: login('bob') })).json();
+  assert.deepEqual(mine.courses.map(c => c.unit).sort(), ['u-ai', 'u-hook', 'u-setup']);
+  const myEnv = { ...env, MEMBERS_AREA_ENABLED: '1', ACCESS_SECRET: 'x'.repeat(40), MEMBER_FILES: { get: async () => null, head: async () => null } };
+  const hm = (cookie) => handleMy({ request: new Request(ORIGIN + '/member/my', { headers: { Cookie: cookie } }), env: myEnv },
+    { fetch: fetchImpl, now: () => clock, myCourses: (e, u) => myCourses(e, u, CAT) });
+  const r = await hm(login('bob'));
+  assert.equal(r.status, 200);
+  const d = await r.json();
+  assert.equal(d.courses.length, 3); assert.deepEqual(d.items.doc, []);
+  assert.equal((await hm(login('nobody'))).status, 401, '沒買課也沒權限的一般會員 /member/my 照舊 401（氖哥審）');
+});
+
+await t('會員專區頁：顯示暱稱與頭像、買過的課、還沒買的課；暱稱照留言區規則', async () => {
+  kv.set('member:user:bob', JSON.stringify({ sub: 'bob', name: 'Bob Google', nick: '小鮑', avatar: 'e:🦊' }));
+  const sid = ('Sbob').padEnd(44, 'x'); kv.set('member:sess:' + sid, 'bob');
+  const pEnv = { ...env, MEMBERS_AREA_ENABLED: '1', ACCESS_SECRET: 'x'.repeat(40), MEMBER_FILES: { get: async () => null, head: async () => null } };
+  const view = async (cookie, extra = {}) => handleMembers({ request: new Request(ORIGIN + '/members/', { headers: { Cookie: cookie } }), env: pEnv },
+    { fetch: fetchImpl, now: () => clock, courseOverview: (e, u) => courseOverview(e, u, CAT), ...extra });
+  const r = await view('__Host-jy_sess=' + sid);
+  assert.equal(r.status, 200);
+  const html = await r.text();
+  assert.match(html, /我的資料/); assert.match(html, /小鮑/); assert.match(html, /🦊/);
+  assert.match(html, /買過的/); assert.match(html, /開帳號/); assert.match(html, /影片準備中/, 'u-ai 沒影片');
+  assert.ok(!html.includes('Bob Google'), '有暱稱就不露 Google 名稱');
+  // amy 退款後什麼都沒有：買過的空、還沒買的列出並帶價錢
+  const amyCookie = login('amy');
+  kv.set('member:user:amy', JSON.stringify({ sub: 'amy', name: 'Amy', picture: 'https://lh3.googleusercontent.com/a/x' }));
+  const ra = await (await view(amyCookie)).text();
+  assert.match(ra, /<img src="https:\/\/lh3\.googleusercontent\.com\/a\/x"/);
+  assert.match(ra, /還沒有買過的課/); assert.match(ra, /還沒買的/); assert.match(ra, /NT\$990/);
+  assert.match(ra, /還沒取暱稱/);
+  // 課程功能關著：整段不出現，但我的資料照樣有
+  const off = await (await view('__Host-jy_sess=' + sid, { courseOverview: (e, u) => courseOverview({ ...e, COURSE_ENABLED: '0' }, u, CAT) })).text();
+  assert.ok(!off.includes('我的課程')); assert.match(off, /我的資料/);
+  // 沒登入照舊是登入頁
+  assert.equal((await view('')).status, 401);
+});
+
+await t('暱稱與頭像頁：登入才看得到、只放行站內程式；會員專區有入口', async () => {
+  const pEnv = { ...env, MEMBERS_AREA_ENABLED: '1', ACCESS_SECRET: 'x'.repeat(40), MEMBER_FILES: { get: async () => null, head: async () => null } };
+  const go = (path, cookie = '') => handleMembers({ request: new Request(ORIGIN + path, { headers: cookie ? { Cookie: cookie } : {} }), env: pEnv }, { fetch: fetchImpl, now: () => clock });
+  const r = await go('/members/profile/', login('eve'));
+  assert.equal(r.status, 200);
+  const csp = r.headers.get('Content-Security-Policy');
+  assert.match(csp, /script-src 'self';/); assert.match(csp, /connect-src 'self';/); assert.ok(!csp.includes('unsafe-inline\'; connect') && !/script-src[^;]*unsafe/.test(csp));
+  const html = await r.text();
+  assert.match(html, /id="jy-profile"/); assert.match(html, /<script src="\/member-comments\.js" defer>/);
+  assert.equal((await go('/members/profile/')).status, 401);
+  const redir = await go('/members/profile', login('eve'));
+  assert.equal(redir.status, 301); assert.equal(redir.headers.get('Location'), '/members/profile/');
+  const landing = await (await go('/members/', login('eve'))).text();
+  assert.match(landing, /href="\/members\/profile\/"/);
+  assert.ok(!landing.includes('<script'), '會員專區首頁照舊不跑 JS');
+});
+
+await t('氖哥審修正：退款通知比付款通知先到，之後的付款通知與補查都不開課', async () => {
+  const c = login('ref1');
+  const d = await (await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).json();
+  const row = intentRow(d.intent);
+  await signed({ event: 'creator_subscription.payment.refunded', orderId: 'po_early', merchantOrderNumber: row.id });
+  assert.equal(intentRow(row.id).status, 'refunded');
+  await signed(completed(row));
+  portaly.sessions.get(row.session_id).status = 'completed';
+  clock += 20_000;
+  const st = await (await call('/member/course/status?id=' + row.id, { cookie: c })).json();
+  assert.equal(st.status, 'refunded');
+  assert.equal(D1.raw.prepare("SELECT COUNT(*) n FROM entitlements WHERE member_sub='ref1'").get().n, 0);
+  assert.equal(D1.raw.prepare("SELECT COUNT(*) n FROM orders WHERE member_sub='ref1'").get().n, 0);
+  const again = await (await signed({ event: 'creator_subscription.payment.refunded', orderId: 'po_early', merchantOrderNumber: row.id })).json();
+  assert.equal(again.duplicate, true, '同一退款通知重送不再處理');
+});
+
+await t('氖哥審修正：測試單的付款通知沒帶 mode 先扣住；之後帶齊欄位重送就開課（異常紀錄不會鎖死）', async () => {
+  const c = login('mode1');
+  const d = await (await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).json();
+  const row = intentRow(d.intent);
+  const p = completed(row); delete p.mode;
+  await signed(p);
+  assert.equal(intentRow(row.id).status, 'pending');
+  await signed(completed(row));
+  assert.equal(intentRow(row.id).status, 'paid');
+  assert.equal(D1.raw.prepare("SELECT COUNT(*) n FROM entitlements WHERE member_sub='mode1' AND status='active'").get().n, 3);
+  const noSession = completed(row, { sessionId: '' });
+  assert.equal((await (await signed({ ...noSession, paymentReference: 'x2' })).json()).duplicate, undefined);
+});
+
+await t('氖哥審修正：過期的單一週內回來仍會補查開課；還在等時 15 秒內不重查', async () => {
+  const c = login('late1');
+  const d = await (await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).json();
+  const row = intentRow(d.intent);
+  clock += 40 * 60_000;
+  let st = await (await call('/member/course/status?id=' + row.id, { cookie: c })).json();
+  assert.equal(st.status, 'expired');
+  portaly.sessions.get(row.session_id).status = 'completed';
+  clock += 20_000;
+  st = await (await call('/member/course/status?id=' + row.id, { cookie: c })).json();
+  assert.equal(st.status, 'paid');
+  // 節流：pending 查過一次後 15 秒內不再打傳送門
+  const c2 = login('late2');
+  const d2 = await (await call('/member/course/checkout', { method: 'POST', cookie: c2, body: { offerId: 'full', agree: true } })).json();
+  clock += 20_000;
+  const before = portaly.sessionGets;
+  await Promise.all(Array.from({ length: 10 }, () => call('/member/course/status?id=' + d2.intent, { cookie: c2 })));
+  await call('/member/course/status?id=' + d2.intent, { cookie: c2 });
+  assert.equal(portaly.sessionGets - before, 1, '同時 11 個查詢只打傳送門一次（Codex 審）');
+});
+
+await t('氖哥審修正：同人同方案同時兩次購買只開一張單；舊付款頁確認到期才開新單', async () => {
+  const c = login('dup1');
+  const [a, b] = await Promise.all([1, 2].map(() => call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })));
+  const codes = [a.status, b.status].sort();
+  const n = D1.raw.prepare("SELECT COUNT(*) n FROM purchase_intents WHERE member_sub='dup1'").get().n;
+  assert.equal(n, 1, '只建一筆待付款'); assert.ok(codes[0] === 200, '至少一個拿到付款頁');
+  clock += 29 * 60_000;
+  const mid = await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } });
+  assert.equal(mid.status, 409, '27～31 分鐘之間舊付款頁還可能被付，不開新單（Codex 審）');
+  clock += 3 * 60_000;
+  const later = await (await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).json();
+  assert.ok(later.checkoutUrl && !later.reused, '傳送門確認舊付款頁到期才開新單');
+  assert.deepEqual(D1.raw.prepare("SELECT status FROM purchase_intents WHERE member_sub='dup1' ORDER BY created_at").all().map(r => r.status), ['expired', 'pending']);
+});
+
+await t('Codex 審修正：學員在結帳頁輸入折扣碼，付款通知帶折扣資料就照實收開課；折扣資料對不上照樣扣住', async () => {
+  const c = login('disc1');
+  const d = await (await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).json();
+  const row = intentRow(d.intent);
+  await signed(completed(row, { amount: 890, appliedDiscount: { code: 'X', originalAmount: 1290, finalAmount: 890 } }));
+  assert.equal(intentRow(row.id).status, 'pending', '原價對不上目錄就不開');
+  D1.raw.exec("DELETE FROM payment_events WHERE intent_id = '" + row.id + "'");
+  await signed(completed(row, { amount: 890, appliedDiscount: { code: 'X', originalAmount: 990, finalAmount: 890 } }));
+  assert.equal(intentRow(row.id).status, 'paid');
+  assert.equal(D1.raw.prepare('SELECT amount FROM orders WHERE id = ?').get(row.id).amount, 890, '訂單記實收金額');
+});
+
+await t('Codex 審修正：傳送門方案不是單次付款、價格不同、或開單金額不對，都不讓付款', async () => {
+  const c = login('plan1');
+  portaly.plans.plan_t.billingPeriod = 'monthly';
+  assert.equal((await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).status, 503);
+  portaly.plans.plan_t.billingPeriod = 'one-time'; portaly.plans.plan_t.amount = 1290;
+  assert.equal((await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).status, 503);
+  portaly.plans.plan_t.amount = 990; portaly.createAmount = 1290;
+  const r = await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } });
+  portaly.createAmount = null;
+  assert.equal(r.status, 502);
+  assert.equal(D1.raw.prepare("SELECT status FROM purchase_intents WHERE member_sub='plan1'").get().status, 'failed');
+});
+
+await t('Codex 審修正：學員已送出付款（initiated）時不判過期；補查跟退款交錯時回資料庫的真實狀態', async () => {
+  const c = login('init1');
+  const d = await (await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).json();
+  const row = intentRow(d.intent);
+  portaly.sessions.get(row.session_id).status = 'initiated';
+  clock += 60 * 60_000;
+  const st = await (await call('/member/course/status?id=' + row.id, { cookie: c })).json();
+  assert.equal(st.status, 'pending', '銀行確認中，一小時後仍是待付款');
+  // 補查拿著舊資料時，退款先把單標成 refunded
+  portaly.sessions.get(row.session_id).status = 'completed';
+  const stale = intentRow(row.id);
+  await signed({ event: 'creator_subscription.payment.refunded', orderId: 'po_x', merchantOrderNumber: row.id });
+  const cfg = { db: D1, apiKey: 'pcs_test_fake', mode: 'test' };
+  assert.equal(await reconcileIntent(cfg, stale, { fetchImpl, now: clock }), 'refunded');
+  assert.equal(D1.raw.prepare("SELECT COUNT(*) n FROM entitlements WHERE member_sub='init1'").get().n, 0);
+});
+
+await t('Codex 複審修正：退款只帶官方欄位（subscriptionId、orderMerchantOrderNumber）也撤得到', async () => {
+  for (const [who, pick] of [['rf1', r => ({ orderMerchantOrderNumber: r.id })], ['rf2', r => ({ subscriptionId: r.session_id })]]) {
+    const c = login(who);
+    const d = await (await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).json();
+    const row = intentRow(d.intent);
+    await signed(completed(row));
+    assert.equal(intentRow(row.id).status, 'paid');
+    await signed({ event: 'creator_subscription.payment.refunded', orderId: 'po_' + who, ...pick(row) });
+    assert.equal(intentRow(row.id).status, 'refunded', who);
+    assert.equal(D1.raw.prepare('SELECT COUNT(*) n FROM entitlements WHERE member_sub = ? AND status = ?').get(who, 'active').n, 0, who);
+  }
+});
+
+await t('Codex 複審修正：銀行確認中（initiated）五小時後仍不判過期、不能再買；過期第 8 天回來仍補查開課', async () => {
+  const c = login('slow1');
+  const d = await (await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).json();
+  const row = intentRow(d.intent);
+  portaly.sessions.get(row.session_id).status = 'initiated';
+  clock += 5 * 3600_000;
+  assert.equal((await (await call('/member/course/status?id=' + row.id, { cookie: c })).json()).status, 'pending');
+  clock += 20_000;
+  assert.equal((await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).status, 409, '不開第二張單');
+  const c2 = login('slow2');
+  const d2 = await (await call('/member/course/checkout', { method: 'POST', cookie: c2, body: { offerId: 'full', agree: true } })).json();
+  clock += 40 * 60_000;
+  assert.equal((await (await call('/member/course/status?id=' + d2.intent, { cookie: c2 })).json()).status, 'expired');
+  portaly.sessions.get(intentRow(d2.intent).session_id).status = 'completed';
+  clock += 8 * 24 * 3600_000;
+  assert.equal((await (await call('/member/course/status?id=' + d2.intent, { cookie: c2 })).json()).status, 'paid', '一週後仍救得回來');
+});
+
+await t('Codex 複審修正：結帳補查上一筆也節流，同時 20 次購買只打傳送門一次', async () => {
+  const c = login('burst1');
+  await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } });
+  clock += 28 * 60_000;
+  const before = portaly.sessionGets;
+  const rs = await Promise.all(Array.from({ length: 20 }, () => call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })));
+  assert.equal(portaly.sessionGets - before, 1);
+  assert.ok(rs.every(r => r.status === 409));
+});
+
+await t('Codex 確認修正：結帳時查到上一筆已付款（completed），直接開課，全程只打傳送門一次', async () => {
+  const c = login('burst2');
+  const d = await (await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).json();
+  portaly.sessions.get(intentRow(d.intent).session_id).status = 'completed';
+  clock += 28 * 60_000;
+  const before = portaly.sessionGets;
+  const rs = await Promise.all(Array.from({ length: 20 }, () => call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })));
+  assert.equal(portaly.sessionGets - before, 1);
+  assert.ok(rs.every(r => r.status === 409));
+  assert.equal(intentRow(d.intent).status, 'paid');
+});
+
+await t('咪卡選課：已會的跳過、已買的標已買、自動補先修、不推目錄外的課', async () => {
+  const owned = new Set(['u-hook']);
+  const r = advise('line-ai', { done: 'oa', goal: 'auto-reply', code: 'guided' }, owned, CAT);
+  assert.deepEqual(r.path.map(p => [p.unit, p.status]), [['u-setup', 'skip'], ['u-hook', 'owned'], ['u-ai', 'recommend']]);
+  assert.match(r.tip, /照順序/);
+  const goalMissing = advise('line-ai', { done: 'none', goal: 'service', code: 'yes' }, new Set(), CAT);
+  assert.deepEqual(goalMissing.path, [], '目錄沒有客服單元就不硬推');
+  assert.equal(advise('line-ai', { done: 'none' }, new Set(), CAT), null);
+  assert.equal(advise('nope', {}, new Set(), CAT), null);
+  const api = await (await call('/member/course/advisor', { method: 'POST', cookie: login('amy'), body: { topic: 'line-ai', answers: { done: 'none', goal: 'auto-reply', code: 'yes' } } })).json();
+  assert.ok(api.path.every(p => p.status === 'recommend'), 'amy 退款後沒有任何單元，全部建議');
+  const q = await (await call('/member/course/advisor?topic=line-ai')).json();
+  assert.equal(q.questions.length, 3);
+  assert.ok(!JSON.stringify(q).includes('knows'), '題目不露出內部規則');
+});
+
+await t('真的目錄自我檢查：先修都存在、方案單元都存在、選課規則能跑', async () => {
+  const ids = new Set(REAL_CATALOG.UNITS.map(u => u.id));
+  for (const u of REAL_CATALOG.UNITS) u.prereq.forEach(p => assert.ok(ids.has(p), u.id + ' 先修 ' + p));
+  for (const o of REAL_CATALOG.OFFERS) o.units.forEach(id => assert.ok(ids.has(id), o.id + ' 單元 ' + id));
+  const r = advise('line-ai', { done: 'none', goal: 'service', code: 'yes' }, new Set());
+  assert.ok(r.path.length >= 4);
+  assert.ok(r.path.every(p => p.forSale === false), '草稿階段都標不可購買');
+});
+
+console.log(`\n全部 ${pass} 項通過`);

@@ -1,0 +1,418 @@
+// 官網線上課：結帳、付款通知、我的課程、看課權限、咪卡選課（2026-12-05 立）｜Cloudflare Pages Functions
+// 江江：「學員先登入官網會員，在官網按購買，跳傳送門付款，付完回官網課程就開好」「登入會員就看得到買過哪些單元」
+// 架構討論：主庫 `_agent/tmp/2026-12-05 會員課程串接架構/`（Codex、氖哥、Claude）。
+//
+// 路由（都在 /member/course/ 底下）：
+//   GET  /member/course/catalog?topic=line-ai  → 在賣的方案＋單元；有登入就標出已擁有
+//   POST /member/course/checkout {offerId, agree}  → 要登入；建待付款紀錄，向傳送門開結帳，回 checkoutUrl
+//   POST /member/course/portaly-callback        → 傳送門付款通知；驗章後寫訂單與權益
+//   GET  /member/course/status?id=<intent>      → 付款返回頁查狀態（只能查自己的）；還在等就主動向傳送門補查
+//   GET  /member/course/my                      → 我買過的單元（/member/my 也會帶 courses）
+//   GET  /member/course/play?unit=<unit>        → 有權益才發 Cloudflare Stream 短效播放網址
+//   GET  /member/course/advisor?topic=line-ai   → 咪卡三題；POST 同路徑 {topic, answers} → 規則式推薦，已買過的不推
+//
+// 身分歸屬：訂單綁官網 Google 登入的 sub，不用 email 比對，所以付款 email 跟登入 email 不同也能開課。
+// 付款證明只認驗過章的 callback，或伺服器主動向傳送門查到 completed；返回網址、截圖都不算。
+// 開關（預設全關）：COURSE_ENABLED=1、綁 D1 COURSE_DB、PORTALY_API_KEY、PORTALY_CALLBACK_SECRET 都在才開；
+//   缺一個所有路由回 503（catalog 與 advisor 只要 D1 就能看）。看課另外要 STREAM_ACCOUNT_ID、STREAM_API_TOKEN、STREAM_CUSTOMER_CODE。
+
+import { memberConfig, redisClient, currentUser, headersBase } from './member.mjs';
+import { verifyCallback, portalyClient, keyMode } from './portaly.mjs';
+import * as CATALOG from './course-catalog.mjs';
+
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { ...headersBase(), 'Content-Type': 'application/json; charset=utf-8' } });
+const ID_RE = /^jyc_[A-Za-z0-9_-]{20,40}$/;
+const UNIT_RE = /^[a-z0-9][a-z0-9-]{1,80}$/;
+const OFFER_RE = /^(unit:)?[a-z0-9][a-z0-9-]{1,80}$/;
+const RECHECK_AFTER = 15_000;
+const INTENT_TTL = 35 * 60_000; // 傳送門 session 30 分鐘過期，多留 5 分鐘
+const REUSE_WITHIN = 27 * 60_000; // 沿用待付款結帳頁的期限（傳送門 30 分鐘過期，留 3 分鐘給學員付完）
+const SESSION_LIFE = 31 * 60_000; // 傳送門付款頁 30 分鐘到期，多 1 分鐘保險
+const RECHECK_EXPIRED_SLOW = 10 * 60_000; // 過期超過一小時的單仍可補查（付了錢但通知漏接的救援路徑），只是 10 分鐘才查一次
+const PORTALY_CHECKOUT_RE = /^https:\/\/([a-z0-9-]+\.)*portaly\.(ai|cc)\//;
+const EV_COMPLETED = 'creator_subscription.checkout.completed';
+const EV_REFUNDED = 'creator_subscription.payment.refunded';
+
+const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const newIntentId = () => 'jyc_' + b64url(crypto.getRandomValues(new Uint8Array(18)));
+
+export function courseConfig(env) {
+  const db = env.COURSE_DB && typeof env.COURSE_DB.prepare === 'function' ? env.COURSE_DB : null;
+  const apiKey = String(env.PORTALY_API_KEY || '');
+  const mode = keyMode(apiKey);
+  return {
+    db,
+    apiKey, mode,
+    callbackSecret: String(env.PORTALY_CALLBACK_SECRET || ''),
+    browse: env.COURSE_ENABLED === '1' && !!db,
+    sell: env.COURSE_ENABLED === '1' && !!db && !!mode && !!env.PORTALY_CALLBACK_SECRET,
+  };
+}
+
+// ── 目錄工具 ──
+export function catalogTools(cat = CATALOG) {
+  const units = new Map(cat.UNITS.map(u => [u.id, u]));
+  const offers = new Map(cat.OFFERS.map(o => [o.id, o]));
+  const sellable = (o, mode) => o && o.status === 'live' && Number.isInteger(o.price) && o.price > 0 && !!(o.portalyPlanId && o.portalyPlanId[mode])
+    && o.units.length > 0 && o.units.every(id => units.has(id) && units.get(id).status === 'live');
+  return { cat, units, offers, sellable };
+}
+
+// ── 權益 ──
+export async function ownedUnits(db, sub) {
+  if (!sub) return new Set();
+  const { results } = await db.prepare("SELECT DISTINCT unit_id FROM entitlements WHERE member_sub = ? AND status = 'active'").bind(sub).all();
+  return new Set((results || []).map(r => r.unit_id));
+}
+
+export async function myCourses(env, user, cat = CATALOG) {
+  const cfg = courseConfig(env);
+  if (!cfg.browse || !user) return null;
+  const { units } = catalogTools(cat);
+  const owned = await ownedUnits(cfg.db, user.sub);
+  return [...owned].filter(id => units.has(id)).map(id => {
+    const u = units.get(id);
+    return { unit: id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.streamUid };
+  });
+}
+
+// 會員專區「我的課程」（2026-12-05 江江：「他買過什麼課程、有的沒有，在會員資料這邊都看得到」）
+// owned＝買過的單元（含之後下架的）；notOwned＝在賣、還沒買的單元，附可買的方案。草稿單元不列。
+export async function courseOverview(env, user, cat = CATALOG) {
+  const cfg = courseConfig(env);
+  if (!cfg.browse || !user) return null;
+  const { units, offers, sellable } = catalogTools(cat);
+  const owned = await ownedUnits(cfg.db, user.sub);
+  const mode = cfg.mode;
+  const row = u => ({ unit: u.id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.streamUid });
+  const forSale = [...offers.values()].filter(o => sellable(o, mode));
+  return {
+    owned: [...owned].filter(id => units.has(id)).map(id => row(units.get(id))),
+    notOwned: [...units.values()].filter(u => u.status === 'live' && !owned.has(u.id)).map(u => ({
+      ...row(u), offers: forSale.filter(o => o.units.includes(u.id)).map(o => ({ id: o.id, title: o.title, price: o.price })),
+    })),
+  };
+}
+
+// 付款確認後寫入：intent 改 paid、建訂單、發權益、記事件，一次 batch 全成或全不成
+// 2026-12-05 氖哥審：退款通知先到時 intent 會先標 refunded，這裡每一步都帶條件，batch 內競態也不會把退款的單開回來
+async function grant(db, intent, { sessionId, paymentReference, paidAmount, eventKey, event, now }) {
+  const units = JSON.parse(intent.units_json);
+  const stmts = [
+    db.prepare("UPDATE purchase_intents SET status = 'paid', updated_at = ? WHERE id = ? AND status IN ('pending','expired','failed')").bind(now, intent.id),
+    db.prepare(`INSERT OR IGNORE INTO orders (id, intent_id, member_sub, offer_id, session_id, amount, currency, mode, payment_reference, status, paid_at, created_at)
+      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, ? WHERE EXISTS (SELECT 1 FROM purchase_intents WHERE id = ? AND status = 'paid')`)
+      .bind(intent.id, intent.id, intent.member_sub, intent.offer_id, sessionId, Number.isInteger(paidAmount) ? paidAmount : intent.amount, intent.currency, intent.mode, paymentReference || null, now, now, intent.id),
+    ...units.map(u => db.prepare(`INSERT OR IGNORE INTO entitlements (member_sub, unit_id, source, status, granted_at)
+      SELECT ?, ?, ?, 'active', ? WHERE EXISTS (SELECT 1 FROM orders WHERE id = ? AND status = 'paid')`)
+      .bind(intent.member_sub, u, 'order:' + intent.id, now, intent.id)),
+  ];
+  if (eventKey) stmts.push(db.prepare('INSERT OR REPLACE INTO payment_events (event_key, event, session_id, intent_id, result, received_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(eventKey, event, sessionId, intent.id, 'granted', now));
+  await db.batch(stmts);
+}
+
+async function logEvent(db, key, event, sessionId, intentId, result, now) {
+  await db.prepare('INSERT OR REPLACE INTO payment_events (event_key, event, session_id, intent_id, result, received_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(key, event, sessionId || null, intentId || null, result, now).run();
+}
+
+// 核對付款內容跟官網訂單一致；回傳空字串＝一致，否則回原因
+function mismatch(intent, p) {
+  if (!intent) return 'unknown-order';
+  if (typeof p.sessionId !== 'string' || !p.sessionId) return 'session';
+  if (intent.session_id && p.sessionId !== intent.session_id) return 'session';
+  // 學員可以在傳送門結帳頁自己輸入折扣碼：付款通知裡的 appliedDiscount 也在簽章範圍內，原價要對得上、實付不能比原價高
+  const d = p.appliedDiscount;
+  const amountOk = Number(p.amount) === intent.amount
+    || (d && Number(d.originalAmount) === intent.amount && Number(d.finalAmount) === Number(p.amount) && Number(p.amount) >= 0 && Number(p.amount) < intent.amount);
+  if (!amountOk) return 'amount';
+  if ((p.currency || 'TWD') !== intent.currency) return 'currency';
+  // 文件說 live 可能不帶 mode：有帶才比；沒帶時只有 live 金鑰的單算數（測試單一定要帶 test）
+  if (p.mode ? p.mode !== intent.mode : intent.mode !== 'live') return 'mode';
+  return '';
+}
+
+export async function handleCallback(request, cfg, now) {
+  const bodyText = await request.text();
+  if (bodyText.length > 32_000) return json({ error: 'too large' }, 413);
+  let p;
+  try { p = await verifyCallback({ secret: cfg.callbackSecret, headers: request.headers, bodyText, now }); }
+  catch { return json({ error: 'invalid signature' }, 401); }
+  const db = cfg.db;
+  if (p.event === EV_COMPLETED) {
+    const key = EV_COMPLETED + ':' + p.sessionId;
+    const seen = await db.prepare('SELECT result FROM payment_events WHERE event_key = ?').bind(key).first();
+    if (seen && (seen.result === 'granted' || seen.result.startsWith('ignored:'))) return json({ ok: true, duplicate: true });
+    const intentId = String(p.merchantOrderNumber || '');
+    const intent = ID_RE.test(intentId) ? await db.prepare('SELECT * FROM purchase_intents WHERE id = ?').bind(intentId).first() : null;
+    if (p.status && p.status !== 'completed') { await logEvent(db, key, p.event, p.sessionId, intent?.id, 'ignored:status-' + p.status, now); return json({ ok: true }); }
+    const bad = mismatch(intent, p);
+    if (bad) { await logEvent(db, key, p.event, p.sessionId, intent?.id, 'anomaly:' + bad, now); return json({ ok: true, held: true }); }
+    // 已退款的訂單（含退款通知比付款通知先到），晚到或重送的付款通知不能再開課
+    const refunded = intent.status === 'refunded' || await db.prepare("SELECT 1 FROM orders WHERE intent_id = ? AND status = 'refunded'").bind(intent.id).first();
+    if (refunded) { await logEvent(db, key, p.event, p.sessionId, intent.id, 'ignored:already-refunded', now); return json({ ok: true }); }
+    await grant(db, intent, { sessionId: p.sessionId, paymentReference: p.paymentReference, paidAmount: Number(p.amount), eventKey: key, event: p.event, now });
+    return json({ ok: true });
+  }
+  if (p.event === EV_REFUNDED) {
+    // 退款通知的欄位文件只保證 orderId；有 merchantOrderNumber 或 sessionId 才對得到官網訂單，對不到就記異常交江江
+    // 官方退款欄位：orderId（去重鍵）、subscriptionId（＝結帳 sessionId）、orderMerchantOrderNumber（＝我們的訂單號）
+    const sid = String(p.subscriptionId || p.sessionId || '');
+    const monRaw = String(p.orderMerchantOrderNumber || p.merchantOrderNumber || '');
+    const ref = String(p.orderId || sid || monRaw);
+    if (!ref) return json({ ok: true, ignored: true });
+    const key = EV_REFUNDED + ':' + ref;
+    const seen = await db.prepare('SELECT result FROM payment_events WHERE event_key = ?').bind(key).first();
+    if (seen && seen.result === 'revoked') return json({ ok: true, duplicate: true });
+    const mon = ID_RE.test(monRaw) ? monRaw : '';
+    const intent = (mon && await db.prepare('SELECT * FROM purchase_intents WHERE id = ?').bind(mon).first())
+      || (sid && await db.prepare('SELECT * FROM purchase_intents WHERE session_id = ?').bind(sid).first()) || null;
+    if (!intent) { await logEvent(db, key, p.event, sid, null, 'anomaly:refund-unmatched', now); return json({ ok: true, held: true }); }
+    // 先把 intent 標 refunded（就算付款通知還沒到），之後的付款通知、補查都不會再開課
+    await db.batch([
+      db.prepare("UPDATE purchase_intents SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, intent.id),
+      db.prepare("UPDATE orders SET status = 'refunded', refunded_at = ? WHERE intent_id = ? AND status != 'refunded'").bind(now, intent.id),
+      db.prepare("UPDATE entitlements SET status = 'revoked', revoked_at = ?, note = 'refund' WHERE source = ? AND status = 'active'").bind(now, 'order:' + intent.id),
+      db.prepare('INSERT OR REPLACE INTO payment_events (event_key, event, session_id, intent_id, result, received_at) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind(key, p.event, intent.session_id, intent.id, 'revoked', now),
+    ]);
+    return json({ ok: true });
+  }
+  return json({ ok: true, ignored: true });
+}
+
+// 補查資格：同一筆單 15 秒內只放一個請求去問傳送門（條件式 UPDATE 原子搶，並行請求也只會打一次；失敗也算查過，自然退避）
+export async function claimRecheck(db, intent, now) {
+  const gap = intent.status === 'expired' && now - intent.created_at > 3600_000 ? RECHECK_EXPIRED_SLOW : RECHECK_AFTER;
+  const r = await db.prepare("UPDATE purchase_intents SET updated_at = ? WHERE id = ? AND status IN ('pending','expired') AND updated_at <= ?")
+    .bind(now, intent.id, now - gap).run();
+  return Number(r?.meta?.changes ?? r?.changes ?? 0) > 0;
+}
+
+// 主動向傳送門補查（返回頁、結帳前都用這支）。回傳 intent 最新狀態（讀資料庫的最後結果，不憑呼叫成功與否猜）
+// session：呼叫端剛查過就帶進來共用，不再打第二次（Codex 複審：第二次沒經節流，逾時還會讓已付的單卡在 pending）
+export async function reconcileIntent(cfg, intent, { fetchImpl, now, session }) {
+  if (!intent || !['pending', 'expired'].includes(intent.status) || !intent.session_id) return intent?.status || 'unknown';
+  const s = session || await portalyClient({ apiKey: cfg.apiKey, fetchImpl }).getSession(intent.session_id);
+  const st = String(s?.status || '');
+  const current = async () => (await cfg.db.prepare('SELECT status FROM purchase_intents WHERE id = ?').bind(intent.id).first())?.status || 'unknown';
+  if (st === 'completed') {
+    const bad = mismatch(intent, { sessionId: String(s.sessionId || intent.session_id), amount: s.amount, currency: s.currency || s.plan?.currency, mode: s.mode || intent.mode, appliedDiscount: s.appliedDiscount });
+    if (bad) { await logEvent(cfg.db, 'reconcile:' + intent.session_id, 'reconcile', intent.session_id, intent.id, 'anomaly:' + bad, now); return intent.status; }
+    await grant(cfg.db, intent, { sessionId: intent.session_id, paymentReference: s.paymentReference, paidAmount: Number(s.amount), eventKey: 'reconcile:' + intent.session_id, event: 'reconcile', now });
+    return current();
+  }
+  if (st === 'failed') {
+    await cfg.db.prepare("UPDATE purchase_intents SET status = 'failed', updated_at = ? WHERE id = ? AND status IN ('pending','expired')").bind(now, intent.id).run();
+    return current();
+  }
+  // initiated＝學員已送出付款、等銀行回覆：不論多久都不標過期（標了就可能讓他再買一次、付兩次錢），等傳送門給 completed 或 failed
+  if (st === 'initiated') return intent.status;
+  if (now - intent.created_at > INTENT_TTL && intent.status === 'pending') {
+    await cfg.db.prepare("UPDATE purchase_intents SET status = 'expired', updated_at = ? WHERE id = ? AND status = 'pending'").bind(now, intent.id).run();
+    return current();
+  }
+  return intent.status;
+}
+
+// ── 咪卡選課（規則式） ──
+export function advise(topic, answers, owned, cat = CATALOG) {
+  const spec = cat.ADVISOR[topic];
+  if (!spec) return null;
+  const pick = qid => { const q = spec.questions.find(x => x.id === qid); return q && q.options.find(o => o.value === answers?.[qid]); };
+  const done = pick('done'), goal = pick('goal'), code = pick('code');
+  if (!done || !goal || !code) return null;
+  const { units } = catalogTools(cat);
+  const knows = new Set(done.knows || []);
+  const topicUnits = cat.UNITS.filter(u => u.topic === topic && u.status !== 'hidden');
+  // 目標單元＋往回補先修（只補在目錄裡的，避免推不存在的課）
+  const need = new Set();
+  const add = id => { if (need.has(id) || !units.has(id)) return; need.add(id); (units.get(id).prereq || []).forEach(add); };
+  topicUnits.filter(u => u.skills.some(s => (goal.wants || []).includes(s))).forEach(u => add(u.id));
+  const path = topicUnits.filter(u => need.has(u.id)).sort((a, b) => a.level - b.level);
+  const item = (u, status, reason) => ({ unit: u.id, title: u.title, status, reason, forSale: u.status === 'live' });
+  const out = path.map(u => owned.has(u.id) ? item(u, 'owned', '你已經買過，可以直接看')
+    : u.skills.every(s => knows.has(s)) ? item(u, 'skip', '你說已經做到這一步，可以跳過；想複習再買')
+      : item(u, 'recommend', u.prereq.length ? '這是你目標的前一步' : '從這裡開始'));
+  const tip = code.value === 'guided' ? '建議照順序一個一個看，每個單元做完再往下。' : '可以直接從「建議」的第一個開始，跳過的之後再補。';
+  return { topic, title: spec.title, path: out, tip };
+}
+
+// ── 主入口 ──
+export async function handleCourse(context, deps = {}) {
+  const { request, env } = context;
+  const fetchImpl = deps.fetch || fetch;
+  const now = deps.now ? deps.now() : Date.now();
+  const cat = deps.catalog || CATALOG;
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, '');
+  const method = request.method;
+  const cfg = courseConfig(env);
+  if (!cfg.browse) return json({ error: '線上課尚未開放' }, 503);
+  const tools = catalogTools(cat);
+
+  try {
+    if (path === '/member/course/portaly-callback') {
+      if (method !== 'POST') return json({ error: 'method not allowed' }, 405);
+      if (!cfg.sell) return json({ error: '線上課尚未開賣' }, 503);
+      return await handleCallback(request, cfg, now);
+    }
+
+    const mcfg = memberConfig(env, url.hostname);
+    const user = mcfg.enabled ? await currentUser(request, redisClient(mcfg, fetchImpl)) : null;
+
+    if (path === '/member/course/catalog' && method === 'GET') {
+      const topic = url.searchParams.get('topic') || '';
+      const owned = user ? await ownedUnits(cfg.db, user.sub) : new Set();
+      const offers = cat.OFFERS.filter(o => tools.sellable(o, cfg.mode) && (!topic || o.units.some(id => tools.units.get(id)?.topic === topic)))
+        .map(o => ({ id: o.id, title: o.title, price: o.price, units: o.units.map(id => ({ id, title: tools.units.get(id).title, owned: owned.has(id) })),
+          ownedAll: o.units.every(id => owned.has(id)) }));
+      return json({ loggedIn: !!user, offers, terms: cat.TERMS_VERSION });
+    }
+
+    if (path === '/member/course/advisor') {
+      const topic = method === 'GET' ? url.searchParams.get('topic') : null;
+      if (method === 'GET') {
+        const spec = cat.ADVISOR[topic];
+        if (!spec) return json({ error: 'unknown topic' }, 404);
+        return json({ topic, title: spec.title, questions: spec.questions.map(q => ({ id: q.id, text: q.text, options: q.options.map(o => ({ value: o.value, label: o.label })) })) });
+      }
+      if (method !== 'POST') return json({ error: 'method not allowed' }, 405);
+      const body = await readJson(request);
+      const owned = user ? await ownedUnits(cfg.db, user.sub) : new Set();
+      const r = advise(String(body.topic || ''), body.answers || {}, owned, cat);
+      if (!r) return json({ error: '請三題都選' }, 400);
+      return json({ ...r, loggedIn: !!user });
+    }
+
+    if (!user) return json({ error: '請先登入', login: '/member/login?return=' + encodeURIComponent('/members/') }, 401);
+
+    if (path === '/member/course/my' && method === 'GET') return json({ courses: await myCourses(env, user, cat) });
+
+    if (path === '/member/course/checkout') {
+      if (method !== 'POST') return json({ error: 'method not allowed' }, 405);
+      if (!cfg.sell) return json({ error: '線上課尚未開賣' }, 503);
+      const guard = writeGuard(request, url);
+      if (guard) return json({ error: 'forbidden' }, 403);
+      const body = await readJson(request);
+      const offerId = String(body.offerId || '');
+      if (!OFFER_RE.test(offerId)) return json({ error: 'bad offer' }, 400);
+      const offer = tools.offers.get(offerId);
+      if (!tools.sellable(offer, cfg.mode)) return json({ error: '這個方案尚未開賣' }, 404);
+      if (body.agree !== true) return json({ error: '請先閱讀並同意購買說明' }, 400);
+      const owned = await ownedUnits(cfg.db, user.sub);
+      if (offer.units.every(id => owned.has(id))) return json({ error: '你已經擁有這個方案的全部單元', owned: true }, 409);
+      // 同一人同方案 30 分鐘內已有待付款，就沿用那筆結帳網址，避免開兩張單重複扣款
+      // 同人同方案只能有一筆待付款（資料庫唯一索引擋並發）。27 分鐘內沿用；更舊的先問傳送門那張單的實際狀態，確定不會再被付款才換新單
+      const recent = await cfg.db.prepare("SELECT * FROM purchase_intents WHERE member_sub = ? AND offer_id = ? AND status = 'pending' LIMIT 1").bind(user.sub, offer.id).first();
+      if (recent) {
+        const age = now - recent.created_at;
+        if (recent.checkout_url && age < REUSE_WITHIN) return json({ intent: recent.id, checkoutUrl: recent.checkout_url, reused: true });
+        if (!recent.session_id) {
+          if (age < 60_000) return json({ error: '付款頁正在建立，請過幾秒再按一次' }, 409);
+          await cfg.db.prepare("UPDATE purchase_intents SET status = 'failed', updated_at = ? WHERE id = ? AND status = 'pending' AND session_id IS NULL").bind(now, recent.id).run();
+        } else {
+          if (!await claimRecheck(cfg.db, recent, now)) return json({ error: '正在確認上一筆付款，請過幾秒再按一次', intent: recent.id }, 409);
+          let sess;
+          try { sess = await portalyClient({ apiKey: cfg.apiKey, fetchImpl }).getSession(recent.session_id); }
+          catch { return json({ error: '暫時確認不了上一筆付款，請稍後再試' }, 503); }
+          const st = String(sess?.status || '');
+          if (st === 'completed') {
+            const r = await reconcileIntent(cfg, recent, { fetchImpl, now, session: sess });
+            return json({ error: r === 'paid' ? '上一筆已經付款成功，課程已開通' : '上一筆付款正在確認中，請稍後再看', intent: recent.id }, 409);
+          }
+          if (st === 'initiated') return json({ error: '上一筆付款還在處理中（銀行確認中），請稍後再看，不要重複付款', intent: recent.id }, 409);
+          if (st !== 'failed' && age < SESSION_LIFE) return json({ error: '上一張付款頁快到期了，請等一兩分鐘再按購買', intent: recent.id }, 409);
+          await cfg.db.prepare("UPDATE purchase_intents SET status = ?, updated_at = ? WHERE id = ? AND status = 'pending'").bind(st === 'failed' ? 'failed' : 'expired', now, recent.id).run();
+        }
+      }
+      const client = portalyClient({ apiKey: cfg.apiKey, fetchImpl });
+      // 傳送門方案要是「單次付款、上架中、新台幣、價格跟官網目錄一樣」才賣，避免誤填月繳方案變成每月扣款
+      let plan;
+      try { plan = await client.getPlan(offer.portalyPlanId[cfg.mode]); } catch { return json({ error: '付款頁暫時開不起來，請稍後再試' }, 502); }
+      if (!plan || plan.billingPeriod !== 'one-time' || plan.status !== 'active' || Number(plan.amount) !== offer.price || (plan.currency || 'TWD') !== 'TWD') {
+        return json({ error: '這個方案的付款設定還沒對好，暫時不能購買' }, 503);
+      }
+      const id = newIntentId();
+      try {
+      await cfg.db.prepare(`INSERT INTO purchase_intents (id, member_sub, offer_id, offer_version, amount, currency, units_json, terms_version, agreed_at, mode, status, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, 'TWD', ?, ?, ?, ?, 'pending', ?, ?)`).bind(id, user.sub, offer.id, offer.version, offer.price, JSON.stringify(offer.units), cat.TERMS_VERSION, now, cfg.mode, now, now).run();
+      } catch (e) {
+        if (/UNIQUE/i.test(String(e && e.message))) return json({ error: '付款頁正在建立，請過幾秒再按一次' }, 409);
+        throw e;
+      }
+      let s;
+      try {
+        s = await client.createSession({
+          planId: offer.portalyPlanId[cfg.mode],
+          successRedirectUrl: `${url.origin}/online-course/?paid=${id}`,
+          cancelRedirectUrl: `${url.origin}/online-course/?canceled=${id}`,
+          callbackUrl: `${url.origin}/member/course/portaly-callback`,
+          merchantOrderNumber: id,
+          metadata: { tracking: JSON.stringify({ i: id }) },
+        });
+      } catch {
+        await cfg.db.prepare("UPDATE purchase_intents SET status = 'failed', updated_at = ? WHERE id = ?").bind(now, id).run();
+        return json({ error: '付款頁暫時開不起來，請稍後再試' }, 502);
+      }
+      // 沒帶折扣碼開單，傳送門回的金額一定要等於目錄價，不然先收錯錢（Codex 審 #3）
+      if (!s || !s.sessionId || !PORTALY_CHECKOUT_RE.test(String(s.checkoutUrl || '')) || Number(s.amount) !== offer.price) {
+        await cfg.db.prepare("UPDATE purchase_intents SET status = 'failed', updated_at = ? WHERE id = ?").bind(now, id).run();
+        return json({ error: '付款頁暫時開不起來，請稍後再試' }, 502);
+      }
+      await cfg.db.prepare('UPDATE purchase_intents SET session_id = ?, checkout_url = ?, updated_at = ? WHERE id = ?').bind(String(s.sessionId), String(s.checkoutUrl), now, id).run();
+      return json({ intent: id, checkoutUrl: s.checkoutUrl });
+    }
+
+    if (path === '/member/course/status' && method === 'GET') {
+      const id = url.searchParams.get('id') || '';
+      if (!ID_RE.test(id)) return json({ error: 'bad id' }, 400);
+      const intent = await cfg.db.prepare('SELECT * FROM purchase_intents WHERE id = ? AND member_sub = ?').bind(id, user.sub).first();
+      if (!intent) return json({ error: 'not found' }, 404);
+      let status = intent.status;
+      // 待付款、或過期但 24 小時內的單，都會向傳送門補查（晚回來的人付了錢也拿得到課）
+      if ((status === 'pending' || status === 'expired') && cfg.sell && now - intent.updated_at >= RECHECK_AFTER && await claimRecheck(cfg.db, intent, now)) {
+        status = await reconcileIntent(cfg, intent, { fetchImpl, now }).catch(() => status);
+      }
+      const units = status === 'paid' ? JSON.parse(intent.units_json) : [];
+      return json({ status, units });
+    }
+
+    if (path === '/member/course/play' && method === 'GET') {
+      const unit = url.searchParams.get('unit') || '';
+      if (!UNIT_RE.test(unit) || !tools.units.has(unit)) return json({ error: 'not found' }, 404);
+      const owned = await ownedUnits(cfg.db, user.sub);
+      if (!owned.has(unit)) return json({ error: '還沒有這個單元的觀看權' }, 403);
+      const u = tools.units.get(unit);
+      if (!u.streamUid) return json({ error: '影片還在準備中' }, 404);
+      if (!env.STREAM_ACCOUNT_ID || !env.STREAM_API_TOKEN || !env.STREAM_CUSTOMER_CODE) return json({ error: '影片服務尚未設定' }, 503);
+      const exp = Math.floor(now / 1000) + Math.max(3600, (u.minutes || 0) * 60 + 1800);
+      const r = await fetchImpl(`https://api.cloudflare.com/client/v4/accounts/${env.STREAM_ACCOUNT_ID}/stream/${u.streamUid}/token`, {
+        method: 'POST', headers: { Authorization: 'Bearer ' + env.STREAM_API_TOKEN, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ exp }), signal: AbortSignal.timeout(8000),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data?.result?.token) return json({ error: '影片暫時無法播放' }, 502);
+      return json({ iframe: `https://customer-${env.STREAM_CUSTOMER_CODE}.cloudflarestream.com/${data.result.token}/iframe`, exp });
+    }
+
+    return json({ error: 'not found' }, 404);
+  } catch (e) {
+    if (e instanceof RangeError || e instanceof SyntaxError) return json({ error: 'bad request' }, 400);
+    return json({ error: 'service temporarily unavailable' }, 503);
+  }
+}
+
+async function readJson(request, max = 4096) {
+  const text = await request.text();
+  if (text.length > max) throw new RangeError('too large');
+  return text ? JSON.parse(text) : {};
+}
+
+function writeGuard(request, url) {
+  if (request.headers.get('Origin') !== url.origin) return 'origin';
+  if (request.headers.get('X-JY-Member') !== '1') return 'header';
+  return '';
+}

@@ -13,6 +13,7 @@ CF_SITE_MODE = "preview"
 # 會員區總開關（2026-12-02）：只在預覽站開；缺 ACCESS_SECRET 或 MEMBER_FILES 時照樣全擋
 MEMBERS_AREA_ENABLED = "1"
 MEMBER_RECO_ENABLED = "1"
+COURSE_ENABLED = "1"
 # 線上擼貓（2026-11-26 江江：「自動都包我做好 更新官網網站」）：PETCAT_OPENAI_API_KEY 用 secret-paste 放進機密；改 "0" 再發布即關閉生成
 PETCAT_ENABLED = "1"
 CF_SITE_MODE = "preview"
@@ -28,6 +29,15 @@ CLAUDE_EFFORT = "medium"
 [[env.preview.r2_buckets]]
 binding = "MEMBER_FILES"
 bucket_name = "jy-member-files-test"
+
+# 線上課（2026-12-05 江江「先預覽上線，先不要正式」）：只在預覽站開，訂單與權益存 D1 jy-course-test（傳送門測試金鑰）。
+# 正式站沒有 COURSE_DB 也沒有 COURSE_ENABLED，/member/course/* 全回 503；正式開賣要另建正式 D1、換 pcs_live_ 金鑰、江江當次說「以這組資料開賣」。
+# 建表：對 jy-course-test 遠端執行 migrations/course/0001_init.sql（全是 CREATE ... IF NOT EXISTS）
+[[env.preview.d1_databases]]
+binding = "COURSE_DB"
+database_name = "jy-course-test"
+database_id = "87792f2d-a55a-4b3f-8867-7c236b2755e8"
+migrations_dir = "migrations/course"
 
 [[env.production.r2_buckets]]
 binding = "MEMBER_FILES"

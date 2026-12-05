@@ -8,7 +8,7 @@ import { handleReco, recoEnabled } from './member-reco.mjs';
 //   GET  /member/callback               → Google 回來，驗 id_token 簽章與欄位，建立 session
 //   GET  /member/me                     → 目前登入者（公開欄位）
 //   POST /member/profile                → 改暱稱與頭像（自己上傳／Google 照片／首字／12 個圖示）
-//   POST /member/avatar                 → 上傳頭像（瀏覽器先縮成 256px；只收 JPEG／PNG／WebP、300KB 內）
+//   POST /member/avatar                 → 上傳頭像（瀏覽器先縮成 256px；只收 JPEG／PNG／WebP、100KB 內）
 //   GET  /member/avatar/<pid>           → 讀頭像（隨機代號，不露 Google 識別碼）
 //   POST /member/comments/reset-avatar  → 管理員移除某則留言作者的頭像
 //   POST /member/logout                 → 登出
@@ -180,11 +180,11 @@ export async function isAdmin(u, cfg) {
   return cfg.adminHashes.includes(u.eh);
 }
 // 暱稱與頭像（2026-11-04 江江：讓大家可以取暱稱、換頭像、上傳自己的照片）。頭像四種：自己上傳、Google 照片、名字首字、12 個圖示。
-// 上傳：瀏覽器先裁成正方形、縮成 256px 再送（順便去掉 EXIF 位置資訊），伺服器只收 JPEG／PNG／WebP、300KB 以內，存在 Upstash；
+// 上傳：瀏覽器先裁成正方形、縮成 256px 再送（順便去掉 EXIF 位置資訊），伺服器只收 JPEG／PNG／WebP、100KB 以內，存在 Upstash；
 // 公開網址用隨機代號 pid，不露出 Google 識別碼；管理員可以一鍵移除某人的頭像。
 export const AVATAR_EMOJIS = ['🐱', '🐶', '🦊', '🐼', '🐻', '🐰', '🦉', '🐢', '🐳', '🌻', '☕', '📚'];
 const AVATARS = ['upload', 'google', 'initial', ...AVATAR_EMOJIS.map(e => 'e:' + e)];
-const AVATAR_MAX = 300 * 1024;
+const AVATAR_MAX = 100 * 1024; // 2026-12-05 江江：256px、100KB 以內（原 300KB）
 const PID_RE = /^[A-Za-z0-9_-]{12}$/;
 const RESERVED_NICK = /江江|江昱德|昱德|管理員|管理者|官方|站長|客服|咪卡|admin|jiangyude/i;
 const NICK_MAX = 20;
@@ -205,6 +205,8 @@ function display(u) {
   const name = u.nick || (isReservedNick(u.name) && !u.staff ? '讀者' : u.name);
   return { name, picture, emoji: avatar.startsWith('e:') ? avatar.slice(2) : '', avatar };
 }
+// 會員專區頁面顯示暱稱與頭像用（2026-12-05）
+export const memberDisplay = u => display(u);
 const publicUser = async (u, cfg) => u ? ({ ...display(u), nick: u.nick || '', googleName: u.name, googlePicture: u.picture || '',
   uploaded: u.pid && u.av ? `/member/avatar/${u.pid}?v=${u.av}` : '', admin: await isAdmin(u, cfg) }) : null;
 

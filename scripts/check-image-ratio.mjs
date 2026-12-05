@@ -140,6 +140,8 @@ function changedSlugs() {
       // 2026-11-04 同一原則再收窄：JSON-LD 結構化資料常寫成一整行、本來就含 image 網址，
       // 全站統一作者資料（Person @id／sameAs）會讓每篇都「新增」一行，但那不是換圖，也不影響 figure 比例。
       if (/application\/ld\+json|"@type"\s*:/.test(line)) continue;
+      // 2026-12-05 同一原則：全站導覽列改 A 版，每篇多一行 nav.top 的樣式（含 background:），不是換圖，也不影響 figure 比例。
+      if (/^\+\s*nav\.top\b/.test(line) && !/<img\b|<figure\b/i.test(line)) continue;
       if (m && IMG_LINE.test(line)) slugs.add(m[1]);
     }
   }
