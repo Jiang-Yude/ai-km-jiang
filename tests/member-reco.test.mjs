@@ -1,7 +1,7 @@
 // 文章回饋與推薦測試：純函式（recommend、buildIndex）＋ API（假 Upstash）＋ 會員區首頁
 // 用法：node tests/member-reco.test.mjs
 import assert from 'node:assert/strict';
-import { recommend, buildIndex, _resetIndexCache } from '../cloudflare/member-reco.mjs';
+import { recommend, buildIndex, _resetIndexCache, readingOf } from '../cloudflare/member-reco.mjs';
 import { handleMember } from '../cloudflare/member.mjs';
 import { handleMembers } from '../cloudflare/member-access.mjs';
 
@@ -151,7 +151,7 @@ await t('讚、收藏、難度切換；全站累計跟著加減、不會變負',
   r = await (await api('/member/reco/feedback', { cookie: amy.cookie, body: { page: '/articles/agent-basic/', like: false } })).json();
   assert.equal((await agg('like'))['/articles/agent-basic/'], 1, '重複取消不會再扣');
   const st = await (await api('/member/reco/state?page=/articles/agent-basic/', { cookie: amy.cookie })).json();
-  assert.deepEqual(st, { user: true, like: false, save: true, diff: 'ok' });
+  assert.deepEqual(st, { user: true, like: false, save: true, diff: 'ok', read: { half: false, auto: false, manual: false, pos: 0 } });
 });
 await t('同一人同時按很多次：Lua 原子更新，累計不會重複加', async () => {
   await Promise.all(Array.from({ length: 8 }, () => api('/member/reco/feedback', { cookie: ben.cookie, body: { page: '/articles/img/', like: true } })));
@@ -164,9 +164,84 @@ await t('值格式與不設過期：讚收藏難度存成 1|0|hard|時間', asyn
   assert.match(await rc('HGET', 'member:reco:fb:' + ben.sub, '/articles/agent-basic/'), /^1\|0\|\|\d+$/);
   assert.equal(await rc('TTL', 'member:reco:fb:' + ben.sub), -1);
 });
-await t('看過：記一次，24 小時內重送不重記', async () => {
+await t('看過：記一次，30 分鐘內重送不重記', async () => {
   assert.deepEqual(await (await api('/member/reco/seen', { cookie: amy.cookie, body: { page: '/articles/hello/' } })).json(), { ok: true });
   assert.deepEqual(await (await api('/member/reco/seen', { cookie: amy.cookie, body: { page: '/articles/hello/' } })).json(), { ok: true, dup: true });
+});
+// ── 閱讀紀錄（2026-12-05）──
+const rd = async (sub, page) => rc('HGET', 'member:reco:read:' + sub, page);
+await t('閱讀進度：過一半記讀到一半；位置只增不減；格式錯拒絕', async () => {
+  assert.equal((await api('/member/reco/progress', { body: { page: '/articles/agent-adv/', pos: 60 } })).status, 401);
+  for (const bad of [{ pos: 101 }, { pos: -1 }, { pos: 50.5 }, { pos: '50' }, { pos: 50, auto: 'yes' }])
+    assert.equal((await api('/member/reco/progress', { cookie: amy.cookie, body: { page: '/articles/agent-adv/', ...bad } })).status, 400);
+  let r = await (await api('/member/reco/progress', { cookie: amy.cookie, body: { page: '/articles/agent-adv/', pos: 30 } })).json();
+  assert.deepEqual(r.read, { half: false, auto: false, manual: false, pos: 30 });
+  r = await (await api('/member/reco/progress', { cookie: amy.cookie, body: { page: '/articles/agent-adv/', pos: 62 } })).json();
+  assert.deepEqual(r.read, { half: true, auto: false, manual: false, pos: 62 });
+  r = await (await api('/member/reco/progress', { cookie: amy.cookie, body: { page: '/articles/agent-adv/', pos: 40 } })).json();
+  assert.equal(r.read.pos, 62, '往回捲不會把位置改小');
+  assert.match(await rd(amy.sub, '/articles/agent-adv/'), /^1\|0\|0\|0\|62\|\d+$/);
+});
+await t('系統判讀完：要 pos≥90 且前端說 auto；不到 90 說 auto 也不算；全站讀完人數 +1', async () => {
+  let r = await (await api('/member/reco/progress', { cookie: amy.cookie, body: { page: '/articles/km-intro/', pos: 80, auto: true } })).json();
+  assert.equal(r.read.auto, false);
+  r = await (await api('/member/reco/progress', { cookie: amy.cookie, body: { page: '/articles/km-intro/', pos: 95, auto: true } })).json();
+  assert.deepEqual(r.read, { half: true, auto: true, manual: false, pos: 95 });
+  assert.equal((await agg('done'))['/articles/km-intro/'], 1);
+  await api('/member/reco/progress', { cookie: amy.cookie, body: { page: '/articles/km-intro/', pos: 100, auto: true } });
+  assert.equal((await agg('done'))['/articles/km-intro/'], 1, '重送不重算');
+});
+await t('本人勾讀完：跟系統判定分開存；兩個都有只算一人；取消勾、系統判定還在就仍算讀完', async () => {
+  assert.equal((await api('/member/reco/done', { cookie: amy.cookie, body: { page: '/articles/km-intro/', done: 'y' } })).status, 400);
+  let r = await (await api('/member/reco/done', { cookie: amy.cookie, body: { page: '/articles/km-intro/', done: true } })).json();
+  assert.deepEqual(r.read, { half: true, auto: true, manual: true, pos: 100 });
+  assert.equal((await agg('done'))['/articles/km-intro/'], 1);
+  r = await (await api('/member/reco/done', { cookie: ben.cookie, body: { page: '/articles/km-intro/', done: true } })).json();
+  assert.deepEqual(r.read, { half: false, auto: false, manual: true, pos: 0 });
+  assert.equal((await agg('done'))['/articles/km-intro/'], 2);
+  await api('/member/reco/done', { cookie: amy.cookie, body: { page: '/articles/km-intro/', done: false } });
+  assert.equal((await agg('done'))['/articles/km-intro/'], 2, 'amy 系統判定還在');
+  await api('/member/reco/done', { cookie: ben.cookie, body: { page: '/articles/km-intro/', done: false } });
+  assert.equal((await agg('done'))['/articles/km-intro/'], 1);
+});
+await t('分享：每按一次記一次，全站分享數累加；同時按很多次不會少算', async () => {
+  await Promise.all(Array.from({ length: 5 }, () => api('/member/reco/share', { cookie: ben.cookie, body: { page: '/articles/hello/' } })));
+  assert.equal((await agg('share'))['/articles/hello/'], 5);
+  assert.match(await rd(ben.sub, '/articles/hello/'), /^0\|0\|0\|5\|0\|\d+$/);
+});
+await t('state 帶回閱讀紀錄', async () => {
+  const st = await (await api('/member/reco/state?page=/articles/agent-adv/', { cookie: amy.cookie })).json();
+  assert.deepEqual(st.read, { half: true, auto: false, manual: false, pos: 62 });
+});
+await t('會員區：繼續閱讀（讀到一半）、上次看過、讀完、按讚過', async () => {
+  const html = await (await members('/members/', amy.cookie)).text();
+  assert.match(html, /繼續閱讀/); assert.match(html, /Agent 進階<\/a> <small>讀到 62%/);
+  assert.match(html, /上次看過/); assert.match(html, /讀完 <small>1 篇/); assert.match(html, /知識管理入門<\/a> <small>系統判定讀完/);
+  assert.match(html, /按讚過/);
+  assert.match(html, /只有你和江江看得到/);
+});
+await t('讀到一半：只留最近 10 篇、照最近讀的時間排；捲到 95% 但系統還沒判讀完的也算；沒過半的不算', async () => {
+  const idx = new Map(Array.from({ length: 14 }, (_, i) => [`/articles/r${i}/`, { page: `/articles/r${i}/`, title: 'R' + i, date: '2026-11-01', level: 1, topics: [] }]));
+  const key = 'member:reco:read:zz';
+  for (let i = 0; i < 12; i++) await rc('HSET', key, `/articles/r${i}/`, `1|0|0|0|${i === 3 ? 95 : 55}|${1000 + i}`);
+  await rc('HSET', key, '/articles/r12/', '0|0|0|0|30|9999');
+  await rc('HSET', key, '/articles/r13/', '1|1|0|0|100|9998');
+  const redis = async (...cmds) => (await (await fetch(SHIM, { method: 'POST', body: JSON.stringify(cmds.map(c => c.map(String))) })).json()).map(x => x.result);
+  const r = await readingOf(redis, idx, 'zz', new Map());
+  assert.deepEqual(r.half.map(a => a.page), [11, 10, 9, 8, 7, 6, 5, 4, 3, 2].map(i => `/articles/r${i}/`));
+  assert.equal(r.half.find(a => a.page === '/articles/r3/').pos, 95);
+  assert.equal(r.doneCount, 1);
+});
+await t('江江後台：讀完、分享排行；最近讀者清單；點進去看那個人的紀錄；一般人看不到 ?reader=', async () => {
+  const html = await (await members('/members/', boss.cookie)).text();
+  assert.match(html, /最多人讀完/); assert.match(html, /最多分享/); assert.match(html, /讀者閱讀紀錄/);
+  assert.match(html, new RegExp('/members/\\?reader=' + amy.sub));
+  const d = await (await members('/members/?reader=' + amy.sub, boss.cookie)).text();
+  assert.match(d, /amy<\/b> 的紀錄/); assert.match(d, /讀到 62%/); assert.match(d, /收藏過/);
+  const bad = await (await members('/members/?reader=..%2Fx', boss.cookie)).text();
+  assert.ok(!bad.includes('</b> 的紀錄'));
+  const nope = await (await members('/members/?reader=' + amy.sub, ben.cookie)).text();
+  assert.ok(!nope.includes('讀者閱讀紀錄') && !nope.includes('amy'));
 });
 await t('一般登入讀者進 /members/：看到推薦與收藏，私密項目仍 403／不列出', async () => {
   const r = await members('/members/', amy.cookie);
@@ -175,7 +250,7 @@ await t('一般登入讀者進 /members/：看到推薦與收藏，私密項目�
   const html = await r.text();
   assert.match(html, /推薦你看的文章/); assert.match(html, /我的收藏/); assert.match(html, /Agent 基礎/);
   assert.ok(!html.includes('私密'), '沒權限的項目不能出現');
-  assert.ok(!html.includes('/articles/hello/"'), '看過的不推');
+  assert.ok(!html.split('推薦你看的文章')[1].split('我的收藏')[0].includes('/articles/hello/"'), '看過的不推（上次看過清單裡會有，推薦區不能有）');
   const sec = await members('/members/partners/x/', amy.cookie);
   assert.ok([401, 403].includes(sec.status));
 });
@@ -185,7 +260,9 @@ await t('沒登入進 /members/ 仍是登入頁', async () => {
 await t('管理員：後台有讀者回饋排行，只有次數', async () => {
   const html = await (await members('/members/', boss.cookie)).text();
   assert.match(html, /讀者回饋/); assert.match(html, /最多讚/);
-  assert.ok(!html.includes('amy') && !html.includes('ben'));
+  // 排行區只有次數；2026-12-05 起「讀者閱讀紀錄」區會列名字（江江要查某人讀過哪些），所以只檢查排行區
+  const rank = html.split('<h3>讀者回饋</h3>')[1].split('讀者閱讀紀錄')[0];
+  assert.ok(!rank.includes('amy') && !rank.includes('ben'));
 });
 await t('清除我的紀錄：扣回全站累計、key 全刪', async () => {
   const r = await (await api('/member/reco/clear', { cookie: amy.cookie, body: {} })).json();
@@ -193,6 +270,14 @@ await t('清除我的紀錄：扣回全站累計、key 全刪', async () => {
   assert.equal((await agg('save'))['/articles/agent-basic/'], undefined);
   assert.equal((await agg('like'))['/articles/agent-basic/'], 1, 'ben 的讚還在');
   assert.equal(await rc('EXISTS', 'member:reco:fb:' + amy.sub), 0); assert.equal(await rc('EXISTS', 'member:reco:seen:' + amy.sub), 0);
+  assert.equal(await rc('EXISTS', 'member:reco:read:' + amy.sub), 0, '閱讀紀錄一起清');
+  assert.equal((await agg('done'))['/articles/km-intro/'], undefined, '讀完人數扣回');
+  assert.equal(await rc('ZSCORE', 'member:reco:active', amy.sub), null, '從最近讀者移除');
+  assert.ok(await rc('ZSCORE', 'member:reco:active', ben.sub), 'ben 還在');
+});
+await t('清除：分享數扣回', async () => {
+  await api('/member/reco/clear', { cookie: ben.cookie, body: {} });
+  assert.equal((await agg('share'))['/articles/hello/'], undefined);
 });
 await t('所有 key 都在 member: 底下（正式站前綴規則）', async () => {
   assert.deepEqual([...keysSeen].filter(k => !/^(member|access):/.test(k)), []);

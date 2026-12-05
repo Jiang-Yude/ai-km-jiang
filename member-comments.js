@@ -14,6 +14,12 @@
     ctaJs.src = '/article-cta.js'; ctaJs.defer = true;
     document.head.appendChild(ctaJs);
   }
+  /* 2026-12-05：文章閱讀紀錄（看過、讀到一半、讀完）由這裡帶進來，要在頁面一打開就開始記，不能等留言區載入 */
+  if (!PROFILE && !document.querySelector('script[src="/member-reading.js"]')) {
+    var readJs = document.createElement('script');
+    readJs.src = '/member-reading.js'; readJs.defer = true;
+    document.head.appendChild(readJs);
+  }
   if (document.getElementById('jy-comments')) return;
 
   var MAX = 1000;
@@ -378,22 +384,48 @@
     var msg = el('p', 'jc-note'); msg.style.margin = '0';
     wrap.appendChild(msg);
     sec.appendChild(wrap);
-    var st = { like: false, save: false, diff: '' };
+    var st = { like: false, save: false, diff: '', done: false, auto: false };
+    /* 2026-12-05 加「我讀完了」（本人勾，跟系統判定分開存）與「分享」（沒登入也能分享，只是不記） */
     var defs = [
-      { k: 'like', label: '👍 讚' }, { k: 'save', label: '⭐ 收藏' },
+      { k: 'like', label: '👍 讚' }, { k: 'save', label: '⭐ 收藏' }, { k: 'done', label: '✅ 我讀完了' }, { k: 'share', label: '🔗 分享' },
       { k: 'diff', v: 'hard', label: '太難' }, { k: 'diff', v: 'ok', label: '剛好' }, { k: 'diff', v: 'easy', label: '太簡單' }];
     var nodes = defs.map(function (d) {
       var b = el('button', null, d.label); b.type = 'button';
       b.addEventListener('click', function () { press(d); });
       btns.appendChild(b); return b;
     });
+    var autoNote = el('p', 'jc-note'); autoNote.style.margin = '0 0 6px';
+    btns.parentNode.insertBefore(autoNote, btns.nextSibling);
     function paint() {
-      defs.forEach(function (d, i) { nodes[i].setAttribute('aria-pressed', String(d.k === 'diff' ? st.diff === d.v : !!st[d.k])); });
+      defs.forEach(function (d, i) { if (d.k !== 'share') nodes[i].setAttribute('aria-pressed', String(d.k === 'diff' ? st.diff === d.v : !!st[d.k])); });
+      autoNote.textContent = st.auto ? '系統已記下你讀完這篇。' : '';
     }
     function login() { location.href = '/member/login?return=' + encodeURIComponent(page + '#jy-comments'); }
+    function share() {
+      var link = location.origin + page;
+      var record = function () { if (user) api('/member/reco/share', { method: 'POST', body: { page: page } }); };
+      if (navigator.share) {
+        navigator.share({ title: document.title, url: link }).then(record).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(function () { msg.textContent = '已複製文章連結，可以貼給朋友。'; record(); })
+          .catch(function () { msg.textContent = '複製不了，請直接複製網址列的連結。'; });
+      } else msg.textContent = '請直接複製網址列的連結。';
+    }
+    window.addEventListener('jy-read', function (e) { if (e.detail) { st.auto = !!e.detail.auto; paint(); } });
     var busy = false;
     function press(d) {
+      if (d.k === 'share') return share();
       if (!user) return login();
+      if (d.k === 'done') {
+        if (busy) return; busy = true;
+        return api('/member/reco/done', { method: 'POST', body: { page: page, done: !st.done } }).then(function (r) {
+          busy = false;
+          if (r._status === 401) return login();
+          if (r._status !== 200) { msg.textContent = r.error || '暫時存不了，請稍後再試'; return; }
+          st.done = !!r.read.manual; st.auto = !!r.read.auto; paint();
+          msg.textContent = st.done ? '已記下你讀完這篇，會員專區看得到。' : '已取消。';
+        }).catch(function () { busy = false; msg.textContent = '暫時存不了，請稍後再試'; });
+      }
       if (busy) return; busy = true;
       var body = { page: page };
       if (d.k === 'diff') body.diff = st.diff === d.v ? '' : d.v; else body[d.k] = !st[d.k];
@@ -401,30 +433,31 @@
         busy = false;
         if (r._status === 401) return login();
         if (r._status !== 200) { msg.textContent = r.error || '暫時存不了，請稍後再試'; return; }
-        st = { like: r.like, save: r.save, diff: r.diff }; paint();
+        st.like = r.like; st.save = r.save; st.diff = r.diff; paint();
         msg.textContent = '已記下，會員專區的推薦會跟著調整。';
       }).catch(function () { busy = false; msg.textContent = '暫時存不了，請稍後再試'; });
     }
     paint();
-    if (!user) { msg.textContent = '用 Google 登入後按讚、收藏或選難度，會員專區就會照你的喜好推薦文章。'; return; }
-    msg.textContent = '只有你自己看得到，用來幫你挑文章。';
+    if (!user) { msg.textContent = '用 Google 登入後按讚、收藏或選難度，會員專區就會照你的喜好推薦文章，也會記下你讀到哪。'; return; }
+    msg.textContent = '只有你和江江看得到，用來幫你挑文章、記你讀到哪。';
     var tools = el('p', 'jc-note'); tools.style.margin = '6px 0 0';
     var mine = el('a', null, '看我的推薦與收藏'); mine.href = '/members/';
     var clr = el('button', 'jc-act', '清除我的紀錄'); clr.type = 'button';
     clr.addEventListener('click', function () {
-      if (!window.confirm('要清除你在所有文章按的讚、收藏、難度和看過紀錄嗎？清除後推薦會重新開始。')) return;
+      if (!window.confirm('要清除你在所有文章按的讚、收藏、難度，和看過、讀到哪、讀完的紀錄嗎？清除後推薦會重新開始。')) return;
       api('/member/reco/clear', { method: 'POST', body: {} }).then(function (r) {
-        if (r._status === 200) { st = { like: false, save: false, diff: '' }; paint(); msg.textContent = '已清除。'; }
+        if (r._status === 200) { st = { like: false, save: false, diff: '', done: false, auto: false }; paint(); msg.textContent = '已清除。'; }
         else msg.textContent = r.error || '暫時清不了，請稍後再試';
       });
     });
     tools.appendChild(mine); tools.appendChild(clr); wrap.appendChild(tools);
     api('/member/reco/state?page=' + encodeURIComponent(page)).then(function (r) {
-      if (r._status === 200 && r.user) { st = { like: !!r.like, save: !!r.save, diff: r.diff || '' }; paint(); }
+      if (r._status === 200 && r.user) {
+        var rd = r.read || {};
+        st = { like: !!r.like, save: !!r.save, diff: r.diff || '', done: !!rd.manual, auto: !!rd.auto }; paint();
+      }
     });
-    var seenKey = 'jy-seen:' + page;
-    try { if (sessionStorage.getItem(seenKey)) return; sessionStorage.setItem(seenKey, '1'); } catch (e) {}
-    api('/member/reco/seen', { method: 'POST', body: { page: page } });
+    /* 看過紀錄 2026-12-05 起改由 member-reading.js 記（停 5 秒才算） */
   }
 
   function start() {

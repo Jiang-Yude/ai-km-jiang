@@ -15,7 +15,7 @@
 // 預設全擋：MEMBERS_AREA_ENABLED 不是 "1"、缺 ACCESS_SECRET、缺 MEMBER_FILES、會員登入沒啟用，整區都不開，沒有「關掉就全開」的開關。
 
 import { memberConfig, redisClient, currentUser, isAdmin, readCookie, memberDisplay } from './member.mjs';
-import { landingData, aggTop } from './member-reco.mjs';
+import { landingData, aggTop, recentReaders, readerDetail } from './member-reco.mjs';
 
 const LINK_COOKIE = '__Host-jy_link';
 const LINK_MAX_TTL = 60 * 24 * 3600;
@@ -237,6 +237,19 @@ export async function handleMy(context, deps = {}) {
   }
 }
 
+// 閱讀紀錄區塊（2026-12-05）：會員自己的首頁與江江看某位讀者共用
+const fmtDay = t => { try { return new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(t)); } catch { return ''; } };
+const listBlock = (title, list, total) => `<h4>${title}${total != null ? ` <small>${total} 篇</small>` : ''}</h4>`
+  + (list && list.length ? `<ul>${list.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a>${a.t ? ` <small>${esc(fmtDay(a.t))}</small>` : ''}</li>`).join('')}</ul>` : '<p><small>還沒有。</small></p>');
+function readingHtml(r, admin = false) {
+  const half = r.half.length ? `<ul>${r.half.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a> <small>讀到 ${a.pos}%</small></li>`).join('')}</ul>` : '<p><small>沒有讀到一半的文章。</small></p>';
+  const done = r.done.length ? `<ul>${r.done.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a> <small>${a.m ? '自己勾讀完' : '系統判定讀完'}${admin && a.m && a.a ? '＋系統判定' : ''}</small></li>`).join('')}</ul>` : '<p><small>還沒有讀完的文章。讀到文末會自動記，也可以自己勾「我讀完了」。</small></p>';
+  return `<h2>${admin ? '讀到一半' : '繼續閱讀'}</h2>${half}`
+    + listBlock('上次看過', r.lastSeen)
+    + `<h2>讀完 <small>${r.doneCount} 篇</small></h2>${done}`
+    + listBlock('按讚過', r.liked, r.likedCount);
+}
+
 export async function handleMembers(context, deps = {}) {
   const { request, env } = context;
   const fetchImpl = deps.fetch || fetch;
@@ -285,7 +298,8 @@ export async function handleMembers(context, deps = {}) {
         : !reco ? ''
         : `<h2>推薦你看的文章</h2><ul>${reco.recs.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a> <small>${esc(a.reason)}</small></li>`).join('')}</ul>`
           + `<h2>我的收藏</h2>${reco.saved.length ? `<ul>${reco.saved.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a></li>`).join('')}</ul>` : '<p><small>還沒有收藏。在文章底下按「⭐ 收藏」就會出現在這裡。</small></p>'}`
-          + '<p><small>你按的讚、收藏、難度只有你自己看得到，用來幫你挑文章。想清掉紀錄，到任何一篇文章底下按「清除我的紀錄」。</small></p>';
+          + readingHtml(reco)
+          + '<p><small>登入後會記錄你看過、讀到哪、讀完的文章，和你按的讚、收藏、難度；只有你和江江看得到，用來幫你挑文章。想清掉紀錄，到任何一篇文章底下按「清除我的紀錄」。</small></p>';
       // 我的資料＋我的課程（2026-12-05）：暱稱、頭像沿用留言區那套；課程列出買過的與還沒買的
       const overview = id.user && deps.courseOverview ? await deps.courseOverview(env, id.user).catch(() => null) : null;
       const mineHtml = id.user ? profileHtml(id.user) + coursesHtml(overview) : '';
@@ -310,13 +324,20 @@ export async function handleMembers(context, deps = {}) {
           + (sim && sim.startsWith(prefix) ? `<div style="border:2px dashed #a08144;border-radius:14px;padding:4px 16px;margin-top:8px"><p><small>模擬畫面：「${esc(sim)}」的人登入後看到的</small></p>${simList}</div>` : '');
       };
       const agg = await aggTop(redis, env, url.origin, now).catch(() => null);
-      const aggNames = { like: '最多讚', save: '最多收藏', hard: '最多人說太難', easy: '最多人說太簡單' };
+      // 讀者閱讀紀錄（2026-12-05 江江：「我能不能记录某个人他读过哪些文章」）：最近的讀者，點進去看那個人讀過、讚過、收藏過什麼
+      const rq = url.searchParams.get('reader') || '';
+      const readers = await recentReaders(redis).catch(() => null);
+      const detail = /^[A-Za-z0-9_-]{1,64}$/.test(rq) ? await readerDetail(redis, env, url.origin, rq, now).catch(() => null) : null;
+      const readersHtml = !readers ? '' : '<h3 id="readers">讀者閱讀紀錄</h3><p><small>最近有動作的讀者，點名字看他讀過、讚過、收藏過哪些文章。只有你看得到。</small></p>'
+        + (readers.length ? `<ol>${readers.map(r => `<li><a href="/members/?reader=${encodeURIComponent(r.sub)}#readers">${esc(r.name)}</a> <small>${esc(fmtDay(r.t))}・閱讀紀錄 ${r.reads} 篇</small></li>`).join('')}</ol>` : '<p><small>還沒有。</small></p>')
+        + (detail ? `<div style="border:2px dashed #a08144;border-radius:14px;padding:4px 16px;margin-top:8px"><p><b>${esc(detail.name)}</b> 的紀錄</p>${readingHtml(detail, true)}${listBlock('收藏過', detail.savedAll, detail.savedCount)}${listBlock('分享過', detail.shared)}</div>` : '');
+      const aggNames = { done: '最多人讀完', like: '最多讚', save: '最多收藏', share: '最多分享', hard: '最多人說太難', easy: '最多人說太簡單' };
       const aggHtml = !agg ? '' : '<h3>讀者回饋</h3><p><small>只有次數，不顯示是誰。</small></p>' + Object.entries(aggNames).map(([k2, label]) =>
         `<h4>${label}</h4>${agg[k2].length ? `<ol>${agg[k2].map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a> <small>${a.count}</small></li>`).join('')}</ol>` : '<p><small>還沒有。</small></p>'}`).join('');
       return page('會員專區（管理員）', `<h1>會員專區</h1><p>${esc(w.label || '江江')} <small>最高權限</small></p>
 <h2>1. 學員看到的樣子</h2><p><small>選一堂課，看那堂課的學員登入後看到什麼，可以直接示範。</small></p>${pick('course:', '課程')}
 <h2>2. 工作夥伴看到的樣子</h2><p><small>選一個夥伴，看他登入後看到什麼。</small></p>${pick('org:', '夥伴')}
-<h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p>${aggHtml}
+<h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p>${aggHtml}${readersHtml}
 <h3>會員區全部項目</h3>${render(listFor(items, id))}
 ${mineHtml}
 <h2>你自己的推薦（試用）</h2>${recoHtml}`);

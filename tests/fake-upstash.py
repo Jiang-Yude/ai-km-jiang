@@ -16,6 +16,9 @@ def conv(v):
         return v.decode('utf-8')
     if isinstance(v, (list, tuple, set)):
         return [conv(x) for x in v]
+    # Upstash 的 HGETALL 回扁平的 [欄位, 值, …]（2026-12-05 補：原本變成字串，讀不到收藏與閱讀紀錄）
+    if isinstance(v, dict):
+        return [conv(x) for kv in v.items() for x in kv]
     if isinstance(v, bool):
         return int(v)
     if v is None or isinstance(v, (int, str)):
