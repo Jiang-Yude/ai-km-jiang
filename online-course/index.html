@@ -235,40 +235,70 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
 /* 2026-12-06 官網正式版加的：付款返回提示、LINE 為什麼、萊卡案例、購買確認、播放器、我的課程 */
 .banner{max-width:1120px;margin:14px auto 0;padding:14px 18px;border-radius:14px;background:#fff7e8;border:1px solid #f0dcb4;font-size:16px}
 .banner:empty{display:none}
-.flow{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start;margin-top:8px}
-@media(max-width:819px){.flow{grid-template-columns:1fr}}
-.phone{background:#fff;border:1px solid #e8dfc9;border-radius:26px;padding:10px;box-shadow:0 10px 30px rgba(26,22,18,.08)}
-.ph-top{display:flex;justify-content:space-between;align-items:center;background:#06c755;color:#fff;border-radius:16px 16px 4px 4px;padding:8px 12px;font-size:14px}
-.ph-chat{background:#8cabd9;border-radius:4px 4px 16px 16px;height:340px;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;justify-content:flex-end}
-.msg-row{display:flex;gap:6px;align-items:flex-end;opacity:0;transform:translateY(10px);transition:.4s}
-.msg-row.in{opacity:1;transform:none}
-.msg-row.me{justify-content:flex-end}
-.msg-row .av{width:24px;height:24px;border-radius:50%;background:#fff;font-size:12px;display:grid;place-items:center;flex:none}
-.msg-row .bub{background:#fff;border-radius:14px;padding:6px 10px;font-size:13.5px;max-width:200px;line-height:1.5}
-.msg-row.me .bub{background:#b8f28a}
-.msg-row.ai .av{background:#1a1612;color:#fff}
-.msg-row.ai .bub{background:#fffbe8;border:1px solid #f0dcb4}
-.msg-row .nm{display:block;font-size:11px;color:#3d3a35;opacity:.8}
-.photos{display:grid;grid-template-columns:repeat(3,38px);gap:3px}
-.photos i{height:38px;border-radius:6px;background:linear-gradient(135deg,#f6c28b,#e85a4f)}
-.photos i:nth-child(2){background:linear-gradient(135deg,#9fd8c8,#5689b8)}
-.photos i:nth-child(3){background:linear-gradient(135deg,#f2e3a0,#7bb661)}
-.boards{display:grid;gap:12px}
-.board{background:#fff;border:1px solid #e8dfc9;border-radius:16px;padding:12px 14px;transition:.3s}
-.board.on{border-color:#e85a4f;box-shadow:0 0 0 3px rgba(232,90,79,.15)}
-.bh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
-.bh em{margin-left:auto;font-style:normal;font-size:12px;color:#635c53;background:#faf5ec;border-radius:999px;padding:1px 8px}
-.ic{width:16px;height:16px;border-radius:4px;display:inline-block}
-.ic.sheet{background:#1e8e3e}.ic.cal{background:#4285f4}.ic.drive{background:#f4b400}
-.bb{min-height:34px;margin-top:8px;display:grid;gap:5px;font-size:13.5px}
-.bb .it{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;background:#faf5ec;opacity:0;transform:translateX(-8px);transition:.4s}
-.bb .it.in{opacity:1;transform:none}
-.bb .it small{color:#635c53;margin-left:auto;white-space:nowrap}
-.bb .empty{color:#a39a8c;font-size:13px}
-.flow-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
-.flow-foot .cap{margin:0;font-weight:700;min-height:1.6em}
-.flow-ctl{display:flex;gap:14px}
-.why-line .fine{font-size:13px;color:#635c53;margin:10px 0 0}
+/* 以下照 lyca.work 首屏動畫樣式 */
+/* 萊卡動態 hero：左邊手拿手機的 LINE 群一直進訊息，右邊網站即時更新（照片、紀錄、數字跟著長） */
+.lyh{position:relative;display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:30px;align-items:center;padding:26px 30px;border-radius:24px;background:linear-gradient(135deg,#eaf4ee,#dcefe4);box-shadow:0 18px 60px rgba(28,52,44,.12);color:#18312b;font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;line-height:1.5;text-align:left}
+.lyh *{box-sizing:border-box}
+.lyh-hand{position:relative;aspect-ratio:630/882;width:100%}
+.lyh-hand>img{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 16px 26px rgba(20,40,32,.22))}
+.lyh-scr{position:absolute;left:17.778%;top:4.762%;width:54.667%;height:81.905%;background:#8caccc;border-radius:7.5%/5.2%;overflow:hidden;display:flex;flex-direction:column}
+.lyh-lhead{background:#f7f7f5;flex:none;padding:15px 10px 7px;display:grid;grid-template-columns:12px 1fr 12px;align-items:center;gap:6px;color:#6d7680}
+.lyh-lhead b{font-size:11px;text-align:center;color:#1f2529;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyh-lhead svg{width:12px;height:12px}
+.lyh-chat{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:8px 7px}
+.lyh-m{display:flex;gap:5px;align-items:flex-start;animation:lyhIn .35s cubic-bezier(.2,1.2,.4,1) both}
+.lyh-m.lyh-self{justify-content:flex-end}
+.lyh-av{width:21px;height:21px;border-radius:7px;flex:none;overflow:hidden;display:grid;place-items:center;font-size:9.5px;font-weight:800;color:#20302a;background:#c9f56d}
+.lyh-av img{width:100%;height:100%;object-fit:cover;display:block}
+.lyh-b{background:#fff;color:#1d2427;border-radius:3px 11px 11px 11px;padding:6px 8px;font-size:10.5px;line-height:1.5;max-width:120px;box-shadow:0 1px 1px rgba(0,0,0,.07)}
+.lyh-self .lyh-b{background:#9aee7b;border-radius:11px 3px 11px 11px}
+.lyh-ps{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;width:92px}
+.lyh-ps img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;display:block}
+.lyh-input{background:#f7f7f5;flex:none;display:flex;align-items:center;gap:6px;padding:7px 9px;color:#8a9199}
+.lyh-input span{flex:1;height:16px;background:#e9e9e6;border-radius:999px}
+.lyh-input svg{width:12px;height:12px}
+.lyh-dash{background:#fffdf8;border:1px solid #ddd7ca;border-radius:16px;padding:18px 20px;min-height:430px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(24,49,43,.06)}
+.lyh-top{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+.lyh-top h4{font-family:inherit;margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em;color:#18312b}
+.lyh-live{font-size:11px;font-weight:800;color:#1d6b55;background:#e4f3e9;border-radius:999px;padding:2px 9px;white-space:nowrap;transition:background .3s}
+.lyh-live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#1d6b55;margin-right:5px;vertical-align:1px;animation:lyhPulse 1.6s infinite}
+.lyh-live.lyh-sync{background:#c9f56d}
+.lyh-pause{margin-left:auto;border:1px solid #cfd8d2;background:transparent;color:#66756f;border-radius:999px;padding:2px 11px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.lyh-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lyh-sum div{background:#f2efe6;border-radius:11px;padding:9px 11px;transition:background .5s}
+.lyh-sum div.lyh-hit{background:#e7f7c8}
+.lyh-sum b{display:block;font-size:24px;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums}
+.lyh-sum small{font-size:12px;color:#66756f}
+.lyh-ct{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:800;color:#66756f;letter-spacing:.06em;margin:16px 0 4px}
+.lyh-ct s{text-decoration:none;color:#1d6b55;font-weight:700;letter-spacing:0}
+.lyh-rows{min-height:111px}
+.lyh-row{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:8px 6px;border-top:1px solid #ddd7ca;font-size:13.5px;animation:lyhIn .4s ease both,lyhFlash 1.8s ease both}
+.lyh-row s{text-decoration:none;color:#66756f;font-size:12px}
+.lyh-row b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+.lyh-empty{color:#8b9892;font-size:13px;padding:10px 0;margin:0;border-top:1px solid #ddd7ca}
+.lyh-wall{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;min-height:40px}
+.lyh-wall figure{margin:0;position:relative;animation:lyhPop .5s cubic-bezier(.2,.8,.3,1) both}
+.lyh-wall img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;display:block}
+.lyh-wall figcaption{position:absolute;left:4px;bottom:4px;font-size:9.5px;font-weight:700;color:#fff;background:rgba(24,49,43,.72);border-radius:999px;padding:0 6px;white-space:nowrap}
+.lyh-fade .lyh-chat,.lyh-fade .lyh-rows,.lyh-fade .lyh-wall{opacity:0;transition:opacity .5s}
+@keyframes lyhIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes lyhPop{from{opacity:0;transform:scale(.55) translateY(14px)}to{opacity:1;transform:none}}
+@keyframes lyhFlash{0%,35%{background:#eef9d6}100%{background:transparent}}
+@keyframes lyhPulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (max-width:760px){
+  .lyh{grid-template-columns:1fr;gap:14px;padding:16px}
+  .lyh-hand{max-width:220px;margin:0 auto}
+  .lyh-top{flex-wrap:wrap;row-gap:6px}
+  .lyh-top h4{flex-basis:100%}
+  .lyh-dash{min-height:0;padding:14px}
+  .lyh-top h4{font-size:15px}
+  .lyh-sum b{font-size:20px}
+  .lyh-wall{gap:4px}
+  .lyh-wall figcaption{display:none}
+}
+@media (prefers-reduced-motion:reduce){.lyh *{animation:none!important;transition:none!important}}
+.why-line .fine{font-size:13px;color:#635c53;margin:12px 0 0}
+@media(max-width:819px){.lyh{grid-template-columns:1fr;padding:18px}.lyh-hand{max-width:260px;margin:0 auto}}
 .buybox{margin-top:12px;padding:12px;border-radius:12px;background:#fbfaf7;border:1px solid var(--line,#e8dfc9)}
 .buybox .agree{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--faint,#635c53);margin:0 0 10px}
 .buybox .agree input{margin-top:5px}
@@ -332,22 +362,26 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
         <h2>群組照常聊天，事情自己整理好</h2>
         <p>LINE 是最常見的入口，也是我們工作溝通的群組，所以先把它串接起來。群組裡的人不用另外下載 App，也不用學新工具。下面是串好之後會發生的事。</p>
       </div>
-      <div class="flow" id="flow" aria-label="流程動畫：LINE 群組訊息自動存進試算表、排進行事曆、照片存進雲端硬碟">
-        <div class="phone">
-          <div class="ph-top"><span>‹</span><b>社團活動群（12）</b><span>≡</span></div>
-          <div class="ph-chat" id="flowChat"></div>
-        </div>
-        <div class="boards">
-          <div class="board" data-b="sheet"><div class="bh"><span class="ic sheet"></span>Google 試算表<em>01</em></div><div class="bb" id="bSheet"></div></div>
-          <div class="board" data-b="cal"><div class="bh"><span class="ic cal"></span>行事曆・待辦<em>02／03</em></div><div class="bb" id="bCal"></div></div>
-          <div class="board" data-b="drive"><div class="bh"><span class="ic drive"></span>Google 雲端硬碟<em>04</em></div><div class="bb" id="bDrive"></div></div>
-        </div>
-      </div>
-      <div class="flow-foot">
-        <p class="cap" id="flowCap" aria-live="polite"></p>
-        <div class="flow-ctl"><button type="button" class="linkbtn" id="flowToggle">暫停</button><button type="button" class="linkbtn" id="flowReplay">重播</button></div>
-      </div>
-      <p class="fine">畫面是示意，人名與對話都是假的。想看做成整套網站的實際案例：<a href="https://lyca.work/" target="_blank" rel="noopener">lyca.work</a></p>
+<div class="lyh" id="flow" aria-label="示意：LINE 群裡傳照片和訊息，右邊的試算表、行事曆、雲端硬碟即時跟著更新">
+  <div class="lyh-hand">
+    <img src="img/flow/hand-phone.png" alt="一隻手拿著手機，畫面是 LINE 群組" width="630" height="882">
+    <div class="lyh-scr">
+      <div class="lyh-lhead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><b>社區志工群 (12)</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+      <div class="lyh-chat"></div>
+      <div class="lyh-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 10h.01M15 10h.01"/></svg></div>
+    </div>
+  </div>
+  <div class="lyh-dash">
+    <div class="lyh-top"><h4>社區志工群・自動整理</h4><span class="lyh-live"><i></i>即時更新</span><button class="lyh-pause" type="button">暫停</button></div>
+    <div class="lyh-sum"><div><b>0</b><small>存進試算表（01）</small></div><div><b>0</b><small>排進行事曆（02／03）</small></div><div><b>0</b><small>存進雲端硬碟（04）</small></div></div>
+    <p class="lyh-ct">今天的紀錄</p>
+    <div class="lyh-rows"></div>
+    <p class="lyh-ct">照片自動存進雲端硬碟<s class="lyh-wc">0 張</s></p>
+    <div class="lyh-wall"></div>
+  </div>
+</div>
+<script src="flow.js?v=20261206"></script>
+      <p class="fine">畫面是示意，人名與對話都是假的。動畫做法來自江江做的 LINE 群組整理助理，想看做成整套網站的實際案例：<a href="https://lyca.work/" target="_blank" rel="noopener">lyca.work</a></p>
     </div>
   </section>
 
