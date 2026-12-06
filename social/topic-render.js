@@ -120,20 +120,56 @@
       '<p class="ta-note">資料：Threads 官方 API 的帳號每日檢視次數（@jiang_yude_coach），' + md(g[0].d) + " 到 " + md(g[g.length - 1].d) + "。資料更新：" + esc(D.generated) + "。</p>");
   }
 
+  /* 分頁（2026-12-06 江江：「熱門有效就放十篇，超過十篇就用分頁」「底下的歷史……一頁五十個」，一頁最多約 60 組，載入不要那麼多）
+     超過一個月的另收進「歷史」，點開才看。每塊各自分頁，點頁碼只重畫那一塊。 */
+  var PAGES = {};
+  function paged(key, arr, per, page) {
+    PAGES[key] = { arr: arr, per: per };
+    var n = Math.max(1, Math.ceil(arr.length / per));
+    page = Math.min(Math.max(1, page || 1), n);
+    var html = '<div class="ta-grid">' + arr.slice((page - 1) * per, page * per).map(card).join("") + "</div>";
+    if (n > 1) {
+      html += '<nav class="ta-pager" aria-label="分頁">';
+      for (var i = 1; i <= n; i++) html += '<button type="button" data-pg="' + key + '" data-p="' + i + '"' + (i === page ? ' class="on" aria-current="page"' : "") + ">" + i + "</button>";
+      html += '<span>第 ' + page + " / " + n + " 頁，共 " + arr.length + " 篇</span></nav>";
+    }
+    return '<div id="pg-' + key + '">' + html + "</div>";
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-pg]");
+    if (!b) return;
+    var k = b.getAttribute("data-pg"), s = PAGES[k], box = document.getElementById("pg-" + k);
+    if (!s || !box) return;
+    box.outerHTML = paged(k, s.arr, s.per, Number(b.getAttribute("data-p")));
+    var top = document.getElementById("pg-" + k);
+    if (top && top.scrollIntoView) top.scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+  if (!document.getElementById("ta-pager-css")) {
+    var st = document.createElement("style"); st.id = "ta-pager-css";
+    st.textContent = ".ta-pager{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0}.ta-pager button{min-width:36px;height:36px;border:1px solid #ddd;border-radius:8px;background:#fff;cursor:pointer;font:inherit}.ta-pager button.on{background:#2f6f6a;color:#fff;border-color:#2f6f6a}.ta-pager span{color:#888;font-size:14px;margin-left:6px}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+
   function lists() {
     var fwLabel = fw ? md(ymd(fw[0])) + "～" + md(ymd(fw[1])) : "";
+    var fper = C.featuredPerPage || 10, per = C.listPerPage || 50, hd = C.historyAfterDays || 30;
     var feat = featured.length
-      ? '<p class="ta-sec-note">' + fwLabel + " 讚破 " + C.featLikesGeneral + " 的 " + featured.length + " 篇，新到舊。</p><div class=\"ta-grid\">" + featured.map(card).join("") + "</div>"
+      ? '<p class="ta-sec-note">' + fwLabel + " 讚破 " + C.featLikesGeneral + " 的 " + featured.length + " 篇，新到舊，一頁 " + fper + " 篇。</p>" + paged("feat", featured, fper)
       : '<p class="ta-sec-note">這幾週還沒有達到門檻的分析。</p>';
-    var listed = D.posts.filter(function (p) { return p.state !== "collapsed" && !p.featured; });
+    var cut = now - hd * DAY;
+    var listedAll = D.posts.filter(function (p) { return p.state !== "collapsed" && !p.featured; });
+    var listed = listedAll.filter(function (p) { return tw(p.date) >= cut; });
+    var hist = listedAll.filter(function (p) { return tw(p.date) < cut; });
     var col = D.posts.filter(function (p) { return p.state === "collapsed"; });
     put("ta-lists",
       '<section class="ta-sec ta-soft"><div class="container"><h2 class="ta-h2">精選｜海巡形象案例</h2>' + feat + "</div></section>" +
       '<section class="ta-sec"><div class="container"><h2 class="ta-h2">全部議題分析</h2>' +
-      '<p class="ta-sec-note">每一篇都是：別人的熱門貼文，我把留言區整理成圖卡，回在原作者底下。卡片上有原文、我的那則留言、二刷追抓與案例截圖；點圖可以放大左右滑。共 ' + listed.length + " 篇，新的在前；發出未滿 " + C.observeHours + " 小時、還沒達門檻的標「觀察中」。</p>" +
-      '<div class="ta-grid">' + listed.map(card).join("") + "</div>" +
+      '<p class="ta-sec-note">每一篇都是：別人的熱門貼文，我把留言區整理成圖卡，回在原作者底下。卡片上有原文、我的那則留言、二刷追抓與案例截圖；點圖可以放大左右滑。最近 ' + hd + " 天共 " + listed.length + " 篇，新的在前，一頁 " + per + " 篇；發出未滿 " + C.observeHours + " 小時、還沒達門檻的標「觀察中」。</p>" +
+      paged("list", listed, per) +
+      '<details class="ta-fold"><summary>歷史 ' + hist.length + " 篇（超過 " + hd + " 天）</summary>" +
+      (hist.length ? paged("hist", hist, per) : '<p class="ta-sec-note">目前沒有。</p>') + "</details>" +
       '<details class="ta-fold"><summary>已收起 ' + col.length + " 篇（發出滿 " + C.collapseAfterDays + " 天，讚沒超過 " + C.likeMin + "、分享沒超過 " + C.shareMin + "）</summary>" +
-      (col.length ? '<div class="ta-grid">' + col.map(card).join("") + "</div>" : '<p class="ta-sec-note">目前沒有。</p>') + "</details></div></section>");
+      (col.length ? paged("col", col, per) : '<p class="ta-sec-note">目前沒有。</p>') + "</details></div></section>");
   }
 
   growth();
