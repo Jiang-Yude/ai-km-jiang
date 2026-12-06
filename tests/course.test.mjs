@@ -17,6 +17,7 @@ let pass = 0; const t = async (name, fn) => { await fn(); pass++; console.log(' 
 function fakeD1() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('../migrations/course/0001_init.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../migrations/course/0002_unit_holds.sql', import.meta.url), 'utf8'));
   const stmt = (sql, args = []) => ({
     bind: (...a) => stmt(sql, a),
     first: async () => db.prepare(sql).get(...args) ?? null,
@@ -566,6 +567,127 @@ await t('真的目錄自我檢查：先修都存在、方案單元都存在、�
   for (const o of REAL_CATALOG.OFFERS) assert.ok(/^((unit|combo):)?[a-z0-9][a-z0-9-]{1,80}$/.test(o.id), '方案 id 格式 ' + o.id);
   const sets = REAL_CATALOG.OFFERS.map(o => [...o.units].sort().join('+'));
   assert.equal(new Set(sets).size, sets.length, '同一組卡不能有兩個方案');
+});
+
+// ── 2026-12-06 防重複付費：學員＋單元預留表（Fable、氖哥研究後實作） ──
+const mkCat = (tag, plans) => {
+  const a = { id: 'u-' + tag + 'a', topic: 'line-ai', title: tag + 'A', level: 2, skills: [tag + 'a'], prereq: [], minutes: 5, video: '', status: 'live' };
+  const b = { ...a, id: 'u-' + tag + 'b', title: tag + 'B', skills: [tag + 'b'] };
+  portaly.plans['p_' + tag + '1'] = { id: 'p_' + tag + '1', billingPeriod: 'one-time', status: 'active', amount: 300, currency: 'TWD' };
+  portaly.plans['p_' + tag + '2'] = { id: 'p_' + tag + '2', billingPeriod: 'one-time', status: 'active', amount: 600, currency: 'TWD' };
+  const cat = { ...CAT, UNITS: [...CAT.UNITS, a, b], OFFERS: [...CAT.OFFERS,
+    { id: 'unit:' + a.id, kind: 'unit', version: 1, title: 'A', units: [a.id], price: 300, portalyPlanId: { test: 'p_' + tag + '1', live: '' }, status: 'live' },
+    { id: 'combo:' + tag + 'ab', kind: 'combo', version: 1, title: 'AB', units: [a.id, b.id], price: 600, portalyPlanId: { test: 'p_' + tag + '2', live: '' }, status: 'live' }] };
+  const go = (who, offerId) => handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login(who) }, body: JSON.stringify({ offerId, agree: true }) }), env }, { fetch: fetchImpl, now: () => clock, catalog: cat });
+  return { go, single: 'unit:' + a.id, combo: 'combo:' + tag + 'ab', ua: a.id, ub: b.id };
+};
+const holds = who => D1.raw.prepare('SELECT unit_id, intent_id, state FROM unit_holds WHERE member_sub = ? ORDER BY unit_id').all(who);
+
+await t('防重複付費：同一人同時按 01 單張與 01+02 組合，只開得出一張付款頁，沒有孤兒單', async () => {
+  const k = mkCat('race');
+  const before = portaly.created.length;
+  const [r1, r2] = await Promise.all([k.go('racer', k.single), k.go('racer', k.combo)]);
+  const st = [r1.status, r2.status].sort();
+  assert.deepEqual(st, [200, 409], st.join(','));
+  assert.equal(portaly.created.length - before, 1, '傳送門只被開一次單');
+  const pend = D1.raw.prepare("SELECT COUNT(*) n FROM purchase_intents WHERE member_sub = 'racer' AND status = 'pending'").get().n;
+  assert.equal(pend, 1, '只有一筆待付款');
+  const hs = holds('racer'); const ids = new Set(hs.map(h => h.intent_id));
+  assert.equal(ids.size, 1, '所有鎖都屬於同一筆');
+});
+
+await t('防重複付費：開付款頁失敗會把鎖放掉，學員可以馬上重買', async () => {
+  const k = mkCat('fail');
+  portaly.failCreate = true;
+  const a = await k.go('failer', k.combo); assert.equal(a.status, 502);
+  portaly.failCreate = false;
+  assert.equal(holds('failer').length, 0, '鎖已放掉');
+  const b = await k.go('failer', k.combo); assert.equal(b.status, 200);
+  assert.equal(holds('failer').length, 2);
+});
+
+await t('防重複付費：逾時的重疊舊單先問傳送門，completed 開課、initiated 擋、查不到 503、確定沒付才放行', async () => {
+  const k = mkCat('old');
+  const sid = who => intentRow(D1.raw.prepare('SELECT id FROM purchase_intents WHERE member_sub = ? ORDER BY created_at DESC LIMIT 1').get(who).id).session_id;
+  // completed：開課、不建新單
+  let a = await k.go('o1', k.single); assert.equal(a.status, 200);
+  portaly.sessions.get(sid('o1')).status = 'completed';
+  clock += 40 * 60_000;
+  let b = await k.go('o1', k.combo); let j = await b.json();
+  assert.equal(b.status, 409); assert.match(j.error, /付款成功/);
+  assert.equal(D1.raw.prepare("SELECT COUNT(*) n FROM entitlements WHERE member_sub = 'o1' AND status = 'active'").get().n, 1);
+  assert.equal(holds('o1')[0].state, 'paid');
+  // initiated：擋下，鎖還在
+  a = await k.go('o2', k.single); assert.equal(a.status, 200);
+  portaly.sessions.get(sid('o2')).status = 'initiated';
+  clock += 40 * 60_000;
+  b = await k.go('o2', k.combo); j = await b.json();
+  assert.equal(b.status, 409); assert.match(j.error, /銀行確認中/);
+  assert.equal(holds('o2').length, 1);
+  // 沒見過的狀態：付款頁過期 40 分鐘後仍擋（白名單）
+  a = await k.go('o3', k.single); assert.equal(a.status, 200);
+  portaly.sessions.get(sid('o3')).status = 'weird_new_state';
+  clock += 40 * 60_000;
+  b = await k.go('o3', k.combo); assert.equal(b.status, 409);
+  assert.equal(holds('o3').length, 1, '沒見過的狀態不放鎖');
+  // 傳送門查不到（404 → 丟錯）：503，鎖還在
+  a = await k.go('o4', k.single); assert.equal(a.status, 200);
+  portaly.sessions.delete(sid('o4'));
+  clock += 40 * 60_000;
+  b = await k.go('o4', k.combo); assert.equal(b.status, 503);
+  assert.equal(holds('o4').length, 1);
+  // checkout_ready 且過期：舊單標 expired、鎖放掉、新單建立
+  a = await k.go('o5', k.single); assert.equal(a.status, 200);
+  const old5 = D1.raw.prepare("SELECT id FROM purchase_intents WHERE member_sub = 'o5'").get().id;
+  clock += 40 * 60_000;
+  b = await k.go('o5', k.combo); assert.equal(b.status, 200);
+  assert.equal(intentRow(old5).status, 'expired');
+  assert.equal(holds('o5').length, 2); assert.ok(holds('o5').every(h => h.intent_id !== old5));
+});
+
+await t('防重複付費：付款失敗（failed）不用等 30 分鐘，馬上能改買組合', async () => {
+  const k = mkCat('fl');
+  const a = await (await k.go('f1', k.single)).json();
+  portaly.sessions.get(intentRow(a.intent).session_id).status = 'failed';
+  clock += 20_000;
+  const b = await k.go('f1', k.combo); assert.equal(b.status, 200);
+  assert.equal(intentRow(a.intent).status, 'failed');
+});
+
+await t('防重複付費：已付的卡鎖改成 paid，再買含同卡的方案被擋；退款後鎖刪掉可以再買', async () => {
+  const k = mkCat('rf');
+  const a = await (await k.go('r1', k.single)).json();
+  await signed(completed(intentRow(a.intent)));
+  assert.equal(holds('r1')[0].state, 'paid');
+  // 就算已擁有那一層檢查漏了，鎖也擋得住：直接刪掉權益模擬空窗
+  D1.raw.prepare("UPDATE entitlements SET status = 'revoked' WHERE member_sub = 'r1'").run();
+  let b = await k.go('r1', k.combo); let j = await b.json();
+  assert.equal(b.status, 409, JSON.stringify(j)); assert.match(j.error, /已經買過/);
+  D1.raw.prepare("UPDATE entitlements SET status = 'active' WHERE member_sub = 'r1'").run();
+  const row = intentRow(a.intent);
+  await signed({ event: 'creator_subscription.payment.refunded', orderId: 'ord_r1', subscriptionId: row.session_id, orderMerchantOrderNumber: row.id, amount: row.amount });
+  assert.equal(holds('r1').length, 0, '退款後鎖刪掉');
+  b = await k.go('r1', k.combo); assert.equal(b.status, 200);
+});
+
+await t('防重複付費：舊單鎖已放掉之後才收到它的付款通知，照樣開課但記重複付款異常', async () => {
+  const k = mkCat('dp');
+  const a = await (await k.go('d1', k.single)).json();
+  const oldRow = intentRow(a.intent);
+  clock += 40 * 60_000;
+  const b = await (await k.go('d1', k.combo)).json();
+  assert.ok(b.checkoutUrl, '舊單過期放行，新單開出');
+  // 舊付款頁其實被付了（通知很晚才到）
+  await signed(completed(oldRow));
+  let ev = D1.raw.prepare("SELECT result FROM payment_events WHERE event_key = ?").get('dup:' + oldRow.id);
+  assert.match(ev.result, /^anomaly:other-hold:/);
+  // 新單也付了：兩筆都開到同一張卡
+  await signed(completed(intentRow(b.intent), { paymentReference: 'txn_2' }));
+  ev = D1.raw.prepare("SELECT result FROM payment_events WHERE event_key = ?").get('dup:' + b.intent);
+  assert.match(ev.result, /double-paid:u-dpa/);
+  const scan = D1.raw.prepare(`SELECT e.unit_id, COUNT(*) n FROM entitlements e JOIN orders o ON e.source = 'order:' || o.id
+    WHERE e.member_sub = 'd1' AND e.status = 'active' AND o.status = 'paid' GROUP BY 1 HAVING n > 1`).all();
+  assert.deepEqual(scan.map(r => r.unit_id), ['u-dpa'], '保底掃描抓得到');
 });
 
 console.log(`\n全部 ${pass} 項通過`);

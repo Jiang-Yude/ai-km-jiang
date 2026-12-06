@@ -30,6 +30,13 @@ const RECHECK_AFTER = 15_000;
 const INTENT_TTL = 35 * 60_000; // 傳送門 session 30 分鐘過期，多留 5 分鐘
 const REUSE_WITHIN = 27 * 60_000; // 沿用待付款結帳頁的期限（傳送門 30 分鐘過期，留 3 分鐘給學員付完）
 const SESSION_LIFE = 31 * 60_000; // 傳送門付款頁 30 分鐘到期，多 1 分鐘保險
+// 傳送門回這些狀態＝確定還沒付（checkout_ready 是付款頁開著還沒送出）。其他沒見過的狀態一律當「可能在付」，不放行（2026-12-06 Fable 審：改白名單）
+const UNPAID_ST = new Set(['checkout_ready', 'created', 'pending', 'open', 'expired', 'abandoned']);
+// 沒見過的狀態最多擋到付款頁過期後 3.5 小時（傳送門對 initiated 的寬限期），之後才放行，避免學員永遠卡住
+const UNKNOWN_RELEASE = SESSION_LIFE + 210 * 60_000;
+// 解除「學員＋單元」預留：只刪 pending 的鎖，而且只在那筆單已經是失敗／過期／退款時才刪（放進同一個 batch，條件式，不會誤刪付款中的鎖）
+const releaseHolds = (db, intentId) => db.prepare(`DELETE FROM unit_holds WHERE intent_id = ? AND state = 'pending'
+  AND EXISTS (SELECT 1 FROM purchase_intents WHERE id = ? AND status IN ('failed','expired','refunded'))`).bind(intentId, intentId);
 const RECHECK_EXPIRED_SLOW = 10 * 60_000; // 過期超過一小時的單仍可補查（付了錢但通知漏接的救援路徑），只是 10 分鐘才查一次
 const PORTALY_CHECKOUT_RE = /^https:\/\/([a-z0-9-]+\.)*portaly\.(ai|cc)\//;
 const EV_COMPLETED = 'creator_subscription.checkout.completed';
@@ -108,10 +115,31 @@ async function grant(db, intent, { sessionId, paymentReference, paidAmount, even
     ...units.map(u => db.prepare(`INSERT OR IGNORE INTO entitlements (member_sub, unit_id, source, status, granted_at)
       SELECT ?, ?, ?, 'active', ? WHERE EXISTS (SELECT 1 FROM orders WHERE id = ? AND status = 'paid')`)
       .bind(intent.member_sub, u, 'order:' + intent.id, now, intent.id)),
+    // 預留改 paid（不刪，當第二道鎖）；預留之前被放掉的（晚到的付款），能補就補
+    db.prepare("UPDATE unit_holds SET state = 'paid', updated_at = ? WHERE intent_id = ? AND EXISTS (SELECT 1 FROM orders WHERE id = ? AND status = 'paid')").bind(now, intent.id, intent.id),
+    ...units.map(u => db.prepare(`INSERT OR IGNORE INTO unit_holds (member_sub, unit_id, intent_id, state, created_at, updated_at)
+      SELECT ?, ?, ?, 'paid', ?, ? WHERE EXISTS (SELECT 1 FROM orders WHERE id = ? AND status = 'paid')`).bind(intent.member_sub, u, intent.id, now, now, intent.id)),
   ];
   if (eventKey) stmts.push(db.prepare('INSERT OR REPLACE INTO payment_events (event_key, event, session_id, intent_id, result, received_at) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(eventKey, event, sessionId, intent.id, 'granted', now));
   await db.batch(stmts);
+  await flagDoublePaid(db, intent, units, sessionId, now);
+}
+
+// 最後防線：同一張卡被兩筆付款開通、或付款時另一筆單還佔著這張卡，記異常（照樣開課，他付了錢；交江江到傳送門後台退款）
+// 用 INSERT OR IGNORE，之後的事件不會蓋掉這筆紀錄
+async function flagDoublePaid(db, intent, units, sessionId, now) {
+  const paid = await db.prepare("SELECT 1 FROM orders WHERE id = ? AND status = 'paid'").bind(intent.id).first();
+  if (!paid) return;
+  const ph = units.map(() => '?').join(',');
+  const ent = (await db.prepare(`SELECT DISTINCT unit_id FROM entitlements WHERE member_sub = ? AND status = 'active' AND source != ? AND source LIKE 'order:%' AND unit_id IN (${ph})`)
+    .bind(intent.member_sub, 'order:' + intent.id, ...units).all())?.results || [];
+  const hold = (await db.prepare(`SELECT DISTINCT unit_id FROM unit_holds WHERE member_sub = ? AND intent_id != ? AND unit_id IN (${ph})`)
+    .bind(intent.member_sub, intent.id, ...units).all())?.results || [];
+  if (!ent.length && !hold.length) return;
+  const note = (ent.length ? 'double-paid:' + ent.map(r => r.unit_id).join('+') : '') + (hold.length ? (ent.length ? ';' : '') + 'other-hold:' + hold.map(r => r.unit_id).join('+') : '');
+  await db.prepare('INSERT OR IGNORE INTO payment_events (event_key, event, session_id, intent_id, result, received_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind('dup:' + intent.id, 'duplicate', sessionId || null, intent.id, 'anomaly:' + note, now).run();
 }
 
 async function logEvent(db, key, event, sessionId, intentId, result, now) {
@@ -176,6 +204,7 @@ export async function handleCallback(request, cfg, now) {
       db.prepare("UPDATE purchase_intents SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, intent.id),
       db.prepare("UPDATE orders SET status = 'refunded', refunded_at = ? WHERE intent_id = ? AND status != 'refunded'").bind(now, intent.id),
       db.prepare("UPDATE entitlements SET status = 'revoked', revoked_at = ?, note = 'refund' WHERE source = ? AND status = 'active'").bind(now, 'order:' + intent.id),
+      db.prepare('DELETE FROM unit_holds WHERE intent_id = ?').bind(intent.id),
       db.prepare('INSERT OR REPLACE INTO payment_events (event_key, event, session_id, intent_id, result, received_at) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(key, p.event, intent.session_id, intent.id, 'revoked', now),
     ]);
@@ -206,13 +235,18 @@ export async function reconcileIntent(cfg, intent, { fetchImpl, now, session }) 
     return current();
   }
   if (st === 'failed') {
-    await cfg.db.prepare("UPDATE purchase_intents SET status = 'failed', updated_at = ? WHERE id = ? AND status IN ('pending','expired')").bind(now, intent.id).run();
+    await cfg.db.batch([
+      cfg.db.prepare("UPDATE purchase_intents SET status = 'failed', updated_at = ? WHERE id = ? AND status IN ('pending','expired')").bind(now, intent.id),
+      releaseHolds(cfg.db, intent.id)]);
     return current();
   }
   // initiated＝學員已送出付款、等銀行回覆：不論多久都不標過期（標了就可能讓他再買一次、付兩次錢），等傳送門給 completed 或 failed
   if (st === 'initiated') return intent.status;
-  if (now - intent.created_at > INTENT_TTL && intent.status === 'pending') {
-    await cfg.db.prepare("UPDATE purchase_intents SET status = 'expired', updated_at = ? WHERE id = ? AND status = 'pending'").bind(now, intent.id).run();
+  const age = now - intent.created_at;
+  if (intent.status === 'pending' && ((UNPAID_ST.has(st) && age > INTENT_TTL) || age > UNKNOWN_RELEASE)) {
+    await cfg.db.batch([
+      cfg.db.prepare("UPDATE purchase_intents SET status = 'expired', updated_at = ? WHERE id = ? AND status = 'pending'").bind(now, intent.id),
+      releaseHolds(cfg.db, intent.id)]);
     return current();
   }
   return intent.status;
@@ -336,33 +370,47 @@ export async function handleCourse(context, deps = {}) {
       // 組合裡有已經買過的卡，就不讓買組合（避免重複付費），請改買剩下的單張
       const have = offer.units.filter(id => owned.has(id));
       if (have.length) return json({ error: '你已經有「' + have.map(id => tools.units.get(id).title).join('、') + '」，改買剩下的單張就好', owned: have }, 409);
-      // 別的方案還有沒付完的單、而且包含同一張卡（例：先開了 01 單張付款頁，又來買含 01 的組合），擋下避免兩張都付
-      const others = await cfg.db.prepare("SELECT id, offer_id, created_at FROM purchase_intents WHERE member_sub = ? AND status = 'pending' AND offer_id != ?").bind(user.sub, offer.id).all();
-      const clash = (others?.results || []).find(r => now - r.created_at < SESSION_LIFE && (tools.offers.get(r.offer_id)?.units || []).some(id => offer.units.includes(id)));
-      if (clash) return json({ error: '你有一筆還沒付完的訂單包含同一張卡。先把那筆付完，或等它過期（約 30 分鐘）再買，避免重複付款', intent: clash.id }, 409);
-      // 同一人同方案 30 分鐘內已有待付款，就沿用那筆結帳網址，避免開兩張單重複扣款
-      // 同人同方案只能有一筆待付款（資料庫唯一索引擋並發）。27 分鐘內沿用；更舊的先問傳送門那張單的實際狀態，確定不會再被付款才換新單
-      const recent = await cfg.db.prepare("SELECT * FROM purchase_intents WHERE member_sub = ? AND offer_id = ? AND status = 'pending' LIMIT 1").bind(user.sub, offer.id).first();
-      if (recent) {
-        const age = now - recent.created_at;
-        if (recent.checkout_url && age < REUSE_WITHIN) return json({ intent: recent.id, checkoutUrl: recent.checkout_url, reused: true });
-        if (!recent.session_id) {
-          if (age < 60_000) return json({ error: '付款頁正在建立，請過幾秒再按一次' }, 409);
-          await cfg.db.prepare("UPDATE purchase_intents SET status = 'failed', updated_at = ? WHERE id = ? AND status = 'pending' AND session_id IS NULL").bind(now, recent.id).run();
-        } else {
-          if (!await claimRecheck(cfg.db, recent, now)) return json({ error: '正在確認上一筆付款，請過幾秒再按一次', intent: recent.id }, 409);
-          let sess;
-          try { sess = await portalyClient({ apiKey: cfg.apiKey, fetchImpl }).getSession(recent.session_id); }
-          catch { return json({ error: '暫時確認不了上一筆付款，請稍後再試' }, 503); }
-          const st = String(sess?.status || '');
-          if (st === 'completed') {
-            const r = await reconcileIntent(cfg, recent, { fetchImpl, now, session: sess });
-            return json({ error: r === 'paid' ? '上一筆已經付款成功，課程已開通' : '上一筆付款正在確認中，請稍後再看', intent: recent.id }, 409);
-          }
-          if (st === 'initiated') return json({ error: '上一筆付款還在處理中（銀行確認中），請稍後再看，不要重複付款', intent: recent.id }, 409);
-          if (st !== 'failed' && age < SESSION_LIFE) return json({ error: '上一張付款頁快到期了，請等一兩分鐘再按購買', intent: recent.id }, 409);
-          await cfg.db.prepare("UPDATE purchase_intents SET status = ?, updated_at = ? WHERE id = ? AND status = 'pending'").bind(st === 'failed' ? 'failed' : 'expired', now, recent.id).run();
+      // 2026-12-06 防重複付費（Fable＋氖哥研究）：「學員＋單元」預留表當鎖。
+      // 先查這些卡上擋路的舊單，逐筆向傳送門確認；確定沒付、也不會再付才解鎖。查詢只為給友善訊息，真正的保證是下面 batch 的主鍵。
+      const ph = offer.units.map(() => '?').join(',');
+      const held = (await cfg.db.prepare(`SELECT h.unit_id AS hold_unit, h.state AS hold_state, i.* FROM unit_holds h JOIN purchase_intents i ON i.id = h.intent_id
+        WHERE h.member_sub = ? AND h.unit_id IN (${ph})`).bind(user.sub, ...offer.units).all())?.results || [];
+      const setSt = (id, st, extra = '') => cfg.db.prepare(`UPDATE purchase_intents SET status = ?, updated_at = ? WHERE id = ? AND status IN ('pending','expired')${extra}`).bind(st, now, id);
+      const UNPAID_MSG = '你有一筆還沒付完的訂單包含同一張卡。先把那筆付完，或等它過期（約 30 分鐘）再買，避免重複付款';
+      const settleOld = async old => {
+        const age = now - old.created_at;
+        const same = old.offer_id === offer.id;
+        if (old.hold_state === 'paid' || old.status === 'paid') return json({ error: '你已經買過「' + (tools.units.get(old.hold_unit)?.title || old.hold_unit) + '」了，到「我的課程」直接看', owned: [old.hold_unit] }, 409);
+        if (!['pending', 'expired'].includes(old.status)) { // 失敗、退款留下的殘鎖
+          await cfg.db.prepare("DELETE FROM unit_holds WHERE intent_id = ? AND state = 'pending'").bind(old.id).run(); return null;
         }
+        // 同人同方案 27 分鐘內已有待付款，就沿用那筆結帳網址，避免開兩張單重複扣款
+        if (same && old.status === 'pending' && old.checkout_url && age < REUSE_WITHIN) return json({ intent: old.id, checkoutUrl: old.checkout_url, reused: true });
+        if (!old.session_id) { // 付款頁沒開成，網址沒交給學員，付不了
+          if (age < 60_000) return json({ error: '付款頁正在建立，請過幾秒再按一次' }, 409);
+          await cfg.db.batch([setSt(old.id, 'failed', ' AND session_id IS NULL'), releaseHolds(cfg.db, old.id)]); return null;
+        }
+        const busy = () => age < SESSION_LIFE
+          ? json(same ? { error: '上一張付款頁快到期了，請等一兩分鐘再按購買', intent: old.id } : { error: UNPAID_MSG, intent: old.id, checkoutUrl: old.checkout_url || undefined }, 409)
+          : json({ error: '正在確認上一筆付款，請過幾秒再按一次', intent: old.id }, 409);
+        if (!await claimRecheck(cfg.db, old, now)) return busy();
+        let sess;
+        try { sess = await portalyClient({ apiKey: cfg.apiKey, fetchImpl }).getSession(old.session_id); }
+        catch { return json({ error: '暫時確認不了上一筆付款，請稍後再試' }, 503); }
+        const st = String(sess?.status || '');
+        if (st === 'completed') {
+          const r = await reconcileIntent(cfg, old, { fetchImpl, now, session: sess });
+          return json({ error: r === 'paid' ? '上一筆已經付款成功，課程已開通' : '上一筆付款正在確認中，請稍後再看', intent: old.id }, 409);
+        }
+        if (st === 'initiated') return json({ error: '上一筆付款還在處理中（銀行確認中），請稍後再看，不要重複付款', intent: old.id }, 409);
+        if (st === 'failed') { await cfg.db.batch([setSt(old.id, 'failed'), releaseHolds(cfg.db, old.id)]); return null; }
+        if (age < SESSION_LIFE) return busy();
+        if (UNPAID_ST.has(st) || age > UNKNOWN_RELEASE) { await cfg.db.batch([setSt(old.id, 'expired'), releaseHolds(cfg.db, old.id)]); return null; }
+        return json({ error: '上一筆付款狀態還在確認中，請稍後再試', intent: old.id }, 409);
+      };
+      for (const old of new Map(held.map(r => [r.id, r])).values()) {
+        const r = await settleOld(old);
+        if (r) return r;
       }
       const client = portalyClient({ apiKey: cfg.apiKey, fetchImpl });
       // 傳送門方案要是「單次付款、上架中、新台幣、價格跟官網目錄一樣」才賣，避免誤填月繳方案變成每月扣款
@@ -372,11 +420,15 @@ export async function handleCourse(context, deps = {}) {
         return json({ error: '這個方案的付款設定還沒對好，暫時不能購買' }, 503);
       }
       const id = newIntentId();
+      // 建單＋鎖卡放同一個 batch（D1 的 batch 是一個交易）：兩個並發請求搶同一張卡，只有一個整批成功，另一個撞主鍵整批回滾
       try {
-      await cfg.db.prepare(`INSERT INTO purchase_intents (id, member_sub, offer_id, offer_version, amount, currency, units_json, terms_version, agreed_at, mode, status, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, 'TWD', ?, ?, ?, ?, 'pending', ?, ?)`).bind(id, user.sub, offer.id, offer.version, offer.price, JSON.stringify(offer.units), cat.TERMS_VERSION, now, cfg.mode, now, now).run();
+        await cfg.db.batch([
+          cfg.db.prepare(`INSERT INTO purchase_intents (id, member_sub, offer_id, offer_version, amount, currency, units_json, terms_version, agreed_at, mode, status, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, 'TWD', ?, ?, ?, ?, 'pending', ?, ?)`).bind(id, user.sub, offer.id, offer.version, offer.price, JSON.stringify(offer.units), cat.TERMS_VERSION, now, cfg.mode, now, now),
+          ...offer.units.map(u => cfg.db.prepare("INSERT INTO unit_holds (member_sub, unit_id, intent_id, state, created_at, updated_at) VALUES (?, ?, ?, 'pending', ?, ?)").bind(user.sub, u, id, now, now)),
+        ]);
       } catch (e) {
-        if (/UNIQUE/i.test(String(e && e.message))) return json({ error: '付款頁正在建立，請過幾秒再按一次' }, 409);
+        if (/UNIQUE|PRIMARY KEY|constraint/i.test(String(e && e.message))) return json({ error: '你有另一筆購買正在處理同一張卡，請過幾秒再按一次，避免重複付款' }, 409);
         throw e;
       }
       let s;
@@ -390,12 +442,12 @@ export async function handleCourse(context, deps = {}) {
           metadata: { tracking: JSON.stringify({ i: id }) },
         });
       } catch {
-        await cfg.db.prepare("UPDATE purchase_intents SET status = 'failed', updated_at = ? WHERE id = ?").bind(now, id).run();
+        await cfg.db.batch([setSt(id, 'failed'), releaseHolds(cfg.db, id)]);
         return json({ error: '付款頁暫時開不起來，請稍後再試' }, 502);
       }
       // 沒帶折扣碼開單，傳送門回的金額一定要等於目錄價，不然先收錯錢（Codex 審 #3）
       if (!s || !s.sessionId || !PORTALY_CHECKOUT_RE.test(String(s.checkoutUrl || '')) || Number(s.amount) !== offer.price) {
-        await cfg.db.prepare("UPDATE purchase_intents SET status = 'failed', updated_at = ? WHERE id = ?").bind(now, id).run();
+        await cfg.db.batch([setSt(id, 'failed'), releaseHolds(cfg.db, id)]);
         return json({ error: '付款頁暫時開不起來，請稍後再試' }, 502);
       }
       await cfg.db.prepare('UPDATE purchase_intents SET session_id = ?, checkout_url = ?, updated_at = ? WHERE id = ?').bind(String(s.sessionId), String(s.checkoutUrl), now, id).run();
