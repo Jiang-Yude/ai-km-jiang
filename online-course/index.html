@@ -5,95 +5,276 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
-<title>線上課｜江江教練</title>
-<!-- 2026-12-05 線上課（按需購買版）：能力卡、情境組合、咪卡三題選卡、之後會有、我的課程。後端 cloudflare/course.mjs；草稿階段不進導覽列、不進 sitemap -->
+<title>線上課：LINE 接 AI｜江江教練</title>
+<!-- 2026-12-06 正式版（江江認可的 v2 版面接真資料）。後端 cloudflare/course.mjs（/member/course/*）。草稿階段 noindex、不進導覽列與 sitemap。 -->
 <style>
-:root{--bg:#fefcf8;--soft:#faf5ec;--ink:#1a1612;--faint:#635c53;--line:#e8dfc9;--accent:#c9402f;--coral:#e85a4f;--blue:#5689b8}
+:root{
+  --bg:#fefcf8;--soft:#faf5ec;--paper:#fff;--ink:#1a1612;--ink2:#3a342d;--faint:#6a635a;
+  --line:#d8cdb8;--line2:#e8dfc9;
+  --coral:#e85a4f;--peach:#e8884b;--mint:#4d9c7d;--sky:#5689b8;--lav:#8674b2;
+  --coral-d:#c9402f;
+  --r:16px;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.75 "Noto Sans TC","PingFang TC",system-ui,sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:28px 16px 80px}
-h1{font-size:clamp(28px,5vw,36px);line-height:1.3;margin:0 0 6px}
-h2{font-size:22px;margin:34px 0 8px}
-a{color:var(--blue)}
-.meta{color:var(--faint);margin:0 0 18px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px}
-.card h3{margin:0 0 4px;font-size:19px}
-.price{font-weight:700;color:var(--accent)}
-.card ul{margin:6px 0 10px;padding-left:1.2em}
-.owned{color:#2f7a4a;font-size:.92em}
-.btn{font:inherit;font-size:16px;padding:9px 20px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
-.btn.ghost{background:transparent;color:var(--ink)}
-.btn[disabled]{opacity:.45;cursor:default}
-.agree{display:flex;gap:8px;align-items:flex-start;font-size:15px;color:var(--faint);margin:8px 0 10px}
-.agree input{margin-top:6px}
-.note{color:var(--faint);font-size:15px}
-.msg{color:var(--accent);font-size:15px;min-height:1.3em}
-.banner{background:var(--soft);border-radius:14px;padding:14px 18px;margin:0 0 18px}
-.q{margin:0 0 14px}
-.q p{margin:0 0 6px;font-weight:700}
-.opts{display:flex;flex-wrap:wrap;gap:8px}
-.opts button{font:inherit;font-size:15px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-.opts button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.path li{margin:6px 0}
-.tag{font-size:13px;border-radius:999px;padding:1px 9px;margin-left:6px;white-space:nowrap}
-.tag.recommend{background:#fde8e5;color:var(--accent)}.tag.owned{background:#e3f2e8;color:#2f7a4a}.tag.skip{background:#eee;color:var(--faint)}
-.player{position:relative;padding-top:56.25%;margin:10px 0;border-radius:12px;overflow:hidden;background:#000}
-.player video,.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-.hero{background:var(--soft);border-radius:18px;padding:22px 22px 18px;margin:0 0 8px}
-.hero .lead{font-size:20px;font-weight:700;margin:0 0 6px}
-.hero p{margin:0 0 10px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.draft-note{font-size:14px;color:var(--accent);background:#fde8e5;border-radius:10px;padding:6px 12px;display:inline-block;margin:6px 0 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.grid .card{margin:0;display:flex;flex-direction:column}
-.grid .card .grow{flex:1}
-.no{display:inline-block;font-weight:700;font-size:14px;color:#fff;background:var(--ink);border-radius:8px;padding:0 8px;margin-right:6px;vertical-align:2px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chip{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:#fff}
-.chip.soon{border-style:dashed;color:var(--faint)}
-.chip.mine{background:#e3f2e8;border-color:#bfe0c9;color:#2f7a4a}
-.plus{color:var(--faint);font-weight:700}
-.hint{font-size:15px;background:#f3f7fb;border-left:3px solid var(--blue);padding:6px 10px;border-radius:6px;margin:6px 0}
-.warn{font-size:15px;background:#fff4e0;border-left:3px solid #d9902f;padding:6px 10px;border-radius:6px;margin:6px 0}
-.future .card{background:#fbfaf7;border-style:dashed}
-.result{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:16px 18px;margin:12px 0}
-.steps{counter-reset:s;list-style:none;padding:0}
-.steps li{counter-increment:s;margin:8px 0;padding-left:36px;position:relative}
-.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
-.muted-price{color:var(--faint);font-weight:700}
-/* 官網共用導航列 nav.top（A 版，2026-12-05 從文章頁複製） */
-/* 官網共用導航列 nav.top（與首頁/文章總站同一條） */
-nav.top{position:sticky;top:0;background:rgba(254,252,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #d8cdb8;z-index:100}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+section{padding:56px 0}
+.sec-head{margin-bottom:24px;max-width:640px}
+.sec-head h2{font-size:clamp(24px,4.4vw,32px);line-height:1.3;font-weight:900;letter-spacing:.01em}
+.sec-head p{color:var(--faint);margin-top:8px}
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--coral-d);margin-bottom:10px}
+
+/* 官網導覽列（沿用 v1 nav.top） */
+nav.top{position:sticky;top:0;background:rgba(254,252,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:100}
 nav.top .container{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;padding:14px 32px}
-.nav-brand-img{justify-self:start;display:flex;align-items:center;text-decoration:none;flex-shrink:0;transition:opacity .2s}
-.nav-brand-img:hover{opacity:.8}.nav-brand-img img{height:40px;width:auto;display:block}
-nav.top ul.nav-menu{justify-self:end;display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:.95rem;white-space:nowrap}
-nav.top ul.nav-menu a{color:#3a342d;text-decoration:none;transition:color .2s;font-weight:500;white-space:nowrap}
-nav.top ul.nav-menu a:hover{color:#1a1612}nav.top ul.nav-menu a.active{color:#1a1612;font-weight:700}
+.nav-brand{font-weight:900;font-size:19px;letter-spacing:.06em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.nav-brand span{color:var(--line);margin:0 6px;font-weight:400}
+nav.top ul.nav-menu{justify-self:end;display:flex;align-items:center;gap:22px;list-style:none;margin:0;padding:0;font-size:.95rem;white-space:nowrap}
+nav.top ul.nav-menu a{color:var(--ink2);text-decoration:none;font-weight:500}
+nav.top ul.nav-menu a.active{color:var(--ink);font-weight:700}
+nav.top ul.nav-menu a.nav-member{background:var(--ink);color:var(--bg);padding:6px 16px;border-radius:999px;font-weight:700}
 .nav-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative}
-.nav-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:#1a1612;border-radius:2px;transition:transform .25s,opacity .25s,top .25s}
+.nav-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:var(--ink);border-radius:2px;transition:transform .25s,opacity .25s,top .25s}
 .nav-toggle span:nth-child(1){top:11px}.nav-toggle span:nth-child(2){top:17px}.nav-toggle span:nth-child(3){top:23px}
 .nav-toggle.open span:nth-child(1){top:17px;transform:rotate(45deg)}.nav-toggle.open span:nth-child(2){opacity:0}.nav-toggle.open span:nth-child(3){top:17px;transform:rotate(-45deg)}
 @media(max-width:860px){
- nav.top .container{grid-template-columns:auto 1fr auto;padding:10px 16px;gap:12px}
- .nav-brand-img img{height:32px}
+ nav.top .container{grid-template-columns:1fr auto;padding:10px 16px;gap:12px}
+ .nav-brand{font-size:17px}
  .nav-toggle{display:block;justify-self:end}
- nav.top ul.nav-menu{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(254,252,248,.98);backdrop-filter:blur(14px);border-bottom:1px solid #d8cdb8;flex-direction:column;gap:0;padding:8px 0;box-shadow:0 10px 24px rgba(107,74,42,.08)}
+ nav.top ul.nav-menu{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(254,252,248,.98);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0;padding:8px 0;box-shadow:0 10px 24px rgba(107,74,42,.08)}
  nav.top ul.nav-menu.open{display:flex}
- nav.top ul.nav-menu li{border-bottom:1px solid #e8dfc9}
+ nav.top ul.nav-menu li{border-bottom:1px solid var(--line2)}
  nav.top ul.nav-menu li:last-child{border-bottom:none}
  nav.top ul.nav-menu a{display:block;padding:14px 20px;font-size:1.06rem}
+ nav.top ul.nav-menu a.nav-member{display:inline-block;margin:10px 20px;padding:8px 18px}
 }
-/* 導覽列 A 版會員鈕（2026-12-05） */
-nav.top ul.nav-menu a.nav-member{background:#1a1612;color:#fefcf8;padding:6px 16px;border-radius:999px;font-weight:700}nav.top ul.nav-menu a.nav-member:hover{color:#fefcf8;opacity:.85}@media(max-width:860px){nav.top ul.nav-menu a.nav-member{display:inline-block;margin:10px 20px;padding:8px 18px}}
+.preview{font-size:13.5px;color:var(--ink2);background:var(--soft);border-bottom:1px solid var(--line2);text-align:center;padding:6px 16px;line-height:1.5}
+.preview b{color:var(--coral-d);margin-right:8px}
+
+/* 主視覺 */
+.hero{padding:44px 0 36px}
+.hero .wrap{display:grid;gap:36px;align-items:center}
+.hero h1{font-size:clamp(30px,7.4vw,50px);line-height:1.22;font-weight:900;letter-spacing:.01em}
+.nb{display:inline-block}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,#fbd9c4 62%)}
+.hero .lead{font-size:clamp(17px,2.4vw,20px);color:var(--ink2);margin-top:16px;max-width:30em}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 24px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer}
+.btn.coral{background:var(--coral);border-color:var(--coral)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.linkbtn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.hero .hint{font-size:14px;color:var(--faint);margin-top:12px}
+.stack{position:relative;aspect-ratio:16/11;max-width:520px;width:100%;margin:0 auto}
+.stack img{position:absolute;width:74%;border-radius:12px;border:1px solid var(--line2);box-shadow:0 10px 26px rgba(58,52,45,.14);background:#fff}
+.stack img:nth-child(1){left:0;top:0;transform:rotate(-5deg)}
+.stack img:nth-child(2){right:0;top:6%;transform:rotate(4deg)}
+.stack img:nth-child(3){left:4%;bottom:0;transform:rotate(3deg)}
+.stack img:nth-child(4){right:3%;bottom:4%;transform:rotate(-2deg)}
+
+/* 咪卡 */
+.advisor{background:var(--soft);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.adv-grid{display:grid;gap:22px;align-items:start}
+.q{background:var(--paper);border:1px solid var(--line2);border-radius:var(--r);padding:20px 18px;margin-bottom:14px}
+.q[hidden]{display:none}
+.q-title{display:flex;gap:10px;align-items:flex-start;font-weight:900;font-size:18px;line-height:1.45;margin-bottom:4px}
+.q-no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;display:grid;place-items:center;margin-top:1px}
+.q-sub{font-size:14px;color:var(--faint);margin:0 0 12px 36px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:54px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line2);background:var(--bg);cursor:pointer;transition:border-color .12s,background .12s}
+.opt:hover{border-color:var(--line)}
+.opt .mark{flex:none;width:22px;height:22px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;border-radius:50%}
+.opt.multi .mark{border-radius:6px}
+.opt .mark::after{content:"";width:10px;height:10px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .12s}
+.opt.multi .mark::after{width:11px;height:6px;border-radius:0;background:none;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) scale(0);margin-top:-3px}
+.opt[aria-pressed="true"]{border-color:var(--coral);background:#fdf0ea}
+.opt[aria-pressed="true"] .mark{background:var(--coral);border-color:var(--coral)}
+.opt[aria-pressed="true"] .mark::after{transform:scale(1)}
+.opt.multi[aria-pressed="true"] .mark::after{transform:rotate(-45deg) scale(1)}
+.opt .txt{display:block;line-height:1.45}
+.opt .txt b{display:block;font-size:16px}
+.opt .txt span{display:block;font-size:14px;color:var(--faint)}
+
+.result{background:var(--paper);border:2px solid var(--ink);border-radius:20px;padding:22px 18px;scroll-margin-top:72px}
+section[id]{scroll-margin-top:56px}
+.who{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;color:var(--ink2)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--peach);color:#fff;display:grid;place-items:center;font-weight:900;font-size:16px}
+.empty{margin-top:14px;color:var(--faint)}
+.empty ol{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px}
+.empty li{display:flex;gap:8px;align-items:center}
+.empty li::before{content:"";width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);flex:none}
+.empty li.ok{color:var(--ink2)}
+.empty li.ok::before{background:var(--mint);border-color:var(--mint)}
+.sum{margin-top:14px;padding-bottom:16px;border-bottom:1px dashed var(--line)}
+.sum .say{font-size:22px;font-weight:900;line-height:1.35}
+.sum .total{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+.sum .total strong{font-size:40px;line-height:1.15;font-weight:900;color:var(--coral-d);letter-spacing:-.01em}
+.tbd{font-size:12px;font-weight:700;color:var(--faint);border:1px solid var(--line);border-radius:6px;padding:0 6px;line-height:20px;white-space:nowrap;background:var(--bg)}
+.rows{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line2)}
+.row img{width:76px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line2)}
+.row .t{font-weight:700;line-height:1.4;font-size:16px}
+.row .why{font-size:13.5px;color:var(--faint);line-height:1.5;margin-top:2px}
+.row .p{font-weight:900;white-space:nowrap}
+.row.skip img{filter:grayscale(1);opacity:.5}
+.row.skip .t{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--line)}
+.row.skip .p{font-size:13px;font-weight:700;color:var(--mint);border:1px solid var(--mint);border-radius:999px;padding:1px 10px}
+.note{margin-top:14px;font-size:14.5px;line-height:1.6;background:#fdf3e9;border-radius:12px;padding:10px 14px;color:var(--ink2)}
+.note b{color:#b5601f}
+.tip{margin-top:12px;font-size:14.5px;color:var(--ink2)}
+.buy{margin-top:16px;display:grid;gap:8px}
+.btn[disabled]{background:#ece6d9;border-color:#ece6d9;color:#8d857a;cursor:not-allowed}
+.buy small{font-size:13px;color:var(--faint);text-align:center}
+.linkbtn{background:none;border:0;padding:6px;color:var(--sky);text-decoration:underline;cursor:pointer;font-size:14px;justify-self:center}
+
+/* 四張卡 */
+.cards{display:grid;gap:18px}
+.card{background:var(--paper);border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.card .cover{position:relative;border-bottom:1px solid var(--line2)}
+.card .cover img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.card .len{position:absolute;right:10px;bottom:10px;font-size:12px;font-weight:700;color:#fff;background:rgba(26,22,18,.78);border-radius:6px;padding:1px 8px}
+.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.card .name{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--ink2)}
+.no{flex:none;font-size:13px;font-weight:900;color:#fff;border-radius:7px;padding:0 8px;line-height:22px;background:var(--c,var(--ink))}
+.card h3{font-size:20px;line-height:1.4;font-weight:900;margin-top:8px}
+.card .desc{font-size:15.5px;color:var(--ink2);margin-top:6px;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;min-height:24px}
+.tag{font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 10px;line-height:20px;background:var(--soft);color:var(--ink2);border:1px solid var(--line2)}
+.tag.need{background:#f1edf8;border-color:#dcd4ee;color:#5f4f8c}
+.tag.first{background:#e9f4ee;border-color:#cfe5d9;color:#34785e}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line2)}
+.price{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:900;line-height:1.2}
+.btn.sm{min-height:38px;padding:0 16px;font-size:14px}
+
+/* 組合 */
+.combos{display:grid;gap:12px}
+.combo{background:var(--paper);border:1px solid var(--line2);border-radius:var(--r);padding:16px 18px;display:grid;gap:10px}
+.combo h3{font-size:18px;font-weight:900;line-height:1.45}
+.formula{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;border:1px solid var(--line2);border-radius:10px;padding:3px 10px 3px 4px;background:var(--bg);line-height:1.5}
+.chip.soon{border-style:dashed;border-color:var(--line);color:var(--faint);padding-left:10px;background:transparent}
+.op{font-weight:900;color:var(--faint)}
+.combo .price{font-size:20px}
+.combo .sub{font-size:14px;color:var(--faint)}
+.combo.cross{background:transparent;border-style:dashed;border-color:var(--line)}
+.future{margin-top:28px}
+.future h3{font-size:16px;font-weight:900}
+.future p{font-size:14px;color:var(--faint);margin-top:2px}
+.future ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.future li{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:14.5px;color:var(--ink2);line-height:1.5}
+.future li b{display:block;color:var(--ink)}
+
+/* 內容與購買 */
+.how{background:var(--soft);border-top:1px solid var(--line2)}
+.how-grid{display:grid;gap:28px}
+.how h2{font-size:22px;font-weight:900;margin-bottom:14px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.list li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;line-height:1.55}
+.list .ic{width:36px;height:36px;border-radius:10px;background:var(--paper);border:1px solid var(--line2);display:grid;place-items:center;font-weight:900;font-size:15px}
+.list b{display:block}
+.list span{font-size:15px;color:var(--faint)}
+/* 買完之後 */
+.after .demo{font-size:12.5px;font-weight:700;color:var(--faint);border:1px dashed var(--line);border-radius:999px;padding:1px 10px;margin-left:10px;vertical-align:middle;letter-spacing:0}
+.my{background:var(--paper);border:1px solid var(--line2);border-radius:20px;padding:18px;display:grid;gap:18px}
+.my-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:900;font-size:18px}
+.my-head small{font-weight:500;font-size:13.5px;color:var(--faint)}
+.owned{display:grid;gap:16px;align-items:center}
+.playbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line2);padding:0;background:#000;cursor:pointer;display:block;width:100%}
+.playbox img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:opacity .15s}
+.playbox:hover img{opacity:.9}
+.playbox .pl{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:rgba(26,22,18,.82);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.playbox .pl::after{content:"";border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:6px}
+.playbox .len{position:absolute;right:10px;bottom:10px;font-size:12px;font-weight:700;color:#fff;background:rgba(26,22,18,.78);border-radius:6px;padding:1px 8px}
+.owned .have{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#34785e;background:#e9f4ee;border:1px solid #cfe5d9;border-radius:999px;padding:1px 10px}
+.owned h3{font-size:20px;font-weight:900;line-height:1.4;margin-top:8px}
+.owned p{font-size:15.5px;color:var(--ink2);margin-top:4px}
+.owned .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.owned .msg{font-size:13.5px;color:var(--faint);min-height:1.6em;margin-top:8px}
+.locked{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-top:1px dashed var(--line);padding-top:16px}
+.locked div{font-size:13px;color:var(--faint);line-height:1.45}
+.locked img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line2);filter:grayscale(1);opacity:.45;margin-bottom:6px}
+.locked b{display:block;color:var(--ink2)}
+
+/* 頁尾 */
+footer.site{background:var(--ink);color:#cfc6b8;padding:40px 0 32px;font-size:14px}
+footer.site .wrap{display:grid;gap:20px}
+footer.site .fb{font-weight:900;font-size:19px;color:var(--bg);letter-spacing:.06em}
+footer.site ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px}
+footer.site a{color:#cfc6b8;text-decoration:none}
+footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;color:#8d857a}
+@media (min-width:720px){.owned{grid-template-columns:1.1fr 1fr;gap:24px}}
+
+@media (min-width:640px){
+  .cards{grid-template-columns:1fr 1fr}
+  .opts.two{grid-template-columns:1fr 1fr}
+  .combo{grid-template-columns:1fr auto;align-items:center}
+  .combo .right{text-align:right;justify-items:end;display:grid;gap:2px}
+  .future ul{grid-template-columns:1fr 1fr}
+  .how-grid{grid-template-columns:1fr 1fr}
+}
+@media (min-width:920px){
+  section{padding:72px 0}
+  .hero{padding:64px 0 56px}
+  .hero .wrap{grid-template-columns:1.1fr .9fr}
+  .adv-grid{grid-template-columns:1.15fr .85fr;gap:28px}
+  .result{position:sticky;top:84px;padding:24px 22px}
+  .cards{grid-template-columns:repeat(4,1fr);gap:16px}
+  .card h3{font-size:18px}
+  .foot{flex-direction:column;align-items:stretch}
+  .future ul{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:420px){
+  .locked div{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+<style>
+/* 2026-12-06 官網正式版加的：付款返回提示、LINE 為什麼、萊卡案例、購買確認、播放器、我的課程 */
+.banner{max-width:1120px;margin:14px auto 0;padding:14px 18px;border-radius:14px;background:#fff7e8;border:1px solid #f0dcb4;font-size:16px}
+.banner:empty{display:none}
+.why-line .why-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start}
+@media(max-width:919px){.why-line .why-grid{grid-template-columns:1fr}}
+.why-line .points{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px}
+.why-line .points li{background:#fff;border:1px solid var(--line,#e8dfc9);border-radius:14px;padding:12px 16px}
+.why-line .points b{display:block;margin-bottom:2px}
+.case{background:#fff;border:1px solid var(--line,#e8dfc9);border-radius:18px;padding:18px}
+.case .who{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.case .who img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.case .who b{display:block}
+.case .who small{color:var(--faint,#635c53)}
+.chat{display:grid;gap:8px;margin:12px 0}
+.chat .bub{max-width:88%;padding:8px 12px;border-radius:14px;background:#f1efe9;font-size:15px}
+.chat .bub.bot{justify-self:end;background:#e6f4ea}
+.chat .arrow{text-align:center;color:var(--faint,#635c53);font-size:14px}
+.chat .page{border:1px dashed #cbbf9f;border-radius:12px;padding:8px 12px;font-size:14px;background:#fbfaf7}
+.case .more{display:inline-block;margin-top:6px;font-weight:700}
+.case .fine{font-size:13px;color:var(--faint,#635c53);margin:8px 0 0}
+.buybox{margin-top:12px;padding:12px;border-radius:12px;background:#fbfaf7;border:1px solid var(--line,#e8dfc9)}
+.buybox .agree{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--faint,#635c53);margin:0 0 10px}
+.buybox .agree input{margin-top:5px}
+.buybox .hint,.buybox .warn{font-size:14px;margin:0 0 8px;padding:6px 10px;border-radius:8px}
+.buybox .hint{background:#f3f7fb;border-left:3px solid #5689b8}
+.buybox .warn{background:#fff4e0;border-left:3px solid #d9902f}
+.buybox .note{font-size:13px;color:var(--faint,#635c53);margin:8px 0 0}
+.buybox .err{color:#c9402f;font-size:14px;min-height:1.2em;margin:6px 0 0}
+.mine-badge{display:inline-block;font-size:13px;font-weight:700;color:#2f7a4a;background:#e3f2e8;border-radius:999px;padding:2px 10px}
+.player{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000}
+.player video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.my-empty{padding:18px;color:var(--faint,#635c53)}
+.my-empty .btn{margin-top:10px}
+.owned + .owned{border-top:1px solid var(--line,#e8dfc9)}
 </style>
 </head>
 <body>
+
 <nav class="top">
   <div class="container">
-    <a class="nav-brand-img" href="/index.html"><img src="/images/footer-signature.png" alt="江江教練 | 江昱德"></a>
-    <button class="nav-toggle" aria-label="選單"><span></span><span></span><span></span></button>
-    <ul class="nav-menu">
+    <a class="nav-brand" href="/">江江教練<span>|</span>江昱德</a>
+    <button class="nav-toggle" id="navToggle" aria-label="選單" aria-expanded="false"><span></span><span></span><span></span></button>
+    <ul class="nav-menu" id="navMenu">
       <li><a href="/courses.html" class="active">課程</a></li>
       <li><a href="/offers.html">服務</a></li>
       <li><a href="/articles.html">文章</a></li>
@@ -102,32 +283,146 @@ nav.top ul.nav-menu a.nav-member{background:#1a1612;color:#fefcf8;padding:6px 16
     </ul>
   </div>
 </nav>
-<main class="wrap">
-<section class="hero" aria-labelledby="oc-h1">
-<h1 id="oc-h1">線上課</h1>
-<p class="lead">只買你現在用得上的那幾張卡，不用為用不到的章節付整套的錢。</p>
-<p>每個單元是一張能力卡：一支短影片加一份互動網頁簡報，學完就能做到一件具體的事。卡跟卡可以組合，你想做成什麼，就挑那幾張；已經會的、已經買過的，不用再買。</p>
-<div class="row"><a class="btn" href="#oc-mika-h">30 秒找出我要哪幾張</a><a class="btn ghost" href="#oc-cards-h">直接看所有卡</a></div>
-<div id="oc-draft"></div>
-</section>
-<div id="oc-banner"></div>
-<section aria-labelledby="oc-mika-h"><h2 id="oc-mika-h">咪卡幫你選卡</h2><p class="note">回答三題，咪卡照你想做到什麼、現在做到哪，排出該買的卡。已經會的跳過，買過的不重複推。</p><div id="oc-mika"><p class="note">載入中…</p></div></section>
-<section aria-labelledby="oc-combo-h"><h2 id="oc-combo-h">我想做到這件事</h2><p class="note">常見的組合先幫你配好。組合價目前就是單張加總，只是一次買齊。</p><div id="oc-combo" class="grid"><p class="note">載入中…</p></div></section>
-<section aria-labelledby="oc-cards-h"><h2 id="oc-cards-h">所有能力卡</h2><p class="note">LINE 接 AI 應用。先修只是建議，你已經會了就可以直接買後面那張。</p><div id="oc-cards" class="grid"><p class="note">載入中…</p></div></section>
-<section class="future" aria-labelledby="oc-future-h"><h2 id="oc-future-h">之後會有</h2><p class="note">還在做的卡。上線後一樣按需加購，現在買的卡不包含這些。</p><div id="oc-cross"></div><div id="oc-future" class="grid"></div></section>
-<section aria-labelledby="oc-my-h"><h2 id="oc-my-h">我的課程</h2><div id="oc-my"><p class="note">載入中…</p></div></section>
-<section aria-labelledby="oc-how-h"><h2 id="oc-how-h">怎麼買</h2>
-<ol class="steps">
-<li>挑好卡或組合，確認金額。</li>
-<li>用 Google 登入官網會員（買過的卡會跟著你的帳號）。</li>
-<li>勾選購買說明，同一個分頁前往傳送門付款。</li>
-<li>付完自動回到這頁，卡片開通，「我的課程」就看得到。</li>
-</ol>
-<p class="note">付完超過一小時還沒開通，請聯絡江江並附上付款時間。</p>
-</section>
+<div class="preview" id="previewBar" hidden><b>預覽版</b>還沒開賣，價格都是暫定，之後會調整。</div>
+<div class="banner" id="banner" aria-live="polite"></div>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">線上課｜LINE 接 AI</span>
+        <h1><span class="nb">群組裡的約定、</span><span class="nb">照片、訊息，</span><em class="nb">自動幫你收好</em></h1>
+        <p class="lead">一張卡教你做到一件事：約 5 分鐘影片，加一份照著做的網頁簡報。用得上哪張，就買哪張。</p>
+        <div class="cta">
+          <a class="btn coral" href="#pick">幫我挑要買哪幾張</a>
+          <a class="btn ghost" href="#cards">直接看四張卡</a>
+        </div>
+        <p class="hint">答 3 題，咪卡告訴你買哪幾張、一共多少錢。</p>
+      </div>
+      <div class="stack" aria-hidden="true">
+        <img src="img/02.jpg" alt="">
+        <img src="img/04.jpg" alt="">
+        <img src="img/03.jpg" alt="">
+        <img src="img/01.jpg" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section class="why-line" id="why">
+    <div class="wrap why-grid">
+      <div>
+        <div class="sec-head">
+          <span class="eyebrow">為什麼從 LINE 開始</span>
+          <h2>工作的約定、照片、檔案，本來就在 LINE 群組裡</h2>
+          <p>LINE 是最常見的入口，也是我們工作溝通的群組，所以先把它串接起來。串好之後，群組裡的人照常聊天、傳照片，不用另外下載 App，也不用學新工具。</p>
+        </div>
+        <ul class="points">
+          <li><b>訊息不再滑不到</b>群組訊息自動存進 Google 試算表（01）。</li>
+          <li><b>約好的事不會漏</b>AI 讀群組訊息，把約定排進行事曆和待辦，早晚回報（02、03）。</li>
+          <li><b>照片檔案不會過期</b>群組照片、檔案自動存進 Google 雲端硬碟（04）。</li>
+        </ul>
+      </div>
+      <aside class="case" aria-label="實際案例：萊卡">
+        <div class="who"><img src="img/lyca-avatar.jpg" alt="萊卡頭像"><div><b>實際案例：萊卡</b><small>江江做的 LINE 群組專案管理助理</small></div></div>
+        <p>萊卡是加進 LINE 群的一個助理帳號。群裡的人照常講話、拍照、傳檔案，對話、照片和檔案會自動整理成一個網站，像出差參訪、日常報帳、客戶管理都能用。</p>
+        <div class="chat" aria-hidden="true">
+          <div class="bub">我們提早到了，入口在右邊灰色鐵門</div>
+          <div class="bub">📷 照片 3 張</div>
+          <div class="bub bot">萊卡：已備份，歸到「第一站」</div>
+          <div class="arrow">↓ 自動長成</div>
+          <div class="page">專案網站：Day 1 · 第一站｜對話 2 則、照片 3 張、待辦 1/2</div>
+        </div>
+        <p>這門課教的是第一步：把 LINE 群組接出來、存好、讓 AI 讀懂。</p>
+        <a class="more" href="https://lyca.work/" target="_blank" rel="noopener">看萊卡的詳細內容 →</a>
+        <p class="fine">上面對話是示意。萊卡是另一個服務，不包含在這門課裡。</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="advisor" id="pick">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">咪卡幫你挑</span>
+        <h2>不知道買哪張？答 3 題</h2>
+        <p>你已經會的，咪卡不會叫你買。</p>
+      </div>
+      <div class="adv-grid">
+        <div id="questions"></div>
+        <aside class="result" id="result" aria-live="polite"></aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="cards">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">四張卡</span>
+        <h2>每張卡，做到一件事</h2>
+        <p>02、03、04 建議先會 01。02 和 03 是同一個小秘書的兩種做法，選一張就好。</p>
+      </div>
+      <div class="cards" id="cardGrid"></div>
+    </div>
+  </section>
+
+  <section id="combos" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">卡可以組合</span>
+        <h2>想做的事，用幾張卡拼出來</h2>
+        <p>組合的價錢就是單張相加，只是一次買齊。</p>
+      </div>
+      <div class="combos" id="comboList"></div>
+      <div class="future">
+        <h3>之後會有的卡</h3>
+        <p>還在做。上線後一樣單張加購。</p>
+        <ul id="futureList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="how">
+    <div class="wrap how-grid">
+      <div>
+        <h2>每張卡裡有什麼</h2>
+        <ul class="list">
+          <li><div class="ic">1</div><div><b>約 5 分鐘影片</b><span>先看懂整件事怎麼做。實際動手要另外的時間。</span></div></li>
+          <li><div class="ic">2</div><div><b>互動網頁簡報</b><span>一步一步照著做。</span></div></li>
+          <li><div class="ic">3</div><div><b>可複製的提示詞</b><span>直接複製，貼給 AI 用。</span></div></li>
+        </ul>
+      </div>
+      <div>
+        <h2>怎麼買</h2>
+        <ul class="list">
+          <li><div class="ic">1</div><div><b>挑好卡，確認金額</b><span>單張買，或一次買齊一個組合。</span></div></li>
+          <li><div class="ic">2</div><div><b>用 Google 登入官網會員</b><span>買過的卡會跟著你的帳號。</span></div></li>
+          <li><div class="ic">3</div><div><b>在傳送門付款，付完自動回到這頁</b><span>同一個分頁，不用跳來跳去。在「我的課程」就看得到。</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="after" id="after">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">我的課程</span>
+        <h2>買過的卡，都在這裡</h2>
+        <p>用買課時的 Google 帳號登入就看得到，會員專區也會一直留著。</p>
+      </div>
+      <div class="my">
+        <div class="my-head"><span>我的課程</span><small id="myCount"></small></div>
+        <div id="myList"><p class="my-empty">載入中…</p></div>
+      </div>
+    </div>
+  </section>
 </main>
-<script src="/spotlight.js" defer></script>
-<script src="/online-course/online-course.js" defer></script>
-<script src="/mika-chat-widget.js" defer></script>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="fb">江江教練｜江昱德</div>
+    <ul><li><a href="/courses.html">課程</a></li><li><a href="/offers.html">服務</a></li><li><a href="/articles.html">文章</a></li><li><a href="/skills.html">免費資源</a></li><li><a href="/members/" rel="nofollow">會員</a></li></ul>
+    <div class="copy" id="footNote"></div>
+  </div>
+</footer>
+<script src="online-course.js?v=20261206"></script>
 </body>
 </html>
