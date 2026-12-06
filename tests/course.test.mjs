@@ -50,6 +50,7 @@ const fetchImpl = async (url, opt = {}) => {
     if (portaly.failCreate) return Response.json({ error: { code: 'X' } }, { status: 500 });
     const body = JSON.parse(opt.body);
     portaly.created.push(body);
+    if (portaly.onCreate) portaly.onCreate(body);
     const sessionId = 'sess_' + portaly.created.length;
     const amount = portaly.createAmount ?? portaly.plans[body.planId].amount;
     portaly.sessions.set(sessionId, { sessionId, status: 'checkout_ready', amount, currency: 'TWD', mode: 'test', merchantOrderNumber: body.merchantOrderNumber });
@@ -670,7 +671,7 @@ await t('防重複付費：已付的卡鎖改成 paid，再買含同卡的方案
   b = await k.go('r1', k.combo); assert.equal(b.status, 200);
 });
 
-await t('防重複付費：舊單鎖已放掉之後才收到它的付款通知，照樣開課但記重複付款異常', async () => {
+await t('防重複付費兜底：萬一舊單鎖已放掉才收到它的付款通知，照樣開課（他付了錢）並記重複付款異常、掃描抓得到', async () => {
   const k = mkCat('dp');
   const a = await (await k.go('d1', k.single)).json();
   const oldRow = intentRow(a.intent);
@@ -688,6 +689,41 @@ await t('防重複付費：舊單鎖已放掉之後才收到它的付款通知�
   const scan = D1.raw.prepare(`SELECT e.unit_id, COUNT(*) n FROM entitlements e JOIN orders o ON e.source = 'order:' || o.id
     WHERE e.member_sub = 'd1' AND e.status = 'active' AND o.status = 'paid' GROUP BY 1 HAVING n > 1`).all();
   assert.deepEqual(scan.map(r => r.unit_id), ['u-dpa'], '保底掃描抓得到');
+});
+
+await t('Codex 審修正：沒見過的狀態五小時後仍不放行，請學員聯絡江江', async () => {
+  const k = mkCat('unk');
+  const a = await (await k.go('k1', k.single)).json();
+  portaly.sessions.get(intentRow(a.intent).session_id).status = 'mystery';
+  clock += 5 * 3600_000;
+  const b = await k.go('k1', k.combo); const j = await b.json();
+  assert.equal(b.status, 409); assert.match(j.error, /聯絡江江/);
+  assert.equal(holds('k1').length, 1);
+  portaly.sessions.delete(intentRow(a.intent).session_id);
+  clock += 60_000;
+  const c = await k.go('k1', k.combo); const jc = await c.json();
+  assert.equal(c.status, 503); assert.match(jc.error, /聯絡江江/);
+});
+
+await t('Codex 審修正：付款頁寫回太慢、期間那筆已被判失敗，就不交付款網址', async () => {
+  const k = mkCat('slow');
+  portaly.onCreate = body => { D1.raw.prepare("UPDATE purchase_intents SET status = 'failed' WHERE id = ?").run(body.merchantOrderNumber); };
+  const a = await k.go('s1', k.single); const j = await a.json();
+  portaly.onCreate = null;
+  assert.equal(a.status, 409, JSON.stringify(j)); assert.ok(!j.checkoutUrl, '不交網址');
+});
+
+await t('Codex 審修正：套 0002 之前就有的待付款、已付款單，migration 會補上鎖', async () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync(new URL('../migrations/course/0001_init.sql', import.meta.url), 'utf8'));
+  const ins = db.prepare(`INSERT INTO purchase_intents (id, member_sub, offer_id, offer_version, amount, currency, units_json, terms_version, agreed_at, mode, status, created_at, updated_at)
+    VALUES (?, 'm', ?, 1, 100, 'TWD', ?, 't', 1, 'test', ?, ?, 1)`);
+  ins.run('jyc_paid_aaaaaaaaaaaaaaaaaaaa', 'o1', '["u1"]', 'paid', 1);
+  ins.run('jyc_pend_aaaaaaaaaaaaaaaaaaaa', 'o2', '["u1","u2"]', 'pending', 2);
+  ins.run('jyc_fail_aaaaaaaaaaaaaaaaaaaa', 'o3', '["u3"]', 'failed', 3);
+  db.exec(readFileSync(new URL('../migrations/course/0002_unit_holds.sql', import.meta.url), 'utf8'));
+  const rows = db.prepare('SELECT unit_id, intent_id, state FROM unit_holds ORDER BY unit_id').all();
+  assert.deepEqual(rows.map(r => [r.unit_id, r.intent_id.slice(0, 8), r.state]), [['u1', 'jyc_paid', 'paid'], ['u2', 'jyc_pend', 'pending']]);
 });
 
 console.log(`\n全部 ${pass} 項通過`);

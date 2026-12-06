@@ -32,8 +32,8 @@ const REUSE_WITHIN = 27 * 60_000; // 沿用待付款結帳頁的期限（傳送�
 const SESSION_LIFE = 31 * 60_000; // 傳送門付款頁 30 分鐘到期，多 1 分鐘保險
 // 傳送門回這些狀態＝確定還沒付（checkout_ready 是付款頁開著還沒送出）。其他沒見過的狀態一律當「可能在付」，不放行（2026-12-06 Fable 審：改白名單）
 const UNPAID_ST = new Set(['checkout_ready', 'created', 'pending', 'open', 'expired', 'abandoned']);
-// 沒見過的狀態最多擋到付款頁過期後 3.5 小時（傳送門對 initiated 的寬限期），之後才放行，避免學員永遠卡住
-const UNKNOWN_RELEASE = SESSION_LIFE + 210 * 60_000;
+// 沒見過的狀態、或傳送門查不到這筆：不靠時間放行（Codex 12-06 審 P1），請學員聯絡江江，江江在後台核實後人工解鎖（做法見 migrations/course/0002_unit_holds.sql 檔尾）
+const ASK_JIANG = '這筆付款的狀態需要人工確認，請聯絡江江並附上購買時間，確認後就能再買';
 // 解除「學員＋單元」預留：只刪 pending 的鎖，而且只在那筆單已經是失敗／過期／退款時才刪（放進同一個 batch，條件式，不會誤刪付款中的鎖）
 const releaseHolds = (db, intentId) => db.prepare(`DELETE FROM unit_holds WHERE intent_id = ? AND state = 'pending'
   AND EXISTS (SELECT 1 FROM purchase_intents WHERE id = ? AND status IN ('failed','expired','refunded'))`).bind(intentId, intentId);
@@ -243,7 +243,7 @@ export async function reconcileIntent(cfg, intent, { fetchImpl, now, session }) 
   // initiated＝學員已送出付款、等銀行回覆：不論多久都不標過期（標了就可能讓他再買一次、付兩次錢），等傳送門給 completed 或 failed
   if (st === 'initiated') return intent.status;
   const age = now - intent.created_at;
-  if (intent.status === 'pending' && ((UNPAID_ST.has(st) && age > INTENT_TTL) || age > UNKNOWN_RELEASE)) {
+  if (intent.status === 'pending' && UNPAID_ST.has(st) && age > INTENT_TTL) {
     await cfg.db.batch([
       cfg.db.prepare("UPDATE purchase_intents SET status = 'expired', updated_at = ? WHERE id = ? AND status = 'pending'").bind(now, intent.id),
       releaseHolds(cfg.db, intent.id)]);
@@ -396,7 +396,7 @@ export async function handleCourse(context, deps = {}) {
         if (!await claimRecheck(cfg.db, old, now)) return busy();
         let sess;
         try { sess = await portalyClient({ apiKey: cfg.apiKey, fetchImpl }).getSession(old.session_id); }
-        catch { return json({ error: '暫時確認不了上一筆付款，請稍後再試' }, 503); }
+        catch { return json({ error: age < SESSION_LIFE + 10 * 60_000 ? '暫時確認不了上一筆付款，請稍後再試' : ASK_JIANG, intent: old.id }, 503); }
         const st = String(sess?.status || '');
         if (st === 'completed') {
           const r = await reconcileIntent(cfg, old, { fetchImpl, now, session: sess });
@@ -405,8 +405,8 @@ export async function handleCourse(context, deps = {}) {
         if (st === 'initiated') return json({ error: '上一筆付款還在處理中（銀行確認中），請稍後再看，不要重複付款', intent: old.id }, 409);
         if (st === 'failed') { await cfg.db.batch([setSt(old.id, 'failed'), releaseHolds(cfg.db, old.id)]); return null; }
         if (age < SESSION_LIFE) return busy();
-        if (UNPAID_ST.has(st) || age > UNKNOWN_RELEASE) { await cfg.db.batch([setSt(old.id, 'expired'), releaseHolds(cfg.db, old.id)]); return null; }
-        return json({ error: '上一筆付款狀態還在確認中，請稍後再試', intent: old.id }, 409);
+        if (UNPAID_ST.has(st)) { await cfg.db.batch([setSt(old.id, 'expired'), releaseHolds(cfg.db, old.id)]); return null; }
+        return json({ error: ASK_JIANG, intent: old.id }, 409);
       };
       for (const old of new Map(held.map(r => [r.id, r])).values()) {
         const r = await settleOld(old);
@@ -450,7 +450,11 @@ export async function handleCourse(context, deps = {}) {
         await cfg.db.batch([setSt(id, 'failed'), releaseHolds(cfg.db, id)]);
         return json({ error: '付款頁暫時開不起來，請稍後再試' }, 502);
       }
-      await cfg.db.prepare('UPDATE purchase_intents SET session_id = ?, checkout_url = ?, updated_at = ? WHERE id = ?').bind(String(s.sessionId), String(s.checkoutUrl), now, id).run();
+      // 寫回付款頁要「這筆還是待付款、還沒寫過」才算數（Codex 12-06 審 P1）：寫回太慢、這筆已被別的請求判失敗放鎖時，
+      // 不把網址交給學員（交了就可能兩張都付）。傳送門那張沒人拿到網址，付不了，自然過期。
+      const w = await cfg.db.prepare("UPDATE purchase_intents SET session_id = ?, checkout_url = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND session_id IS NULL")
+        .bind(String(s.sessionId), String(s.checkoutUrl), now, id).run();
+      if (Number(w?.meta?.changes ?? w?.changes ?? 0) !== 1) return json({ error: '付款頁建立太久，這次先取消了，請再按一次購買' }, 409);
       return json({ intent: id, checkoutUrl: s.checkoutUrl });
     }
 
