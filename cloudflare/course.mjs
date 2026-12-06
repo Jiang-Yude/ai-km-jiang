@@ -408,6 +408,14 @@ export async function handleCourse(context, deps = {}) {
         if (UNPAID_ST.has(st)) { await cfg.db.batch([setSt(old.id, 'expired'), releaseHolds(cfg.db, old.id)]); return null; }
         return json({ error: ASK_JIANG, intent: old.id }, 409);
       };
+      // Codex 12-06 複審：套 0002 前就存在、同一張卡重疊的舊待付款單，回填時只有第一筆拿得到鎖；沒有鎖的待付款單也當擋路的單處理
+      const legacy = (await cfg.db.prepare("SELECT * FROM purchase_intents WHERE member_sub = ? AND status = 'pending' AND id NOT IN (SELECT intent_id FROM unit_holds WHERE member_sub = ?)")
+        .bind(user.sub, user.sub).all())?.results || [];
+      for (const r of legacy) {
+        let us = []; try { us = JSON.parse(r.units_json); } catch {}
+        const hit = us.find(id => offer.units.includes(id));
+        if (hit) held.push({ ...r, hold_unit: hit, hold_state: 'pending' });
+      }
       for (const old of new Map(held.map(r => [r.id, r])).values()) {
         const r = await settleOld(old);
         if (r) return r;

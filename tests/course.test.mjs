@@ -726,4 +726,21 @@ await t('Codex 審修正：套 0002 之前就有的待付款、已付款單，mi
   assert.deepEqual(rows.map(r => [r.unit_id, r.intent_id.slice(0, 8), r.state]), [['u1', 'jyc_paid', 'paid'], ['u2', 'jyc_pend', 'pending']]);
 });
 
+await t('Codex 複審修正：套 0002 前兩筆舊單重疊、只有一筆拿到鎖，另一筆還在銀行處理中也擋得住', async () => {
+  const k = mkCat('leg');
+  const a = await (await k.go('l1', k.single)).json();
+  const b = await (await k.go('l1', 'unit:u-lega')).json();  // 同方案沿用，改造一筆沒有鎖的舊單
+  assert.equal(a.intent, b.intent);
+  // 手動造一筆「沒有鎖、銀行處理中」的舊單（模擬 0002 回填時被 OR IGNORE 略過）
+  const id = 'jyc_legacyxxxxxxxxxxxxxxxxx';
+  D1.raw.prepare(`INSERT INTO purchase_intents (id, member_sub, offer_id, offer_version, amount, currency, units_json, terms_version, agreed_at, mode, session_id, checkout_url, status, created_at, updated_at)
+    VALUES (?, 'l1', 'old-offer', 1, 600, 'TWD', '["u-lega"]', 't', 1, 'test', 'legacy-sess', 'https://portaly.ai/checkout/subscription/legacy-sess', 'pending', ?, ?)`).run(id, clock - 3600_000, clock - 3600_000);
+  portaly.sessions.set('legacy-sess', { sessionId: 'legacy-sess', status: 'initiated', amount: 600, currency: 'TWD', mode: 'test', merchantOrderNumber: id });
+  clock += 40 * 60_000;  // 有鎖的那筆過期放掉
+  const before = portaly.created.length;
+  const c = await k.go('l1', k.combo); const j = await c.json();
+  assert.equal(c.status, 409, JSON.stringify(j)); assert.match(j.error, /銀行確認中/);
+  assert.equal(portaly.created.length, before, '沒開新付款頁');
+});
+
 console.log(`\n全部 ${pass} 項通過`);
