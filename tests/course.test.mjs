@@ -743,4 +743,17 @@ await t('Codex 複審修正：套 0002 前兩筆舊單重疊、只有一筆拿�
   assert.equal(portaly.created.length, before, '沒開新付款頁');
 });
 
+await t('Codex 終審修正：舊組合單只拿到部分卡的鎖，買缺鎖的那張仍擋得住', async () => {
+  const k = mkCat('part');
+  const id = 'jyc_partialxxxxxxxxxxxxxxxx';
+  D1.raw.prepare(`INSERT INTO purchase_intents (id, member_sub, offer_id, offer_version, amount, currency, units_json, terms_version, agreed_at, mode, session_id, checkout_url, status, created_at, updated_at)
+    VALUES (?, 'p1', 'old-combo', 1, 600, 'TWD', ?, 't', 1, 'test', 'part-sess', 'https://portaly.ai/checkout/subscription/part-sess', 'pending', ?, ?)`).run(id, JSON.stringify([k.ua, k.ub]), clock - 3600_000, clock - 3600_000);
+  D1.raw.prepare("INSERT INTO unit_holds (member_sub, unit_id, intent_id, state, created_at, updated_at) VALUES ('p1', ?, ?, 'pending', 1, 1)").run(k.ub, id);
+  portaly.sessions.set('part-sess', { sessionId: 'part-sess', status: 'initiated', amount: 600, currency: 'TWD', mode: 'test', merchantOrderNumber: id });
+  const before = portaly.created.length;
+  const r = await k.go('p1', k.single); const j = await r.json();
+  assert.equal(r.status, 409, JSON.stringify(j)); assert.match(j.error, /銀行確認中/);
+  assert.equal(portaly.created.length, before);
+});
+
 console.log(`\n全部 ${pass} 項通過`);
