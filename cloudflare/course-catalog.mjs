@@ -35,15 +35,30 @@ export const UNITS = [
     skills: ['drive-backup'], prereq: ['line-ai-01-basic'], needs: '', format: FORMAT, minutes: 6, video: '_course/line-ai/04-drive.mp4', status: 'draft' },
 ];
 
-const PLAN = () => ({ test: '', live: '' });
+// 傳送門方案 ID（2026-12-06 由 scripts/portaly-plans.mjs 建立；傳送門方案測試與正式共用，所以兩邊同一個 ID）。
+// 改價格：改上面單價後重跑 scripts/portaly-plans.mjs --apply，它會 PUT 更新同一個方案。
+const PLAN_IDS = {
+  'unit:line-ai-01-basic': 'L473GKRmB2OeJQT8uls6',
+  'unit:line-ai-02-secretary-gemini': 'xa26Cnc3aLhiedhnZZNj',
+  'unit:line-ai-03-secretary-chatgpt': 'RSH5G1mEpNXPxomKcwxT',
+  'unit:line-ai-04-drive': 'xuH5vPggBUpqjwPkdfJU',
+  'combo:line-secretary-gemini': 'vb3BEheagCGWg1Q5HxZE',
+  'combo:line-secretary-chatgpt': 'TR2yNTKH82LjPdrYIInj',
+  'combo:line-photo-backup': 'yv2C2BudsG66wnLahvVX',
+  'combo:line-secretary-gemini-backup': 'feFTjGksY8kc9kfU0tbW',
+  'combo:line-secretary-chatgpt-backup': 'ctZhAeZ0q0VK5oHxy80K',
+  'combo:secretary-gemini-backup': '9bMTfFUm8JsjArA2N8HD',
+  'combo:secretary-chatgpt-backup': 'VXZmGlGQfzwQzUuEP4oz',
+};
+const PLAN = (offerId) => ({ test: PLAN_IDS[offerId] || '', live: PLAN_IDS[offerId] || '' });
 const unitOffer = (id, price) => {
   const u = UNITS.find(x => x.id === id);
-  return { id: 'unit:' + id, kind: 'unit', version: 1, title: u.no + ' ' + u.title, units: [id], price, portalyPlanId: PLAN(), status: 'draft' };
+  return { id: 'unit:' + id, kind: 'unit', version: 1, title: u.no + ' ' + u.title, units: [id], price, portalyPlanId: PLAN('unit:' + id), status: 'draft' };
 };
 
 // 組合價先用單價加總（佔位，不預設折扣；要不要打折江江拍板）。listed:false＝不放在情境組合區，只在咪卡推薦剛好吻合時出現。
 const combo = (id, title, scenario, units, listed = true) => ({ id: 'combo:' + id, kind: 'combo', version: 1, title, scenario, units, listed,
-  price: units.reduce((n, uid) => n + OFFERS_UNIT_PRICE[uid], 0), portalyPlanId: PLAN(), status: 'draft' });
+  price: units.reduce((n, uid) => n + OFFERS_UNIT_PRICE[uid], 0), portalyPlanId: PLAN('combo:' + id), status: 'draft' });
 const OFFERS_UNIT_PRICE = { 'line-ai-01-basic': 500, 'line-ai-02-secretary-gemini': 300, 'line-ai-03-secretary-chatgpt': 300, 'line-ai-04-drive': 500 };
 const [U1, U2, U3, U4] = UNITS.map(u => u.id);
 
