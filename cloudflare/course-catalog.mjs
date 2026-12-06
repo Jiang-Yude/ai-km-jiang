@@ -77,8 +77,8 @@ export const OFFERS = [
 export const FUTURE = [
   { id: 'editor-photo-template', topic: 'editor', title: '剪輯台：照片快速套版', outcome: '一批照片套進版型，很快變成一支短片' },
   { id: 'editor-real-footage', topic: 'editor', title: '剪輯台：真實素材剪輯', outcome: '手機拍的影片丟進來，AI 幫你剪成可發的片' },
-  { id: 'editor-animation', topic: 'editor', title: '剪輯台：動畫', outcome: '需要動畫效果的人再加這張' },
-  { id: 'editor-character-sheet', topic: 'editor', title: '剪輯台：角色三視圖', outcome: '要固定角色出場的人再加這張' },
+  { id: 'editor-animation', topic: 'editor', title: '剪輯台：動畫', outcome: '需要動畫效果的人再加這堂' },
+  { id: 'editor-character-sheet', topic: 'editor', title: '剪輯台：角色三視圖', outcome: '要固定角色出場的人再加這堂' },
 ];
 export const CROSS_EXAMPLES = [
   { title: '活動照片丟群組，自動剪成影片', cards: ['line-ai-01-basic', 'line-ai-04-drive', 'editor-photo-template'],

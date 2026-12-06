@@ -242,7 +242,7 @@ await t('組合裡有已買過的卡就不給買組合（409），請改買剩�
   const r = await handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login('amy') }, body: JSON.stringify({ offerId: 'combo:xx', agree: true }) }), env }, { fetch: fetchImpl, now: () => clock, catalog: CAT2 });
   const j = await r.json();
   assert.equal(r.status, 409, JSON.stringify(j));
-  assert.match(j.error, /Webhook.*改買剩下的單張/);
+  assert.match(j.error, /Webhook.*改買剩下的單堂/);
   void owned;
 });
 

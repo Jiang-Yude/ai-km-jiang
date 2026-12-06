@@ -284,13 +284,13 @@ export function advise(topic, answers, owned, cat = CATALOG) {
   const item = (u, status, reason) => ({ unit: u.id, no: u.no || '', title: u.title, status, reason, needs: u.needs || '', forSale: u.status === 'live' });
   const out = path.map(u => owned.has(u.id) ? item(u, 'owned', '你已經買過，可以直接看')
     : u.skills.every(s => knows.has(s)) ? item(u, 'skip', '你說已經做到這一步，可以跳過；想複習再買')
-      : item(u, 'recommend', why[u.id] || (targets.includes(u) ? '這張就是你要的' : generalWhy[0] || '這是前一步，先把 LINE 接好')));
+      : item(u, 'recommend', why[u.id] || (targets.includes(u) ? '這堂就是你要的' : generalWhy[0] || '這是前一步，先把 LINE 接好')));
   // 建議買的卡剛好等於某個方案（情境組合或單張）就直接推那個方案
   const buy = out.filter(p => p.status === 'recommend').map(p => p.unit).sort();
   const match = buy.length ? cat.OFFERS.find(o => o.units.length === buy.length && [...o.units].sort().every((id, i) => id === buy[i])) : null;
   const offer = match ? { id: match.id, kind: match.kind || 'unit', title: match.title, price: match.price, forSale: match.status === 'live' } : null;
-  const tip = !buy.length ? '你要的卡都已經有了，直接去「我的課程」看。'
-    : out.some(p => p.status === 'skip') ? '已經會的那張不用買，只買你缺的。' : '照順序看，每張做完再往下。';
+  const tip = !buy.length ? '你要的課都已經有了，直接去「我的課程」看。'
+    : out.some(p => p.status === 'skip') ? '已經會的那堂不用買，只買你缺的。' : '照順序看，每堂做完再往下。';
   return { topic, title: spec.title, path: out, offer, tip, notes };
 }
 
@@ -369,14 +369,14 @@ export async function handleCourse(context, deps = {}) {
       if (offer.units.every(id => owned.has(id))) return json({ error: '你已經擁有這個方案的全部單元', owned: true }, 409);
       // 組合裡有已經買過的卡，就不讓買組合（避免重複付費），請改買剩下的單張
       const have = offer.units.filter(id => owned.has(id));
-      if (have.length) return json({ error: '你已經有「' + have.map(id => tools.units.get(id).title).join('、') + '」，改買剩下的單張就好', owned: have }, 409);
+      if (have.length) return json({ error: '你已經有「' + have.map(id => tools.units.get(id).title).join('、') + '」，改買剩下的單堂就好', owned: have }, 409);
       // 2026-12-06 防重複付費（Fable＋氖哥研究）：「學員＋單元」預留表當鎖。
       // 先查這些卡上擋路的舊單，逐筆向傳送門確認；確定沒付、也不會再付才解鎖。查詢只為給友善訊息，真正的保證是下面 batch 的主鍵。
       const ph = offer.units.map(() => '?').join(',');
       const held = (await cfg.db.prepare(`SELECT h.unit_id AS hold_unit, h.state AS hold_state, i.* FROM unit_holds h JOIN purchase_intents i ON i.id = h.intent_id
         WHERE h.member_sub = ? AND h.unit_id IN (${ph})`).bind(user.sub, ...offer.units).all())?.results || [];
       const setSt = (id, st, extra = '') => cfg.db.prepare(`UPDATE purchase_intents SET status = ?, updated_at = ? WHERE id = ? AND status IN ('pending','expired')${extra}`).bind(st, now, id);
-      const UNPAID_MSG = '你有一筆還沒付完的訂單包含同一張卡。先把那筆付完，或等它過期（約 30 分鐘）再買，避免重複付款';
+      const UNPAID_MSG = '你有一筆還沒付完的訂單包含同一堂課。先把那筆付完，或等它過期（約 30 分鐘）再買，避免重複付款';
       const settleOld = async old => {
         const age = now - old.created_at;
         const same = old.offer_id === offer.id;
@@ -438,7 +438,7 @@ export async function handleCourse(context, deps = {}) {
           ...offer.units.map(u => cfg.db.prepare("INSERT INTO unit_holds (member_sub, unit_id, intent_id, state, created_at, updated_at) VALUES (?, ?, ?, 'pending', ?, ?)").bind(user.sub, u, id, now, now)),
         ]);
       } catch (e) {
-        if (/UNIQUE|PRIMARY KEY|constraint/i.test(String(e && e.message))) return json({ error: '你有另一筆購買正在處理同一張卡，請過幾秒再按一次，避免重複付款' }, 409);
+        if (/UNIQUE|PRIMARY KEY|constraint/i.test(String(e && e.message))) return json({ error: '你有另一筆購買正在處理同一堂課，請過幾秒再按一次，避免重複付款' }, 409);
         throw e;
       }
       let s;

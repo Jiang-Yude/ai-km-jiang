@@ -64,19 +64,19 @@
   }
   function buyBox(o) {
     var box = el('div', 'buybox');
-    if (o.ownedAll) { box.appendChild(el('p', 'hint', '這些卡你都有了，到下面「我的課程」看。')); return box; }
+    if (o.ownedAll) { box.appendChild(el('p', 'hint', '這些課你都有了，到下面「我的課程」看。')); return box; }
     var have = o.units.filter(function (u) { return u.owned; });
-    if (have.length) { box.appendChild(el('p', 'hint', '你已經有「' + have.map(function (u) { return u.title; }).join('、') + '」，改買剩下的單張就好，不用重複付。')); return box; }
+    if (have.length) { box.appendChild(el('p', 'hint', '你已經有「' + have.map(function (u) { return u.title; }).join('、') + '」，改買剩下的單堂就好，不用重複付。')); return box; }
     o.units.forEach(function (ref) { var u = unitById(ref.id); if (u && u.needs) box.appendChild(el('p', 'warn', u.needs + '。沒有的話，可以改選 Gemini 版。')); });
     if (o.kind !== 'combo') {
       var u0 = unitById(o.units[0].id);
       (u0 && u0.prereq || []).forEach(function (pid) {
         var pu = unitById(pid); if (!pu || pu.owned) return;
-        box.appendChild(el('p', 'hint', '建議先會 ' + pu.no + '「' + pu.title + '」。如果你' + (pu.check || '已經會了') + '，可以直接買這張。'));
+        box.appendChild(el('p', 'hint', '建議先會 ' + pu.no + '「' + pu.title + '」。如果你' + (pu.check || '已經會了') + '，可以直接買這堂。'));
       });
     }
     if (!CAT.loggedIn) {
-      box.appendChild(el('p', 'note', '先用 Google 登入官網會員再購買，買過的卡會跟著你的帳號。'));
+      box.appendChild(el('p', 'note', '先用 Google 登入官網會員再購買，買過的課會跟著你的帳號。'));
       box.appendChild(loginLink('登入後購買'));
       return box;
     }
@@ -156,7 +156,7 @@
     var box = $('result'); box.textContent = ''; box.appendChild(resultHead());
     var key = answerKey();
     if (!key) {
-      var e = el('div', 'empty'); e.appendChild(el('p', '', '答完題目，這裡會列出你要買哪幾張、一共多少錢。'));
+      var e = el('div', 'empty'); e.appendChild(el('p', '', '答完題目，這裡會列出你要買哪幾堂、一共多少錢。'));
       var ol = el('ol');
       QS.questions.filter(shown).forEach(function (q) { var v = state[q.id]; ol.appendChild(el('li', (Array.isArray(v) ? v.length : v) ? 'ok' : '', { goal: '想做的事', ai: '用哪個 AI', done: '現在做到哪' }[q.id] || q.text)); });
       e.appendChild(ol); box.appendChild(e); return;
@@ -174,14 +174,14 @@
     var offer = r.offer && offerById(r.offer.id);
     var sum = el('div', 'sum');
     if (offer && buy.length) {
-      sum.appendChild(el('p', 'say', '買這 ' + buy.length + ' 張就夠'));
+      sum.appendChild(el('p', 'say', '買這 ' + buy.length + ' 堂就夠'));
       var total = el('div', 'total'); total.appendChild(el('strong', '', money(offer.price))); if (!offer.forSale) total.appendChild(tbd()); sum.appendChild(total);
     } else if (!buy.length) {
       sum.appendChild(el('p', 'say', '這次不用買'));
       sum.appendChild(el('p', 'tip', '你想做的這件事，已經做到了。想多做一件，回第 1 題再勾一個。'));
     } else {
-      sum.appendChild(el('p', 'say', '建議買這 ' + buy.length + ' 張'));
-      sum.appendChild(el('p', 'tip', '到下面「四張卡」單張買。'));
+      sum.appendChild(el('p', 'say', '建議買這 ' + buy.length + ' 堂'));
+      sum.appendChild(el('p', 'tip', '到下面「四堂課」單堂買。'));
     }
     box.appendChild(sum);
     var rows = el('ul', 'rows');
@@ -238,7 +238,7 @@
       var ready = x.cards.filter(function (c) { return c.ready; });
       var parts = x.cards.map(function (c) { return c.ready ? chipFor(unitById(c.id)) : el('span', 'chip soon', c.title + '（製作中）'); });
       left.appendChild(el('h3', '', x.title)); var f = formula(parts); f.style.marginTop = '10px'; left.appendChild(f);
-      var sub = el('p', 'sub', (x.note ? x.note + '。' : '') + '剪片那張上線後再加購。'); sub.style.marginTop = '8px'; left.appendChild(sub);
+      var sub = el('p', 'sub', (x.note ? x.note + '。' : '') + '剪片那堂上線後再加購。'); sub.style.marginTop = '8px'; left.appendChild(sub);
       var right = el('div', 'right');
       right.appendChild(el('span', 'sub', '現在可以先買 ' + ready.map(function (c) { return unitById(c.id).no; }).join('＋')));
       var sumP = ready.reduce(function (n, c) { var o = offerById('unit:' + c.id); return n + (o ? o.price : 0); }, 0);
@@ -254,11 +254,11 @@
     var list = $('myList'), count = $('myCount');
     api('/member/course/my').then(function (d) {
       list.textContent = ''; count.textContent = '';
-      if (d._status === 401) { var e = el('div', 'my-empty'); e.appendChild(el('p', '', '登入後就看得到你買過的卡。')); e.appendChild(loginLink()); list.appendChild(e); return; }
+      if (d._status === 401) { var e = el('div', 'my-empty'); e.appendChild(el('p', '', '登入後就看得到你買過的課。')); e.appendChild(loginLink()); list.appendChild(e); return; }
       if (d._status !== 200) { list.appendChild(el('p', 'my-empty', '線上課準備中。')); return; }
       var mine = d.courses.filter(function (c) { return c.topic === TOPIC; });
-      count.textContent = '已擁有 ' + mine.length + ' 張';
-      if (!mine.length) { var e2 = el('div', 'my-empty'); e2.appendChild(el('p', '', '還沒有買過的卡。')); var a = el('a', 'btn sm', '幫我挑要買哪幾張'); a.href = '#pick'; e2.appendChild(a); list.appendChild(e2); return; }
+      count.textContent = '已擁有 ' + mine.length + ' 堂';
+      if (!mine.length) { var e2 = el('div', 'my-empty'); e2.appendChild(el('p', '', '還沒有買過的課。')); var a = el('a', 'btn sm', '幫我挑要買哪幾堂'); a.href = '#pick'; e2.appendChild(a); list.appendChild(e2); return; }
       mine.forEach(function (c) {
         var u = CAT && unitById(c.unit) || { no: '', title: c.title, outcome: '' };
         var row = el('div', 'owned');
@@ -352,7 +352,7 @@
       return true;
     });
     var qP = QS ? Promise.resolve(true) : api('/member/course/advisor?topic=' + TOPIC).then(function (d) {
-      if (d._status !== 200 || !d.questions) { $('questions').appendChild(el('p', 'my-empty', '選卡小幫手準備中。')); return false; }
+      if (d._status !== 200 || !d.questions) { $('questions').appendChild(el('p', 'my-empty', '選課小幫手準備中。')); return false; }
       QS = d; QS.questions.forEach(function (q) { state[q.id] = q.multi ? [] : ''; }); buildQuestions(); return true;
     });
     return Promise.all([catP, qP]).then(function (ok) {
