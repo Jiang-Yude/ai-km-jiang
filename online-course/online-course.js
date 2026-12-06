@@ -362,5 +362,70 @@
     }).catch(function () { loadMy(); });
   }
 
-  handleReturn(); start();
+  /* ── 流程動畫（2026-12-06 江江：「重點不是萊卡，重點是整個動畫跟流程」）──
+     左邊 LINE 群組照常聊天，右邊試算表、行事曆、雲端硬碟跟著長出來；字幕標這一步是哪張卡教的。
+     減少動態偏好時直接顯示最後畫面。 */
+  function flowAnim() {
+    var chat = $('flowChat'); if (!chat) return;
+    var boxes = { sheet: $('bSheet'), cal: $('bCal'), drive: $('bDrive') };
+    var STEPS = [
+      { who: '小美', msg: '週六早上 9 點，里民活動中心集合喔', to: 'sheet', item: ['小美：週六早上 9 點，里民活動中心集合', '剛剛'], cap: '01｜群組訊息自動存進 Google 試算表' },
+      { who: '阿德', msg: '我負責帶延長線跟投影機', to: 'sheet', item: ['阿德：我負責帶延長線跟投影機', '剛剛'], cap: '01｜每一則都記下來，不怕滑不到' },
+      { who: 'AI 小秘書', ai: true, msg: '已排進行事曆：週六 09:00 集合（里民活動中心）。待辦：阿德帶延長線、投影機', to: 'cal', item: ['週六 09:00 集合｜里民活動中心', '行事曆'], extra: ['阿德：帶延長線、投影機', '待辦'], cap: '02／03｜AI 讀群組訊息，把約定排進行事曆和待辦' },
+      { who: '小芳', photos: true, to: 'drive', item: ['活動照片_0601_01.jpg', '已備份'], extra: ['活動照片_0601_02.jpg', '已備份'], extra2: ['活動照片_0601_03.jpg', '已備份'], cap: '04｜照片、檔案自動存進雲端硬碟，不會過期' },
+      { who: 'AI 小秘書', ai: true, msg: '晚安，明天的約：09:00 里民活動中心集合。還沒完成的待辦 1 件', to: 'cal', cap: '02／03｜每天早晚，小秘書在群組裡跟你回報' },
+    ];
+    var i = 0, timer = null, paused = false;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function reset() {
+      chat.textContent = '';
+      Object.keys(boxes).forEach(function (k) { boxes[k].textContent = ''; boxes[k].appendChild(el('span', 'empty', '等群組裡有新訊息…')); });
+      i = 0; $('flowCap').textContent = '';
+    }
+    function bubble(st) {
+      var row = el('div', 'msg-row' + (st.ai ? ' ai' : ''));
+      row.appendChild(el('span', 'av', st.ai ? 'AI' : st.who.slice(0, 1)));
+      var b = el('div', 'bub'); b.appendChild(el('span', 'nm', st.who));
+      if (st.photos) { var ph = el('div', 'photos'); ph.appendChild(el('i')); ph.appendChild(el('i')); ph.appendChild(el('i')); b.appendChild(ph); }
+      else b.appendChild(document.createTextNode(st.msg));
+      row.appendChild(b); chat.appendChild(row);
+      while (chat.children.length > 5) chat.removeChild(chat.firstChild);
+      return row;
+    }
+    function addItem(box, it) {
+      var e = box.querySelector('.empty'); if (e) e.remove();
+      var n = el('div', 'it'); n.appendChild(el('span', '', it[0])); n.appendChild(el('small', '', it[1])); box.appendChild(n);
+      while (box.children.length > 3) box.removeChild(box.firstChild);
+      return n;
+    }
+    function show(st, instant) {
+      var row = bubble(st);
+      document.querySelectorAll('.board').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-b') === st.to); });
+      var items = [st.item, st.extra, st.extra2].filter(Boolean).map(function (it) { return addItem(boxes[st.to], it); });
+      $('flowCap').textContent = st.cap;
+      if (instant) { row.classList.add('in'); items.forEach(function (n) { n.classList.add('in'); }); return; }
+      requestAnimationFrame(function () { row.classList.add('in'); });
+      items.forEach(function (n, k) { setTimeout(function () { n.classList.add('in'); }, 700 + k * 250); });
+    }
+    function tick() {
+      if (paused) return;
+      if (i >= STEPS.length) { timer = setTimeout(function () { reset(); tick(); }, 2500); return; }
+      show(STEPS[i++]);
+      timer = setTimeout(tick, 2600);
+    }
+    reset();
+    if (reduce) { STEPS.forEach(function (st) { show(st, true); }); $('flowToggle').hidden = true; $('flowReplay').hidden = true; return; }
+    $('flowToggle').addEventListener('click', function () {
+      paused = !paused; this.textContent = paused ? '繼續' : '暫停';
+      if (!paused) { clearTimeout(timer); tick(); }
+    });
+    $('flowReplay').addEventListener('click', function () { clearTimeout(timer); paused = false; $('flowToggle').textContent = '暫停'; reset(); tick(); });
+    // 捲到這段才開始播
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); tick(); } }, { threshold: 0.3 });
+      io.observe($('flow'));
+    } else tick();
+  }
+
+  handleReturn(); start(); flowAnim();
 })();

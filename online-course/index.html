@@ -235,23 +235,40 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
 /* 2026-12-06 官網正式版加的：付款返回提示、LINE 為什麼、萊卡案例、購買確認、播放器、我的課程 */
 .banner{max-width:1120px;margin:14px auto 0;padding:14px 18px;border-radius:14px;background:#fff7e8;border:1px solid #f0dcb4;font-size:16px}
 .banner:empty{display:none}
-.why-line .why-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start}
-@media(max-width:919px){.why-line .why-grid{grid-template-columns:1fr}}
-.why-line .points{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px}
-.why-line .points li{background:#fff;border:1px solid var(--line,#e8dfc9);border-radius:14px;padding:12px 16px}
-.why-line .points b{display:block;margin-bottom:2px}
-.case{background:#fff;border:1px solid var(--line,#e8dfc9);border-radius:18px;padding:18px}
-.case .who{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-.case .who img{width:52px;height:52px;border-radius:50%;object-fit:cover}
-.case .who b{display:block}
-.case .who small{color:var(--faint,#635c53)}
-.chat{display:grid;gap:8px;margin:12px 0}
-.chat .bub{max-width:88%;padding:8px 12px;border-radius:14px;background:#f1efe9;font-size:15px}
-.chat .bub.bot{justify-self:end;background:#e6f4ea}
-.chat .arrow{text-align:center;color:var(--faint,#635c53);font-size:14px}
-.chat .page{border:1px dashed #cbbf9f;border-radius:12px;padding:8px 12px;font-size:14px;background:#fbfaf7}
-.case .more{display:inline-block;margin-top:6px;font-weight:700}
-.case .fine{font-size:13px;color:var(--faint,#635c53);margin:8px 0 0}
+.flow{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start;margin-top:8px}
+@media(max-width:819px){.flow{grid-template-columns:1fr}}
+.phone{background:#fff;border:1px solid #e8dfc9;border-radius:26px;padding:10px;box-shadow:0 10px 30px rgba(26,22,18,.08)}
+.ph-top{display:flex;justify-content:space-between;align-items:center;background:#06c755;color:#fff;border-radius:16px 16px 4px 4px;padding:8px 12px;font-size:14px}
+.ph-chat{background:#8cabd9;border-radius:4px 4px 16px 16px;height:340px;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;justify-content:flex-end}
+.msg-row{display:flex;gap:6px;align-items:flex-end;opacity:0;transform:translateY(10px);transition:.4s}
+.msg-row.in{opacity:1;transform:none}
+.msg-row.me{justify-content:flex-end}
+.msg-row .av{width:24px;height:24px;border-radius:50%;background:#fff;font-size:12px;display:grid;place-items:center;flex:none}
+.msg-row .bub{background:#fff;border-radius:14px;padding:6px 10px;font-size:13.5px;max-width:200px;line-height:1.5}
+.msg-row.me .bub{background:#b8f28a}
+.msg-row.ai .av{background:#1a1612;color:#fff}
+.msg-row.ai .bub{background:#fffbe8;border:1px solid #f0dcb4}
+.msg-row .nm{display:block;font-size:11px;color:#3d3a35;opacity:.8}
+.photos{display:grid;grid-template-columns:repeat(3,38px);gap:3px}
+.photos i{height:38px;border-radius:6px;background:linear-gradient(135deg,#f6c28b,#e85a4f)}
+.photos i:nth-child(2){background:linear-gradient(135deg,#9fd8c8,#5689b8)}
+.photos i:nth-child(3){background:linear-gradient(135deg,#f2e3a0,#7bb661)}
+.boards{display:grid;gap:12px}
+.board{background:#fff;border:1px solid #e8dfc9;border-radius:16px;padding:12px 14px;transition:.3s}
+.board.on{border-color:#e85a4f;box-shadow:0 0 0 3px rgba(232,90,79,.15)}
+.bh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.bh em{margin-left:auto;font-style:normal;font-size:12px;color:#635c53;background:#faf5ec;border-radius:999px;padding:1px 8px}
+.ic{width:16px;height:16px;border-radius:4px;display:inline-block}
+.ic.sheet{background:#1e8e3e}.ic.cal{background:#4285f4}.ic.drive{background:#f4b400}
+.bb{min-height:34px;margin-top:8px;display:grid;gap:5px;font-size:13.5px}
+.bb .it{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;background:#faf5ec;opacity:0;transform:translateX(-8px);transition:.4s}
+.bb .it.in{opacity:1;transform:none}
+.bb .it small{color:#635c53;margin-left:auto;white-space:nowrap}
+.bb .empty{color:#a39a8c;font-size:13px}
+.flow-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.flow-foot .cap{margin:0;font-weight:700;min-height:1.6em}
+.flow-ctl{display:flex;gap:14px}
+.why-line .fine{font-size:13px;color:#635c53;margin:10px 0 0}
 .buybox{margin-top:12px;padding:12px;border-radius:12px;background:#fbfaf7;border:1px solid var(--line,#e8dfc9)}
 .buybox .agree{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--faint,#635c53);margin:0 0 10px}
 .buybox .agree input{margin-top:5px}
@@ -309,33 +326,28 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
   </section>
 
   <section class="why-line" id="why">
-    <div class="wrap why-grid">
-      <div>
-        <div class="sec-head">
-          <span class="eyebrow">為什麼從 LINE 開始</span>
-          <h2>工作的約定、照片、檔案，本來就在 LINE 群組裡</h2>
-          <p>LINE 是最常見的入口，也是我們工作溝通的群組，所以先把它串接起來。串好之後，群組裡的人照常聊天、傳照片，不用另外下載 App，也不用學新工具。</p>
-        </div>
-        <ul class="points">
-          <li><b>訊息不再滑不到</b>群組訊息自動存進 Google 試算表（01）。</li>
-          <li><b>約好的事不會漏</b>AI 讀群組訊息，把約定排進行事曆和待辦，早晚回報（02、03）。</li>
-          <li><b>照片檔案不會過期</b>群組照片、檔案自動存進 Google 雲端硬碟（04）。</li>
-        </ul>
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">為什麼從 LINE 開始</span>
+        <h2>群組照常聊天，事情自己整理好</h2>
+        <p>LINE 是最常見的入口，也是我們工作溝通的群組，所以先把它串接起來。群組裡的人不用另外下載 App，也不用學新工具。下面是串好之後會發生的事。</p>
       </div>
-      <aside class="case" aria-label="實際案例：萊卡">
-        <div class="who"><img src="img/lyca-avatar.jpg" alt="萊卡頭像"><div><b>實際案例：萊卡</b><small>江江做的 LINE 群組專案管理助理</small></div></div>
-        <p>萊卡是加進 LINE 群的一個助理帳號。群裡的人照常講話、拍照、傳檔案，對話、照片和檔案會自動整理成一個網站，像出差參訪、日常報帳、客戶管理都能用。</p>
-        <div class="chat" aria-hidden="true">
-          <div class="bub">我們提早到了，入口在右邊灰色鐵門</div>
-          <div class="bub">📷 照片 3 張</div>
-          <div class="bub bot">萊卡：已備份，歸到「第一站」</div>
-          <div class="arrow">↓ 自動長成</div>
-          <div class="page">專案網站：Day 1 · 第一站｜對話 2 則、照片 3 張、待辦 1/2</div>
+      <div class="flow" id="flow" aria-label="流程動畫：LINE 群組訊息自動存進試算表、排進行事曆、照片存進雲端硬碟">
+        <div class="phone">
+          <div class="ph-top"><span>‹</span><b>社團活動群（12）</b><span>≡</span></div>
+          <div class="ph-chat" id="flowChat"></div>
         </div>
-        <p>這門課教的是第一步：把 LINE 群組接出來、存好、讓 AI 讀懂。</p>
-        <a class="more" href="https://lyca.work/" target="_blank" rel="noopener">看萊卡的詳細內容 →</a>
-        <p class="fine">上面對話是示意。萊卡是另一個服務，不包含在這門課裡。</p>
-      </aside>
+        <div class="boards">
+          <div class="board" data-b="sheet"><div class="bh"><span class="ic sheet"></span>Google 試算表<em>01</em></div><div class="bb" id="bSheet"></div></div>
+          <div class="board" data-b="cal"><div class="bh"><span class="ic cal"></span>行事曆・待辦<em>02／03</em></div><div class="bb" id="bCal"></div></div>
+          <div class="board" data-b="drive"><div class="bh"><span class="ic drive"></span>Google 雲端硬碟<em>04</em></div><div class="bb" id="bDrive"></div></div>
+        </div>
+      </div>
+      <div class="flow-foot">
+        <p class="cap" id="flowCap" aria-live="polite"></p>
+        <div class="flow-ctl"><button type="button" class="linkbtn" id="flowToggle">暫停</button><button type="button" class="linkbtn" id="flowReplay">重播</button></div>
+      </div>
+      <p class="fine">畫面是示意，人名與對話都是假的。想看做成整套網站的實際案例：<a href="https://lyca.work/" target="_blank" rel="noopener">lyca.work</a></p>
     </div>
   </section>
 
