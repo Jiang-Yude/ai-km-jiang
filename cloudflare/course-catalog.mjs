@@ -12,7 +12,8 @@
 //   outcome＝學完能做到（一句白話），needs＝自備門檻，check＝「已經會了」的自我確認句（可跳過先修）。
 // 方案（offer）：kind 'unit' 單張、'combo' 情境組合。version 每次改內容就 +1；買過的人權益照購買當下快照。
 // 預告（FUTURE）：之後會有的卡，只展示，不能買；上線後另外加購，不會自動送給已買的人。
-// 影片：streamUid 是 Cloudflare Stream 的影片 ID（要開 requireSignedURLs），空字串＝影片還沒上傳。
+// 影片（2026-12-06 江江定改放 R2）：video＝R2（綁定 MEMBER_FILES）裡的物件路徑，放在 _course/ 底下（會員檔案區只讀 members/，所以直接連不到）。
+//   播放一律經 /member/course/video，有買才串給你；空字串＝影片還沒上傳。
 
 export const TERMS_VERSION = '2026-12-05-draft-ondemand';
 
@@ -22,16 +23,16 @@ export const UNITS = [
   { id: 'line-ai-01-basic', topic: 'line-ai', no: '01', title: 'LINE 基礎串接', level: 0,
     outcome: 'LINE 官方帳號接好，群組訊息自動存進 Google 試算表',
     check: '已經能讓群組訊息自動寫進 Google 試算表',
-    skills: ['line-sheet'], prereq: [], needs: '', format: FORMAT, minutes: 5, streamUid: '', status: 'draft' },
+    skills: ['line-sheet'], prereq: [], needs: '', format: FORMAT, minutes: 7, video: '_course/line-ai/01-basic.mp4', status: 'draft' },
   { id: 'line-ai-02-secretary-gemini', topic: 'line-ai', no: '02', title: 'AI 小秘書設定（Gemini 版）', level: 1,
     outcome: 'AI 讀群組訊息，抓出約定排進行事曆與待辦，每天早晚回報',
-    skills: ['secretary'], prereq: ['line-ai-01-basic'], needs: '', format: FORMAT, minutes: 5, streamUid: '', status: 'draft' },
+    skills: ['secretary'], prereq: ['line-ai-01-basic'], needs: '', format: FORMAT, minutes: 5, video: '_course/line-ai/02-secretary-gemini.mp4', status: 'draft' },
   { id: 'line-ai-03-secretary-chatgpt', topic: 'line-ai', no: '03', title: 'AI 小秘書設定（ChatGPT 版）', level: 1,
     outcome: '同 02 的小秘書，改用 ChatGPT 來做',
-    skills: ['secretary'], prereq: ['line-ai-01-basic'], needs: '需自備 ChatGPT Plus', format: FORMAT, minutes: 5, streamUid: '', status: 'draft' },
+    skills: ['secretary'], prereq: ['line-ai-01-basic'], needs: '需自備 ChatGPT Plus', format: FORMAT, minutes: 5, video: '_course/line-ai/03-secretary-chatgpt.mp4', status: 'draft' },
   { id: 'line-ai-04-drive', topic: 'line-ai', no: '04', title: '資料備存到 Google 雲端硬碟', level: 1,
     outcome: '群組照片、檔案自動存進 Google 雲端硬碟，不會過期',
-    skills: ['drive-backup'], prereq: ['line-ai-01-basic'], needs: '', format: FORMAT, minutes: 5, streamUid: '', status: 'draft' },
+    skills: ['drive-backup'], prereq: ['line-ai-01-basic'], needs: '', format: FORMAT, minutes: 6, video: '_course/line-ai/04-drive.mp4', status: 'draft' },
 ];
 
 const PLAN = () => ({ test: '', live: '' });

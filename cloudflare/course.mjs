@@ -8,13 +8,14 @@
 //   POST /member/course/portaly-callback        → 傳送門付款通知；驗章後寫訂單與權益
 //   GET  /member/course/status?id=<intent>      → 付款返回頁查狀態（只能查自己的）；還在等就主動向傳送門補查
 //   GET  /member/course/my                      → 我買過的單元（/member/my 也會帶 courses）
-//   GET  /member/course/play?unit=<unit>        → 有權益才發 Cloudflare Stream 短效播放網址
+//   GET  /member/course/play?unit=<unit>        → 有權益才給播放位址（2026-12-06 改 R2）
+//   GET  /member/course/video?unit=<unit>       → 有權益才從 R2 串影片（支援拖拉進度的 Range）
 //   GET  /member/course/advisor?topic=line-ai   → 咪卡三題；POST 同路徑 {topic, answers} → 規則式推薦，已買過的不推
 //
 // 身分歸屬：訂單綁官網 Google 登入的 sub，不用 email 比對，所以付款 email 跟登入 email 不同也能開課。
 // 付款證明只認驗過章的 callback，或伺服器主動向傳送門查到 completed；返回網址、截圖都不算。
 // 開關（預設全關）：COURSE_ENABLED=1、綁 D1 COURSE_DB、PORTALY_API_KEY、PORTALY_CALLBACK_SECRET 都在才開；
-//   缺一個所有路由回 503（catalog 與 advisor 只要 D1 就能看）。看課另外要 STREAM_ACCOUNT_ID、STREAM_API_TOKEN、STREAM_CUSTOMER_CODE。
+//   缺一個所有路由回 503（catalog 與 advisor 只要 D1 就能看）。看課另外要 R2 綁定 MEMBER_FILES（影片放 _course/）。
 
 import { memberConfig, redisClient, currentUser, headersBase } from './member.mjs';
 import { verifyCallback, portalyClient, keyMode } from './portaly.mjs';
@@ -73,7 +74,7 @@ export async function myCourses(env, user, cat = CATALOG) {
   const owned = await ownedUnits(cfg.db, user.sub);
   return [...owned].filter(id => units.has(id)).map(id => {
     const u = units.get(id);
-    return { unit: id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.streamUid };
+    return { unit: id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.video };
   });
 }
 
@@ -85,7 +86,7 @@ export async function courseOverview(env, user, cat = CATALOG) {
   const { units, offers, sellable } = catalogTools(cat);
   const owned = await ownedUnits(cfg.db, user.sub);
   const mode = cfg.mode;
-  const row = u => ({ unit: u.id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.streamUid });
+  const row = u => ({ unit: u.id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.video });
   const forSale = [...offers.values()].filter(o => sellable(o, mode));
   return {
     owned: [...owned].filter(id => units.has(id)).map(id => row(units.get(id))),
@@ -415,22 +416,16 @@ export async function handleCourse(context, deps = {}) {
       return json({ status, units });
     }
 
-    if (path === '/member/course/play' && method === 'GET') {
+    if ((path === '/member/course/play' || path === '/member/course/video') && method === 'GET') {
       const unit = url.searchParams.get('unit') || '';
       if (!UNIT_RE.test(unit) || !tools.units.has(unit)) return json({ error: 'not found' }, 404);
       const owned = await ownedUnits(cfg.db, user.sub);
       if (!owned.has(unit)) return json({ error: '還沒有這個單元的觀看權' }, 403);
       const u = tools.units.get(unit);
-      if (!u.streamUid) return json({ error: '影片還在準備中' }, 404);
-      if (!env.STREAM_ACCOUNT_ID || !env.STREAM_API_TOKEN || !env.STREAM_CUSTOMER_CODE) return json({ error: '影片服務尚未設定' }, 503);
-      const exp = Math.floor(now / 1000) + Math.max(3600, (u.minutes || 0) * 60 + 1800);
-      const r = await fetchImpl(`https://api.cloudflare.com/client/v4/accounts/${env.STREAM_ACCOUNT_ID}/stream/${u.streamUid}/token`, {
-        method: 'POST', headers: { Authorization: 'Bearer ' + env.STREAM_API_TOKEN, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ exp }), signal: AbortSignal.timeout(8000),
-      });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok || !data?.result?.token) return json({ error: '影片暫時無法播放' }, 502);
-      return json({ iframe: `https://customer-${env.STREAM_CUSTOMER_CODE}.cloudflarestream.com/${data.result.token}/iframe`, exp });
+      if (!u.video || !String(u.video).startsWith('_course/')) return json({ error: '影片還在準備中' }, 404);
+      if (!env.MEMBER_FILES) return json({ error: '影片服務尚未設定' }, 503);
+      if (path === '/member/course/play') return json({ src: '/member/course/video?unit=' + encodeURIComponent(unit) });
+      return await streamVideo(env.MEMBER_FILES, u.video, request);
     }
 
     return json({ error: 'not found' }, 404);
@@ -438,6 +433,26 @@ export async function handleCourse(context, deps = {}) {
     if (e instanceof RangeError || e instanceof SyntaxError) return json({ error: 'bad request' }, 400);
     return json({ error: 'service temporarily unavailable' }, 503);
   }
+}
+
+// R2 影片串流：支援 Range（拖拉進度），不給快取、不給下載檔名
+async function streamVideo(bucket, key, request) {
+  const hasRange = request.headers.has('range');
+  const obj = await bucket.get(key, hasRange ? { range: request.headers } : undefined);
+  if (!obj) return json({ error: '影片還在準備中' }, 404);
+  const h = new Headers({ 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, no-store',
+    'X-Content-Type-Options': 'nosniff', 'Content-Disposition': 'inline' });
+  const size = obj.size;
+  if (hasRange && obj.range) {
+    const r = obj.range;
+    const offset = 'suffix' in r ? size - r.suffix : (r.offset || 0);
+    const length = 'suffix' in r ? r.suffix : (r.length ?? size - offset);
+    h.set('Content-Range', `bytes ${offset}-${offset + length - 1}/${size}`);
+    h.set('Content-Length', String(length));
+    return new Response(obj.body, { status: 206, headers: h });
+  }
+  h.set('Content-Length', String(size));
+  return new Response(obj.body, { status: 200, headers: h });
 }
 
 async function readJson(request, max = 4096) {

@@ -62,13 +62,26 @@ const fetchImpl = async (url, opt = {}) => {
   throw new Error('unexpected fetch ' + u);
 };
 
+// ── 假 R2（只做 get 與 range） ──
+function fakeBucket(files) {
+  return { async get(key, opt) {
+    if (!(key in files)) return null;
+    const data = new TextEncoder().encode(files[key]); const size = data.length;
+    let range = null, body = data;
+    const rh = opt && opt.range && opt.range.get && opt.range.get('range');
+    if (rh) { const m = /bytes=(\d*)-(\d*)/.exec(rh); const a = m[1] === '' ? size - +m[2] : +m[1]; const b = m[1] === '' || m[2] === '' ? size - 1 : +m[2];
+      range = { offset: a, length: b - a + 1 }; body = data.slice(a, b + 1); }
+    return { size, range, body };
+  } };
+}
+
 // ── 測試用目錄（真的目錄全是草稿，賣不了） ──
 const CAT = {
   TERMS_VERSION: 't1',
   UNITS: [
-    { id: 'u-setup', topic: 'line-ai', title: '開帳號', level: 0, skills: ['oa-setup'], prereq: [], minutes: 10, streamUid: 'vid1', status: 'live' },
-    { id: 'u-hook', topic: 'line-ai', title: 'Webhook', level: 1, skills: ['webhook'], prereq: ['u-setup'], minutes: 20, streamUid: 'vid2', status: 'live' },
-    { id: 'u-ai', topic: 'line-ai', title: '接 AI', level: 1, skills: ['ai-reply'], prereq: ['u-hook'], minutes: 20, streamUid: '', status: 'live' },
+    { id: 'u-setup', topic: 'line-ai', title: '開帳號', level: 0, skills: ['oa-setup'], prereq: [], minutes: 10, video: '_course/t/setup.mp4', status: 'live' },
+    { id: 'u-hook', topic: 'line-ai', title: 'Webhook', level: 1, skills: ['webhook'], prereq: ['u-setup'], minutes: 20, video: '_course/t/hook.mp4', status: 'live' },
+    { id: 'u-ai', topic: 'line-ai', title: '接 AI', level: 1, skills: ['ai-reply'], prereq: ['u-hook'], minutes: 20, video: '', status: 'live' },
   ],
   OFFERS: [
     { id: 'full', version: 1, title: '完整版', units: ['u-setup', 'u-hook', 'u-ai'], price: 990, portalyPlanId: { test: 'plan_t', live: '' }, status: 'live' },
@@ -84,7 +97,7 @@ const env = {
   MEMBER_ENABLED: '1', GOOGLE_CLIENT_ID: 'c', GOOGLE_CLIENT_SECRET: 's', UPSTASH_REDIS_REST_URL: 'https://redis.test', UPSTASH_REDIS_REST_TOKEN: 't',
   CF_SITE_MODE: 'production', CF_PROD_KEYS: 'original',
   COURSE_ENABLED: '1', COURSE_DB: D1, PORTALY_API_KEY: 'pcs_test_fake', PORTALY_CALLBACK_SECRET: SECRET,
-  STREAM_ACCOUNT_ID: 'acct', STREAM_API_TOKEN: 'st', STREAM_CUSTOMER_CODE: 'abc',
+  MEMBER_FILES: fakeBucket({ '_course/t/setup.mp4': 'ABCDEFGHIJ', 'members/x.html': 'secret' }),
 };
 const call = (path, { method = 'GET', cookie = '', body, headers = {}, e = env } = {}) => {
   const h = new Headers(headers); if (cookie) h.set('Cookie', cookie);
@@ -221,7 +234,7 @@ await t('已全部擁有就不讓再買（409）；目錄標出已擁有', async
 });
 
 await t('組合裡有已買過的卡就不給買組合（409），請改買剩下的單張', async () => {
-  const CAT2 = { ...CAT, UNITS: [...CAT.UNITS, { id: 'u-new', topic: 'line-ai', title: '新卡', level: 2, skills: ['new'], prereq: [], minutes: 5, streamUid: '', status: 'live' }],
+  const CAT2 = { ...CAT, UNITS: [...CAT.UNITS, { id: 'u-new', topic: 'line-ai', title: '新卡', level: 2, skills: ['new'], prereq: [], minutes: 5, video: '', status: 'live' }],
     OFFERS: [...CAT.OFFERS, { id: 'combo:xx', kind: 'combo', version: 1, title: '組合', units: ['u-hook', 'u-new'], price: 500, portalyPlanId: { test: 'plan_c', live: '' }, status: 'live' }] };
   const owned = ['u-hook'];
   const r = await handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login('amy') }, body: JSON.stringify({ offerId: 'combo:xx', agree: true }) }), env }, { fetch: fetchImpl, now: () => clock, catalog: CAT2 });
@@ -232,7 +245,7 @@ await t('組合裡有已買過的卡就不給買組合（409），請改買剩�
 });
 
 await t('別的方案還有沒付完的單包含同一張卡，就不給開新付款頁（防重複付費）', async () => {
-  const nu = { id: 'u-z', topic: 'line-ai', title: '新卡Z', level: 2, skills: ['z'], prereq: [], minutes: 5, streamUid: '', status: 'live' };
+  const nu = { id: 'u-z', topic: 'line-ai', title: '新卡Z', level: 2, skills: ['z'], prereq: [], minutes: 5, video: '', status: 'live' };
   const nu2 = { ...nu, id: 'u-z2', title: '新卡Z2', skills: ['z2'] };
   const CAT3 = { ...CAT, UNITS: [...CAT.UNITS, nu, nu2], OFFERS: [...CAT.OFFERS,
     { id: 'unit:u-z', kind: 'unit', version: 1, title: 'Z', units: ['u-z'], price: 300, portalyPlanId: { test: 'plan_z', live: '' }, status: 'live' },
@@ -269,11 +282,18 @@ await t('傳送門開單失敗：回 502，待付款紀錄標 failed', async () 
   assert.equal(D1.raw.prepare("SELECT status FROM purchase_intents WHERE member_sub='cat'").get().status, 'failed');
 });
 
-await t('看課：沒買 403；買了拿到短效播放網址；影片沒上傳回準備中', async () => {
+await t('看課（R2）：沒買 403；買了拿到站內播放位址；影片串流支援 Range；影片沒上傳回準備中', async () => {
   assert.equal((await call('/member/course/play?unit=u-setup', { cookie: login('dan') })).status, 403);
+  assert.equal((await call('/member/course/video?unit=u-setup', { cookie: login('dan') })).status, 403);
+  assert.equal((await call('/member/course/video?unit=u-setup')).status, 401);
   const ok = await (await call('/member/course/play?unit=u-setup', { cookie: login('amy') })).json();
-  assert.equal(ok.iframe, 'https://customer-abc.cloudflarestream.com/signed-token/iframe');
-  assert.ok(ok.exp > clock / 1000);
+  assert.equal(ok.src, '/member/course/video?unit=u-setup');
+  const full = await call('/member/course/video?unit=u-setup', { cookie: login('amy') });
+  assert.equal(full.status, 200); assert.equal(await full.text(), 'ABCDEFGHIJ');
+  assert.equal(full.headers.get('cache-control'), 'private, no-store');
+  const part = await call('/member/course/video?unit=u-setup', { cookie: login('amy'), headers: { Range: 'bytes=2-5' } });
+  assert.equal(part.status, 206); assert.equal(await part.text(), 'CDEF');
+  assert.equal(part.headers.get('content-range'), 'bytes 2-5/10');
   assert.equal((await call('/member/course/play?unit=u-ai', { cookie: login('amy') })).status, 404);
   assert.equal((await call('/member/course/play?unit=../x', { cookie: login('amy') })).status, 404);
 });

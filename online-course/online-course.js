@@ -173,10 +173,11 @@
         play.addEventListener('click', function () {
           play.disabled = true;
           api('/member/course/play?unit=' + encodeURIComponent(c.unit)).then(function (r) {
-            if (r.iframe && /^https:\/\/customer-[a-z0-9]+\.cloudflarestream\.com\//.test(r.iframe)) {
-              var wrap = el('div', 'player'); var f = el('iframe');
-              f.src = r.iframe; f.allow = 'accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.title = c.title;
-              wrap.appendChild(f); card.replaceChild(wrap, play);
+            if (r.src && /^\/member\/course\/video\?unit=[a-z0-9-]+$/.test(r.src)) {
+              var wrap = el('div', 'player'); var v = el('video');
+              v.src = r.src; v.controls = true; v.preload = 'metadata'; v.setAttribute('playsinline', '');
+              v.setAttribute('controlsList', 'nodownload'); v.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+              wrap.appendChild(v); card.replaceChild(wrap, play); v.play().catch(function () {});
             } else { msg.textContent = r.error || '暫時無法播放'; play.disabled = false; }
           }).catch(function () { msg.textContent = '連線失敗'; play.disabled = false; });
         });
