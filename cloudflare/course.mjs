@@ -323,7 +323,7 @@ export async function handleCourse(context, deps = {}) {
       const owned = user ? await ownedUnits(cfg.db, user.sub) : new Set();
       const inTopic = id => !topic || tools.units.get(id)?.topic === topic;
       const units = cat.UNITS.filter(u => u.status !== 'hidden' && inTopic(u.id)).map(u => ({ id: u.id, no: u.no || '', title: u.title,
-        outcome: u.outcome || '', check: u.check || '', needs: u.needs || '', format: u.format || '', prereq: u.prereq || [], owned: owned.has(u.id), live: u.status === 'live' }));
+        outcome: u.outcome || '', check: u.check || '', needs: u.needs || '', format: u.format || '', minutes: u.minutes || 0, prereq: u.prereq || [], owned: owned.has(u.id), live: u.status === 'live' }));
       const offers = cat.OFFERS.filter(o => o.status !== 'hidden' && o.units.some(inTopic))
         .map(o => ({ id: o.id, kind: o.kind || 'unit', listed: o.listed !== false, title: o.title, scenario: o.scenario || '', price: o.price, forSale: tools.sellable(o, cfg.mode),
           units: o.units.map(id => ({ id, no: tools.units.get(id).no || '', title: tools.units.get(id).title, owned: owned.has(id) })),

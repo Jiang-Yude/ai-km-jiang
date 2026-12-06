@@ -212,7 +212,7 @@
       var c = copyOf(u), o = offerById('unit:' + u.id);
       var card = el('article', 'card'); card.id = 'card-' + u.no;
       var cov = el('div', 'cover'); var img = el('img'); img.src = cover(u.no); img.alt = u.no + ' ' + u.title + ' 影片封面'; img.loading = 'lazy';
-      cov.appendChild(img); cov.appendChild(el('span', 'len', '約 5 分鐘'));
+      cov.appendChild(img); if (u.minutes) cov.appendChild(el('span', 'len', '影片約 ' + u.minutes + ' 分鐘'));
       var body = el('div', 'body'); var name = el('div', 'name'); var no = el('span', 'no', u.no); no.style.setProperty('--c', c.color);
       name.appendChild(no); name.appendChild(el('span', '', u.title));
       var tags = el('div', 'tags'); c.tags.forEach(function (t) { tags.appendChild(el('span', 'tag' + (t[0] ? ' ' + t[0] : ''), t[1])); });
