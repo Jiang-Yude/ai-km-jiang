@@ -16,7 +16,7 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d._status = r.status; return d; }); });
   }
   function money(n) { return 'NT$' + Number(n).toLocaleString('en-US'); }
-  function cover(no) { return 'img/' + no + '.jpg'; }
+  function cover(no) { return 'img/' + no + '.jpg?v=20261207'; }  // 12-07 封面換示意圖，加版本號避免看到快取舊圖
   function loginLink(text) { var a = el('a', 'btn sm', text || '用 Google 登入'); a.href = LOGIN; return a; }
 
   /* 顯示文案（江江認可的 v2）：只改顯示文字，資料以後端目錄為準；沒有對應文案就用目錄原文 */
@@ -50,6 +50,46 @@
   function tbd() { return el('span', 'tbd', '暫定'); }
   function priceEl(o) { var p = el('div', 'price'); p.appendChild(el('span', '', money(o.price))); if (!o.forSale) p.appendChild(tbd()); return p; }
   function chipFor(u) { var c = el('span', 'chip'); var no = el('span', 'no', u.no); no.style.setProperty('--c', copyOf(u).color); c.appendChild(no); c.appendChild(el('span', '', u.title)); return c; }
+
+  /* ── 看詳情：江江 12-07「不要直接在那一頁就可以點進去買…可以先寫價格，但是點進去看，才會有詳細的一些限制」
+     「查證到幾月幾號哪些功能能用、哪些不能用」→ 卡片只放價格＋「看詳情」，詳情裡寫限制與查證日期，購買按鈕放在詳情裡。 ── */
+  var CHECKED = '2026-12-07';
+  var LIMITS = {
+    '02': ['Gemini 目前不會主動跳通知，早晚報告要到 Gemini 的「已排定」看。'],
+    '03': ['ChatGPT Plus 每月 20 美元。現在會主動跳提醒，手機關著也會跳。'],
+  };
+  function detailButton(o, small) {
+    var b = el('button', 'btn' + (small ? ' sm ghost' : ''), '看詳情'); b.type = 'button';
+    b.addEventListener('click', function () { openDetail(o); });
+    return b;
+  }
+  function openDetail(o) {
+    var old = document.querySelector('.oc-detail'); if (old) old.remove();
+    var wrap = el('div', 'oc-detail'); wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
+    var panel = el('div', 'oc-panel'); var close = el('button', 'oc-x', '關閉'); close.type = 'button';
+    function shut() { wrap.remove(); document.removeEventListener('keydown', esc); }
+    function esc(e) { if (e.key === 'Escape') shut(); }
+    close.addEventListener('click', shut); wrap.addEventListener('click', function (e) { if (e.target === wrap) shut(); });
+    document.addEventListener('keydown', esc);
+    panel.appendChild(close);
+    panel.appendChild(el('h3', '', o.kind === 'combo' ? (COMBO_COPY[o.id] || o.title) : o.title));
+    panel.appendChild(priceEl(o));
+    var units = o.units.map(function (r) { return unitById(r.id); }).filter(Boolean);
+    var sec = el('div', 'oc-sec'); sec.appendChild(el('h4', '', '包含'));
+    var ul = el('ul'); units.forEach(function (u) { ul.appendChild(el('li', '', u.no + ' ' + u.title + '：' + u.outcome)); }); sec.appendChild(ul); panel.appendChild(sec);
+    var fmt = units[0] && units[0].format; if (fmt) { var s2 = el('div', 'oc-sec'); s2.appendChild(el('h4', '', '每堂都有')); s2.appendChild(el('p', '', fmt)); panel.appendChild(s2); }
+    var lim = []; units.forEach(function (u) {
+      if (u.needs) lim.push(u.no + '：' + u.needs + '。');
+      (LIMITS[u.no] || []).forEach(function (t) { lim.push(u.no + '：' + t); });
+      if (o.kind !== 'combo') (u.prereq || []).forEach(function (pid) { var pu = unitById(pid); if (pu && !pu.owned) lim.push('建議先會 ' + pu.no + '「' + pu.title + '」。'); });
+    });
+    var s3 = el('div', 'oc-sec'); s3.appendChild(el('h4', '', '限制和要準備的'));
+    if (lim.length) { var ul3 = el('ul'); lim.forEach(function (t) { ul3.appendChild(el('li', '', t)); }); s3.appendChild(ul3); } else s3.appendChild(el('p', '', '沒有額外限制。'));
+    s3.appendChild(el('p', 'oc-date', '以上功能狀態查證至 ' + CHECKED + '。AI 工具會更新，簡報會跟著改。'));
+    panel.appendChild(s3);
+    var foot = el('div', 'oc-buy'); foot.appendChild(buyButton(o, foot, false)); panel.appendChild(foot);
+    wrap.appendChild(panel); document.body.appendChild(wrap); close.focus();
+  }
 
   /* ── 購買：按「購買」打開確認框；先修、門檻、同意購買說明，同一分頁跳傳送門 ── */
   function buyButton(o, host, small) {
@@ -198,7 +238,7 @@
     (r.notes || []).forEach(function (t) { var n = el('p', 'note'); n.appendChild(el('b', '', '關於自動剪片　')); n.appendChild(document.createTextNode(t)); box.appendChild(n); });
     if (offer && r.tip) box.appendChild(el('p', 'tip', r.tip));
     var foot = el('div', 'buy');
-    if (offer && buy.length) foot.appendChild(buyButton(offer, foot, false));
+    if (offer && buy.length) foot.appendChild(detailButton(offer, false));
     var again = el('button', 'linkbtn', '重新選'); again.type = 'button';
     again.addEventListener('click', function () { QS.questions.forEach(function (q) { state[q.id] = q.multi ? [] : ''; }); sync(); $('pick').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     foot.appendChild(again);
@@ -218,7 +258,7 @@
       var tags = el('div', 'tags'); c.tags.forEach(function (t) { tags.appendChild(el('span', 'tag' + (t[0] ? ' ' + t[0] : ''), t[1])); });
       var foot = el('div', 'foot');
       if (u.owned) { foot.appendChild(el('span', 'mine-badge', '已擁有')); var go = el('a', 'btn sm ghost', '去看'); go.href = '#after'; foot.appendChild(go); }
-      else if (o) { foot.appendChild(priceEl(o)); foot.appendChild(buyButton(o, body, true)); }
+      else if (o) { foot.appendChild(priceEl(o)); foot.appendChild(detailButton(o, true)); }
       body.appendChild(name); body.appendChild(el('h3', '', c.head)); body.appendChild(el('p', 'desc', c.desc)); body.appendChild(tags); body.appendChild(foot);
       card.appendChild(cov); card.appendChild(body); grid.appendChild(card);
     });
@@ -230,7 +270,7 @@
       var row = el('div', 'combo'); var left = el('div');
       left.appendChild(el('h3', '', COMBO_COPY[o.id] || o.scenario || o.title));
       var f = formula(o.units.map(function (x) { return chipFor(unitById(x.id)); })); f.style.marginTop = '10px'; left.appendChild(f);
-      var right = el('div', 'right'); right.appendChild(priceEl(o)); right.appendChild(buyButton(o, left, true));
+      var right = el('div', 'right'); right.appendChild(priceEl(o)); right.appendChild(detailButton(o, true));
       row.appendChild(left); row.appendChild(right); list.appendChild(row);
     });
     (CAT.cross || []).forEach(function (x) {
