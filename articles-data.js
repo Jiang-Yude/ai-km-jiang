@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-rule-file-two-layers",
+    url: "articles/ai-rule-file-two-layers/",
+    date: "2026-12-07",
+    updated: "2026-12-07",
+    title: "我叫 AI 大膽改它自己的規則檔（AGENTS.md），結果砍掉四成",
+    problem: "給 AI 的規則檔越寫越長，請 AI 壓縮每次都只是小修小補。",
+    audience: "規則或提示詞越寫越長，每次精簡都只刪幾句的人。",
+    summary: "規則檔 AGENTS.md 之前瘦身過兩次，都是請 AI 壓縮，每次只是小修小補。這次改問法，叫 AI 用更大的架構更大膽地做事：先盤點，兩家 AI 各自設計，第三家選，再施工，拆成每次都讀的核心和碰到才讀的情境卡兩層。規則檔從 25,886 字變成 15,637 字，砍掉四成，原本的規則一條都沒刪掉。文章記錄怎麼確認一條規則都沒丟、另一家 AI 退回一次的原因，以及這套還沒保證的事；最後附上在規則檔後段藏一根針的做法，看 AI 對話一長還讀不讀得到後段。",
+    tags: {
+      topic: ["AI工作流", "知識庫", "工作流程"],
+      level: ["進階"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-rule-file-slimming", "rule-file-rebound", "how-to-verify-ai-rule-changes"],
+    cover: { wide: "images/articles/ai-rule-file-two-layers-cover.jpg" }
+  },
+
+  {
     id: "openrouter-nvidia-nemotron-free",
     url: "articles/openrouter-nvidia-nemotron-free/",
     date: "2026-12-07",
