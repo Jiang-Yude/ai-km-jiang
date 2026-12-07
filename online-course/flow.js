@@ -125,7 +125,20 @@
   root.appendChild(mika);
   const mImg = mika.querySelector('img'), say = mika.querySelector('.lyh-say'), sayT = say.querySelector('span');
   ['talk', 'hold'].forEach(n => { const i = new Image(); i.src = M + n + '.webp'; });
-  let guide = true;
+  let guide = true, voice = false, talking = false, sp = null;
+  const TTS = window.speechSynthesis || null;
+  let zhVoice = null;
+  function pickVoice() { if (!TTS) return; const vs = TTS.getVoices(); zhVoice = vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; }
+  if (TTS) { pickVoice(); TTS.onvoiceschanged = pickVoice; }
+  function hush() { if (TTS) TTS.cancel(); }
+  function speak(text) {
+    const st = { on: false }; if (!TTS) return st;
+    hush();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-TW'; if (zhVoice) u.voice = zhVoice; u.rate = 1.1;
+    u.onend = u.onerror = () => { st.on = false; };
+    st.on = true; TTS.speak(u); return st;
+  }
   function setTalk(on) { const s = M + (on ? 'talk' : 'hold') + '.webp'; if (!mImg.src.endsWith(s)) mImg.src = s; }
   const TGT = {
     chat: () => chat.lastElementChild || $('.lyh-scr'), lock: () => lock.querySelector('.lk-n'),
@@ -168,9 +181,13 @@
     sayT.textContent = line[1];
     place(line[0]);
     const dur = Math.max(2200, Math.min(7500, line[1].length * 190));
-    let t = 0;
-    while (t < dur) { if (g !== gen) throw 0; await sleep(160); const on = running(); setTalk(on); if (on) t += 160; }
-    setTalk(false);
+    let t = 0; talking = true; sp = voice && running() ? speak(line[1]) : null;
+    while (t < dur || (sp && sp.on && t < 20000)) {
+      if (g !== gen) { talking = false; hush(); throw 0; }
+      await sleep(160); const on = running(); setTalk(on); if (on) t += 160;
+      if (sp && TTS) { if (!on && TTS.speaking && !TTS.paused) TTS.pause(); else if (on && TTS.paused) TTS.resume(); }
+    }
+    setTalk(false); talking = false; sp = null;
     await wait(450, g);
   }
 
@@ -262,8 +279,15 @@
     guide = !guide;
     gBtn.querySelector('span').textContent = guide ? '朵拉解說中（關掉）' : '請朵拉解說';
     gBtn.setAttribute('aria-pressed', guide ? 'true' : 'false');
-    if (!guide) mika.hidden = true;
+    if (!guide) { mika.hidden = true; hush(); }
+    vBtn.hidden = !guide;
     setPaused(false); start(0);
   };
+  const vBtn = document.createElement('button'); vBtn.type = 'button'; vBtn.className = 'lyh-voice-btn'; vBtn.setAttribute('aria-pressed', 'false');
+  const vIcon = on => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/>' + (on ? '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>') + '</svg>';
+  const vSet = () => { vBtn.innerHTML = vIcon(voice) + '<span>' + (voice ? '聲音開著' : '開聲音') + '</span>'; vBtn.setAttribute('aria-pressed', voice ? 'true' : 'false'); };
+  vSet(); if (!TTS) vBtn.hidden = true;
+  $('.lyh-pick').appendChild(vBtn);
+  vBtn.onclick = () => { voice = !voice; vSet(); if (!voice) hush(); else if (talking) sp = speak(sayT.textContent); };
   start(0);
 })();
