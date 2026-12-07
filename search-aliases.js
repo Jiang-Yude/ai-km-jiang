@@ -3,6 +3,7 @@
    維護：新文章上稿時補一條；訪客搜尋 log 發現沒接住的問法，第一線修法＝來這裡補別名。
    key＝articles-data.js 的文章 id。 */
 window.SEARCH_ALIASES = {
+  "openrouter-nvidia-nemotron-free": ["免費 AI 模型","免費AI模型能用嗎","NVIDIA 免費模型","Nemotron 3 Ultra","Nemotron 免費","OpenRouter 免費模型","OpenRouter 免費額度","OpenRouter 免費模型 限制","OpenRouter 一天幾次","OpenRouter 註冊","OpenRouter API 金鑰","免費模型 資料 訓練","OpenRouter 隱私","free_model_daily_requests","免費模型一天50次"],
   "ai-only-small-tasks": ["AI只敢交小事", "只敢叫AI摘要", "AI只會摘要潤稿", "大題目交給AI做不好", "AI不懂我的工作流程", "怎麼教AI照我的標準做事", "隱性知識提煉", "五問釐清法", "AI角色扮演不夠", "規則檔", "不綁單一AI", "跨家審稿怎麼設定", "換一家AI來審", "高階模型提煉 便宜模型驗證", "雷總管 春總編 風組長", "把經驗交給AI"],
   "goh-social-worker-ai-training": ["社福單位 AI 課", "社工 AI 教育訓練", "基金會 AI 課程", "社工可以用 AI 嗎", "成果報告交給 AI", "結案報告 AI", "勵馨 AI 工作坊", "協會 AI 教育訓練講師", "個案資料可以給 AI 嗎"],
   "thu-usr-teacher-ai-agent-workshop": ["大學教師 AI 研習", "老師 AI 研習", "教師 AI Agent 工作坊", "USR AI 課", "東海大學 AI 工作坊", "大學 AI 研習講師", "長輩看不懂問卷", "問卷做成小遊戲"],
