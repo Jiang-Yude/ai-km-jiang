@@ -10,7 +10,10 @@
    江江 12-07 解說：「按了一下之後，小助理會出來做說明」「我都要米卡」「不用中間走來走去，直接到定點，然後手去指那個功能，然後嘴巴動」
    「不要忽大忽小」「不要擋到你自己正在講的這個功能」「功能在畫面的最左下角，米卡就要站在它右上方，然後往左下指」
    「整個動畫播放的節奏都要符合講解的節奏」「預設是點了就自動播放…底下有暫停播放、上一步下一步」。
-   → 咪卡固定大小、每步瞬間跳到不擋目標的定點，往目標方向指；開解說時每步等咪卡講完才走下一步；底下一排上一步、暫停、下一步。 */
+   → 固定大小、每步瞬間跳到不擋目標的定點，往目標方向指；開解說時每步等講完才走下一步；上一步、暫停、下一步。
+   江江 12-07 再改：「咪卡圖好醜」「算了 換朵拉」→ 用課程影片同一套朵拉「說話前方指引」動作（手往左指、嘴巴在講），往右指用鏡像；朵拉站目標左右兩側，手的高度對齊目標。
+   「自動會跳出來 重複播放」「預設重複播放」→ 解說預設開著，播完重播。
+   「播放列…放到手機上」「手下面切一點沒關係」→ 播放列放手機正上方，手的圖片底下裁掉一截。 */
 (() => {
   const root = document.getElementById('flow');
   if (!root) return;
@@ -115,46 +118,39 @@
     lock.classList.add('on');
   }
 
-  /* ── 咪卡：固定大小，瞬間跳到不擋目標的定點，往目標指、嘴巴動 ── */
-  const M = 'img/mika/';
+  /* ── 朵拉：固定大小，瞬間跳到目標左右兩側的定點，手對齊目標指過去、嘴巴動 ── */
+  const M = 'img/dora/';
   const mika = document.createElement('div'); mika.className = 'lyh-mika'; mika.hidden = true;
-  mika.innerHTML = '<img alt="" width="96" height="144"><div class="lyh-say" role="status" aria-live="polite"><b>咪卡</b><span></span></div>';
+  mika.innerHTML = '<img alt="" width="100" height="170"><div class="lyh-say" role="status" aria-live="polite"><b>朵拉</b><span></span></div>';
   root.appendChild(mika);
   const mImg = mika.querySelector('img'), say = mika.querySelector('.lyh-say'), sayT = say.querySelector('span');
-  ['r', 'ur', 'dr', 'u', 'd'].forEach(d => { [0, 1].forEach(k => { const i = new Image(); i.src = M + 'p-' + d + '-' + k + '.webp'; }); });
-  let guide = false, pose = 'r';
-  function setPose(p, open) { mImg.src = M + 'p-' + p + '-' + (open ? 1 : 0) + '.webp'; }
+  ['talk', 'hold'].forEach(n => { const i = new Image(); i.src = M + n + '.webp'; });
+  let guide = true;
+  function setTalk(on) { const s = M + (on ? 'talk' : 'hold') + '.webp'; if (!mImg.src.endsWith(s)) mImg.src = s; }
   const TGT = {
     chat: () => chat.lastElementChild || $('.lyh-scr'), lock: () => lock.querySelector('.lk-n'),
     sum: () => $('.lyh-sum'), row: () => rows.lastElementChild || rows, wall: () => wall.lastElementChild || wall,
   };
-  const MW = 96, MH = 144, GAP = 6;
+  const MW = 100, MH = 170, GAP = 4, HY = 72; // HY＝手指尖離朵拉頂端的高度（原圖往左指）
   function rel(el) { const a = el.getBoundingClientRect(), b = root.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; }
   const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   function place(key) {
     const el = TGT[key] && TGT[key](); if (!el) return;
     const t = rel(el), W = root.clientWidth, H = root.clientHeight;
     const cx = t.x + t.w / 2, cy = t.y + t.h / 2;
-    // 候選定點：目標的右上、右下、左上、左下、右、左、上、下；咪卡站在那裡往目標指，不壓到目標
-    const C = [
-      [t.x + t.w + GAP, t.y - MH * .6], [t.x + t.w + GAP, t.y + t.h - MH * .4], [t.x - MW - GAP, t.y - MH * .6], [t.x - MW - GAP, t.y + t.h - MH * .4],
-      [t.x + t.w + GAP, cy - MH / 2], [t.x - MW - GAP, cy - MH / 2], [cx - MW / 2, t.y - MH - GAP], [cx - MW / 2, t.y + t.h + GAP],
-      [Math.min(W - MW - 4, t.x + t.w - MW), t.y - MH - GAP], [Math.min(W - MW - 4, t.x + t.w - MW), t.y + t.h + GAP],
-    ];
-    let best = null;
-    for (const [x, y] of C) {
+    // 候選定點：目標右邊（往左指）、左邊（鏡像往右指），手的高度對齊目標中間；都放不下就站目標下方
+    const yy = Math.max(2, Math.min(H - MH - 2, cy - HY));
+    const C = [[t.x + t.w + GAP, yy, 0], [t.x - MW - GAP, yy, 1]];
+    let best = null, flip = 0;
+    for (const [x, y, fl] of C) {
       const r = { x, y, w: MW, h: MH };
-      if (x < 2 || y < 2 || x + MW > W - 2 || y + MH > H - 2 || hit(r, t)) continue;
-      best = r; break;
+      if (x < 2 || x + MW > W - 2 || hit(r, t)) continue;
+      best = r; flip = fl; break;
     }
-    if (!best) best = { x: Math.max(2, Math.min(W - MW - 2, t.x + t.w - MW)), y: Math.max(2, Math.min(H - MH - 2, t.y + t.h + GAP)), w: MW, h: MH };
-    const dx = cx - (best.x + MW / 2), dy = cy - (best.y + MH * .45);
-    const side = Math.abs(dx) >= MW * .3;
-    const ang = Math.atan2(dy, Math.abs(dx)) * 180 / Math.PI; // 往右為 0，往下為正
-    pose = !side ? (dy < 0 ? 'u' : 'd') : ang < -60 ? 'u' : ang < -20 ? 'ur' : ang <= 20 ? 'r' : ang <= 60 ? 'dr' : 'd';
+    if (!best) { best = { x: Math.max(2, Math.min(W - MW - 2, t.x + t.w - MW)), y: Math.max(2, Math.min(H - MH - 2, t.y + t.h + GAP)), w: MW, h: MH }; flip = 0; }
     mika.style.left = best.x + 'px'; mika.style.top = best.y + 'px';
-    mImg.style.transform = side && dx < 0 ? 'scaleX(-1)' : '';
-    // 對話框：咪卡的上、下、左、右挑一個在框內、不壓到正在講的目標的位置
+    mImg.style.transform = flip ? 'scaleX(-1)' : '';
+    // 對話框：朵拉的上、下、左、右挑一個在框內、不壓到正在講的目標的位置
     const sw = Math.min(250, W - 8);
     say.style.width = sw + 'px'; say.style.top = '0px'; say.style.left = '0px';
     const sh = say.offsetHeight || 70;
@@ -164,7 +160,6 @@
     const inside = ([x, y]) => best.x + x >= 2 && best.y + y >= 2 && best.x + x + sw <= W - 2 && best.y + y + sh <= H - 2;
     const pick = S.find(p => inside(p) && !hit({ x: best.x + p[0], y: best.y + p[1], w: sw, h: sh }, t)) || S.find(inside) || S[0];
     say.style.left = pick[0] + 'px'; say.style.top = pick[1] + 'px';
-    setPose(pose, false);
     mika.classList.remove('lyh-jump'); void mika.offsetWidth; mika.classList.add('lyh-jump');
   }
   async function talk(line, g) {
@@ -173,9 +168,9 @@
     sayT.textContent = line[1];
     place(line[0]);
     const dur = Math.max(2200, Math.min(7500, line[1].length * 190));
-    let t = 0, open = false;
-    while (t < dur) { if (g !== gen) throw 0; await sleep(160); if (running()) { t += 160; open = !open; setPose(pose, open); } }
-    setPose(pose, false);
+    let t = 0;
+    while (t < dur) { if (g !== gen) throw 0; await sleep(160); const on = running(); setTalk(on); if (on) t += 160; }
+    setTalk(false);
     await wait(450, g);
   }
 
@@ -234,7 +229,7 @@
           await wait(guide ? 1800 : 3200, g);
           root.classList.add('lyh-fade');
           await wait(600, g);
-          if (!picked && !guide) cur = (cur + 1) % SCENES.length;
+          if (!picked) cur = (cur + 1) % SCENES.length;
           idx = 0; rebuild(0); continue;
         }
         while (paused && !stepReq) { if (g !== gen) throw 0; await sleep(100); }
@@ -245,10 +240,11 @@
     } catch (e) { /* 換情境或跳步時舊的那輪停掉 */ }
   }
 
-  /* ── 底下一排：上一步、暫停／播放、下一步；上面開關咪卡解說 ── */
+  /* ── 手機上方一排：上一步、暫停／播放、下一步；情境列右邊開關朵拉解說 ── */
   const bar = document.createElement('div'); bar.className = 'lyh-ctl';
   bar.innerHTML = '<button type="button" data-k="prev">上一步</button><button type="button" data-k="play">暫停</button><button type="button" data-k="next">下一步</button><span class="lyh-pos"></span>';
-  root.appendChild(bar);
+  const hand = $('.lyh-hand'), col = document.createElement('div'); col.className = 'lyh-phonecol';
+  hand.before(col); col.appendChild(bar); col.appendChild(hand);
   const playBtn = bar.querySelector('[data-k="play"]'), pos = bar.querySelector('.lyh-pos');
   const oldPause = $('.lyh-pause'); if (oldPause) oldPause.remove();
   function setPaused(p) { paused = p; playBtn.textContent = p ? '播放' : '暫停'; }
@@ -259,11 +255,12 @@
   setInterval(() => { const n = SCENES[cur].steps.length; pos.textContent = '第 ' + Math.min(n, Math.max(1, shown() + 1)) + '／' + n + ' 步'; }, 250);
 
   const gBtn = document.createElement('button'); gBtn.type = 'button'; gBtn.className = 'lyh-guide-btn'; gBtn.setAttribute('aria-pressed', 'false');
-  gBtn.innerHTML = '<img src="' + M + 'face.webp" alt="" width="28" height="28"><span>請咪卡解說</span>';
+  gBtn.setAttribute('aria-pressed', 'true');
+  gBtn.innerHTML = '<img src="' + M + 'face.webp" alt="" width="28" height="28"><span>朵拉解說中（關掉）</span>';
   $('.lyh-pick').appendChild(gBtn);
   gBtn.onclick = () => {
     guide = !guide;
-    gBtn.querySelector('span').textContent = guide ? '咪卡解說中（關掉）' : '請咪卡解說';
+    gBtn.querySelector('span').textContent = guide ? '朵拉解說中（關掉）' : '請朵拉解說';
     gBtn.setAttribute('aria-pressed', guide ? 'true' : 'false');
     if (!guide) mika.hidden = true;
     setPaused(false); start(0);
