@@ -212,7 +212,7 @@
       var c = copyOf(u), o = offerById('unit:' + u.id);
       var card = el('article', 'card'); card.id = 'card-' + u.no;
       var cov = el('div', 'cover'); var img = el('img'); img.src = cover(u.no); img.alt = u.no + ' ' + u.title + ' 影片封面'; img.loading = 'lazy';
-      cov.appendChild(img); if (u.minutes) cov.appendChild(el('span', 'len', '影片約 ' + u.minutes + ' 分鐘'));
+      cov.appendChild(img);
       var body = el('div', 'body'); var name = el('div', 'name'); var no = el('span', 'no', u.no); no.style.setProperty('--c', c.color);
       name.appendChild(no); name.appendChild(el('span', '', u.title));
       var tags = el('div', 'tags'); c.tags.forEach(function (t) { tags.appendChild(el('span', 'tag' + (t[0] ? ' ' + t[0] : ''), t[1])); });
@@ -265,7 +265,7 @@
         var box = el('div');
         var pb = el('button', 'playbox'); pb.type = 'button'; pb.setAttribute('aria-label', '播放 ' + u.no + ' ' + c.title);
         var img = el('img'); img.src = cover(u.no); img.alt = u.no + ' ' + c.title + ' 影片封面';
-        pb.appendChild(img); pb.appendChild(el('span', 'pl')); pb.appendChild(el('span', 'len', c.minutes ? '約 ' + c.minutes + ' 分鐘' : ''));
+        pb.appendChild(img); pb.appendChild(el('span', 'pl')); pb.appendChild(el('span', 'len', ''));
         box.appendChild(pb);
         var info = el('div');
         info.appendChild(el('span', 'have', '已擁有'));

@@ -17,7 +17,7 @@
 
 export const TERMS_VERSION = '2026-12-05-draft-ondemand';
 
-const FORMAT = '影片約 5 分鐘（實際操作另需時間）＋互動網頁簡報（含可複製提示詞）';
+const FORMAT = '影片（講清楚概念與流程）＋互動網頁簡報＋提示詞與技能包（可交給自己的 AI 照著做）';
 
 export const UNITS = [
   { id: 'line-ai-01-basic', topic: 'line-ai', no: '01', title: 'LINE 基礎串接', level: 0,
