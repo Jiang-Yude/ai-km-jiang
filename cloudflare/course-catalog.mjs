@@ -75,7 +75,9 @@ export const OFFERS = [
 
 // 之後會有的卡（只展示）。cross＝跨課組合示意，標出哪些已上線、哪些開發中。
 export const FUTURE = [
-  { id: 'line-ai-progress', topic: 'line-ai', title: 'AI 專案進度回報（開發中）', outcome: '群組裡大家講的進度，叫 AI 整理成一份回報' },
+  { id: 'line-ai-receipts', topic: 'line-ai', title: 'AI 報帳小幫手', outcome: '群組裡有人打字報帳、有人傳發票，AI 辨識金額，整理成一張報帳圖' },
+  // 江江 12-07：專案進度回報先隱藏，開發好再打開（拿掉 hide）
+  { id: 'line-ai-progress', hide: 1, topic: 'line-ai', title: 'AI 專案進度回報', outcome: '群組裡大家講的進度，叫 AI 整理成一份回報' },
   { id: 'editor-photo-template', topic: 'editor', title: '剪輯台：照片快速套版', outcome: '一批照片套進版型，很快變成一支短片' },
   { id: 'editor-real-footage', topic: 'editor', title: '剪輯台：真實素材剪輯', outcome: '手機拍的影片丟進來，AI 幫你剪成可發的片' },
   { id: 'editor-animation', topic: 'editor', title: '剪輯台：動畫', outcome: '需要動畫效果的人再加這堂' },

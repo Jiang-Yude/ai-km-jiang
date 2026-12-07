@@ -264,6 +264,14 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
 .lyh-uses b{color:#18312b}
 .lyh-uses a{font-weight:700;margin-left:4px}
 .lyh-hand{position:relative;aspect-ratio:630/882;width:100%}
+.lyh-lock{position:absolute;inset:0;z-index:5;background:linear-gradient(160deg,#20384a,#4d6f86 60%,#8caccc);color:#fff;display:flex;flex-direction:column;align-items:center;padding:14% 6% 0;opacity:0;pointer-events:none;transition:opacity .45s}
+.lyh-lock.on{opacity:1}
+.lyh-lock .lk-t{font-size:clamp(30px,4.2vw,44px);font-weight:300;line-height:1;letter-spacing:1px}
+.lyh-lock .lk-d{font-size:11px;opacity:.85;margin:4px 0 14px}
+.lyh-lock .lk-n{width:100%;background:rgba(255,255,255,.93);color:#1f2529;border-radius:12px;padding:8px 9px;font-size:11px;line-height:1.5;box-shadow:0 6px 16px rgba(0,0,0,.18);transform:translateY(-8px);opacity:0;transition:all .4s .35s}
+.lyh-lock.on .lk-n{transform:none;opacity:1}
+.lyh-lock .lk-n b{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;font-size:10.5px;color:#4a5a55;margin-bottom:2px}
+.lyh-lock .lk-c{margin-top:10px;font-size:10.5px;background:rgba(0,0,0,.25);padding:3px 8px;border-radius:99px}
 .lyh-hand>img{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 16px 26px rgba(20,40,32,.22))}
 .lyh-scr{position:absolute;left:17.778%;top:4.762%;width:54.667%;height:81.905%;background:#8caccc;border-radius:7.5%/5.2%;overflow:hidden;display:flex;flex-direction:column}
 .lyh-lhead{background:#f7f7f5;flex:none;padding:15px 10px 7px;display:grid;grid-template-columns:12px 1fr 12px;align-items:center;gap:6px;color:#6d7680}
@@ -380,6 +388,7 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
     <div class="lyh-scr">
       <div class="lyh-lhead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><b>工作群組 (12)</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
       <div class="lyh-chat"></div>
+      <div class="lyh-lock" aria-hidden="true"><div class="lk-t"></div><div class="lk-d"></div><div class="lk-n"><b><span class="lk-a"></span><span>現在</span></b><span class="lk-b"></span></div><div class="lk-c">手機沒打開，也會跳通知</div></div>
       <div class="lyh-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 10h.01M15 10h.01"/></svg></div>
     </div>
   </div>
@@ -393,8 +402,8 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
     <p class="lyh-uses"></p>
   </div>
 </div>
-<script src="flow.js?v=20261207e"></script>
-        <p class="fine">上面是串好之後的樣子：大家照常在 LINE 群組聊天、傳檔案和照片，不用另外下載 App；訊息、約定、照片自己整理好。人名與對話是示意。想看做成整套網站的實際案例：<a href="https://lyca.work/" target="_blank" rel="noopener">lyca.work</a></p>
+<script src="flow.js?v=20261207h"></script>
+        <p class="fine">上面是串好之後的樣子：大家照常在 LINE 群組聊天、傳檔案和照片，不用另外下載 App；訊息、約定、照片自動收進你的試算表、行事曆和雲端硬碟。人名與對話是示意。想看做成整套網站的實際案例：<a href="https://lyca.work/" target="_blank" rel="noopener">lyca.work</a></p>
       </div>
     </div>
   </section>
@@ -407,7 +416,7 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
       </div>
       <ul class="pains">
         <li><b>群組傳的 PDF、報價單、照片，過幾天就打不開</b><span>又要請人重傳一次。存進你自己的雲端硬碟，每個群組一個資料夾，試算表寫上檔案連結。</span><a href="#cards">04 資料備存到 Google 雲端硬碟</a></li>
-        <li><b>開會要找以前講過的事，翻聊天紀錄翻半天</b><span>訊息都存進試算表，用搜尋就找得到。叫 AI 整理專案進度的課還在開發中。</span><a href="#cards">01 LINE 基礎串接</a></li>
+        <li><b>開會要找以前講過的事，翻聊天紀錄翻半天</b><span>訊息都存進試算表，用搜尋就找得到。</span><a href="#cards">01 LINE 基礎串接</a></li>
         <li><b>群組裡約好的時間、要做的事，聊著聊著就沉下去</b><span>你的 AI（Gemini 或 ChatGPT）讀群組訊息，抓到約定先建進行事曆，標題寫「AI 待確認」；有人改時間先查撞期。早上 7 點報今天，下午 5 點報今晚和明天。</span><a href="#cards">02 或 03 AI 小秘書</a></li>
         <li><b>公司旅遊、團體活動，照片散在每個人手機</b><span>大家照常丟群組，照片自動收進同一個資料夾。</span><a href="#cards">04 資料備存到 Google 雲端硬碟</a></li>
       </ul>
@@ -419,7 +428,7 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
       <div class="sec-head">
         <span class="eyebrow">AI 助教幫你挑</span>
         <h2>不知道買哪堂？答 3 題</h2>
-        <p>你已經會的，AI 助教不會叫你買。</p>
+        <p>答 3 題，AI 助教列出你可能需要的課，買哪幾堂由你決定。</p>
       </div>
       <div class="adv-grid">
         <div id="questions"></div>

@@ -328,7 +328,7 @@ export async function handleCourse(context, deps = {}) {
         .map(o => ({ id: o.id, kind: o.kind || 'unit', listed: o.listed !== false, title: o.title, scenario: o.scenario || '', price: o.price, forSale: tools.sellable(o, cfg.mode),
           units: o.units.map(id => ({ id, no: tools.units.get(id).no || '', title: tools.units.get(id).title, owned: owned.has(id) })),
           ownedAll: o.units.every(id => owned.has(id)) }));
-      const future = (cat.FUTURE || []).map(f => ({ id: f.id, title: f.title, outcome: f.outcome }));
+      const future = (cat.FUTURE || []).filter(f => !f.hide).map(f => ({ id: f.id, title: f.title, outcome: f.outcome }));
       const names = new Map([...tools.units.values()].map(u => [u.id, u.title]).concat((cat.FUTURE || []).map(f => [f.id, f.title])));
       const cross = (cat.CROSS_EXAMPLES || []).map(x => ({ title: x.title, note: x.note || '',
         cards: x.cards.map(id => ({ id, title: names.get(id) || id, ready: tools.units.has(id) })) }));
