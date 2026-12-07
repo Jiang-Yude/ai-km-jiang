@@ -176,7 +176,15 @@ section[id]{scroll-margin-top:56px}
 .pains b{font-size:16px}
 .pains span{color:var(--faint)}
 .pains a{font-weight:700}
-@media(min-width:760px){.pains{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:760px){.pains{grid-template-columns:repeat(2,1fr)}}
+.fit-grid,.who-grid{display:grid;gap:14px}
+@media(min-width:760px){.fit-grid{grid-template-columns:1fr 1fr}.who-grid{grid-template-columns:200px 1fr;align-items:center}}
+.fit-box{background:var(--paper);border:1px solid var(--line2);border-radius:14px;padding:16px 18px}
+.fit-box h3{font-size:17px;font-weight:900;margin-bottom:8px}
+.fit-box ul{margin:0;padding-left:1.2em;line-height:1.75}
+.who-grid img{width:100%;max-width:200px;border-radius:16px;display:block}
+.who-nums{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0;color:var(--faint)}
+.who-nums b{color:inherit;font-size:18px;margin-right:4px}
 .faq details{background:var(--paper);border:1px solid var(--line2);border-radius:12px;padding:12px 16px;margin-bottom:10px}
 .faq summary{font-weight:800;cursor:pointer}
 .faq details p{margin-top:8px;line-height:1.65;color:var(--ink,inherit)}
@@ -248,6 +256,13 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
 /* 萊卡動態 hero：左邊手拿手機的 LINE 群一直進訊息，右邊網站即時更新（照片、紀錄、數字跟著長） */
 .lyh{position:relative;display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:30px;align-items:center;padding:26px 30px;border-radius:24px;background:linear-gradient(135deg,#eaf4ee,#dcefe4);box-shadow:0 18px 60px rgba(28,52,44,.12);color:#18312b;font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;line-height:1.5;text-align:left}
 .lyh *{box-sizing:border-box}
+.lyh-pick{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:14px;font-weight:700}
+.lyh-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.lyh-tabs button{font:inherit;font-size:14px;font-weight:700;padding:7px 14px;border-radius:999px;border:1.5px solid #18312b;background:#fffdf8;color:#18312b;cursor:pointer}
+.lyh-tabs button[aria-pressed="true"]{background:#18312b;color:#fff}
+.lyh-uses{margin-top:12px;padding-top:10px;border-top:1px dashed #ddd7ca;font-size:13px;color:#4a5a55}
+.lyh-uses b{color:#18312b}
+.lyh-uses a{font-weight:700;margin-left:4px}
 .lyh-hand{position:relative;aspect-ratio:630/882;width:100%}
 .lyh-hand>img{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 16px 26px rgba(20,40,32,.22))}
 .lyh-scr{position:absolute;left:17.778%;top:4.762%;width:54.667%;height:81.905%;background:#8caccc;border-radius:7.5%/5.2%;overflow:hidden;display:flex;flex-direction:column}
@@ -348,7 +363,7 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow">線上課｜LINE 接 AI</span>
+        <span class="eyebrow">線上課｜寫給在 LINE 群組談工作、帶社團的人</span>
         <h1><span class="nb">群組傳的檔案會過期、</span><span class="nb">約好的事找不到？</span><em class="nb">自動幫你收好</em></h1>
         <p class="lead">報價單、PDF、照片、約好的時間，自動存進你自己的 Google 帳號，要用時找得到。一堂課教你做到一件事，用得上哪堂，就買哪堂。</p>
         <div class="cta">
@@ -358,7 +373,8 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
         <p class="hint">答 3 題，咪卡告訴你買哪幾堂、一共多少錢。</p>
       </div>
       <div class="hero-flow">
-<div class="lyh" id="flow" aria-label="示意：LINE 群裡傳報價單、照片和訊息，右邊的試算表、行事曆、雲端硬碟即時跟著更新">
+<div class="lyh" id="flow" aria-label="示意：LINE 群裡傳檔案、照片和訊息，右邊的試算表、行事曆、雲端硬碟即時跟著更新；可點上方按鈕切換四個情境">
+  <div class="lyh-pick"><span>點一個情境看看：</span><div class="lyh-tabs" role="group" aria-label="切換情境"></div></div>
   <div class="lyh-hand">
     <img src="img/flow/hand-phone.png" alt="一隻手拿著手機，畫面是 LINE 群組" width="630" height="882">
     <div class="lyh-scr">
@@ -374,9 +390,10 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
     <div class="lyh-rows"></div>
     <p class="lyh-ct">檔案、照片自動存進雲端硬碟<s class="lyh-wc">0 個</s></p>
     <div class="lyh-wall"></div>
+    <p class="lyh-uses"></p>
   </div>
 </div>
-<script src="flow.js?v=20261207"></script>
+<script src="flow.js?v=20261207b"></script>
         <p class="fine">上面是串好之後的樣子：大家照常在 LINE 群組聊天、傳檔案和照片，不用另外下載 App；訊息、約定、照片自己整理好。人名與對話是示意。想看做成整套網站的實際案例：<a href="https://lyca.work/" target="_blank" rel="noopener">lyca.work</a></p>
       </div>
     </div>
@@ -390,8 +407,9 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
       </div>
       <ul class="pains">
         <li><b>群組傳的 PDF、報價單、照片，過幾天就打不開</b><span>又要請人重傳一次。</span><a href="#cards">04 資料備存到 Google 雲端硬碟</a></li>
-        <li><b>開會要找以前講過的事，翻聊天紀錄翻半天</b><span>訊息都存進試算表，用搜尋就找得到。</span><a href="#cards">01 LINE 基礎串接</a></li>
-        <li><b>群組裡約好的時間、要做的事，聊著聊著就沉下去</b><span>AI 幫你排進行事曆和待辦，每天早晚回報。</span><a href="#cards">02 或 03 AI 小秘書</a></li>
+        <li><b>開會要找以前講過的事，翻聊天紀錄翻半天</b><span>訊息都存進試算表，用搜尋就找得到；也可以叫 AI 把進度整理給你。</span><a href="#cards">01 LINE 基礎串接＋02 或 03 AI 小秘書</a></li>
+        <li><b>群組裡約好的時間、要做的事，聊著聊著就沉下去</b><span>AI 幫你排進行事曆和待辦，改期也跟著改，每天早晚回報。</span><a href="#cards">02 或 03 AI 小秘書</a></li>
+        <li><b>公司旅遊、團體活動，照片散在每個人手機</b><span>大家照常丟群組，照片自動收進同一個資料夾。</span><a href="#cards">04 資料備存到 Google 雲端硬碟</a></li>
       </ul>
     </div>
   </section>
@@ -459,6 +477,39 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
     </div>
   </section>
 
+  <section id="fit">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">先看合不合適</span>
+        <h2>這門課適合誰、不適合誰</h2>
+      </div>
+      <div class="fit-grid">
+        <div class="fit-box"><h3>適合</h3><ul>
+          <li>工作、社團、活動常在 LINE 群組傳檔案、約時間的人</li>
+          <li>想把資料存在自己 Google 帳號的人</li>
+          <li>願意照著影片、或交給自己的 AI 一步一步設定的人</li>
+        </ul></div>
+        <div class="fit-box"><h3>不適合</h3><ul>
+          <li>想要別人全部架好、自己完全不動手的人</li>
+          <li>群組資料依規定不能存到 Google 的人（例如公司有限制）</li>
+          <li>只需要個人換手機備份的人：LINE 自己的付費方案 LINE Premium 就有備份</li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="who">
+    <div class="wrap who-grid">
+      <img src="../images/intro-jiang-2026.webp" alt="江昱德（江江教練）形象照" width="200" height="196" loading="lazy">
+      <div>
+        <span class="eyebrow">誰來教</span>
+        <h2 style="font-size:24px;font-weight:900;margin:4px 0">江昱德（江江教練）</h2>
+        <div class="who-nums"><span><b>600+</b>人上過我的 AI 課程與工作坊</span><span><b>10</b>個陪跑案例</span><span>（截至 2026-12）</span></div>
+        <p><a href="../cases.html">看陪跑案例</a>　<a href="../index.html#about">關於江江</a></p>
+      </div>
+    </div>
+  </section>
+
   <section class="faq" id="faq">
     <div class="wrap">
       <div class="sec-head">
@@ -467,9 +518,10 @@ footer.site .copy{border-top:1px solid #3a342d;padding-top:16px;font-size:13px;c
       </div>
       <details><summary>我不太會電腦，跟得上嗎？</summary><p>影片會把整個概念和流程講清楚。有些步驟照著影片自己設定；有些部分可以直接叫你自己的 AI（像 ChatGPT 或 Gemini），照著附上的提示詞和技能包去處理，不用擔心不會。</p></details>
       <details><summary>資料存在哪裡？安全嗎？</summary><p>存在你自己的 Google 帳號。每一步都是你自己設定，資料、Google 帳號、LINE 群組都在你自己手上。依 Google 服務條款，內容仍屬於你本人；Google 也說明雲端硬碟的檔案在傳輸與儲存時都有加密。</p></details>
-      <details><summary>LINE 帳號會不會被封鎖？</summary><p>這門課用 LINE 官方帳號串接，這是 LINE 官方開放的正式做法，也是最穩定的方式。有些做法是用非官方工具去操作個人 LINE 帳號，這違反 LINE 服務條款，帳號可能被停用。</p></details>
+      <details><summary>LINE 帳號會不會被封鎖？</summary><p>這門課用 LINE 官方帳號串接，這是 LINE 官方開放的正式做法，比用非官方工具穩定。有些做法是用非官方工具去操作個人 LINE 帳號，這違反 LINE 服務條款，帳號可能被停用。</p></details>
       <details><summary>只用手機可以嗎？</summary><p>電腦、手機都可以。只用手機會比較辛苦：螢幕比較小，有些設定比較不順。</p></details>
       <details><summary>可以開發票、打統編嗎？</summary><p>可以。在傳送門付款，會開電子發票，需要統編也可以打。</p></details>
+      <details><summary>買之前還有問題，找誰？</summary><p>加江江的 LINE 官方帳號問：<a href="https://line.me/R/ti/p/@713kczfc" target="_blank" rel="noopener">@713kczfc</a>。</p></details>
     </div>
   </section>
 
