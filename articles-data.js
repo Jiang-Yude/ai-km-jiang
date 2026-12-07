@@ -37,7 +37,8 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["threads-patrol-with-ai", "openrouter-deepseek-data-routing", "ai-data-red-lines", "cheap-model-for-chores", "opus-luna-model-division"]
+    related: ["threads-patrol-with-ai", "openrouter-deepseek-data-routing", "ai-data-red-lines", "cheap-model-for-chores", "opus-luna-model-division"],
+    cover: { wide: "images/articles/openrouter-nvidia-nemotron-free-cover.jpg" }
   },
 
   {
