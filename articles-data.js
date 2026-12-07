@@ -23,6 +23,24 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "openrouter-nvidia-nemotron-free",
+    url: "articles/openrouter-nvidia-nemotron-free/",
+    date: "2026-12-07",
+    updated: "2026-12-07",
+    title: "有免費又能用的 AI 模型嗎？｜OpenRouter 上的 NVIDIA Nemotron 3 Ultra 免費版，一天可以用 50 次，但我只叫它處理公開資料",
+    problem: "想讓 AI 幫忙做事，但訂閱費、API 費用讓人猶豫；聽說有免費的 AI 模型，想知道到底能用幾次、怎麼開始用、有沒有什麼代價。",
+    audience: "想省 AI 費用的人、已經讓 AI 自動跑任務想再省錢的人、幫客戶或團隊規劃哪些資料能送免費模型的人。",
+    summary: "我實測 OpenRouter 上的 NVIDIA Nemotron 3 Ultra 免費版（nvidia/nemotron-3-ultra-550b-a55b:free）可以免費用：累計買過的 credits 少於 10，一天 50 次；累計至少 10，一天 1000 次；每分鐘都是 20 次。整理 Artificial Analysis 智能指數 47.7 等第三方評分與開發者實測、註冊建金鑰選型號三步驟、查今天剩幾次的方法。免費線路的內容可能被拿去訓練，所以我只交公開資料的任務給它，例如 Threads 海巡初篩、爬外部公開資料，並附兩家 AI 互審做法與一段可貼給 AI 的使用規則。",
+    tags: {
+      topic: ["AI工作流", "工具操作"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["threads-patrol-with-ai", "openrouter-deepseek-data-routing", "ai-data-red-lines", "cheap-model-for-chores", "opus-luna-model-division"]
+  },
+
+  {
     id: "ai-only-small-tasks",
     url: "articles/ai-only-small-tasks/",
     date: "2026-12-05",
@@ -340,7 +358,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["five-loops-content-line", "small-site-security-checklist", "ai-content-topic-picking", "site-social-interlink", "what-is-loop-engineering"]
+    related: ["five-loops-content-line", "small-site-security-checklist", "ai-content-topic-picking", "site-social-interlink", "what-is-loop-engineering", "openrouter-nvidia-nemotron-free"]
   },
 
   {
@@ -490,7 +508,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["agent-model-and-effort", "opus-luna-model-division", "dual-track-planning-loop", "ai-memory-not-shared-agents-md", "ai-model-token-efficiency", "token-money-worth-doing", "why-ai-employees-burn-quota", "team-codex-quota-allocation"],
+    related: ["agent-model-and-effort", "opus-luna-model-division", "dual-track-planning-loop", "ai-memory-not-shared-agents-md", "ai-model-token-efficiency", "token-money-worth-doing", "why-ai-employees-burn-quota", "team-codex-quota-allocation", "openrouter-nvidia-nemotron-free"],
     cover: { wide: "images/articles/cheap-model-for-chores-cover.jpg" }
   },
 
@@ -1855,7 +1873,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["agent-model-and-effort", "new-models-retest-dispatch", "reevaluate-models-same-test", "ai-cp-value-calculus", "what-are-subagents", "long-answer-three-layers", "meeting-record-agent-workflow", "dual-track-planning-loop", "fixed-test-set-for-ai", "ai-schedule-wake-interval", "ai-customer-service-api-cost", "domain-and-account-ownership", "ai-model-token-efficiency", "ai-customer-service-model-retest", "ai-employee-ask-before-act", "doc-analysis-model-test", "cheap-model-for-chores"],
+    related: ["agent-model-and-effort", "new-models-retest-dispatch", "reevaluate-models-same-test", "ai-cp-value-calculus", "what-are-subagents", "long-answer-three-layers", "meeting-record-agent-workflow", "dual-track-planning-loop", "fixed-test-set-for-ai", "ai-schedule-wake-interval", "ai-customer-service-api-cost", "domain-and-account-ownership", "ai-model-token-efficiency", "ai-customer-service-model-retest", "ai-employee-ask-before-act", "doc-analysis-model-test", "cheap-model-for-chores", "openrouter-nvidia-nemotron-free"],
     cover: { wide: "images/articles/opus-luna-model-division-cover.jpg" }
   },
 
@@ -2083,7 +2101,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["openrouter-deepseek-data-routing", "ai-loop-safety-recovery", "ai-usage-audit", "ai-batch-work-without-seeing-data", "audrey-tang-reverse-alignment", "pii-shield", "ai-memory-not-shared-agents-md"],
+    related: ["openrouter-deepseek-data-routing", "ai-loop-safety-recovery", "ai-usage-audit", "ai-batch-work-without-seeing-data", "audrey-tang-reverse-alignment", "pii-shield", "ai-memory-not-shared-agents-md", "openrouter-nvidia-nemotron-free"],
     cover: { wide: "images/articles/ai-data-red-lines-cover.jpg" }
   },
 
@@ -3020,7 +3038,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["cli-api-mcp-computer-use", "ai-cp-value-calculus", "line-backup-who-can-see-it", "ai-data-red-lines", "ai-batch-work-without-seeing-data"],
+    related: ["cli-api-mcp-computer-use", "ai-cp-value-calculus", "line-backup-who-can-see-it", "ai-data-red-lines", "ai-batch-work-without-seeing-data", "openrouter-nvidia-nemotron-free"],
     cover: { wide: "images/og/openrouter-deepseek-data-routing.jpg" }
   },
 
