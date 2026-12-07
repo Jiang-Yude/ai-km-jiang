@@ -151,7 +151,7 @@
     });
     renderResult();
   }
-  function resultHead() { var who = el('div', 'who'); who.appendChild(el('span', 'avatar', '咪')); who.appendChild(el('span', '', '咪卡的建議')); return who; }
+  function resultHead() { var who = el('div', 'who'); who.appendChild(el('span', 'avatar', 'AI')); who.appendChild(el('span', '', 'AI 助教的建議')); return who; }
   function renderResult() {
     var box = $('result'); box.textContent = ''; box.appendChild(resultHead());
     var key = answerKey();
@@ -162,7 +162,7 @@
       e.appendChild(ol); box.appendChild(e); return;
     }
     if (results[key]) { drawResult(box, results[key]); return; }
-    box.appendChild(el('p', 'tip', '咪卡在排…'));
+    box.appendChild(el('p', 'tip', 'AI 助教在排…'));
     var answers = {}; QS.questions.filter(shown).forEach(function (q) { answers[q.id] = state[q.id]; });
     api('/member/course/advisor', { topic: TOPIC, answers: answers }).then(function (r) {
       if (r._status !== 200) { if (answerKey() === key) { box.lastChild.textContent = r.error || '暫時排不出來，請稍後再試'; } return; }
