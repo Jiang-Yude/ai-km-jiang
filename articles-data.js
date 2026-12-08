@@ -113,7 +113,8 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["threads-patrol-with-ai", "ai-live-chat-analysis-election-night", "openrouter-nvidia-nemotron-free", "ai-content-topic-picking", "site-social-interlink"]
+    related: ["threads-patrol-with-ai", "ai-live-chat-analysis-election-night", "openrouter-nvidia-nemotron-free", "ai-content-topic-picking", "site-social-interlink"],
+    cover: { wide: "images/articles/threads-brand-editors-patrol-2026-cover.jpg" }
   },
 
   {
