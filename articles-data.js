@@ -61,6 +61,25 @@ window.ARTICLES = [
   },
 
   {
+    id: "google-flow-free-ai-video",
+    url: "articles/google-flow-free-ai-video/",
+    date: "2026-12-08",
+    updated: "2026-12-08",
+    title: "免費用 AI 做短影片：Google Flow 每天送 50 點，網頁版就能做｜嫌點來點去麻煩，裝 flow-mcp 叫 Claude 幫你做",
+    problem: "想用 AI 做短影片，又怕一試就燒錢；網頁版要自己點設定、等生成、再下載，覺得麻煩。",
+    audience: "想做 AI 短影片但還不想先花錢的人，有訂 Google AI Pro 卻沒用過 Flow 點數的人，已經在用 Claude Code 的人。",
+    summary: "只要有 Google 帳號，Google Flow 每天送 50 點，用 Veo 3.1 Lite 一支 8 秒影片扣 10 點，一天可以免費生 5 支；AI Pro 每月另外給 1,000 點。這篇用截圖走一次網頁版五個步驟，包含先生圖再讓圖動起來，再教你用一句話叫 Claude Code 裝開源工具 flow-mcp，之後用講的就能生圖生影片，扣的是自己帳號的點數。",
+    tags: {
+      topic: ["AI工作流", "工具操作"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["google-ai-pro-colab-flow-short-video", "test-new-tools-on-colab", "cli-api-mcp-computer-use", "ai-video-more-ways"],
+    cover: { wide: "images/articles/google-flow-free-ai-video-cover.jpg" }
+  },
+
+  {
     id: "test-new-tools-on-colab",
     url: "articles/test-new-tools-on-colab/",
     date: "2026-12-08",
@@ -962,7 +981,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["colab-gpu-ai-retry-exit-rules", "ai-video-more-ways", "google-ai-pro-api-credits", "ai-voice-clone-taiwan-accent", "claude-beat-synced-video", "where-is-my-server", "debate-summary-video-prompts", "test-new-tools-on-colab"],
+    related: ["colab-gpu-ai-retry-exit-rules", "ai-video-more-ways", "google-ai-pro-api-credits", "ai-voice-clone-taiwan-accent", "claude-beat-synced-video", "where-is-my-server", "debate-summary-video-prompts", "test-new-tools-on-colab", "google-flow-free-ai-video"],
     cover: { wide: "images/articles/google-ai-pro-colab-flow-short-video-cover.gif" }
   },
 
