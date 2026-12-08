@@ -14,7 +14,7 @@
 //   - 沒登記在 manifest 的路徑一律擋；不存在與沒權限都回 403，不透露存在與否。
 // 預設全擋：MEMBERS_AREA_ENABLED 不是 "1"、缺 ACCESS_SECRET、缺 MEMBER_FILES、會員登入沒啟用，整區都不開，沒有「關掉就全開」的開關。
 
-import { memberConfig, redisClient, currentUser, isAdmin, readCookie, memberDisplay } from './member.mjs';
+import { memberConfig, redisClient, currentUser, isAdmin, readCookie, memberDisplay, claimNick, checkNick } from './member.mjs';
 import { landingData, aggTop, recentReaders, readerDetail } from './member-reco.mjs';
 
 const LINK_COOKIE = '__Host-jy_link';
@@ -22,6 +22,11 @@ const LINK_MAX_TTL = 60 * 24 * 3600;
 const MANIFEST_KEY = '_system/manifest.json';
 const GRANTS_KEY = '_system/grants.json';   // {grants:{<ak>:{label,tags,masked,revoked}}}，本機腳本 scripts/member-access.mjs 管
 const LINKS_KEY = '_system/links.json';     // {links:{<sha256(k)>:{label,items,exp,revoked}}}
+// 通關密語（2026-12-08 江江：實體課學員掃 QR 或輸入密語，登入後自動加入那一批的標籤）
+// {codes:{<slug>:{code,label,tags,until,days,revoked}}}，本機腳本 `member-access.mjs passcode` 管
+// 輸入的密語比對前去掉空白、標點、全半形與大小寫差異；密語本身不是秘密，只用來分批，真正的權限仍是標籤
+const PASSCODES_KEY = '_system/passcodes.json';
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,40}$/;
 const KINDS = ['notice', 'doc', 'recommend', 'todo'];
 const PURPOSES = ['示範頁', 'demo', '提案', '核銷', '計畫報告', '內部成員', '公開發售', '上課', '合約'];
 const TAG_RE = /^(org:[a-z0-9-]{2,40}|role:[a-z0-9-]{2,40}:[a-z0-9-]{2,40}|course:[a-z0-9-]{2,60})$/;
@@ -41,6 +46,8 @@ const scriptCsp = scope => `default-src 'none'; style-src 'self' 'unsafe-inline'
 // 會員專區「暱稱與頭像」頁（2026-12-05 江江選 A）：會員區唯一能跑 JS 的頁，只載入站內 /member-comments.js，只連站內 API
 const PROFILE_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lh3.googleusercontent.com; script-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
 const FILE_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox";
+// 通關密語頁：一樣不跑 JS，只多開放送表單回本站
+const JOIN_CSP = HTML_CSP.replace("form-action 'none'", "form-action 'self'");
 
 const enc = new TextEncoder();
 const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -176,6 +183,25 @@ export function canSee(item, id) {
   return false;
 }
 
+export const normCode = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}\p{C}_]/gu, '');
+export function validatePasscodes(raw) {
+  const out = [];
+  const codes = raw && typeof raw.codes === 'object' && raw.codes ? raw.codes : {};
+  for (const [slug, c] of Object.entries(codes)) {
+    if (!SLUG_RE.test(slug) || !c || typeof c !== 'object' || c.revoked) continue;
+    const norm = normCode(c.code);
+    const tags = Array.isArray(c.tags) ? c.tags.filter(t => TAG_RE.test(t)) : [];
+    const until = Date.parse(String(c.until || ''));
+    const days = Number(c.days);
+    if (norm.length < 2 || !tags.length || !Number.isFinite(until) || !(days >= 1 && days <= 3650)) continue;
+    out.push({ slug, code: String(c.code).slice(0, 60), norm, label: String(c.label || slug).slice(0, 60), tags, until, days });
+  }
+  return out;
+}
+async function loadPasscodes(files) { return validatePasscodes(await loadJson(files, PASSCODES_KEY)); }
+// 會員自己用密語拿到的標籤（存在 member:user 的 ptags，各自有到期日）
+const livePtags = (u, now) => (Array.isArray(u && u.ptags) ? u.ptags : []).filter(p => p && TAG_RE.test(p.t) && Number(p.exp) > now);
+
 export async function resolveIdentity(request, redis, cfg, now) {
   const files = cfg.files;
   const id = { user: null, admin: false, tags: [], label: '', masked: '', link: null };
@@ -188,6 +214,11 @@ export async function resolveIdentity(request, redis, cfg, now) {
       if (g) {
         if (!g.revoked && Array.isArray(g.tags)) { id.tags = g.tags.filter(t => TAG_RE.test(t)); id.label = String(g.label || ''); id.masked = String(g.masked || ''); }
       }
+    }
+    const pt = livePtags(u, now);
+    if (pt.length) {
+      id.tags = [...new Set([...id.tags, ...pt.map(p => p.t)])];
+      if (!id.label) id.label = [...new Set(pt.map(p => String(p.l || '')).filter(Boolean))].join('、');
     }
   }
   const lsid = readCookie(request, LINK_COOKIE);
@@ -242,7 +273,7 @@ function profileHtml(u) {
   const face = d.picture ? `<img src="${esc(d.picture)}" alt="" width="56" height="56" style="${AV_CSS};margin-right:0;object-fit:cover" referrerpolicy="no-referrer">`
     : `<span style="${AV_CSS};margin-right:0" aria-hidden="true">${esc(d.emoji || [...String(d.name || '讀')][0])}</span>`;
   return `<div class="me">${face}<div class="who"><span class="eyebrow">我的資料</span><br><b>${esc(d.name)}</b>${u.nick ? '' : '<small>還沒取暱稱，先用 Google 名稱</small>'}</div>`
-    + '<a class="gbtn" style="min-height:40px;padding:6px 18px;margin-left:auto" href="/members/profile/">改暱稱與頭像</a></div><p style="margin:8px 0 0"><small>你留言時大家看到的樣子，不會顯示 email。</small></p>';
+    + '<a class="gbtn" style="min-height:40px;padding:6px 18px;margin-left:auto" href="/members/profile/">改暱稱與頭像</a></div><p style="margin:8px 0 0"><small>你留言時大家看到的樣子，不會顯示 email。上課拿到通關密語？<a href="/members/join/">在這裡輸入</a></small></p>';
 }
 // 會員專區「我的課程」：買過的、還沒買的都列；課程功能沒開就整段不出現
 function coursesHtml(o) {
@@ -309,6 +340,121 @@ function dashHtml(reco) {
 }
 const PRIVACY_BOX = `<section class="sec trust"><h2 style="margin:0;font-size:19px">你的紀錄只有你和江江看得到</h2><p style="margin:6px 0 0;font-size:16px">登入後會記錄你看過、讀到哪、讀完的文章，和你按的讚、收藏、難度，用來幫你挑文章。想清掉紀錄，到任何一篇文章底下按「清除我的紀錄」。</p></section>`;
 
+// 通關密語頁（2026-12-08）
+// 邊讀邊數，超過上限就停（沒帶 Content-Length 的分段傳送也擋得住；氖哥 2026-12-08 第二輪審）
+async function readSmall(request, max) {
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const parts = []; let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) { await reader.cancel().catch(() => {}); throw new RangeError('too large'); }
+    parts.push(value);
+  }
+  const all = new Uint8Array(size); let o = 0;
+  for (const p of parts) { all.set(p, o); o += p.byteLength; }
+  return new TextDecoder().decode(all);
+}
+const INPUT_CSS = 'display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;padding:10px 14px;border:1px solid #d9cfbb;border-radius:12px;background:#fff';
+function joinLanding(pc) {
+  const ret = '/members/join/' + (pc ? '?c=' + pc.slug : '');
+  const lead = pc ? '登入後，通關密語已經幫你填好，按「確認」就能看到課程資料。' : '登入後輸入課堂上拿到的通關密語，就能看到課程資料。';
+  return page('加入會員', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員・免費</span>
+<h1>${pc ? esc(pc.label) : '輸入通關密語'}</h1><p class="lead">先用 Google 帳號登入。${lead}</p>
+<div class="cta">${gBtn(ret)}<small>免費・不用另設密碼・不公開 email</small></div></section>
+<section class="sec trust"><h2 style="margin:0;font-size:19px">你的資料怎麼用</h2><ul>${PRIVACY_LI}</ul></section>`);
+}
+function joinForm(u, { code = '', nick = '', msg = '', joined = [] }, status = 200) {
+  const d = memberDisplay(u) || { name: '讀者' };
+  const err = msg ? `<p role="alert" style="background:#fdecea;border:1px solid #e85a4f;border-radius:12px;padding:10px 14px;margin:0 0 12px">${esc(msg)}</p>` : '';
+  const have = joined.length ? `<p style="margin:0 0 12px"><small>你已經加入：${joined.map(esc).join('、')}</small></p>` : '';
+  return page('加入會員', `<section class="hero" style="display:block"><span class="eyebrow">加入會員</span><h1 style="margin:6px 0 12px">歡迎，${esc(d.name)}</h1>${err}${have}
+<form method="post" action="/members/join/" style="display:grid;gap:16px;max-width:520px">
+<label>暱稱<small>（留言時大家看到的名字，之後可以再改；留空就先用 Google 名稱）</small><input name="nick" maxlength="20" value="${esc(nick)}" placeholder="${esc(u.name || '')}" style="${INPUT_CSS}"></label>
+<label>通關密語<small>（沒有可以留空）</small><input name="code" maxlength="60" value="${esc(code)}" autocomplete="off" style="${INPUT_CSS}"></label>
+<div class="cta"><button type="submit" class="btn" style="border:0;font:inherit;cursor:pointer">確認</button><a href="/members/">先跳過</a></div></form></section>`, status, { 'Content-Security-Policy': JOIN_CSP });
+}
+async function joinAdminList(redis, slug, pcs) {
+  const pc = pcs.find(p => p.slug === slug);
+  const [raw] = await redis(['ZRANGE', 'member:pc:' + slug, 0, 999, 'WITHSCORES']);
+  const pairs = [];
+  for (let i = 0; Array.isArray(raw) && i < raw.length; i += 2) pairs.push([raw[i], Number(raw[i + 1])]);
+  const users = pairs.length ? await redis(...pairs.map(([s]) => ['GET', 'member:user:' + s])) : [];
+  const rows = pairs.map(([s, t], i) => { let u = null; try { u = users[i] ? JSON.parse(users[i]) : null; } catch {} const d = u ? memberDisplay(u) : null;
+    return `<tr><td>${esc(d ? d.name : '（資料不在）')}</td><td>${esc(u && u.nick ? u.name : '')}</td><td>${esc(fmtDay(t))}</td></tr>`; }).join('');
+  return page('通關密語名單', `<h1>${esc(pc ? pc.label : slug)}</h1><p>共 ${pairs.length} 人用通關密語加入${pc ? `（密語「${esc(pc.code)}」）` : ''}。</p>
+<table style="border-collapse:collapse;width:100%"><thead><tr><th align="left">暱稱</th><th align="left">Google 名稱</th><th align="left">加入時間</th></tr></thead><tbody>${rows}</tbody></table>
+<p><a href="/members/">回會員專區</a></p>`);
+}
+async function handleJoin({ request, url, redis, cfg, id, now, items }) {
+  if (request.method === 'POST') {
+    if (request.headers.get('Origin') !== url.origin) return denied();
+    const cl = request.headers.get('Content-Length');
+    if (cl !== null && !(/^\d{1,4}$/.test(cl) && Number(cl) <= 2000)) return denied();
+    if (!id.user) return joinLanding(null);
+    const sub = id.user.sub;
+    const rl = `member:rl:${sub}:j${Math.floor(now / 600_000)}`;
+    const [cnt] = await redis(['INCR', rl], ['EXPIRE', rl, 700]);
+    if (Number(cnt) > 10) return page('稍後再試', '<h1>試太多次了，請十分鐘後再試</h1><p><a href="/members/">回會員專區</a></p>', 429);
+    let fd;
+    try { fd = new URLSearchParams(await readSmall(request, 2000)); } catch { return denied(); }
+    const codeIn = String(fd.get('code') || '').slice(0, 60), nickIn = String(fd.get('nick') || '').slice(0, 60);
+    const [fresh] = await redis(['GET', 'member:user:' + sub]);
+    if (!fresh) return joinLanding(null);
+    const stored = JSON.parse(fresh);
+    const joinedNow = livePtags(stored, now).map(p => p.l).filter(Boolean);
+    const again = (msg, status) => joinForm(stored, { code: codeIn, nick: nickIn, msg, joined: [...new Set(joinedNow)] }, status);
+    const nc = await checkNick(nickIn, stored, cfg);
+    if (nc.error) return again(nc.error, 400);
+    let pc = null;
+    if (normCode(codeIn)) {
+      pc = (await loadPasscodes(cfg.files)).find(p => p.norm === normCode(codeIn) && p.until >= now) || null;
+      if (!pc) return again('這組通關密語不對，或已經過期，請再確認一次。', 400);
+    }
+    const next = { ...stored };
+    if (nc.nick && nc.nick !== stored.nick) {
+      // 改暱稱跟 /member/profile 共用每日次數（氖哥 2026-12-08 審：免得從這裡繞過）
+      const kday = `member:rl:${sub}:p${Math.floor(now / 86_400_000)}`;
+      const [pc2] = await redis(['INCR', kday], ['EXPIRE', kday, 90_000]);
+      if (Number(pc2) > 10) return again('今天改暱稱太多次了，明天再試；通關密語可以先把暱稱欄留空再送一次。', 429);
+      const taken = await claimNick(redis, sub, nc.nick, now);
+      if (taken) return again(taken, 409);
+      next.nick = nc.nick;
+    }
+    const cmds = [];
+    if (pc) {
+      const exp = now + pc.days * 86_400_000;
+      // 同一個標籤效期只延長不縮短；過期的先清掉，超過 50 筆留最晚到期的（氖哥 2026-12-08 審）
+      const live = livePtags(stored, now);
+      const prev = new Map(live.filter(p => pc.tags.includes(p.t)).map(p => [p.t, Number(p.exp)]));
+      const keep = live.filter(p => !pc.tags.includes(p.t));
+      const fresh = pc.tags.map(t => ({ t, exp: Math.max(exp, prev.get(t) || 0), s: pc.slug, l: pc.label, at: now }));
+      next.ptags = [...fresh, ...keep.sort((x, y) => Number(y.exp) - Number(x.exp)).slice(0, Math.max(0, 50 - fresh.length))];
+      cmds.push(['ZADD', 'member:pc:' + pc.slug, now, sub]);
+    }
+    if (pc || next.nick !== stored.nick) await redis(['SET', 'member:user:' + sub, JSON.stringify(next)], ...cmds);
+    if (!pc) return new Response(null, { status: 303, headers: secureHeaders({ Location: '/members/' }) });
+    const opened = listFor(items, { admin: false, tags: pc.tags, link: null });
+    const links = KINDS.flatMap(k => opened[k]).map(it => `<li><a href="${esc(it.href)}">${esc(it.title)}</a></li>`).join('');
+    return page('加入成功', `<section class="hero" style="display:block"><span class="eyebrow">加入成功</span><h1 style="margin:6px 0 12px">你已經加入「${esc(pc.label)}」</h1>
+${links ? `<p class="lead">現在看得到這些資料：</p><ul class="plist">${links}</ul>` : '<p class="lead">課程資料整理好之後，會出現在會員專區。</p>'}
+<p style="margin-top:16px"><a class="btn" href="/members/">到會員專區</a></p></section>`);
+  }
+  const pcs = await loadPasscodes(cfg.files);
+  const list = url.searchParams.get('list');
+  if (list !== null) {
+    if (!id.admin || !SLUG_RE.test(list)) return denied();
+    return joinAdminList(redis, list, pcs);
+  }
+  const c = url.searchParams.get('c') || '';
+  const pc = SLUG_RE.test(c) ? pcs.find(p => p.slug === c && p.until >= now) || null : null;
+  if (!id.user) return joinLanding(pc);
+  const joined = [...new Set(livePtags(id.user, now).map(p => p.l).filter(Boolean))];
+  return joinForm(id.user, { code: pc ? pc.code : '', nick: id.user.nick || '', joined });
+}
+
 export async function handleMembers(context, deps = {}) {
   const { request, env } = context;
   const fetchImpl = deps.fetch || fetch;
@@ -316,8 +462,9 @@ export async function handleMembers(context, deps = {}) {
   const url = new URL(request.url);
   const cfg = areaConfig(env, url.hostname);
   if (!cfg.enabled) return page('會員專區尚未開放', '<h1>會員專區尚未開放</h1><p><a href="/">回首頁</a></p>', 503);
-  if (!['GET', 'HEAD'].includes(request.method)) return new Response('method not allowed', { status: 405, headers: secureHeaders({ Allow: 'GET, HEAD' }) });
   const parsed = parseMemberPath(url.pathname);
+  const isJoinPost = request.method === 'POST' && parsed && parsed.rel === 'join/';
+  if (!['GET', 'HEAD'].includes(request.method) && !isJoinPost) return new Response('method not allowed', { status: 405, headers: secureHeaders({ Allow: 'GET, HEAD' }) });
   if (!parsed || parsed.bad) return denied();
   try {
     const redis = redisClient(cfg, fetchImpl);
@@ -348,7 +495,9 @@ export async function handleMembers(context, deps = {}) {
       return page('暱稱與頭像', '<h1>我的資料</h1><div id="jy-profile"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-comments.js" defer></script>',
         200, { 'Content-Security-Policy': PROFILE_CSP });
     }
+    if (parsed.rel === 'join') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/join/' + url.search }) });
     const items = await loadManifest(cfg.files);
+    if (parsed.rel === 'join/') return handleJoin({ request, url, redis, cfg, id, now, items });
     if (parsed.rel === '') {
       // 文章推薦（2026-12-02）：只影響首頁顯示；hasIdentity／canSee 不動，一般登入讀者看不到任何私密項目
       const reco = id.user ? await landingData(redis, env, url.origin, id.user.sub, now).catch(() => null) : null;
