@@ -26,7 +26,7 @@
   #rig{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
   .plane{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .4s}
   .plane img{position:absolute;left:0;top:0;user-select:none;-webkit-user-drag:none}
-  .plane .tag{position:absolute;left:24px;top:-74px;background:var(--gold);color:var(--ink);font-size:44px;font-weight:700;padding:4px 22px;border-radius:12px;opacity:0;transition:opacity .4s;white-space:nowrap}
+  .plane .tag{position:absolute;left:0;top:-90px;font-size:64px!important;background:var(--gold);color:var(--ink);font-size:44px;font-weight:700;padding:4px 22px;border-radius:12px;opacity:0;transition:opacity .4s;white-space:nowrap}
   .plane .frame{position:absolute;inset:0;border:6px dashed rgba(255,255,255,.0);border-radius:6px;transition:border-color .4s}
   #view.explode .plane .tag{opacity:1}
   #view.explode .plane .frame{border-color:rgba(255,255,255,.7)}
@@ -245,12 +245,12 @@
     }
   }
   let mode = 'layer', playing = false, t0 = 0, curT = 6.3;
-  const EXPLODE_Z = { 'p-base': 0, 'p-horse': 160, 'p-mika': 320, 'p-subtitle': 480, 'p-title': 640 };
+  const EXPLODE_Z = { 'p-base': 0, 'p-horse': 330, 'p-mika': 660, 'p-subtitle': 990, 'p-title': 1320 };
   function setMode(m) {
-    mode = m;
+    mode = m; playing = false; $('b-play').classList.remove('on'); $('b-play').textContent = '▶ 播放動畫';
     view.classList.toggle('flatmode', m === 'flat');
     view.classList.toggle('explode', m === 'explode');
-    $('rig').style.transform = m === 'explode' ? 'translate(80px,60px) scale(.72) rotateX(18deg) rotateY(-32deg)' : 'none';
+    $('rig').style.transform = m === 'explode' ? 'translate(-300px,170px) scale(.5) rotateX(14deg) rotateY(38deg)' : 'none';
     for (const [p, z] of Object.entries(EXPLODE_Z)) $(p).style.transform = m === 'explode' ? `translateZ(${z}px)` : 'none';
     ['b-flat', 'b-layer', 'b-explode'].forEach(b => $(b).classList.toggle('on', b === 'b-' + m));
     say.textContent = m === 'flat' ? '一整張圖：按「播放動畫」，只能整張慢慢放大'
