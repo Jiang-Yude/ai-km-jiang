@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-short-drama-vexilla",
+    url: "articles/ai-short-drama-vexilla/",
+    date: "2026-12-08",
+    updated: "2026-12-08",
+    title: "為什麼大家看短劇停不下來？｜從 AI 短劇看背後的產業跟人性",
+    problem: "AI 短劇越來越紅，身邊有人一刷就停不下來，想知道短劇到底在賣什麼，也想知道自己看不起短劇時是在思考還是只是不屑。",
+    audience: "聽說 AI 短劇很紅想看懂現象的人、做內容與教課的人、看到別人沉迷短劇會想批評的人。",
+    summary: "整理 VEXILLA潮時務所〈8億人短劇成癮〉45 分鐘影片：中國免費短劇 App 紅果日活 1.68 億超過四大長視頻；現實的正義是期貨、短劇的正義是現貨；訂閱制賭明天、看廣告換今晚；AI 讓供給爆炸，抖音上半年 22.19 萬部 AI 劇破億不到千分之五；反派高度、出海與重生題材裡的社會情緒；影片自己用章尾問題鏈說故事；以及「鄙視，是一種不用思考的解釋」。附 12 張懶人包、數字查證、批判別人前自問的五個問題，與一個 10 分鐘下標課堂練習。",
+    tags: {
+      topic: ["AI趨勢", "品牌資產"],
+      level: ["基礎"],
+      content_type: ["觀點文章"]
+    },
+    external: { threads: "https://www.threads.com/@jiang_yude_coach/post/DgrGI9egfNI", vocus: null },
+    related: ["ai-said-it-watched-the-video", "ai-video-more-ways", "ai-content-topic-picking", "youtube-to-opinion-report-workflow"],
+    cover: { wide: "images/articles/ai-short-drama-vexilla-cover.jpg" }
+  },
+
+  {
     id: "focus-vampire",
     url: "articles/focus-vampire/",
     date: "2026-12-08",
@@ -58,6 +77,25 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["ai-rule-file-slimming", "rule-file-rebound", "how-to-verify-ai-rule-changes"],
     cover: { wide: "images/articles/ai-rule-file-two-layers-cover.jpg" }
+  },
+
+  {
+    id: "ai-employee-24h-division",
+    url: "articles/ai-employee-24h-division/",
+    date: "2026-12-07",
+    updated: "2026-12-07",
+    title: "想要一個 24 小時幫你做事的 AI 員工，怎麼做最省？｜我讓 Claude Code 整理、Grok Bot 當窗口、Trello 當中繼台",
+    problem: "想要一個隨時幫你做事、還會主動提醒你的 AI 員工，全部丟給一個雲端 AI 員工，額度很快就撐不住。",
+    audience: "每天訊息、信件、群組多到看不完，試過雲端 AI 員工但額度很快用完，或同時用好幾個 AI、發現進度對不起來的人。",
+    summary: "整理自 2026-11-29 免費線上講座「AI 員工是什麼？」。雲端 AI 員工與家裡一台 24 小時開著的電腦兩種思路各適合什麼；我讓家裡電腦的 Claude Code 每天 06:45 整理信、LINE、行事曆放進 Trello，手機上的 Grok Bot 8:00 讀卡提醒我、給 A／B 選項，只當窗口不幹重活；人在外面用手機連回家裡電腦（ChatGPT 連 Codex、Claude 連 Claude Code）；所有 AI 都查同一份唯一真相來源。附影片版與可直接貼給 AI 的設定指令。",
+    tags: {
+      topic: ["AIAgent", "AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: "https://www.threads.com/@jiang_yude_coach/post/DgovFV3AMXl", vocus: null },
+    related: ["why-ai-employees-burn-quota", "make-your-ai-secretary", "ai-agent-when-computer-off", "mac-for-agent-beginners", "where-is-my-server", "team-codex-quota-allocation", "line-web-agent-risk"],
+    cover: { wide: "images/articles/ai-employee-24h-division-cover.jpg" }
   },
 
   {
@@ -245,7 +283,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-checks-line-oa-inbox", "claude-in-chrome-upload-video", "line-backup-who-can-see-it", "line-group-ai-workflow"],
+    related: ["ai-checks-line-oa-inbox", "claude-in-chrome-upload-video", "line-backup-who-can-see-it", "line-group-ai-workflow", "ai-employee-24h-division"],
     cover: { wide: "images/articles/line-web-agent-risk/hero-16x9.jpg" }
   },
 
@@ -264,7 +302,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["team-ai-plan-hook", "cheap-model-for-chores", "why-ai-employees-burn-quota", "agent-model-and-effort"],
+    related: ["team-ai-plan-hook", "cheap-model-for-chores", "why-ai-employees-burn-quota", "agent-model-and-effort", "ai-employee-24h-division"],
     cover: { wide: "images/articles/team-codex-quota-allocation-summary.jpg" }
   },
 
@@ -283,7 +321,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["cheap-model-for-chores", "auto-compact-mod", "run-with-ai-first-then-script", "ai-usage-audit", "ai-employees-manage-agents", "team-codex-quota-allocation"],
+    related: ["cheap-model-for-chores", "auto-compact-mod", "run-with-ai-first-then-script", "ai-usage-audit", "ai-employees-manage-agents", "team-codex-quota-allocation", "ai-employee-24h-division"],
     cover: { wide: "images/articles/why-ai-employees-burn-quota-cover.jpg" }
   },
 
@@ -659,7 +697,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["google-ai-pro-colab-flow-short-video", "claude-beat-synced-video", "ai-voice-clone-taiwan-accent", "debate-summary-video-prompts", "character-costume-sheet-three-views", "one-sentence-video-to-deep-article"],
+    related: ["google-ai-pro-colab-flow-short-video", "claude-beat-synced-video", "ai-voice-clone-taiwan-accent", "debate-summary-video-prompts", "character-costume-sheet-three-views", "one-sentence-video-to-deep-article", "ai-short-drama-vexilla"],
     cover: { wide: "images/articles/ai-video-more-ways-cover.jpg" }
   },
 
@@ -697,7 +735,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["mobile-to-desktop-publish-loop", "where-is-my-server", "open-source-ai-agent-24h-compare", "mac-for-agent-beginners", "chatgpt-work-codex-choice"],
+    related: ["mobile-to-desktop-publish-loop", "where-is-my-server", "open-source-ai-agent-24h-compare", "mac-for-agent-beginners", "chatgpt-work-codex-choice", "ai-employee-24h-division"],
     cover: { wide: "images/articles/ai-agent-when-computer-off-cover.jpg" }
   },
 
@@ -1096,7 +1134,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["inspiration-production-system", "diary-driven-agent-3x4-v2"],
+    related: ["inspiration-production-system", "diary-driven-agent-3x4-v2", "ai-short-drama-vexilla"],
     cover: { wide: "images/articles/ai-content-topic-picking/cover.jpg" }
   },
 
@@ -2368,7 +2406,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["knowledge-base-three-vault-split", "chatgpt-work-codex-choice", "mobile-to-desktop-publish-loop", "cli-api-mcp-computer-use", "ai-loop-safety-recovery", "ai-data-organization-usable-system", "open-source-ai-agent-24h-compare", "google-ai-pro-colab-flow-short-video", "ai-agent-when-computer-off"],
+    related: ["knowledge-base-three-vault-split", "chatgpt-work-codex-choice", "mobile-to-desktop-publish-loop", "cli-api-mcp-computer-use", "ai-loop-safety-recovery", "ai-data-organization-usable-system", "open-source-ai-agent-24h-compare", "google-ai-pro-colab-flow-short-video", "ai-agent-when-computer-off", "ai-employee-24h-division"],
     cover: { tall: "images/articles/where-is-my-server-01.jpg" }
   },
 
@@ -2482,7 +2520,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["grok-bot-galaxy-day2-workshops", "ai-checks-line-oa-inbox"],
+    related: ["grok-bot-galaxy-day2-workshops", "ai-checks-line-oa-inbox", "ai-employee-24h-division"],
     cover: { tall: "images/articles/make-your-ai-secretary-cover.jpg" }
   },
 
@@ -2634,7 +2672,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["web-chat-ai-vs-desktop-agent", "chatgpt-work-codex-choice", "open-source-ai-agent-24h-compare", "claude-or-chatgpt-rules-first", "ai-agent-when-computer-off"],
+    related: ["web-chat-ai-vs-desktop-agent", "chatgpt-work-codex-choice", "open-source-ai-agent-24h-compare", "claude-or-chatgpt-rules-first", "ai-agent-when-computer-off", "ai-employee-24h-division"],
     cover: { tall: "images/articles/mac-for-agent-beginners-01.jpg" }
   },
 
@@ -2861,7 +2899,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["caught-ai-slacking-into-rules", "web-chat-ai-vs-desktop-agent", "three-levels-of-cross-review", "rag-three-retrieval-modes", "long-document-review-layers", "cognitive-debt", "one-sentence-video-to-deep-article", "course-video-multimodal-search", "debate-summary-video-prompts", "claude-beat-synced-video", "how-i-teach-ai-to-edit-video"]
+    related: ["caught-ai-slacking-into-rules", "web-chat-ai-vs-desktop-agent", "three-levels-of-cross-review", "rag-three-retrieval-modes", "long-document-review-layers", "cognitive-debt", "one-sentence-video-to-deep-article", "course-video-multimodal-search", "debate-summary-video-prompts", "claude-beat-synced-video", "how-i-teach-ai-to-edit-video", "ai-short-drama-vexilla"]
   },
 
   {
@@ -4637,7 +4675,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["notebooklm-knowledge-analysis-assistant", "web-chat-ai-vs-desktop-agent", "course-video-multimodal-search", "debate-summary-video-prompts"]
+    related: ["notebooklm-knowledge-analysis-assistant", "web-chat-ai-vs-desktop-agent", "course-video-multimodal-search", "debate-summary-video-prompts", "ai-short-drama-vexilla"]
   },
 
   {
