@@ -30,14 +30,14 @@ window.ARTICLES = [
     title: "專注力吸血鬼｜AI 幫你省了時間，為什麼人反而更累、投入不能只用工時算？",
     problem: "用 AI 之後產出變多、成長十倍，人卻比以前更累，投入也很難用工時說清楚。",
     audience: "用 AI 之後產出變多卻更累、要跟合作夥伴說明投入、同時開好幾個 AI 任務的知識工作者。",
-    summary: "用 AI 成長十倍、一百倍，要讓 AI 這樣加速很消耗精力與專注力，光看工時算不出來。這篇從經營 Threads 一個月的例子講起，說明時間被 AI 省下來、思考量被壓進同一個小時；整理國外的注意力殘留、Focus Vampires、AI brain fry、AI Vampires 等研究與評論，附三個少被吸一點的做法。",
+    summary: "用 AI 成長十倍、一百倍，要讓 AI 這樣加速很消耗精力與專注力，光看工時算不出來。這篇從經營 Threads 一個月的例子講起，說明時間被 AI 省下來、思考量被壓進同一個小時；整理國外的注意力殘留、Focus Vampires、AI brain fry、AI Vampires 等研究與評論；最後講技術上怎麼少被吸一點：離開前叫 AI 寫接續卡、存好待辦再壓縮上下文、AI 回報第一行三選一。",
     tags: {
       topic: ["AI趨勢", "AI工作流", "知識管理"],
       level: ["基礎"],
       content_type: ["觀點文章"]
     },
-    external: { threads: null, vocus: null },
-    related: ["ai-manages-ai-focus", "use-more-ai-not-enough", "ai-native-not-transformation"],
+    external: { threads: "https://www.threads.com/@jiang_yude_coach/post/Dgq9GDjlJZ2", vocus: null },
+    related: ["ai-manages-ai-focus", "use-more-ai-not-enough", "ai-native-not-transformation", "auto-compact-mod"],
     cover: { wide: "images/articles/focus-vampire-cover.jpg" }
   },
 
@@ -1285,7 +1285,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["token-money-worth-doing", "pii-shield", "codex-log-health-check", "task-queue-mod", "claude-code-slash-commands", "last-question-mod", "why-ai-employees-burn-quota"],
+    related: ["token-money-worth-doing", "pii-shield", "codex-log-health-check", "task-queue-mod", "claude-code-slash-commands", "last-question-mod", "why-ai-employees-burn-quota", "focus-vampire"],
     cover: { wide: "images/articles/auto-compact-mod-cover.jpg" }
   },
 
