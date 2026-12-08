@@ -61,6 +61,25 @@ window.ARTICLES = [
   },
 
   {
+    id: "test-new-tools-on-colab",
+    url: "articles/test-new-tools-on-colab/",
+    date: "2026-12-08",
+    updated: "2026-12-08",
+    title: "測新工具電腦很卡？叫 Claude 丟到 Google Colab 測｜都訂了 AI Pro，雲端額度不用白不用",
+    problem: "以前測新模型、新工具都裝在自己電腦上，安裝、跑測試那段時間電腦都很卡。",
+    audience: "想試新工具、新模型又怕電腦卡的人，有訂 Google AI Pro 卻沒用過 Colab 額度的人，已經在用 Claude 的人。",
+    summary: "測新工具、新模型，我現在叫 Claude 丟到 Google Colab 測：東西裝在雲端電腦上，結果傳回來，測完就關機，我只要用講的。白話講 Colab 和 Colab CLI 是什麼、叫 Claude 做的三個步驟、第一次白跑一輪學到要多交代的兩句話，附一段可以直接複製給 Claude 的話。",
+    tags: {
+      topic: ["AI工作流", "工具操作"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["colab-gpu-ai-retry-exit-rules", "cli-api-mcp-computer-use", "google-ai-pro-colab-flow-short-video", "where-is-my-server"],
+    cover: { wide: "images/articles/test-new-tools-on-colab-cover.jpg" }
+  },
+
+  {
     id: "ai-rule-file-two-layers",
     url: "articles/ai-rule-file-two-layers/",
     date: "2026-12-07",
@@ -113,7 +132,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["google-ai-pro-colab-flow-short-video", "google-ai-pro-api-credits", "where-is-my-server"],
+    related: ["google-ai-pro-colab-flow-short-video", "google-ai-pro-api-credits", "where-is-my-server", "test-new-tools-on-colab"],
     cover: { wide: "images/articles/colab-gpu-ai-retry-exit-rules-cover.jpg" }
   },
 
@@ -925,7 +944,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["colab-gpu-ai-retry-exit-rules", "ai-video-more-ways", "google-ai-pro-api-credits", "ai-voice-clone-taiwan-accent", "claude-beat-synced-video", "where-is-my-server", "debate-summary-video-prompts"],
+    related: ["colab-gpu-ai-retry-exit-rules", "ai-video-more-ways", "google-ai-pro-api-credits", "ai-voice-clone-taiwan-accent", "claude-beat-synced-video", "where-is-my-server", "debate-summary-video-prompts", "test-new-tools-on-colab"],
     cover: { wide: "images/articles/google-ai-pro-colab-flow-short-video-cover.gif" }
   },
 
@@ -1912,7 +1931,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["how-ai-connects-software", "ai-capability-tiers", "how-to-train-your-ai-employee", "openrouter-deepseek-data-routing", "grok-bot-galaxy-day2-workshops", "ai-customer-service-api-cost", "chatgpt-web-codex-console", "claude-multiple-google-accounts"],
+    related: ["how-ai-connects-software", "ai-capability-tiers", "how-to-train-your-ai-employee", "openrouter-deepseek-data-routing", "grok-bot-galaxy-day2-workshops", "ai-customer-service-api-cost", "chatgpt-web-codex-console", "claude-multiple-google-accounts", "test-new-tools-on-colab"],
     cover: { tall: "images/articles/cli-api-mcp-computer-use-cover.jpg" }
   },
 
@@ -2425,7 +2444,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["knowledge-base-three-vault-split", "chatgpt-work-codex-choice", "mobile-to-desktop-publish-loop", "cli-api-mcp-computer-use", "ai-loop-safety-recovery", "ai-data-organization-usable-system", "open-source-ai-agent-24h-compare", "google-ai-pro-colab-flow-short-video", "ai-agent-when-computer-off", "ai-employee-24h-division"],
+    related: ["knowledge-base-three-vault-split", "chatgpt-work-codex-choice", "mobile-to-desktop-publish-loop", "cli-api-mcp-computer-use", "ai-loop-safety-recovery", "ai-data-organization-usable-system", "open-source-ai-agent-24h-compare", "google-ai-pro-colab-flow-short-video", "ai-agent-when-computer-off", "ai-employee-24h-division", "test-new-tools-on-colab"],
     cover: { tall: "images/articles/where-is-my-server-01.jpg" }
   },
 
