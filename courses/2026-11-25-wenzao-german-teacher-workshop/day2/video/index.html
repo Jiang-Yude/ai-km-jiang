@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>做教學影片：工具地圖、角色三視圖、分圖層動畫｜文藻教師工作坊第二堂</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="member-group" content="wenzao">
+<link rel="canonical" href="https://jiangyude.com/courses/2026-11-25-wenzao-german-teacher-workshop/day2/video/">
+<style>
+  :root{--ink:#1f2a44;--soft:#5b6478;--paper:#fbf8f2;--line:#e4ddd0;--accent:#c8553d;--gold:#f2c14e;--font:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.7}
+  .wrap{max-width:1100px;margin:0 auto;padding:1.2rem 1rem 4rem}
+  .back{display:flex;gap:1rem;font-size:.95rem;margin-bottom:.6rem}
+  .back a{color:var(--soft)}
+  h1{font-size:1.7rem;line-height:1.35;margin:.2rem 0 .4rem}
+  .lead{color:var(--soft);margin:0 0 1rem}
+  .bar{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+  .bar button{font:inherit;font-size:1rem;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:.35rem 1rem;cursor:pointer}
+  .bar button.on{background:var(--ink);color:#fff}
+  .bar button.play{border-color:var(--accent);color:var(--accent)}
+  .bar button.play.on{background:var(--accent);color:#fff}
+  #view{position:relative;width:100%;aspect-ratio:16/9;background:#1f2a44;border-radius:14px;overflow:hidden;perspective:2200px}
+  #scaler{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+  #rig{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+  .plane{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .4s}
+  .plane img{position:absolute;left:0;top:0;user-select:none;-webkit-user-drag:none}
+  .plane .tag{position:absolute;left:24px;top:-74px;background:var(--gold);color:var(--ink);font-size:44px;font-weight:700;padding:4px 22px;border-radius:12px;opacity:0;transition:opacity .4s;white-space:nowrap}
+  .plane .frame{position:absolute;inset:0;border:6px dashed rgba(255,255,255,.0);border-radius:6px;transition:border-color .4s}
+  #view.explode .plane .tag{opacity:1}
+  #view.explode .plane .frame{border-color:rgba(255,255,255,.7)}
+  #view.explode .plane:not(#p-base) .frame{background:rgba(255,255,255,.06)}
+  #flat{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none}
+  #view.flatmode #flat{display:block}
+  #view.flatmode #rig{display:none}
+  #say{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);background:rgba(31,42,68,.88);color:#fff;font-size:clamp(13px,1.8vw,19px);padding:.4em 1em;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .3s}
+  .layers{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.95rem;color:var(--soft);margin:.6rem 0 0}
+  .layers label{cursor:pointer}
+  h2{font-size:1.3rem;margin:2.2rem 0 .6rem;border-left:6px solid var(--accent);padding-left:.6rem}
+  ol.steps{padding-left:1.4rem}
+  ol.steps li{margin:.5rem 0}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:1rem}
+  th,td{border-bottom:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+  th{background:#f1ece2}
+  .prompt{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;padding:1rem 1rem 1rem;white-space:pre-wrap;font-size:.95rem;line-height:1.65}
+  .prompt button{position:absolute;right:.6rem;top:.6rem;font:inherit;font-size:.9rem;border:1px solid var(--ink);background:var(--paper);border-radius:999px;padding:.15rem .8rem;cursor:pointer}
+  .note{color:var(--soft);font-size:.95rem}
+  .toc{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 1rem}
+  .toc a{font-size:.95rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.15rem .8rem;color:var(--ink);text-decoration:none}
+  .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
+  .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+  figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.6rem}
+  figure video,figure img{width:100%;border-radius:8px;display:block;background:#000}
+  figure img{background:#fff}
+  figcaption{font-size:.95rem;color:var(--soft);margin-top:.4rem}
+  .tool{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem}
+  .tool h3{margin:.1rem 0 .3rem;font-size:1.1rem}
+  .tool p{margin:.2rem 0;font-size:1rem}
+  .qrbox{display:flex;gap:1rem;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem}
+  .qrbox img{width:150px;height:150px}
+  .combo{background:#fff6e6;border:2px solid var(--gold);border-radius:12px;padding:.8rem 1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="back"><a href="../">← 第二堂上課簡報</a><a href="../../">三堂課程頁</a></div>
+  <h1>做教學影片：工具地圖、角色三視圖、分圖層動畫</h1>
+  <p class="lead">老師們想做的是教學影片。這頁把可以用的工具、江江實測過的成品、和「為什麼要分圖層」的互動示範放在一起，回家照著選就好。</p>
+  <div class="toc"><a href="#tools">工具地圖</a><a href="#samples">實測成品</a><a href="#song">外語歌＋影片</a><a href="#sheet">角色三視圖</a><a href="#layers">分圖層示範</a><a href="#prompt">提示詞範本</a></div>
+
+  <h2 id="tools">工具地圖：想做什麼，用哪一個</h2>
+  <table>
+    <tr><th>想做的</th><th>工具</th><th>特色</th><th>注意</th></tr>
+    <tr><td>真實感的影片片段</td><td><b>Google Flow</b></td><td>打一段描述或給一張圖，生成約 8 秒的影片</td><td>用點數計算，免費帳號每天 50 點（見第二堂簡報 Google Flow 那頁）</td></tr>
+    <tr><td>讓一張圖動起來</td><td><b>Manus</b></td><td>上傳一張圖、貼提示詞，免費版可以做 5 秒的短片；江江實測時，海報上的字有留著</td><td>用點數計算，新帳號有一些點數可以試</td></tr>
+    <tr><td>把資料變成講解影片</td><td><b>NotebookLM</b></td><td>Google 的免費工具，上傳資料就能做有旁白的插畫短影音</td><td>畫面偏簡單插畫，適合做給小朋友看的繪本風；有人臉的照片會被擋</td></tr>
+    <tr><td>把外語唱成歌</td><td><b>Suno</b></td><td>貼歌詞、寫風格，就能唱成一首歌</td><td>歌詞可以直接用德文單字、句型</td></tr>
+    <tr><td>簡單動畫（最快）</td><td><b>ChatGPT 生成 GIF</b></td><td>請 ChatGPT 直接生成一個動作的 GIF 動畫</td><td>適合揮手、點頭這類單一動作；不一定每次都成功，多試幾次</td></tr>
+    <tr><td>簡單動畫（插畫）</td><td><b>ChatGPT 生圖</b></td><td>同一個角色畫兩三個動作，輪流切換</td><td>先做角色三視圖，角色才不會每張長得不一樣</td></tr>
+    <tr><td>封面、片頭、單字卡動畫</td><td><b>ChatGPT 生圖＋Claude 排版</b></td><td>底圖、角色、文字分開生，再請 AI 排成會動的網頁（下面有互動示範）</td><td>多一步切圖與排版，交給 AI 寫程式做</td></tr>
+  </table>
+  <p class="note">動畫這條路比較省：角色和場景生一次，固定下來，之後每一課都可以重複用。用得多了，可以再請 AI 幫你做一個自己的動畫剪輯台，把固定角色和素材放在裡面，每次只換文字和順序。</p>
+
+  <h2 id="samples">江江實測的成品（按播放）</h2>
+  <div class="g3">
+    <figure><video src="img/flow-poster.mp4" poster="img/flow-poster.jpg" controls playsinline preload="none"></video><figcaption><b>Google Flow</b>：一張海報生成 8 秒，人物抬頭微笑、照片飄起來</figcaption></figure>
+    <figure><video src="img/manus-poster-5s.mp4" poster="img/manus-poster.jpg" controls playsinline preload="none"></video><figcaption><b>Manus</b>：免費版 5 秒，海報上的字都留著、大標發光</figcaption></figure>
+    <figure><video src="img/jq-short.mp4" poster="img/jq-short-poster.jpg" controls playsinline preload="none"></video><figcaption><b>NotebookLM</b>：二十四節氣風景照做成 44 秒影片，全部畫成插畫、有旁白</figcaption></figure>
+  </div>
+
+  <h2 id="song">組合玩法：外語歌＋影片</h2>
+  <div class="combo">
+    <ol class="steps" style="margin:.2rem 0">
+      <li>請 Codex（今天上課用的）或 ChatGPT 用這課的德文單字和句型寫一段歌詞。</li>
+      <li>貼進 <b>Suno</b>，寫風格（例如：輕快童謠、女聲、慢一點好跟唱），唱成一首德文歌。</li>
+      <li>照歌詞每一段，用 <b>Google Flow</b> 生成幾段畫面。</li>
+      <li>把歌和畫面剪在一起，就是一支可以跟唱的教學 MV。</li>
+    </ol>
+  </div>
+
+  <h2>Manus 註冊</h2>
+  <div class="qrbox">
+    <img src="img/qr-manus.png" alt="Manus 邀請連結的 QR Code" width="150" height="150">
+    <div><p style="margin:0 0 .3rem">手機相機掃左邊，或點連結註冊，選「用 Google 帳號登入」就好。</p>
+    <p style="margin:0"><a href="https://manus.im/invitation/SD7EN6FTOTJNDS1" target="_blank" rel="noopener">manus.im/invitation/SD7EN6FTOTJNDS1</a></p>
+    <p class="note" style="margin:.3rem 0 0">這是江江的邀請連結。</p></div>
+  </div>
+
+  <h2 id="sheet">做動畫前，先把角色定好：角色三視圖</h2>
+  <p>要讓同一個角色在每支影片、每張圖都長一樣，先做一張「角色設定圖」：正面、側面、背面，加幾個表情。之後要 AI 畫這個角色，就把這張丟給它。</p>
+  <div class="g2">
+    <figure><img src="img/mika-sheet.jpg" alt="插畫角色咪卡的角色設定圖" loading="lazy"><figcaption><b>插畫角色</b>：咪卡的設定圖，生成一次、之後一直重複用</figcaption></figure>
+    <figure><img src="img/real-sheet.jpg" alt="江江本人照片排成的人物設定表" loading="lazy"><figcaption><b>真人</b>：用自己的真實照片排版成設定表，不重畫臉</figcaption></figure>
+  </div>
+  <p class="note">插畫角色：抽到喜歡的角色時，在同一個對話裡馬上請 AI 做設定圖。真人：上傳 3 到 5 張自己的照片（正臉、側臉、全身、表情），請 AI 直接排版、不要重畫；如果臉被改了，就請它重來一次。</p>
+
+  <h2 id="layers">為什麼要分圖層：按一下就會動</h2>
+  <p class="lead">同一組素材，按下面的按鈕切換看看。整張合在一起的圖只能整張放大縮小；拆成圖層，標題、角色、小馬才能各自動。</p>
+
+  <div class="bar">
+    <button id="b-flat">① 一整張圖</button>
+    <button id="b-layer" class="on">② 分圖層</button>
+    <button id="b-explode">③ 拆開來看</button>
+    <button id="b-play" class="play">▶ 播放動畫</button>
+  </div>
+
+  <div id="view">
+    <div id="scaler">
+      <div id="rig">
+        <div class="plane" id="p-base"><div class="frame"></div><img id="base" src="img/base.jpg" alt="底圖：草原與馬場" width="1920" height="1080"><div class="tag">圖層 1：底圖（不放字）</div></div>
+        <div class="plane" id="p-horse"><div class="frame"></div><img id="horse" src="img/horse.png" alt="小馬"><div class="tag">圖層 2：小馬</div></div>
+        <div class="plane" id="p-mika"><div class="frame"></div><img id="mika" src="img/mika.png" alt="咪卡"><div class="tag">圖層 3：角色</div></div>
+        <div class="plane" id="p-subtitle"><div class="frame"></div><img id="subtitle" src="img/subtitle.png" alt="副標"><div class="tag">圖層 4：副標</div></div>
+        <div class="plane" id="p-title"><div class="frame"></div><img id="title" src="img/title.png" alt="標題：從駕馭工程到迴圈工程"><div class="tag">圖層 5：標題</div></div>
+      </div>
+      <canvas id="flat" width="1920" height="1080"></canvas>
+    </div>
+    <div id="say">分圖層：按「播放動畫」，每一層各自動</div>
+  </div>
+  <div class="layers" id="toggles">
+    <span>開關圖層：</span>
+    <label><input type="checkbox" data-p="p-base" checked> 底圖</label>
+    <label><input type="checkbox" data-p="p-horse" checked> 小馬</label>
+    <label><input type="checkbox" data-p="p-mika" checked> 角色</label>
+    <label><input type="checkbox" data-p="p-subtitle" checked> 副標</label>
+    <label><input type="checkbox" data-p="p-title" checked> 標題</label>
+  </div>
+
+  <h2>這支是怎麼做的</h2>
+  <ol class="steps">
+    <li><b>生兩張圖</b>：一張「底圖」只有場景、不放字、不放角色；一張「元件」把標題字、副標字、角色、小馬分開擺在純洋紅色底上，彼此不重疊。</li>
+    <li><b>切元件</b>：請 AI 寫程式把洋紅色底去掉，切成一個一個透明背景的圖層，並記下每個圖層的位置。</li>
+    <li><b>排版成網頁</b>：請 AI 把底圖和圖層疊回網頁上，寫一份時間軸：標題幾秒掉下來、副標幾秒浮上來、角色幾秒彈出來、小馬幾秒跑一圈。</li>
+    <li><b>轉成影片</b>：網頁可以直接播，也可以錄成 MP4 當封面或片頭。</li>
+  </ol>
+
+  <h2>一整張圖和分圖層，差在哪</h2>
+  <table>
+    <tr><th></th><th>一整張圖</th><th>分圖層</th></tr>
+    <tr><td>能做的動態</td><td>整張放大、縮小、平移</td><td>每個元件各自進場、移動、彈跳</td></tr>
+    <tr><td>改一個錯字</td><td>整張重生，畫面也跟著變</td><td>只重生那一個字的圖層，其他不動</td></tr>
+    <tr><td>換語言版本</td><td>每個語言重生一整張</td><td>底圖共用，只換文字圖層</td></tr>
+    <tr><td>花的工夫</td><td>生一次就好</td><td>多一步切圖與排版（可以交給 AI 寫程式做）</td></tr>
+  </table>
+  <p class="note">放到德文課：同一張場景底圖，德文、中文單字各做一個文字圖層，就能做出「先出現圖、再跳出德文單字、再跳出中文」的教學動畫。</p>
+
+  <h2 id="prompt">分圖層生圖提示詞範本（可複製改用）</h2>
+  <div class="prompt" id="pr"><button type="button" onclick="copyPr()">複製</button>請幫我生兩張橫式 16:9 的圖，風格：（例如：溫馨水彩插畫）。
+
+第 1 張「底圖」：（描述場景）。畫面上方留乾淨的空間給標題。不要任何文字、字母、數字，不要任何角色。
+
+第 2 張「元件」：整張背景是單一純洋紅色 #FF00FF，完全平塗，沒有漸層和陰影。上面平鋪下面幾個元件，彼此留大間距、互不重疊、不碰畫面邊緣：
+1. 標題文字「（標題）」，深色字加白色粗描邊，單行。
+2. （角色或物件 1），全身。
+3. （角色或物件 2），全身。
+元件本身不要用洋紅或粉紅色。文字要正確、清楚。</div>
+  <p class="note">生好兩張圖後，接著在 Codex 這類會寫程式的工具裡說：「把第 2 張的洋紅色底去掉，切成透明背景的圖層，再跟第 1 張疊成一個網頁，讓標題先出現、角色再彈出來。」</p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const view = $('view'), say = $('say');
+  // 時間軸：位置單位是 1920×1080 畫面的像素，時間單位是秒
+  const CFG = {
+    duration: 8,
+    horse: { start: 0.3, lap: 4, cx: 960, cy: 725, rx: 560, ry: 58, h: 170, bob: 6, depth: 0.35 },
+    layers: {
+      title:    { x: 960,  y: 130, h: 140, ease: 'backOut',  keys: [{ t: .6, dy: -140, o: 0 }, { t: 1.2, dy: 0, o: 1 }] },
+      subtitle: { x: 960,  y: 258, h: 72,  ease: 'outCubic', keys: [{ t: 1.4, dy: 24, o: 0 }, { t: 2.0, dy: 0, o: 1 }] },
+      mika:     { x: 1690, y: 860, h: 380, ease: 'outBack',  keys: [{ t: 2.2, s: .2, o: 0 }, { t: 2.7, s: 1, o: 1 }] }
+    }
+  };
+  const EASE = {
+    linear: x => x,
+    outCubic: x => 1 - Math.pow(1 - x, 3),
+    inOutSine: x => -(Math.cos(Math.PI * x) - 1) / 2,
+    backOut: x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+    outBack: x => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+  };
+  function kf(keys, t, p, def, e) {
+    const ks = keys.filter(k => p in k); if (!ks.length) return def;
+    if (t <= ks[0].t) return ks[0][p];
+    for (let i = 0; i < ks.length - 1; i++) { const a = ks[i], b = ks[i + 1];
+      if (t <= b.t) return a[p] + (b[p] - a[p]) * (EASE[e] || EASE.linear)((t - a.t) / (b.t - a.t)); }
+    return ks[ks.length - 1][p];
+  }
+  const nat = {};
+  // 算出某一秒每個圖層的位置
+  function state(t) {
+    const out = {};
+    for (const [id, L] of Object.entries(CFG.layers)) {
+      out[id] = { cx: L.x + kf(L.keys, t, 'dx', 0, L.ease), cy: L.y + kf(L.keys, t, 'dy', 0, L.ease), h: L.h,
+        s: kf(L.keys, t, 's', 1, L.ease), o: Math.max(0, Math.min(1, kf(L.keys, t, 'o', 1, L.ease))), flip: false };
+    }
+    const H = CFG.horse, tt = Math.max(0, t - H.start), ang = Math.PI / 2 - (tt / H.lap) * Math.PI * 2;
+    const d = (Math.sin(ang) + 1) / 2, bob = -Math.abs(Math.sin(tt * Math.PI * 4.4)) * H.bob;
+    out.horse = { cx: H.cx + H.rx * Math.cos(ang), cy: H.cy + H.ry * Math.sin(ang) - H.h / 2 + bob, h: H.h,
+      s: 1 - H.depth * (1 - d), o: t < H.start ? 0 : Math.min(1, (t - H.start) / .3), flip: Math.sin(ang) < 0 };
+    out.cam = 1 + .06 * EASE.inOutSine(Math.min(t / CFG.duration, 1));
+    return out;
+  }
+  function applyDom(st) {
+    for (const id of ['title', 'subtitle', 'mika', 'horse']) {
+      const el = $(id), S = st[id], w = S.h * (nat[id] || 1);
+      el.style.width = w + 'px'; el.style.height = S.h + 'px';
+      el.style.transform = `translate(${S.cx - w / 2}px,${S.cy - S.h / 2}px) scale(${S.flip ? -S.s : S.s},${S.s})`;
+      el.style.opacity = S.o;
+    }
+    $('base').style.transformOrigin = '50% 60%';
+    $('base').style.transform = mode === 'explode' ? 'none' : `scale(${st.cam})`;
+  }
+  // 「一整張圖」：把最後一格畫成一張圖，之後只能整張放大
+  const flat = $('flat'), fctx = flat.getContext('2d');
+  function bakeFlat() {
+    const st = state(6.3);
+    fctx.clearRect(0, 0, 1920, 1080);
+    fctx.drawImage($('base'), 0, 0, 1920, 1080);
+    for (const id of ['horse', 'mika', 'subtitle', 'title']) {
+      const S = st[id], w = S.h * (nat[id] || 1) * S.s, h = S.h * S.s;
+      fctx.save(); fctx.globalAlpha = 1; fctx.translate(S.cx, S.cy);
+      if (S.flip) fctx.scale(-1, 1);
+      fctx.drawImage($(id), -w / 2, -h / 2, w, h); fctx.restore();
+    }
+  }
+  let mode = 'layer', playing = false, t0 = 0, curT = 6.3;
+  const EXPLODE_Z = { 'p-base': 0, 'p-horse': 160, 'p-mika': 320, 'p-subtitle': 480, 'p-title': 640 };
+  function setMode(m) {
+    mode = m;
+    view.classList.toggle('flatmode', m === 'flat');
+    view.classList.toggle('explode', m === 'explode');
+    $('rig').style.transform = m === 'explode' ? 'translate(80px,60px) scale(.72) rotateX(18deg) rotateY(-32deg)' : 'none';
+    for (const [p, z] of Object.entries(EXPLODE_Z)) $(p).style.transform = m === 'explode' ? `translateZ(${z}px)` : 'none';
+    ['b-flat', 'b-layer', 'b-explode'].forEach(b => $(b).classList.toggle('on', b === 'b-' + m));
+    say.textContent = m === 'flat' ? '一整張圖：按「播放動畫」，只能整張慢慢放大'
+      : m === 'explode' ? '拆開來看：五張圖疊在一起，每一張都能單獨動' : '分圖層：按「播放動畫」，每一層各自動';
+    if (m === 'flat') bakeFlat();
+    render(curT);
+  }
+  function render(t) {
+    curT = t;
+    if (mode === 'flat') {
+      const k = 1 + .12 * EASE.inOutSine(Math.min(t / CFG.duration, 1));
+      flat.style.transformOrigin = '50% 60%'; flat.style.transform = playing ? `scale(${k})` : 'none';
+    } else applyDom(state(t));
+  }
+  function tick(now) {
+    if (!playing) return;
+    const t = (now - t0) / 1000;
+    if (t >= CFG.duration) { render(CFG.duration); playing = false; $('b-play').classList.remove('on'); $('b-play').textContent = '▶ 再播一次'; return; }
+    render(t); requestAnimationFrame(tick);
+  }
+  function play() { playing = true; t0 = performance.now(); $('b-play').classList.add('on'); $('b-play').textContent = '播放中…'; requestAnimationFrame(tick); }
+  $('b-flat').onclick = () => { playing = false; setMode('flat'); };
+  $('b-layer').onclick = () => { playing = false; setMode('layer'); };
+  $('b-explode').onclick = () => { playing = false; curT = 6.3; setMode('explode'); };
+  $('b-play').onclick = () => { if (mode === 'explode') setMode('layer'); play(); };
+  document.querySelectorAll('#toggles input').forEach(cb => cb.onchange = () => { $(cb.dataset.p).style.opacity = cb.checked ? 1 : 0; });
+  function fit() { const k = view.clientWidth / 1920; $('scaler').style.transform = `scale(${k})`; }
+  addEventListener('resize', fit); fit();
+  const imgs = [...document.querySelectorAll('#rig img')];
+  Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))).then(() => {
+    imgs.forEach(i => { nat[i.id] = i.naturalWidth / (i.naturalHeight || 1); });
+    setMode('layer'); render(6.3);
+  });
+  window.copyPr = () => { const t = $('pr').innerText.replace(/^複製\s*/, ''); navigator.clipboard.writeText(t).then(() => { const b = document.querySelector('#pr button'); b.textContent = '已複製'; setTimeout(() => b.textContent = '複製', 1500); }); };
+})();
+</script>
+<script src="/mika-chat-widget.js" defer></script>
+</body>
+</html>
