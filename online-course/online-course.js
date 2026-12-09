@@ -108,21 +108,32 @@
     var have = o.units.filter(function (u) { return u.owned; });
     if (have.length) { box.appendChild(el('p', 'hint', '你已經有「' + have.map(function (u) { return u.title; }).join('、') + '」，改買剩下的單堂就好，不用重複付。')); return box; }
     o.units.forEach(function (ref) { var u = unitById(ref.id); if (u && u.needs) box.appendChild(el('p', 'warn', u.needs + '。沒有的話，可以改選 Gemini 版。')); });
+    // 12-09 江江定：沒買先修課的，按購買先問一句「會了嗎」，答會了才出現付款，不強制
+    var tgt = box;
     if (o.kind !== 'combo') {
       var u0 = unitById(o.units[0].id);
-      (u0 && u0.prereq || []).forEach(function (pid) {
-        var pu = unitById(pid); if (!pu || pu.owned) return;
-        box.appendChild(el('p', 'hint', '建議先會 ' + pu.no + '「' + pu.title + '」。如果你' + (pu.check || '已經會了') + '，可以直接買這堂。'));
-      });
+      var miss = (u0 && u0.prereq || []).map(unitById).filter(function (pu) { return pu && !pu.owned; });
+      if (miss.length) {
+        var pu = miss[0], pre = offerById('unit:' + pu.id);
+        var ask = el('div', 'preask');
+        ask.appendChild(el('p', 'hint', '先確認一下：你' + (pu.check || '已經會 ' + pu.no) + '了嗎？這堂接在 ' + pu.no + '「' + pu.title + '」做好的串接上。'));
+        var row = el('div', 'prebtns');
+        var yes = el('button', 'btn sm', '會了，繼續購買'); yes.type = 'button';
+        var no = el('button', 'btn sm ghost', '還不會，先看 ' + pu.no); no.type = 'button';
+        row.appendChild(yes); row.appendChild(no); ask.appendChild(row); box.appendChild(ask);
+        tgt = el('div', 'rest'); tgt.hidden = true; box.appendChild(tgt);
+        yes.addEventListener('click', function () { ask.remove(); tgt.hidden = false; });
+        no.addEventListener('click', function () { if (pre) openDetail(pre); });
+      }
     }
     if (!CAT.loggedIn) {
-      box.appendChild(el('p', 'note', '先用 Google 登入官網會員再購買，買過的課會跟著你的帳號。'));
-      box.appendChild(loginLink('登入後購買'));
+      tgt.appendChild(el('p', 'note', '先用 Google 登入官網會員再購買，買過的課會跟著你的帳號。'));
+      tgt.appendChild(loginLink('登入後購買'));
       return box;
     }
     var lab = el('label', 'agree'); var cb = el('input'); cb.type = 'checkbox';
     lab.appendChild(cb); lab.appendChild(el('span', '', '我了解這是線上影音課程，付款後立即開通觀看；退款方式依購買頁說明。'));
-    box.appendChild(lab);
+    tgt.appendChild(lab);
     var go = el('button', 'btn coral sm', '前往付款 ' + money(o.price)); go.type = 'button'; go.disabled = true;
     var err = el('p', 'err');
     cb.addEventListener('change', function () { go.disabled = !cb.checked; });
@@ -138,9 +149,9 @@
         go.disabled = !cb.checked;
       }).catch(function () { err.textContent = '連線失敗，請稍後再試'; go.disabled = !cb.checked; });
     });
-    box.appendChild(go);
-    box.appendChild(el('p', 'note', '在同一個分頁打開傳送門付款，付完自動回到這頁。'));
-    box.appendChild(err);
+    tgt.appendChild(go);
+    tgt.appendChild(el('p', 'note', '在同一個分頁打開傳送門付款，付完自動回到這頁。'));
+    tgt.appendChild(err);
     return box;
   }
 
