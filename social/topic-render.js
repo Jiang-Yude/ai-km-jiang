@@ -28,24 +28,29 @@
     p.images = (p.cards || []).concat(p.recheck || []).concat((p.cases || []).map(function (c) { return c.src; }));
   });
 
-  /* 每週精選：上一個完整週（週一到週日）有效的前幾名；上週沒有就往前找 */
-  function weekStart(t) { var d = new Date(t + 8 * 3600000); var wd = (d.getUTCDay() + 6) % 7; return tw(ymd(t)) - wd * DAY; }
-  var thisWeek = weekStart(now), featured = [], fw = null;
-  for (var w = 1; w <= 8 && !featured.length; w++) {
-    var s = thisWeek - w * 7 * DAY, e = s + 7 * DAY;
-    var pick = D.posts.filter(function (p) { var t = tw(p.date); return p.effective && t >= s && t < e; })
-      .sort(function (a, b) { return b.score - a.score; }).slice(0, C.featuredPerWeek);
-    if (pick.length) { featured = pick; fw = [s, e - DAY]; }
-  }
+  /* 知識型判斷：照海巡選文門檻（主知識庫 _agent/tools/threads-comment-radar/tiers.py 的 PRO＋KNOW 關鍵字），原文命中就算知識型，其餘算泛流量。
+     關鍵字只是線索，會漏也會誤抓；改門檻時兩邊一起改。 */
+  var PRO = /(^|[^A-Za-z])AI(?![A-Za-z])|人工智慧|ChatGPT|Claude|Gemini|GPT|Codex|Agent|智能體|工作流|自動化|提示詞|prompt|知識庫|知識管理|第二大腦|Obsidian|Notion|一人公司|個人品牌|生成式|LLM|大模型|AI ?課/i;
+  var KNOW = /小技巧|技巧|冷知識|冷門知識|小知識|知識|教學|懶人包|攻略|撇步|密技|捷徑|你知道|步驟|必學|一次整理|方法|怎麼做|教你/;
+  D.posts.forEach(function (p) {
+    p.know = PRO.test(p.text || "") || KNOW.test(p.text || "");
+    p.featOk = !!p.best && p.best.likes >= (p.know ? C.featLikesKnow : C.featLikesGeneral);
+  });
+
+  /* 精選（海巡形象案例，12-05 晚由「每週精選」改名）：2026-12-05 江江「點讚破百都可以」→ 不再只看上一週、不限篇數；
+     所有達門檻的都放（泛流量讚 featLikesGeneral 以上、知識型讚 featLikesKnow 以上），新到舊，同一天讚多的在前 */
+  var featured = D.posts.filter(function (p) { return p.featOk; })
+    .sort(function (a, b) { return (b.date > a.date) - (b.date < a.date) || b.best.likes - a.best.likes; });
+  var fw = featured.length ? [tw(featured[featured.length - 1].date), tw(featured[0].date)] : null;
   featured.forEach(function (p) { p.featured = true; });
 
   /* 卡片左右兩欄（江江 11-30：太長，截圖小小的點了再放大，資訊放旁邊）
      左＝第一張圖卡縮圖（角標共 N 張）＋案例截圖小縮圖；右＝文字、成效、連結 */
   function card(p) {
     var badges = "";
-    if (p.featured) badges += '<span class="ta-badge ta-b-feat">每週精選</span>';
+    if (p.featured) badges += '<span class="ta-badge ta-b-feat">精選</span>';
     if (p.state === "observe") badges += '<span class="ta-badge ta-b-obs">觀察中</span>';
-    else if (p.effective) badges += '<span class="ta-badge ta-b-ok">有效</span>';
+    /* 2026-12-05 江江：「有效」標籤拿掉（有效與否仍用來決定要不要收起） */
     var main = p.replies[0] || {};
     var links = '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">原文 ↗</a>';
     p.replies.forEach(function (r, i) {
@@ -115,20 +120,56 @@
       '<p class="ta-note">資料：Threads 官方 API 的帳號每日檢視次數（@jiang_yude_coach），' + md(g[0].d) + " 到 " + md(g[g.length - 1].d) + "。資料更新：" + esc(D.generated) + "。</p>");
   }
 
+  /* 分頁（2026-12-06 江江：「熱門有效就放十篇，超過十篇就用分頁」「底下的歷史……一頁五十個」，一頁最多約 60 組，載入不要那麼多）
+     超過一個月的另收進「歷史」，點開才看。每塊各自分頁，點頁碼只重畫那一塊。 */
+  var PAGES = {};
+  function paged(key, arr, per, page) {
+    PAGES[key] = { arr: arr, per: per };
+    var n = Math.max(1, Math.ceil(arr.length / per));
+    page = Math.min(Math.max(1, page || 1), n);
+    var html = '<div class="ta-grid">' + arr.slice((page - 1) * per, page * per).map(card).join("") + "</div>";
+    if (n > 1) {
+      html += '<nav class="ta-pager" aria-label="分頁">';
+      for (var i = 1; i <= n; i++) html += '<button type="button" data-pg="' + key + '" data-p="' + i + '"' + (i === page ? ' class="on" aria-current="page"' : "") + ">" + i + "</button>";
+      html += '<span>第 ' + page + " / " + n + " 頁，共 " + arr.length + " 篇</span></nav>";
+    }
+    return '<div id="pg-' + key + '">' + html + "</div>";
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-pg]");
+    if (!b) return;
+    var k = b.getAttribute("data-pg"), s = PAGES[k], box = document.getElementById("pg-" + k);
+    if (!s || !box) return;
+    box.outerHTML = paged(k, s.arr, s.per, Number(b.getAttribute("data-p")));
+    var top = document.getElementById("pg-" + k);
+    if (top && top.scrollIntoView) top.scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+  if (!document.getElementById("ta-pager-css")) {
+    var st = document.createElement("style"); st.id = "ta-pager-css";
+    st.textContent = ".ta-pager{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0}.ta-pager button{min-width:36px;height:36px;border:1px solid #ddd;border-radius:8px;background:#fff;cursor:pointer;font:inherit}.ta-pager button.on{background:#2f6f6a;color:#fff;border-color:#2f6f6a}.ta-pager span{color:#888;font-size:14px;margin-left:6px}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+
   function lists() {
     var fwLabel = fw ? md(ymd(fw[0])) + "～" + md(ymd(fw[1])) : "";
+    var fper = C.featuredPerPage || 10, per = C.listPerPage || 50, hd = C.historyAfterDays || 30;
     var feat = featured.length
-      ? '<p class="ta-sec-note">' + fwLabel + " 這週裡，數字最好的 " + featured.length + " 篇（讚超過 " + C.likeMin + " 或分享超過 " + C.shareMin + "）。</p><div class=\"ta-grid\">" + featured.map(card).join("") + "</div>"
+      ? '<p class="ta-sec-note">' + fwLabel + " 讚破 " + C.featLikesGeneral + " 的 " + featured.length + " 篇，新到舊，一頁 " + fper + " 篇。</p>" + paged("feat", featured, fper)
       : '<p class="ta-sec-note">這幾週還沒有達到門檻的分析。</p>';
-    var listed = D.posts.filter(function (p) { return p.state !== "collapsed" && !p.featured; });
+    var cut = now - hd * DAY;
+    var listedAll = D.posts.filter(function (p) { return p.state !== "collapsed" && !p.featured; });
+    var listed = listedAll.filter(function (p) { return tw(p.date) >= cut; });
+    var hist = listedAll.filter(function (p) { return tw(p.date) < cut; });
     var col = D.posts.filter(function (p) { return p.state === "collapsed"; });
     put("ta-lists",
-      '<section class="ta-sec ta-soft"><div class="container"><h2 class="ta-h2">每週精選</h2>' + feat + "</div></section>" +
+      '<section class="ta-sec ta-soft"><div class="container"><h2 class="ta-h2">精選｜海巡形象案例</h2>' + feat + "</div></section>" +
       '<section class="ta-sec"><div class="container"><h2 class="ta-h2">全部議題分析</h2>' +
-      '<p class="ta-sec-note">每一篇都是：別人的熱門貼文，我把留言區整理成圖卡，回在原作者底下。卡片上有原文、我的那則留言、二刷追抓與案例截圖；點圖可以放大左右滑。共 ' + listed.length + " 篇，新的在前；發出未滿 " + C.observeHours + " 小時、還沒達門檻的標「觀察中」。</p>" +
-      '<div class="ta-grid">' + listed.map(card).join("") + "</div>" +
+      '<p class="ta-sec-note">每一篇都是：別人的熱門貼文，我把留言區整理成圖卡，回在原作者底下。卡片上有原文、我的那則留言、二刷追抓與案例截圖；點圖可以放大左右滑。最近 ' + hd + " 天共 " + listed.length + " 篇，新的在前，一頁 " + per + " 篇；發出未滿 " + C.observeHours + " 小時、還沒達門檻的標「觀察中」。</p>" +
+      paged("list", listed, per) +
+      '<details class="ta-fold"><summary>歷史 ' + hist.length + " 篇（超過 " + hd + " 天）</summary>" +
+      (hist.length ? paged("hist", hist, per) : '<p class="ta-sec-note">目前沒有。</p>') + "</details>" +
       '<details class="ta-fold"><summary>已收起 ' + col.length + " 篇（發出滿 " + C.collapseAfterDays + " 天，讚沒超過 " + C.likeMin + "、分享沒超過 " + C.shareMin + "）</summary>" +
-      (col.length ? '<div class="ta-grid">' + col.map(card).join("") + "</div>" : '<p class="ta-sec-note">目前沒有。</p>') + "</details></div></section>");
+      (col.length ? paged("col", col, per) : '<p class="ta-sec-note">目前沒有。</p>') + "</details></div></section>");
   }
 
   growth();

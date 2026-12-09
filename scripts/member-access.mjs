@@ -9,6 +9,9 @@
 //   node scripts/member-access.mjs link --env preview --label 美華窗口 --items meihua-course --days 60 [--path partners/meihua/]
 //   node scripts/member-access.mjs revoke-link --env preview --label 美華窗口
 //   node scripts/member-access.mjs list --env preview
+//   node scripts/member-access.mjs passcode --env preview --slug wenzao --code "文藻 agent" --label "文藻大學 12/09 Agent 課" --tags org:wenzao,course:wenzao-agent-1209 --until 2026-12-31 --days 365
+//       通關密語（2026-12-08）：學員掃 jiangyude.com/join/<slug> 或在 /members/join/ 輸入密語，登入後自動拿到這些標籤，效期 --days 天；--until 之後密語不再收
+//   node scripts/member-access.mjs revoke-passcode --env preview --slug wenzao
 //   node scripts/member-access.mjs manifest-check <file.json>
 //   node scripts/member-access.mjs manifest-put --env preview <file.json>
 //   node scripts/member-access.mjs put --env preview <本機資料夾> <prefix，例 partners/aibi/>
@@ -17,7 +20,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { validateManifest } from '../cloudflare/member-access.mjs';
+import { validateManifest, normCode } from '../cloudflare/member-access.mjs';
 
 const ACCOUNT = '83b6a5f53818ce6c45a780af6fb7a601';
 const PROJECT = 'ai-km-jiang-cf-20261004';
@@ -63,6 +66,7 @@ function readSecret(conf) {
 const accessKey = (secret, email) => crypto.createHmac('sha256', secret).update(String(email).trim().toLowerCase()).digest('base64url');
 const mask = email => { const [u, d] = String(email).trim().toLowerCase().split('@'); return (u || '?')[0] + '***@' + (d || '?'); };
 const loadGrants = conf => JSON.parse(r2Get(conf, '_system/grants.json') || '{"grants":{}}');
+const loadPasscodes = conf => JSON.parse(r2Get(conf, '_system/passcodes.json') || '{"codes":{}}');
 const loadLinks = conf => JSON.parse(r2Get(conf, '_system/links.json') || '{"links":{}}');
 
 const conf = cmd === 'manifest-check' ? null : envConf();
@@ -119,8 +123,33 @@ switch (cmd) {
     console.log(`已撤銷 ${count} 條「${label}」的連結。`);
     break;
   }
+  case 'passcode': {
+    const slug = opt('slug'), code = opt('code'), label = opt('label'), until = opt('until'), days = Number(opt('days') || 365);
+    const tags = String(opt('tags') || '').split(',').map(s => s.trim()).filter(Boolean);
+    if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(slug || '')) die('--slug 只能小寫英數與連字號（會變成 jiangyude.com/join/<slug>）');
+    if (normCode(code).length < 2) die('--code 去掉空白標點後至少兩個字');
+    if (!label) die('要帶 --label（學員看到的名稱，例：文藻大學 12/09 Agent 課）');
+    if (!tags.length || !tags.every(t => TAG_RE.test(t))) die('--tags 要用 org:x、role:x:y、course:x，逗號分隔');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(until || '')) die('--until 用 YYYY-MM-DD（這天台灣時間結束後密語不再收）');
+    if (!(days >= 1 && days <= 3650)) die('--days 要 1 到 3650');
+    const p = loadPasscodes(conf);
+    const clash = Object.entries(p.codes).find(([k, v]) => k !== slug && !v.revoked && Date.parse(v.until) >= Date.now() && normCode(v.code) === normCode(code));
+    if (clash) die(`密語跟「${clash[0]}」撞了（比對時忽略空白、大小寫、標點），換一個或先 revoke-passcode`);
+    p.codes[slug] = { code: String(code).trim(), label, tags, until: until + 'T23:59:59+08:00', days, revoked: false, updated: new Date().toISOString() };
+    r2PutJson(conf, '_system/passcodes.json', p);
+    console.log(`已設定通關密語「${code}」（${label}）→ ${tags.join('、')}，收到 ${until}，效期 ${days} 天。連結：${conf.origin}/join/${slug}`);
+    break;
+  }
+  case 'revoke-passcode': {
+    const slug = opt('slug'); const p = loadPasscodes(conf);
+    if (!p.codes[slug]) die('沒有這個 --slug');
+    p.codes[slug].revoked = true; r2PutJson(conf, '_system/passcodes.json', p);
+    console.log(`已停用通關密語 ${slug}（已加入的人標籤照舊到期）`);
+    break;
+  }
   case 'list': {
-    const g = loadGrants(conf), l = loadLinks(conf);
+    const g = loadGrants(conf), l = loadLinks(conf), pc = loadPasscodes(conf);
+    console.log('通關密語：'); for (const [k, v] of Object.entries(pc.codes)) console.log(`  ${v.revoked ? '（已停用）' : ''}${k}「${v.code}」${v.label} → ${v.tags.join('、')}，收到 ${String(v.until).slice(0, 10)}，效期 ${v.days} 天`);
     console.log('授權：'); for (const v of Object.values(g.grants)) console.log(`  ${v.revoked ? '（已撤銷）' : ''}${v.label} ${v.masked} → ${v.tags.join('、')}`);
     console.log('專屬連結：'); for (const v of Object.values(l.links)) console.log(`  ${v.revoked ? '（已撤銷）' : v.exp < Date.now() ? '（已過期）' : ''}${v.label} → ${v.items.join('、')}，到 ${new Date(v.exp).toISOString().slice(0, 10)}`);
     break;

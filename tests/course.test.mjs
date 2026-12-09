@@ -351,8 +351,11 @@ await t('會員專區頁：顯示暱稱與頭像、買過的課、還沒買的�
   // 課程功能關著：整段不出現，但我的資料照樣有
   const off = await (await view('__Host-jy_sess=' + sid, { courseOverview: (e, u) => courseOverview({ ...e, COURSE_ENABLED: '0' }, u, CAT) })).text();
   assert.ok(!off.includes('我的課程')); assert.match(off, /我的資料/);
-  // 沒登入照舊是登入頁
-  assert.equal((await view('')).status, 401);
+  // 沒登入：公開預覽頁（2026-12-05 起不藏），不露任何人的資料
+  const pub = await view('');
+  assert.equal(pub.status, 200);
+  const pubHtml = await pub.text();
+  assert.match(pubHtml, /示意畫面/); assert.ok(!pubHtml.includes('小鮑') && !pubHtml.includes('我的課程'));
 });
 
 await t('暱稱與頭像頁：登入才看得到、只放行站內程式；會員專區有入口', async () => {

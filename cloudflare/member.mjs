@@ -223,6 +223,32 @@ function cleanNick(text) {
   return String(text || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '').replace(/[\p{Cf}\uFE00-\uFE0F]/gu, '').replace(INVISIBLE, '').replace(/\s+/g, ' ').trim();
 }
 
+// 暱稱先搶先贏（2026-11-19 立；2026-12-08 抽成函式，給通關密語頁共用）。回傳錯誤訊息字串，空字串＝可以用。
+// 占用紀錄不主動刪：原主人已經改用別的暱稱（或資料不在）才算過期，別人可以接手。
+// 這樣同一人同時改名、寫入失敗、回應遺失都不會誤刪別人正在用的占用。
+// 占用值是「sub|搶到的時間」；剛搶到 60 秒內一律算有效，避免對方還沒寫完資料就被當成過期
+export async function claimNick(redis, sub, nick, now) {
+  const newKey = nick ? nickKey(nick) : '';
+  if (!newKey) return '';
+  const [, val] = await redis(['SET', newKey, sub + '|' + now, 'NX'], ['GET', newKey]);
+  const [owner, at] = String(val || '').split('|');
+  if (owner && owner !== sub) {
+    const [ownerRaw] = await redis(['GET', 'member:user:' + owner]);
+    const ownerNick = ownerRaw ? JSON.parse(ownerRaw).nick : '';
+    const fresh = now - Number(at || 0) < 60_000;
+    if (fresh || (ownerNick && nickKey(ownerNick) === newKey)) return '這個暱稱已經有人用了，請換一個';
+    await redis(['SET', newKey, sub + '|' + now]);
+  }
+  return '';
+}
+// 暱稱檢查（給通關密語頁用，規則與 /member/profile 相同）。回傳 {nick} 或 {error}
+export async function checkNick(raw, u, cfg) {
+  const nick = cleanNick(raw);
+  if (Array.from(nick).length > NICK_MAX) return { error: `暱稱最多 ${NICK_MAX} 個字` };
+  if (nick && isReservedNick(nick) && !(await isAdmin(u, cfg))) return { error: '這個暱稱容易跟站方混淆，請換一個' };
+  return { nick };
+}
+
 export async function handleMember(context, deps = {}) {
   const { request, env } = context;
   const fetchImpl = deps.fetch || fetch;
@@ -372,22 +398,8 @@ export async function handleMember(context, deps = {}) {
       const kday = `member:rl:${u.sub}:p${Math.floor(now / 86_400_000)}`;
       const [cnt] = await redis(['INCR', kday], ['EXPIRE', kday, 90_000]);
       if (Number(cnt) > LIMIT_PROFILE_DAY) return json({ error: '今天改太多次了，明天再試' }, 429);
-      // 暱稱先搶先贏：同一個暱稱（忽略大小寫、空白、標點）只給第一個人用
-      // 暱稱先搶先贏。占用紀錄不主動刪：原主人已經改用別的暱稱（或資料不在）才算過期，別人可以接手。
-      // 這樣同一人同時改名、寫入失敗、回應遺失都不會誤刪別人正在用的占用。
-      // 占用值是「sub|搶到的時間」；剛搶到 60 秒內一律算有效，避免對方還沒寫完資料就被當成過期
-      const newKey = nick ? nickKey(nick) : '';
-      if (newKey) {
-        const [, val] = await redis(['SET', newKey, u.sub + '|' + now, 'NX'], ['GET', newKey]);
-        const [owner, at] = String(val || '').split('|');
-        if (owner && owner !== u.sub) {
-          const [ownerRaw] = await redis(['GET', 'member:user:' + owner]);
-          const ownerNick = ownerRaw ? JSON.parse(ownerRaw).nick : '';
-          const fresh = now - Number(at || 0) < 60_000;
-          if (fresh || (ownerNick && nickKey(ownerNick) === newKey)) return json({ error: '這個暱稱已經有人用了，請換一個' }, 409);
-          await redis(['SET', newKey, u.sub + '|' + now]);
-        }
-      }
+      const taken = await claimNick(redis, u.sub, nick, now);
+      if (taken) return json({ error: taken }, 409);
       const { sid, ...stored } = u;
       const next = { ...stored, nick, avatar };
       await redis(['SET', 'member:user:' + u.sub, JSON.stringify(next)]);

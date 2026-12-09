@@ -115,7 +115,15 @@ if(fs.existsSync(path.join(out,'members')))throw new Error('建置產物不可�
 // 文章推薦索引（2026-12-02）：直接讀 git 追蹤的 article.json，不跑 JS；id／url 重複就打包失敗
 {const {buildIndex}=await import('../../cloudflare/member-reco.mjs');const today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
 fs.writeFileSync(path.join(out,'reco-articles.json'),JSON.stringify(buildIndex(files,f=>fs.readFileSync(path.join(root,f),'utf8'),today)));}
-fs.writeFileSync(path.join(out,'_routes.json'),JSON.stringify({version:1,include:['/api/*','/member/*','/members','/members/*','/admin/members/*',...embargoRoutes],exclude:[]}));
+// 會員限定課程（2026-12-09）：functions/courses/<slug>/ 有閘門的課，整個資料夾都要經 Functions，否則靜態檔會繞過登入檢查
+const gatedRoutes=['/join/*'];
+const gatedDir=path.join(root,'functions','courses');
+if(fs.existsSync(gatedDir))for(const slug of fs.readdirSync(gatedDir)){
+  if(!/^[a-z0-9][a-z0-9-]*$/.test(slug))throw new Error('會員課程資料夾名格式錯：'+slug);
+  if(!fs.existsSync(path.join(gatedDir,slug,'[[path]].js')))continue;
+  gatedRoutes.push('/courses/'+slug,'/courses/'+slug+'/*');
+}
+fs.writeFileSync(path.join(out,'_routes.json'),JSON.stringify({version:1,include:['/api/*','/member/*','/members','/members/*','/admin/members/*',...gatedRoutes,...embargoRoutes],exclude:[]}));
 // --outfile produces a multipart upload envelope, not executable JS. Pages advanced mode accepts an ES module directory.
 execFileSync('wrangler',['pages','functions','build',path.join(root,'functions'),'--outdir='+path.join(out,'_worker.js'),'--compatibility-date=2026-09-04','--compatibility-flags=nodejs_compat','--minify'],{cwd:root,stdio:'inherit'});
 const statics=manifest.filter(x=>x.classification==='static');

@@ -14,7 +14,7 @@
 //   - 沒登記在 manifest 的路徑一律擋；不存在與沒權限都回 403，不透露存在與否。
 // 預設全擋：MEMBERS_AREA_ENABLED 不是 "1"、缺 ACCESS_SECRET、缺 MEMBER_FILES、會員登入沒啟用，整區都不開，沒有「關掉就全開」的開關。
 
-import { memberConfig, redisClient, currentUser, isAdmin, readCookie, memberDisplay } from './member.mjs';
+import { memberConfig, redisClient, currentUser, isAdmin, readCookie, memberDisplay, claimNick, checkNick } from './member.mjs';
 import { landingData, aggTop, recentReaders, readerDetail } from './member-reco.mjs';
 
 const LINK_COOKIE = '__Host-jy_link';
@@ -22,6 +22,11 @@ const LINK_MAX_TTL = 60 * 24 * 3600;
 const MANIFEST_KEY = '_system/manifest.json';
 const GRANTS_KEY = '_system/grants.json';   // {grants:{<ak>:{label,tags,masked,revoked}}}，本機腳本 scripts/member-access.mjs 管
 const LINKS_KEY = '_system/links.json';     // {links:{<sha256(k)>:{label,items,exp,revoked}}}
+// 通關密語（2026-12-08 江江：實體課學員掃 QR 或輸入密語，登入後自動加入那一批的標籤）
+// {codes:{<slug>:{code,label,tags,until,days,revoked}}}，本機腳本 `member-access.mjs passcode` 管
+// 輸入的密語比對前去掉空白、標點、全半形與大小寫差異；密語本身不是秘密，只用來分批，真正的權限仍是標籤
+const PASSCODES_KEY = '_system/passcodes.json';
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,40}$/;
 const KINDS = ['notice', 'doc', 'recommend', 'todo'];
 const PURPOSES = ['示範頁', 'demo', '提案', '核銷', '計畫報告', '內部成員', '公開發售', '上課', '合約'];
 const TAG_RE = /^(org:[a-z0-9-]{2,40}|role:[a-z0-9-]{2,40}:[a-z0-9-]{2,40}|course:[a-z0-9-]{2,60})$/;
@@ -41,6 +46,8 @@ const scriptCsp = scope => `default-src 'none'; style-src 'self' 'unsafe-inline'
 // 會員專區「暱稱與頭像」頁（2026-12-05 江江選 A）：會員區唯一能跑 JS 的頁，只載入站內 /member-comments.js，只連站內 API
 const PROFILE_CSP = "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lh3.googleusercontent.com; script-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
 const FILE_CSP = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox";
+// 通關密語頁：一樣不跑 JS，只多開放送表單回本站
+const JOIN_CSP = HTML_CSP.replace("form-action 'none'", "form-action 'self'");
 
 const enc = new TextEncoder();
 const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -53,31 +60,71 @@ export function secureHeaders(extra = {}) {
 }
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: secureHeaders({ 'Content-Type': 'application/json; charset=utf-8' }) });
 const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+// 2026-12-02 江江：登入頁要講為什麼要登入、登入有什麼好處（之後還會有電子報）
+const gSvg = n => '<svg width="' + n + '" height="' + n + '" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const GOOGLE_G = gSvg(20);
 // 2026-12-04 江江：會員專區登入後也要有官網導覽列，不然回不去官網。
+// 2026-12-05 改成全站 A 版（課程｜服務｜行銷｜文章｜免費資源＋會員鈕；社群行銷獨立成「行銷」），江江：「會員要有 G 的標籤」→ 會員鈕左邊放 Google G；江江同日再改：「不要黑底…淡細細的邊框」。
 // 會員頁不准跑 JS（CSP script-src 'none'），沒有漢堡選單；手機版改成可左右滑的一排。
 const SITE_NAV = `<nav class="top"><div class="wrap"><a class="brand" href="/"><img src="/images/footer-signature.webp" alt="江江教練 | 江昱德" width="400" height="79"></a><ul>
-<li><a href="/">首頁</a></li><li><a href="/offers.html">付費服務</a></li><li><a href="/social-marketing.html">社群行銷</a></li><li><a href="/courses.html">各式講座</a></li><li><a href="/articles.html">教學文章</a></li><li><a href="/knowledge-architecture.html">知識架構</a></li><li><a href="/skills.html">小工具</a></li><li><a href="/members/" class="active">會員專區</a></li></ul></div></nav>`;
-const NAV_CSS = `nav.top{position:sticky;top:0;z-index:100;background:rgba(254,252,248,.94);border-bottom:1px solid #e8e1d6}nav.top .wrap{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:24px}nav.top .brand img{height:34px;width:auto;display:block}nav.top ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;gap:22px;overflow-x:auto;white-space:nowrap}nav.top li{margin:0}nav.top ul a{color:#6a635a;text-decoration:none;font-size:16px}nav.top ul a:hover{color:#1a1612}nav.top ul a.active{color:#e85a4f;font-weight:700}@media(max-width:760px){nav.top .wrap{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 16px}nav.top ul{margin:0;width:100%;gap:18px;padding-bottom:4px}}`;
+<li><a href="/courses.html">課程</a></li><li><a href="/offers.html">服務</a></li><li><a href="/social-marketing.html">行銷</a></li><li><a href="/articles.html">文章</a></li><li><a href="/skills.html">免費資源</a></li><li><a href="/members/" class="nav-member" aria-current="page"><span class="g">${gSvg(16)}</span>會員</a></li></ul></div></nav>`;
+const NAV_CSS = `nav.top{position:sticky;top:0;z-index:100;background:rgba(254,252,248,.94);border-bottom:1px solid #e8e1d6}nav.top .wrap{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:24px}nav.top .brand img{height:34px;width:auto;display:block}nav.top ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;align-items:center;gap:22px;overflow-x:auto;white-space:nowrap}nav.top li{margin:0}nav.top ul a{color:#6a635a;text-decoration:none;font-size:16px}nav.top ul a:hover{color:#1a1612}nav.top ul a.nav-member{display:inline-flex;align-items:center;gap:6px;background:transparent;color:#3a342d;border:1px solid #e0d6c3;padding:5px 14px 5px 10px;border-radius:999px;font-weight:600}nav.top ul a.nav-member:hover{color:#1a1612;border-color:#a08144}nav.top .g{display:inline-flex;flex:none}@media(max-width:760px){nav.top .wrap{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 16px}nav.top ul{margin:0;width:100%;gap:18px;padding-bottom:4px}}`;
+// 會員區版面（2026-12-05 江江：「會員區做得很差…讓大家覺得喔登入會員感覺很厲害又實用」；Fable、Codex 各出一版設計後合併）
+// 只用 CSS（頁面不跑 JS）；配色照官網色票，固定亮色
+const DASH_CSS = `*{box-sizing:border-box}h1,h2,h3{letter-spacing:.01em}.hero{background:#faf5ec;border:1px solid #e8dfc9;border-radius:24px;padding:28px 20px;display:grid;gap:24px}.hero h1{font-size:clamp(28px,6vw,42px);margin:6px 0 12px}.eyebrow{display:inline-block;font-size:14px;font-weight:700;color:#a08144;letter-spacing:.06em}.lead{color:#3a342d;margin:0 0 18px}.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.demo{position:relative;background:#fefcf8;border:2px dashed #a08144;border-radius:20px;padding:34px 16px 16px;min-width:0}.demo-tag{position:absolute;top:10px;left:14px;font-size:13px;font-weight:700;color:#a08144}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.tile{background:#fff;border:1px solid #e8dfc9;border-radius:14px;padding:12px 10px;text-align:center;min-width:0}.tile b{display:block;font-size:clamp(22px,5vw,30px);line-height:1.2}.tile span{font-size:14px;color:#6a635a}.t-mint b{color:#4d9c7d}.t-coral b{color:#e85a4f}.t-peach b{color:#e8884b}
+.sec{margin-top:36px}.sec>h2{margin:0 0 6px}.sec>p.sub{margin:0 0 14px;color:#6a635a;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}.card{background:#fff;border:1px solid #e8dfc9;border-radius:16px;padding:18px 20px;min-width:0}.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:#3a342d;font-size:16px}.card.l-coral{border-left:5px solid #e85a4f}.card.l-mint{border-left:5px solid #4d9c7d}.card.l-sky{border-left:5px solid #5689b8}.card.l-peach{border-left:5px solid #e8884b}.card.l-lav{border-left:5px solid #8674b2}.card.l-sage{border-left:5px solid #5f7553}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:10px}.plist li{background:#fff;border:1px solid #e8dfc9;border-radius:14px;padding:12px 16px;margin:0;min-width:0}.plist a{color:#1a1612;font-weight:700;text-decoration:none;overflow-wrap:anywhere}.plist a:hover{color:#e85a4f}.plist small{display:block;margin-top:2px}.bar{height:6px;background:#e8dfc9;border-radius:99px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#e85a4f;border-radius:99px}
+.resume{display:inline-flex;align-items:center;gap:10px;background:#1a1612;color:#fefcf8;border-radius:999px;padding:6px 8px 6px 16px;font-size:15px;white-space:nowrap}.resume b{background:#fefcf8;color:#1a1612;border-radius:999px;padding:2px 12px;font-weight:600}
+.trust{background:#faf5ec;border:1px solid #e8dfc9;border-radius:18px;padding:18px 20px}.trust ul{margin:8px 0 0;padding-left:20px}
+.me{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.me .who{min-width:0}.me .who b{font-size:20px}.me .who small{display:block}
+details.fold{background:#fff;border:1px solid #e8dfc9;border-radius:16px;padding:0 18px;margin-top:12px}details.fold>summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:18px;list-style-position:inside}details.fold[open]>summary{border-bottom:1px solid #e8dfc9;margin-bottom:12px}details.fold>*:last-child{margin-bottom:14px}details.fold ul:not(.plist){padding-left:20px}
+.empty{color:#6a635a;font-size:16px;margin:0}.tag{display:inline-block;font-size:13px;font-weight:700;color:#a08144;border:1px solid #e8dfc9;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:2px}
+@media(min-width:900px){.hero{grid-template-columns:1.05fr 1fr;align-items:center;padding:40px 36px}}`;
 function page(title, body, status = 200, extra = {}) {
-  const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light"><title>${esc(title)}</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:760px;margin:0 auto;padding:40px 20px}h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin-top:28px}a{color:#5689b8}.btn{display:inline-block;background:#e85a4f;color:#fff;padding:10px 18px;border-radius:12px;text-decoration:none}li{margin:6px 0}.gbtn{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#1f1f1f;border:1px solid #747775;border-radius:999px;padding:10px 22px;font-weight:600;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.08)}.gbtn:hover{background:#f8f9fa}small{color:#6a635a}${NAV_CSS}</style></head><body>${SITE_NAV}<main>${body}</main></body></html>`;
+  const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light"><title>${esc(title)}</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:1040px;margin:0 auto;padding:32px 16px 56px}h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin-top:28px}a{color:#5689b8}.btn{display:inline-block;background:#e85a4f;color:#fff;padding:10px 18px;border-radius:12px;text-decoration:none}li{margin:6px 0}.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;box-sizing:border-box;background:#fff;color:#1a1612;border:1px solid #d9cfbb;border-radius:999px;padding:10px 26px;font-weight:700;text-decoration:none;box-shadow:0 2px 6px rgba(26,22,18,.08)}.gbtn:hover{background:#faf5ec}small{color:#6a635a}${DASH_CSS}${NAV_CSS}</style></head><body>${SITE_NAV}<main>${body}</main></body></html>`;
   return new Response(html, { status, headers: secureHeaders({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': HTML_CSP, ...extra }) });
 }
 const denied = () => page('沒有權限', '<h1>這頁你目前沒有權限看</h1><p>如果你覺得應該看得到，請直接聯絡江江。</p><p><a href="/members/">回會員專區</a></p>', 403);
-// 2026-12-02 江江：登入頁要講為什麼要登入、登入有什麼好處（之後還會有電子報）
-const GOOGLE_G = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
-const LOGIN_WHY = `<h2>登入之後可以做什麼</h2><ul>
-<li><b>幫你挑文章</b>：在文章底下按讚、收藏，或選「太難／剛好／太簡單」，這裡就會照你的喜好和程度推薦下一篇。</li>
-<li><b>我的收藏</b>：收藏過的文章集中在這裡，不用再翻找。</li>
-<li><b>留言和提問</b>：每篇文章底下都能留言，可以自己取暱稱、換頭像。</li>
-<li><b>學員和合作夥伴</b>：上過江江的課或一起做專案的人，登入後會依開通的權限看到自己的課程資料和專案項目。</li>
-<li><b>電子報</b>：之後會開電子報。</li>
-</ul>
-<h2>登入前你可能想知道</h2><ul>
-<li>用 Google 帳號就能登入，不用另外註冊或設密碼。</li>
-<li>不會公開你的 email。你按的讚、收藏、難度只有你自己看得到，江江只看得到每篇文章被按了幾次。</li>
-<li>想刪掉讚、收藏、難度和看過的紀錄，在文章底下按「清除我的紀錄」就全部清掉（留言不會被刪）。詳細寫在<a href="/privacy/">隱私說明</a>。</li>
-</ul>`;
-const loginPage = ret => page('會員登入', `<h1>會員專區</h1><p>登入後，你在文章底下按的讚、收藏和難度，會變成幫你挑下一篇的依據；學員和合作夥伴也能依開通的權限，在這裡看到自己的資料。</p><p><a class="gbtn" href="/member/login?return=${encodeURIComponent(ret)}">${GOOGLE_G}用 Google 登入</a></p>${LOGIN_WHY}<p><small>拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p>`, 401);
+const loginHref = ret => '/member/login?return=' + encodeURIComponent(ret);
+const gBtn = (ret, text = '使用 Google 登入') => `<a class="gbtn" href="${loginHref(ret)}">${GOOGLE_G}${text}</a>`;
+const PRIVACY_LI = `<li>用 Google 帳號登入，不用另外註冊或設密碼。</li>
+<li>不公開你的 email，留言只顯示暱稱與頭像。</li>
+<li>你的閱讀紀錄、讚、收藏、難度只有你和江江看得到；全站排行只算次數，不顯示是誰。</li>
+<li>想清掉紀錄，在任何一篇文章底下按「清除我的紀錄」就全部清掉（留言不會被刪）。詳細寫在<a href="/privacy/">隱私說明</a>。</li>`;
+// 會員區裡的「讀到 N%」清單（示意畫面與真的會員首頁共用）
+const progItem = (href, title, pos, note = '') => `<li><a href="${esc(href)}">${esc(title)}</a><small>讀到 ${Number(pos) || 0}%${note}</small><div class="bar"><i style="width:${Math.max(0, Math.min(100, Number(pos) || 0))}%"></i></div></li>`;
+// 沒登入的 /members/：公開預覽（2026-12-05 江江：「會員區做得很差，直接給大家預覽就好，不用再藏了」）
+// 示意畫面的數字與文章都是假的，框上固定標「示意」；只寫真的有的功能，規劃中的只在小字提一次
+function showcasePage() {
+  const demo = `<div class="demo" aria-label="會員首頁示意畫面"><span class="demo-tag">示意畫面｜數字與文章都是示意</span>
+<div class="me"><span style="${AV_CSS};margin-right:0;width:44px;height:44px;font-size:22px" aria-hidden="true">🦊</span><div class="who"><b>你的暱稱</b><small>暱稱、頭像可以自己換</small></div></div>
+<div class="tiles"><div class="tile t-mint"><b>4</b><span>讀完</span></div><div class="tile t-coral"><b>2</b><span>讀到一半</span></div><div class="tile t-peach"><b>6</b><span>收藏</span></div></div>
+<ul class="plist">${progItem('#features', '示意文章：用 AI 整理會議紀錄', 62)}<li><a href="#features">示意文章：一人公司的 AI 工作流</a><small>推薦給你：因為你收藏過「AIAgent」的文章</small></li></ul>
+<p style="margin:12px 0 0;font-size:15px;color:#6a635a">回到文章時：<span class="resume">上次讀到 62% <b>接著讀</b></span></p></div>`;
+  const cards = [
+    ['l-coral', '繼續閱讀', '讀過一半的文章會記住進度，最近 10 篇排在會員首頁；回到文章會跳出「上次讀到 62%，接著讀」。'],
+    ['l-mint', '讀完紀錄', '真的有在讀、捲到文末，系統會記下讀完；也可以自己按「我讀完了」。會員首頁看得到總共讀完幾篇。'],
+    ['l-sky', '推薦你看', '依你按的讚、收藏和難度（太難、剛好、太簡單）推薦下一篇，每篇都寫推薦原因。'],
+    ['l-peach', '收藏與按讚', '在文章底下按收藏，之後在會員首頁一次找到；按讚過的也列在一起。'],
+    ['l-lav', '留言提問', '取暱稱、換頭像，在每篇文章底下留言問問題。'],
+    ['l-sage', '學員與合作夥伴', '上過江江的課或一起做專案的人，依開通的權限看到自己的課程資料、專案文件與待辦。'],
+  ].map(([c, h, t]) => `<div class="card ${c}"><h3>${h}</h3><p>${t}</p></div>`).join('');
+  return page('會員專區', `<section class="hero"><div><span class="eyebrow">江江教練官網會員・免費</span>
+<h1>下次回來，從上次讀到的地方接著讀</h1>
+<p class="lead">用 Google 帳號免費登入。官網會記住你看過哪些文章、讀到哪裡、讀完幾篇，再依你的按讚、收藏和難度回饋，推薦下一篇。</p>
+<div class="cta">${gBtn('/members/')}<small>免費・不用另設密碼・不公開 email</small></div></div>${demo}</section>
+<section class="sec" id="features"><h2>登入之後，你會多這些</h2><p class="sub">都在文章頁和會員首頁裡，登入就能用。</p><div class="grid">${cards}</div></section>
+<section class="sec trust"><h2 style="margin:0">你的紀錄只有你和江江看得到</h2><ul>${PRIVACY_LI}</ul>
+<p style="margin:10px 0 0"><small>線上課準備中，還沒開賣；電子報規劃中。拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p></section>
+<section class="sec" style="text-align:center"><h2>把下一次閱讀，接回這一次</h2><p>${gBtn('/members/')}</p></section>`);
+}
+// 會員區裡要登入才看得到的頁（私密項目、暱稱頁）：維持 401，給登入鈕，另附會員能做什麼的連結
+const loginPage = ret => page('會員登入', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員</span><h1>這頁要先登入</h1>
+<p class="lead">這頁要開通權限才看得到。學員和合作夥伴用 Google 登入後，會看到自己被開通的資料。</p><div class="cta">${gBtn(ret)}<a href="/members/">看看會員能做什麼</a></div></section>
+<p><small>拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p>`, 401);
 
 export function areaConfig(env, host) {
   const base = memberConfig(env, host);
@@ -136,6 +183,25 @@ export function canSee(item, id) {
   return false;
 }
 
+export const normCode = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}\p{C}_]/gu, '');
+export function validatePasscodes(raw) {
+  const out = [];
+  const codes = raw && typeof raw.codes === 'object' && raw.codes ? raw.codes : {};
+  for (const [slug, c] of Object.entries(codes)) {
+    if (!SLUG_RE.test(slug) || !c || typeof c !== 'object' || c.revoked) continue;
+    const norm = normCode(c.code);
+    const tags = Array.isArray(c.tags) ? c.tags.filter(t => TAG_RE.test(t)) : [];
+    const until = Date.parse(String(c.until || ''));
+    const days = Number(c.days);
+    if (norm.length < 2 || !tags.length || !Number.isFinite(until) || !(days >= 1 && days <= 3650)) continue;
+    out.push({ slug, code: String(c.code).slice(0, 60), norm, label: String(c.label || slug).slice(0, 60), tags, until, days });
+  }
+  return out;
+}
+async function loadPasscodes(files) { return validatePasscodes(await loadJson(files, PASSCODES_KEY)); }
+// 會員自己用密語拿到的標籤（存在 member:user 的 ptags，各自有到期日）
+const livePtags = (u, now) => (Array.isArray(u && u.ptags) ? u.ptags : []).filter(p => p && TAG_RE.test(p.t) && Number(p.exp) > now);
+
 export async function resolveIdentity(request, redis, cfg, now) {
   const files = cfg.files;
   const id = { user: null, admin: false, tags: [], label: '', masked: '', link: null };
@@ -148,6 +214,11 @@ export async function resolveIdentity(request, redis, cfg, now) {
       if (g) {
         if (!g.revoked && Array.isArray(g.tags)) { id.tags = g.tags.filter(t => TAG_RE.test(t)); id.label = String(g.label || ''); id.masked = String(g.masked || ''); }
       }
+    }
+    const pt = livePtags(u, now);
+    if (pt.length) {
+      id.tags = [...new Set([...id.tags, ...pt.map(p => p.t)])];
+      if (!id.label) id.label = [...new Set(pt.map(p => String(p.l || '')).filter(Boolean))].join('、');
     }
   }
   const lsid = readCookie(request, LINK_COOKIE);
@@ -199,23 +270,22 @@ const who = id => ({ label: id.label || (id.user ? id.user.name : '') || (id.lin
 const AV_CSS = 'display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#f3ece2;font-size:28px;overflow:hidden;vertical-align:middle;margin-right:12px';
 function profileHtml(u) {
   const d = memberDisplay(u) || { name: '讀者', picture: '', emoji: '' };
-  const face = d.picture ? `<img src="${esc(d.picture)}" alt="" width="56" height="56" style="${AV_CSS};object-fit:cover" referrerpolicy="no-referrer">`
-    : `<span style="${AV_CSS}" aria-hidden="true">${esc(d.emoji || [...String(d.name || '讀')][0])}</span>`;
-  return `<h2>我的資料</h2><p>${face}<b>${esc(d.name)}</b>${u.nick ? '' : ' <small>（還沒取暱稱，先用 Google 名稱）</small>'}</p>`
-    + '<p><a class="btn" href="/members/profile/">改暱稱與頭像</a> <small>你留言時大家看到的樣子，不會顯示 email。</small></p>';
+  const face = d.picture ? `<img src="${esc(d.picture)}" alt="" width="56" height="56" style="${AV_CSS};margin-right:0;object-fit:cover" referrerpolicy="no-referrer">`
+    : `<span style="${AV_CSS};margin-right:0" aria-hidden="true">${esc(d.emoji || [...String(d.name || '讀')][0])}</span>`;
+  return `<div class="me">${face}<div class="who"><span class="eyebrow">我的資料</span><br><b>${esc(d.name)}</b>${u.nick ? '' : '<small>還沒取暱稱，先用 Google 名稱</small>'}</div>`
+    + '<a class="gbtn" style="min-height:40px;padding:6px 18px;margin-left:auto" href="/members/profile/">改暱稱與頭像</a></div><p style="margin:8px 0 0"><small>你留言時大家看到的樣子，不會顯示 email。上課拿到通關密語？<a href="/members/join/">在這裡輸入</a></small></p>';
 }
 // 會員專區「我的課程」：買過的、還沒買的都列；課程功能沒開就整段不出現
 function coursesHtml(o) {
   if (!o) return '';
   const owned = o.owned.length
-    ? `<ul>${o.owned.map(c => `<li>✅ ${esc(c.title)}${c.minutes ? ` <small>${c.minutes} 分鐘</small>` : ''}${c.playable ? '' : ' <small>影片準備中</small>'}</li>`).join('')}</ul>`
-    : '<p><small>還沒有買過的課。</small></p>';
+    ? `<ul class="plist">${o.owned.map(c => `<li><a href="/online-course/">✅ ${esc(c.title)}</a><small>${c.minutes ? `${c.minutes} 分鐘` : ''}${c.playable ? '' : `${c.minutes ? '・' : ''}影片準備中`}</small></li>`).join('')}</ul>`
+    : '<p class="empty">還沒有買過的課。</p>';
   const not = o.notOwned.length
-    ? `<h3>還沒買的</h3><ul>${o.notOwned.map(c => `<li>${esc(c.title)}${c.offers.length ? ` <small>${c.offers.map(f => `${esc(f.title)} NT$${f.price}`).join('、')}</small>` : ' <small>尚未開賣</small>'}</li>`).join('')}</ul>`
+    ? `<h3 style="margin:16px 0 8px">還沒買的</h3><ul class="plist">${o.notOwned.map(c => `<li><a href="/online-course/">${esc(c.title)}</a><small>${c.offers.length ? c.offers.map(f => `${esc(f.title)} NT$${f.price}`).join('、') : '尚未開賣'}</small></li>`).join('')}</ul>`
     : '';
-  return `<h2>我的課程</h2><h3>買過的</h3>${owned}${not}`;
+  return `<section class="sec"><h2>我的課程</h2><h3 style="margin:8px 0">買過的</h3>${owned}${not}</section>`;
 }
-
 export async function handleMy(context, deps = {}) {
   const { request, env } = context;
   const fetchImpl = deps.fetch || fetch;
@@ -249,6 +319,141 @@ function readingHtml(r, admin = false) {
     + `<h2>讀完 <small>${r.doneCount} 篇</small></h2>${done}`
     + listBlock('按讚過', r.liked, r.likedCount);
 }
+// 會員自己的首頁（2026-12-05 改版）：數字磚＋繼續閱讀＋推薦，其餘清單用 details 收起來；頁面不跑 JS
+const linkList = (list, note, empty) => list && list.length
+  ? `<ul class="plist">${list.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a>${note(a) ? `<small>${esc(note(a))}</small>` : ''}</li>`).join('')}</ul>`
+  : `<p class="empty">${empty}</p>`;
+const fold = (title, inner, open = false) => `<details class="fold"${open ? ' open' : ''}><summary>${title}</summary>${inner}</details>`;
+function dashHtml(reco) {
+  if (!reco) return '';
+  const tiles = `<div class="tiles"><div class="tile t-mint"><b>${reco.doneCount}</b><span>讀完</span></div><div class="tile t-coral"><b>${reco.half.length}</b><span>讀到一半</span></div><div class="tile t-peach"><b>${reco.savedCount}</b><span>收藏</span></div></div>`;
+  const half = reco.half.length ? `<ul class="plist">${reco.half.map(a => progItem(a.page, a.title, a.pos)).join('')}</ul>`
+    : '<p class="empty">還沒有讀到一半的文章。從<a href="/articles.html">文章</a>開始讀，讀過一半就會出現在這裡。</p>';
+  return { tiles, body: `<section class="sec"><h2>繼續閱讀</h2><p class="sub">最近讀過一半、還沒讀完的 10 篇。</p>${half}</section>`
+    + `<section class="sec"><h2>推薦你看的文章</h2><p class="sub">照你按的讚、收藏、難度挑的，每篇都寫了原因。</p>${linkList(reco.recs, a => a.reason, '按過讚、收藏或選過難度之後，這裡會照你的喜好推薦。')}</section>`,
+    folds: '<section class="sec"><h2>我的紀錄</h2>'
+      + fold(`我的收藏 <span class="tag">${reco.savedCount} 篇</span>`, linkList(reco.saved, () => '', '還沒有收藏。在文章底下按「⭐ 收藏」就會出現在這裡。'), true)
+      + fold('上次看過', linkList(reco.lastSeen, a => a.t ? fmtDay(a.t) : '', '還沒有看過的紀錄。'))
+      + fold(`讀完 <span class="tag">${reco.doneCount} 篇</span>`, linkList(reco.done, a => a.m ? '自己勾讀完' : '系統判定讀完', '還沒有讀完的文章。讀到文末會自動記，也可以自己勾「我讀完了」。'))
+      + fold(`按讚過 <span class="tag">${reco.likedCount} 篇</span>`, linkList(reco.liked, () => '', '還沒有按讚過的文章。'))
+      + '</section>' };
+}
+const PRIVACY_BOX = `<section class="sec trust"><h2 style="margin:0;font-size:19px">你的紀錄只有你和江江看得到</h2><p style="margin:6px 0 0;font-size:16px">登入後會記錄你看過、讀到哪、讀完的文章，和你按的讚、收藏、難度，用來幫你挑文章。想清掉紀錄，到任何一篇文章底下按「清除我的紀錄」。</p></section>`;
+
+// 通關密語頁（2026-12-08）
+// 邊讀邊數，超過上限就停（沒帶 Content-Length 的分段傳送也擋得住；氖哥 2026-12-08 第二輪審）
+async function readSmall(request, max) {
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const parts = []; let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) { await reader.cancel().catch(() => {}); throw new RangeError('too large'); }
+    parts.push(value);
+  }
+  const all = new Uint8Array(size); let o = 0;
+  for (const p of parts) { all.set(p, o); o += p.byteLength; }
+  return new TextDecoder().decode(all);
+}
+const INPUT_CSS = 'display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;padding:10px 14px;border:1px solid #d9cfbb;border-radius:12px;background:#fff';
+function joinLanding(pc) {
+  const ret = '/members/join/' + (pc ? '?c=' + pc.slug : '');
+  const lead = pc ? '登入後，通關密語已經幫你填好，按「確認」就能看到課程資料。' : '登入後輸入課堂上拿到的通關密語，就能看到課程資料。';
+  return page('加入會員', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員・免費</span>
+<h1>${pc ? esc(pc.label) : '輸入通關密語'}</h1><p class="lead">先用 Google 帳號登入。${lead}</p>
+<div class="cta">${gBtn(ret)}<small>免費・不用另設密碼・不公開 email</small></div></section>
+<section class="sec trust"><h2 style="margin:0;font-size:19px">你的資料怎麼用</h2><ul>${PRIVACY_LI}</ul></section>`);
+}
+function joinForm(u, { code = '', nick = '', msg = '', joined = [] }, status = 200) {
+  const d = memberDisplay(u) || { name: '讀者' };
+  const err = msg ? `<p role="alert" style="background:#fdecea;border:1px solid #e85a4f;border-radius:12px;padding:10px 14px;margin:0 0 12px">${esc(msg)}</p>` : '';
+  const have = joined.length ? `<p style="margin:0 0 12px"><small>你已經加入：${joined.map(esc).join('、')}</small></p>` : '';
+  return page('加入會員', `<section class="hero" style="display:block"><span class="eyebrow">加入會員</span><h1 style="margin:6px 0 12px">歡迎，${esc(d.name)}</h1>${err}${have}
+<form method="post" action="/members/join/" style="display:grid;gap:16px;max-width:520px">
+<label>暱稱<small>（留言時大家看到的名字，之後可以再改；留空就先用 Google 名稱）</small><input name="nick" maxlength="20" value="${esc(nick)}" placeholder="${esc(u.name || '')}" style="${INPUT_CSS}"></label>
+<label>通關密語<small>（沒有可以留空）</small><input name="code" maxlength="60" value="${esc(code)}" autocomplete="off" style="${INPUT_CSS}"></label>
+<div class="cta"><button type="submit" class="btn" style="border:0;font:inherit;cursor:pointer">確認</button><a href="/members/">先跳過</a></div></form></section>`, status, { 'Content-Security-Policy': JOIN_CSP });
+}
+async function joinAdminList(redis, slug, pcs) {
+  const pc = pcs.find(p => p.slug === slug);
+  const [raw] = await redis(['ZRANGE', 'member:pc:' + slug, 0, 999, 'WITHSCORES']);
+  const pairs = [];
+  for (let i = 0; Array.isArray(raw) && i < raw.length; i += 2) pairs.push([raw[i], Number(raw[i + 1])]);
+  const users = pairs.length ? await redis(...pairs.map(([s]) => ['GET', 'member:user:' + s])) : [];
+  const rows = pairs.map(([s, t], i) => { let u = null; try { u = users[i] ? JSON.parse(users[i]) : null; } catch {} const d = u ? memberDisplay(u) : null;
+    return `<tr><td>${esc(d ? d.name : '（資料不在）')}</td><td>${esc(u && u.nick ? u.name : '')}</td><td>${esc(fmtDay(t))}</td></tr>`; }).join('');
+  return page('通關密語名單', `<h1>${esc(pc ? pc.label : slug)}</h1><p>共 ${pairs.length} 人用通關密語加入${pc ? `（密語「${esc(pc.code)}」）` : ''}。</p>
+<table style="border-collapse:collapse;width:100%"><thead><tr><th align="left">暱稱</th><th align="left">Google 名稱</th><th align="left">加入時間</th></tr></thead><tbody>${rows}</tbody></table>
+<p><a href="/members/">回會員專區</a></p>`);
+}
+async function handleJoin({ request, url, redis, cfg, id, now, items }) {
+  if (request.method === 'POST') {
+    if (request.headers.get('Origin') !== url.origin) return denied();
+    const cl = request.headers.get('Content-Length');
+    if (cl !== null && !(/^\d{1,4}$/.test(cl) && Number(cl) <= 2000)) return denied();
+    if (!id.user) return joinLanding(null);
+    const sub = id.user.sub;
+    const rl = `member:rl:${sub}:j${Math.floor(now / 600_000)}`;
+    const [cnt] = await redis(['INCR', rl], ['EXPIRE', rl, 700]);
+    if (Number(cnt) > 10) return page('稍後再試', '<h1>試太多次了，請十分鐘後再試</h1><p><a href="/members/">回會員專區</a></p>', 429);
+    let fd;
+    try { fd = new URLSearchParams(await readSmall(request, 2000)); } catch { return denied(); }
+    const codeIn = String(fd.get('code') || '').slice(0, 60), nickIn = String(fd.get('nick') || '').slice(0, 60);
+    const [fresh] = await redis(['GET', 'member:user:' + sub]);
+    if (!fresh) return joinLanding(null);
+    const stored = JSON.parse(fresh);
+    const joinedNow = livePtags(stored, now).map(p => p.l).filter(Boolean);
+    const again = (msg, status) => joinForm(stored, { code: codeIn, nick: nickIn, msg, joined: [...new Set(joinedNow)] }, status);
+    const nc = await checkNick(nickIn, stored, cfg);
+    if (nc.error) return again(nc.error, 400);
+    let pc = null;
+    if (normCode(codeIn)) {
+      pc = (await loadPasscodes(cfg.files)).find(p => p.norm === normCode(codeIn) && p.until >= now) || null;
+      if (!pc) return again('這組通關密語不對，或已經過期，請再確認一次。', 400);
+    }
+    const next = { ...stored };
+    if (nc.nick && nc.nick !== stored.nick) {
+      // 改暱稱跟 /member/profile 共用每日次數（氖哥 2026-12-08 審：免得從這裡繞過）
+      const kday = `member:rl:${sub}:p${Math.floor(now / 86_400_000)}`;
+      const [pc2] = await redis(['INCR', kday], ['EXPIRE', kday, 90_000]);
+      if (Number(pc2) > 10) return again('今天改暱稱太多次了，明天再試；通關密語可以先把暱稱欄留空再送一次。', 429);
+      const taken = await claimNick(redis, sub, nc.nick, now);
+      if (taken) return again(taken, 409);
+      next.nick = nc.nick;
+    }
+    const cmds = [];
+    if (pc) {
+      const exp = now + pc.days * 86_400_000;
+      // 同一個標籤效期只延長不縮短；過期的先清掉，超過 50 筆留最晚到期的（氖哥 2026-12-08 審）
+      const live = livePtags(stored, now);
+      const prev = new Map(live.filter(p => pc.tags.includes(p.t)).map(p => [p.t, Number(p.exp)]));
+      const keep = live.filter(p => !pc.tags.includes(p.t));
+      const fresh = pc.tags.map(t => ({ t, exp: Math.max(exp, prev.get(t) || 0), s: pc.slug, l: pc.label, at: now }));
+      next.ptags = [...fresh, ...keep.sort((x, y) => Number(y.exp) - Number(x.exp)).slice(0, Math.max(0, 50 - fresh.length))];
+      cmds.push(['ZADD', 'member:pc:' + pc.slug, now, sub]);
+    }
+    if (pc || next.nick !== stored.nick) await redis(['SET', 'member:user:' + sub, JSON.stringify(next)], ...cmds);
+    if (!pc) return new Response(null, { status: 303, headers: secureHeaders({ Location: '/members/' }) });
+    const opened = listFor(items, { admin: false, tags: pc.tags, link: null });
+    const links = KINDS.flatMap(k => opened[k]).map(it => `<li><a href="${esc(it.href)}">${esc(it.title)}</a></li>`).join('');
+    return page('加入成功', `<section class="hero" style="display:block"><span class="eyebrow">加入成功</span><h1 style="margin:6px 0 12px">你已經加入「${esc(pc.label)}」</h1>
+${links ? `<p class="lead">現在看得到這些資料：</p><ul class="plist">${links}</ul>` : '<p class="lead">課程資料整理好之後，會出現在會員專區。</p>'}
+<p style="margin-top:16px"><a class="btn" href="/members/">到會員專區</a></p></section>`);
+  }
+  const pcs = await loadPasscodes(cfg.files);
+  const list = url.searchParams.get('list');
+  if (list !== null) {
+    if (!id.admin || !SLUG_RE.test(list)) return denied();
+    return joinAdminList(redis, list, pcs);
+  }
+  const c = url.searchParams.get('c') || '';
+  const pc = SLUG_RE.test(c) ? pcs.find(p => p.slug === c && p.until >= now) || null : null;
+  if (!id.user) return joinLanding(pc);
+  const joined = [...new Set(livePtags(id.user, now).map(p => p.l).filter(Boolean))];
+  return joinForm(id.user, { code: pc ? pc.code : '', nick: id.user.nick || '', joined });
+}
 
 export async function handleMembers(context, deps = {}) {
   const { request, env } = context;
@@ -257,8 +462,9 @@ export async function handleMembers(context, deps = {}) {
   const url = new URL(request.url);
   const cfg = areaConfig(env, url.hostname);
   if (!cfg.enabled) return page('會員專區尚未開放', '<h1>會員專區尚未開放</h1><p><a href="/">回首頁</a></p>', 503);
-  if (!['GET', 'HEAD'].includes(request.method)) return new Response('method not allowed', { status: 405, headers: secureHeaders({ Allow: 'GET, HEAD' }) });
   const parsed = parseMemberPath(url.pathname);
+  const isJoinPost = request.method === 'POST' && parsed && parsed.rel === 'join/';
+  if (!['GET', 'HEAD'].includes(request.method) && !isJoinPost) return new Response('method not allowed', { status: 405, headers: secureHeaders({ Allow: 'GET, HEAD' }) });
   if (!parsed || parsed.bad) return denied();
   try {
     const redis = redisClient(cfg, fetchImpl);
@@ -289,29 +495,31 @@ export async function handleMembers(context, deps = {}) {
       return page('暱稱與頭像', '<h1>我的資料</h1><div id="jy-profile"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-comments.js" defer></script>',
         200, { 'Content-Security-Policy': PROFILE_CSP });
     }
+    if (parsed.rel === 'join') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/join/' + url.search }) });
     const items = await loadManifest(cfg.files);
+    if (parsed.rel === 'join/') return handleJoin({ request, url, redis, cfg, id, now, items });
     if (parsed.rel === '') {
       // 文章推薦（2026-12-02）：只影響首頁顯示；hasIdentity／canSee 不動，一般登入讀者看不到任何私密項目
       const reco = id.user ? await landingData(redis, env, url.origin, id.user.sub, now).catch(() => null) : null;
-      const recoHtml = !id.user
-        ? (id.link ? '<h2>推薦你看的文章</h2><p><small>用 Google 登入，就會依你按的讚、收藏、難度推薦文章。</small></p><p><a class="gbtn" href="/member/login?return=%2Fmembers%2F">${GOOGLE_G}用 Google 登入</a></p>' : '')
-        : !reco ? ''
-        : `<h2>推薦你看的文章</h2><ul>${reco.recs.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a> <small>${esc(a.reason)}</small></li>`).join('')}</ul>`
-          + `<h2>我的收藏</h2>${reco.saved.length ? `<ul>${reco.saved.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a></li>`).join('')}</ul>` : '<p><small>還沒有收藏。在文章底下按「⭐ 收藏」就會出現在這裡。</small></p>'}`
-          + readingHtml(reco)
-          + '<p><small>登入後會記錄你看過、讀到哪、讀完的文章，和你按的讚、收藏、難度；只有你和江江看得到，用來幫你挑文章。想清掉紀錄，到任何一篇文章底下按「清除我的紀錄」。</small></p>';
+      const dash = id.user ? dashHtml(reco) : null;
       // 我的資料＋我的課程（2026-12-05）：暱稱、頭像沿用留言區那套；課程列出買過的與還沒買的
       const overview = id.user && deps.courseOverview ? await deps.courseOverview(env, id.user).catch(() => null) : null;
-      const mineHtml = id.user ? profileHtml(id.user) + coursesHtml(overview) : '';
+      const w = who(id);
+      const tagLine = w.label && (id.tags.length || id.link) ? `<p style="margin:10px 0 0"><small>${esc(w.label)}${w.masked ? ` ${esc(w.masked)}` : ''}</small></p>` : '';
+      const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0 0 14px">會員專區</h1>${profileHtml(id.user)}${tagLine}${dash ? dash.tiles : ''}</section>` : '';
+      const userBody = id.user ? (dash ? dash.body : '') + coursesHtml(overview) : '';
+      const userTail = id.user ? (dash ? dash.folds : '') + PRIVACY_BOX : '';
+      // 只用專屬連結進來的人：提示用 Google 登入就有推薦與閱讀紀錄
+      const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}</section>` : '';
       if (!hasIdentity(id)) {
-        if (id.user) return page('會員專區', `<h1>會員專區</h1>${mineHtml}${recoHtml}`);
-        return loginPage('/members/');
+        if (id.user) return page('會員專區', head + userBody + userTail);
+        return showcasePage();
       }
       const names = { notice: '該你注意的', doc: '該你看的', recommend: '推薦你看的', todo: '你要做的' };
       const render = list => Object.entries(list).filter(([, v]) => v.length).map(([k2, v]) => `<h3>${names[k2]}</h3><ul>${v.map(x =>
         `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? ` <small>${esc(x.status)}</small>` : ''}${x.purpose.length ? ` <small>可拿去：${esc(x.purpose.join('、'))}</small>` : ''}</li>`).join('')}</ul>`).join('') || '<p>目前沒有項目。</p>';
-      const w = who(id);
-      if (!id.admin) return page('會員專區', `<h1>會員專區</h1><p>${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${mineHtml}${render(listFor(items, id))}${recoHtml}`);
+      const itemsSec = `<section class="sec"><h2>給你的資料</h2><p class="sub">依開通的權限列出，只有被開通的人看得到。</p>${render(listFor(items, id))}</section>`;
+      if (!id.admin) return page('會員專區', (head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p></section>`) + userBody + itemsSec + userTail + linkLogin);
       // 管理員（江江 2026-12-02）：三大區＝①學員看到的樣子 ②工作夥伴看到的樣子 ③江江後台；?as=標籤 只給管理員用，模擬那個標籤的人看到的清單
       const tagsIn = prefix => [...new Set(items.flatMap(i => i.allow).filter(t => t.startsWith(prefix)))].sort();
       const as = url.searchParams.get('as') || '';
@@ -339,8 +547,7 @@ export async function handleMembers(context, deps = {}) {
 <h2>2. 工作夥伴看到的樣子</h2><p><small>選一個夥伴，看他登入後看到什麼。</small></p>${pick('org:', '夥伴')}
 <h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p>${aggHtml}${readersHtml}
 <h3>會員區全部項目</h3>${render(listFor(items, id))}
-${mineHtml}
-<h2>你自己的推薦（試用）</h2>${recoHtml}`);
+<h2>你自己的會員首頁（試用）</h2>${head}${userBody}${userTail}`);
     }
     if (!hasIdentity(id)) {
       const isHtml = parsed.rel.endsWith('/') || parsed.rel.endsWith('.html');
