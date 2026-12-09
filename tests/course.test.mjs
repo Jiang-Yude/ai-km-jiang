@@ -860,4 +860,20 @@ await t('會員權限：會員專區首頁「我的課程」標「可以看的�
   assert.equal(r.status, 200); assert.match(html, /可以看的/); assert.equal((html.match(/會員權限<\/span>/g) || []).length, 3);
 });
 
+
+await t('會員權限（氖哥審）：隱藏單元不因標籤外流；目錄的 member 只看這個主題', async () => {
+  const HC = { ...CAT, UNITS: [...CAT.UNITS, { id: 'u-secret', topic: 'line-ai', title: '還沒公開', level: 1, skills: ['x'], prereq: [], minutes: 1, video: '_course/t/setup.mp4', status: 'hidden' },
+    { id: 'u-other', topic: 'editor', title: '別的主題', level: 0, skills: ['y'], prereq: [], minutes: 1, video: '_course/t/setup.mp4', status: 'live' }] };
+  const ck = await mLogin('mem-hid', { ak: 'ak-tag' });
+  const go = path => handleCourse({ request: new Request(ORIGIN + path, { headers: { Cookie: ck } }), env: mEnv }, { fetch: fetchImpl, now: () => clock, catalog: HC });
+  assert.equal((await go('/member/course/play?unit=u-secret')).status, 403);
+  assert.equal((await go('/member/course/video?unit=u-secret')).status, 403);
+  assert.equal((await go('/member/course/play?unit=u-other')).status, 403, '別的主題不解鎖');
+  const my = await (await go('/member/course/my')).json();
+  assert.ok(!my.courses.some(c => c.unit === 'u-secret' || c.unit === 'u-other'));
+  const ed = await (await go('/member/course/catalog?topic=editor')).json();
+  assert.equal(ed.member, false, '只有 line-ai 標籤，editor 主題不顯示會員');
+  assert.equal((await (await go('/member/course/catalog?topic=line-ai')).json()).member, true);
+});
+
 console.log(`\n全部 ${pass} 項通過`);

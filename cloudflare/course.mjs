@@ -82,15 +82,16 @@ export async function accessOf(env, cfg, user, cat = CATALOG, now = Date.now()) 
   const bought = user ? await ownedUnits(cfg.db, user.sub) : new Set();
   let tags = [];
   if (user) { try { tags = await memberTags(env.MEMBER_FILES, user, now); } catch { tags = []; } }
-  const member = new Set(cat.UNITS.filter(u => u.topic && tags.includes('course:' + u.topic)).map(u => u.id));
+  // 隱藏（hidden）的單元不給（氖哥 12-09 審：還沒公開或下架的不能因標籤外流）；草稿照給，陪跑學員現在就要看
+  const member = new Set(cat.UNITS.filter(u => u.status !== 'hidden' && u.topic && tags.includes('course:' + u.topic)).map(u => u.id));
   return { bought, member, owned: new Set([...bought, ...member]) };
 }
 
-export async function myCourses(env, user, cat = CATALOG) {
+export async function myCourses(env, user, cat = CATALOG, now = Date.now()) {
   const cfg = courseConfig(env);
   if (!cfg.browse || !user) return null;
   const { units } = catalogTools(cat);
-  const acc = await accessOf(env, cfg, user, cat);
+  const acc = await accessOf(env, cfg, user, cat, now);
   return [...acc.owned].filter(id => units.has(id)).map(id => {
     const u = units.get(id);
     return { unit: id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.video, source: acc.bought.has(id) ? 'bought' : 'member' };
@@ -99,11 +100,11 @@ export async function myCourses(env, user, cat = CATALOG) {
 
 // 會員專區「我的課程」（2026-12-05 江江：「他買過什麼課程、有的沒有，在會員資料這邊都看得到」）
 // owned＝買過的單元（含之後下架的）；notOwned＝在賣、還沒買的單元，附可買的方案。草稿單元不列。
-export async function courseOverview(env, user, cat = CATALOG) {
+export async function courseOverview(env, user, cat = CATALOG, now = Date.now()) {
   const cfg = courseConfig(env);
   if (!cfg.browse || !user) return null;
   const { units, offers, sellable } = catalogTools(cat);
-  const acc = await accessOf(env, cfg, user, cat);
+  const acc = await accessOf(env, cfg, user, cat, now);
   const owned = acc.owned;
   const mode = cfg.mode;
   const row = u => ({ unit: u.id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.video, source: acc.bought.has(u.id) ? 'bought' : acc.member.has(u.id) ? 'member' : '' });
@@ -346,7 +347,7 @@ export async function handleCourse(context, deps = {}) {
       const names = new Map([...tools.units.values()].map(u => [u.id, u.title]).concat((cat.FUTURE || []).map(f => [f.id, f.title])));
       const cross = (cat.CROSS_EXAMPLES || []).map(x => ({ title: x.title, note: x.note || '',
         cards: x.cards.map(id => ({ id, title: names.get(id) || id, ready: tools.units.has(id) })) }));
-      return json({ loggedIn: !!user, member: acc.member.size > 0, units, offers, future, cross, terms: cat.TERMS_VERSION });
+      return json({ loggedIn: !!user, member: units.some(u => u.member), units, offers, future, cross, terms: cat.TERMS_VERSION });
     }
 
     if (path === '/member/course/advisor') {
@@ -366,7 +367,7 @@ export async function handleCourse(context, deps = {}) {
 
     if (!user) return json({ error: '請先登入', login: '/member/login?return=' + encodeURIComponent('/members/') }, 401);
 
-    if (path === '/member/course/my' && method === 'GET') return json({ courses: await myCourses(env, user, cat) });
+    if (path === '/member/course/my' && method === 'GET') return json({ courses: await myCourses(env, user, cat, now) });
 
     if (path === '/member/course/checkout') {
       if (method !== 'POST') return json({ error: 'method not allowed' }, 405);
