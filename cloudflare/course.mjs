@@ -7,7 +7,7 @@
 //   POST /member/course/checkout {offerId, agree}  → 要登入；建待付款紀錄，向傳送門開結帳，回 checkoutUrl
 //   POST /member/course/portaly-callback        → 傳送門付款通知；驗章後寫訂單與權益
 //   GET  /member/course/status?id=<intent>      → 付款返回頁查狀態（只能查自己的）；還在等就主動向傳送門補查
-//   GET  /member/course/my                      → 我買過的單元（/member/my 也會帶 courses）
+//   GET  /member/course/my                      → 我買過的＋會員權限解鎖的單元（/member/my 也會帶 courses）
 //   GET  /member/course/play?unit=<unit>        → 有權益才給播放位址（2026-12-06 改 R2）
 //   GET  /member/course/video?unit=<unit>       → 有權益才從 R2 串影片（支援拖拉進度的 Range）
 //   GET  /member/course/advisor?topic=line-ai   → 咪卡三題；POST 同路徑 {topic, answers} → 規則式推薦，已買過的不推
@@ -20,6 +20,7 @@
 import { memberConfig, redisClient, currentUser, headersBase } from './member.mjs';
 import { verifyCallback, portalyClient, keyMode } from './portaly.mjs';
 import * as CATALOG from './course-catalog.mjs';
+import { memberTags } from './member-access.mjs';
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { ...headersBase(), 'Content-Type': 'application/json; charset=utf-8' } });
@@ -74,14 +75,25 @@ export async function ownedUnits(db, sub) {
   return new Set((results || []).map(r => r.unit_id));
 }
 
+// 會員權限（2026-12-09 江江：「應該是原本的那一頁，會員進去是會員權限」）：陪跑、江江直接認證的人掛 course:<topic> 標籤，
+// 該主題所有單元都算擁有；買的照舊記在 entitlements。管理員不自動全解鎖（江江還要用買家身分實測結帳；要看課就給自己掛標籤）。
+// 標籤來源＝member-access 的 grants.json（撤銷的不算）＋通關密語（到期的不算）；讀不到就當沒有，不多給。
+export async function accessOf(env, cfg, user, cat = CATALOG, now = Date.now()) {
+  const bought = user ? await ownedUnits(cfg.db, user.sub) : new Set();
+  let tags = [];
+  if (user) { try { tags = await memberTags(env.MEMBER_FILES, user, now); } catch { tags = []; } }
+  const member = new Set(cat.UNITS.filter(u => u.topic && tags.includes('course:' + u.topic)).map(u => u.id));
+  return { bought, member, owned: new Set([...bought, ...member]) };
+}
+
 export async function myCourses(env, user, cat = CATALOG) {
   const cfg = courseConfig(env);
   if (!cfg.browse || !user) return null;
   const { units } = catalogTools(cat);
-  const owned = await ownedUnits(cfg.db, user.sub);
-  return [...owned].filter(id => units.has(id)).map(id => {
+  const acc = await accessOf(env, cfg, user, cat);
+  return [...acc.owned].filter(id => units.has(id)).map(id => {
     const u = units.get(id);
-    return { unit: id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.video };
+    return { unit: id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.video, source: acc.bought.has(id) ? 'bought' : 'member' };
   });
 }
 
@@ -91,9 +103,10 @@ export async function courseOverview(env, user, cat = CATALOG) {
   const cfg = courseConfig(env);
   if (!cfg.browse || !user) return null;
   const { units, offers, sellable } = catalogTools(cat);
-  const owned = await ownedUnits(cfg.db, user.sub);
+  const acc = await accessOf(env, cfg, user, cat);
+  const owned = acc.owned;
   const mode = cfg.mode;
-  const row = u => ({ unit: u.id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.video });
+  const row = u => ({ unit: u.id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.video, source: acc.bought.has(u.id) ? 'bought' : acc.member.has(u.id) ? 'member' : '' });
   const forSale = [...offers.values()].filter(o => sellable(o, mode));
   return {
     owned: [...owned].filter(id => units.has(id)).map(id => row(units.get(id))),
@@ -320,10 +333,11 @@ export async function handleCourse(context, deps = {}) {
     if (path === '/member/course/catalog' && method === 'GET') {
       // 按需購買版：列出主題下所有卡與方案（草稿也列，標 forSale:false＋價格暫定），讓學員先看懂架構；能不能買只看 sellable
       const topic = url.searchParams.get('topic') || '';
-      const owned = user ? await ownedUnits(cfg.db, user.sub) : new Set();
+      const acc = await accessOf(env, cfg, user, cat, now);
+      const owned = acc.owned;
       const inTopic = id => !topic || tools.units.get(id)?.topic === topic;
       const units = cat.UNITS.filter(u => u.status !== 'hidden' && inTopic(u.id)).map(u => ({ id: u.id, no: u.no || '', title: u.title,
-        outcome: u.outcome || '', check: u.check || '', needs: u.needs || '', format: u.format || '', minutes: u.minutes || 0, prereq: u.prereq || [], owned: owned.has(u.id), live: u.status === 'live' }));
+        outcome: u.outcome || '', check: u.check || '', needs: u.needs || '', format: u.format || '', minutes: u.minutes || 0, prereq: u.prereq || [], owned: owned.has(u.id), member: acc.member.has(u.id), live: u.status === 'live' }));
       const offers = cat.OFFERS.filter(o => o.status !== 'hidden' && o.units.some(inTopic))
         .map(o => ({ id: o.id, kind: o.kind || 'unit', listed: o.listed !== false, title: o.title, scenario: o.scenario || '', price: o.price, forSale: tools.sellable(o, cfg.mode),
           units: o.units.map(id => ({ id, no: tools.units.get(id).no || '', title: tools.units.get(id).title, owned: owned.has(id) })),
@@ -332,7 +346,7 @@ export async function handleCourse(context, deps = {}) {
       const names = new Map([...tools.units.values()].map(u => [u.id, u.title]).concat((cat.FUTURE || []).map(f => [f.id, f.title])));
       const cross = (cat.CROSS_EXAMPLES || []).map(x => ({ title: x.title, note: x.note || '',
         cards: x.cards.map(id => ({ id, title: names.get(id) || id, ready: tools.units.has(id) })) }));
-      return json({ loggedIn: !!user, units, offers, future, cross, terms: cat.TERMS_VERSION });
+      return json({ loggedIn: !!user, member: acc.member.size > 0, units, offers, future, cross, terms: cat.TERMS_VERSION });
     }
 
     if (path === '/member/course/advisor') {
@@ -344,7 +358,7 @@ export async function handleCourse(context, deps = {}) {
       }
       if (method !== 'POST') return json({ error: 'method not allowed' }, 405);
       const body = await readJson(request);
-      const owned = user ? await ownedUnits(cfg.db, user.sub) : new Set();
+      const owned = (await accessOf(env, cfg, user, cat, now)).owned;
       const r = advise(String(body.topic || ''), body.answers || {}, owned, cat);
       if (!r) return json({ error: '題目還沒選完' }, 400);
       return json({ ...r, loggedIn: !!user });
@@ -365,7 +379,10 @@ export async function handleCourse(context, deps = {}) {
       const offer = tools.offers.get(offerId);
       if (!tools.sellable(offer, cfg.mode)) return json({ error: '這個方案尚未開賣' }, 404);
       if (body.agree !== true) return json({ error: '請先閱讀並同意購買說明' }, 400);
-      const owned = await ownedUnits(cfg.db, user.sub);
+      const acc = await accessOf(env, cfg, user, cat, now);
+      const owned = acc.owned;
+      const viaMember = offer.units.filter(id => acc.member.has(id));
+      if (viaMember.length) return json({ error: '你已有會員權限，「' + viaMember.map(id => tools.units.get(id).title).join('、') + '」可以直接看，不用再買', owned: viaMember, member: true }, 409);
       if (offer.units.every(id => owned.has(id))) return json({ error: '你已經擁有這個方案的全部單元', owned: true }, 409);
       // 組合裡有已經買過的卡，就不讓買組合（避免重複付費），請改買剩下的單張
       const have = offer.units.filter(id => owned.has(id));
@@ -485,7 +502,7 @@ export async function handleCourse(context, deps = {}) {
     if ((path === '/member/course/play' || path === '/member/course/video') && method === 'GET') {
       const unit = url.searchParams.get('unit') || '';
       if (!UNIT_RE.test(unit) || !tools.units.has(unit)) return json({ error: 'not found' }, 404);
-      const owned = await ownedUnits(cfg.db, user.sub);
+      const owned = (await accessOf(env, cfg, user, cat, now)).owned;
       if (!owned.has(unit)) return json({ error: '還沒有這個單元的觀看權' }, 403);
       const u = tools.units.get(unit);
       if (!u.video || !String(u.video).startsWith('_course/')) return json({ error: '影片還在準備中' }, 404);

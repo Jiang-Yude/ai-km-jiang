@@ -104,7 +104,11 @@
   }
   function buyBox(o) {
     var box = el('div', 'buybox');
-    if (o.ownedAll) { box.appendChild(el('p', 'hint', '這些課你都有了，到下面「我的課程」看。')); return box; }
+    if (o.ownedAll) {
+      var viaMember = o.units.some(function (ref) { var u = unitById(ref.id); return u && u.member; });
+      box.appendChild(el('p', 'hint', viaMember ? '你已有會員權限，這些課可以直接看，到下面「我的課程」播放。' : '這些課你都有了，到下面「我的課程」看。'));
+      return box;
+    }
     var have = o.units.filter(function (u) { return u.owned; });
     if (have.length) { box.appendChild(el('p', 'hint', '你已經有「' + have.map(function (u) { return u.title; }).join('、') + '」，改買剩下的單堂就好，不用重複付。')); return box; }
     o.units.forEach(function (ref) { var u = unitById(ref.id); if (u && u.needs) box.appendChild(el('p', 'warn', u.needs + '。沒有的話，可以改選 Gemini 版。')); });
@@ -319,7 +323,7 @@
         pb.appendChild(img); pb.appendChild(el('span', 'pl')); pb.appendChild(el('span', 'len', ''));
         box.appendChild(pb);
         var info = el('div');
-        info.appendChild(el('span', 'have', '已擁有'));
+        info.appendChild(el('span', 'have', c.source === 'member' ? '會員權限' : '已擁有'));  // 12-09：陪跑、江江認證的會員標來源
         info.appendChild(el('h3', '', (u.no ? u.no + ' ' : '') + c.title));
         info.appendChild(el('p', '', (UNIT_COPY[c.unit] || {}).head || u.outcome || ''));
         var acts = el('div', 'acts'); var play = el('button', 'btn sm', '播放影片'); play.type = 'button'; acts.appendChild(play); info.appendChild(acts);
