@@ -74,8 +74,37 @@
   .shots img{cursor:zoom-in}
   @media (max-width:900px){.gal{padding:52px 8px 10px}.gal-nav{width:46px;height:46px;font-size:38px}}
 </style>
+<style id="site-nav">
+nav.top{position:relative;background:rgba(254,252,248,.94);border-bottom:1px solid #e6dccb;z-index:30;font-family:"PingFang TC","Noto Sans TC","Heiti TC",sans-serif}
+nav.top .container{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;padding:12px 32px}
+.nav-brand-img{justify-self:start;display:flex;align-items:center;text-decoration:none}
+.nav-brand-img img{height:38px;width:auto;display:block}
+nav.top ul.nav-menu{justify-self:end;display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:.95rem;white-space:nowrap}
+nav.top ul.nav-menu a{color:#3a342d;text-decoration:none;font-weight:500}
+nav.top ul.nav-menu a:hover,nav.top ul.nav-menu a.active{color:#1a1612;font-weight:700}
+nav.top ul.nav-menu a.nav-member{border:1px solid #e0d6c3;padding:5px 14px;border-radius:999px;font-weight:600}
+.nav-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative}
+.nav-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:#1a1612;border-radius:2px}
+.nav-toggle span:nth-child(1){top:11px}.nav-toggle span:nth-child(2){top:17px}.nav-toggle span:nth-child(3){top:23px}
+@media(max-width:860px){nav.top .container{grid-template-columns:auto 1fr auto;padding:10px 16px;gap:12px}.nav-brand-img img{height:30px}.nav-toggle{display:block;justify-self:end}nav.top ul.nav-menu{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(254,252,248,.98);border-bottom:1px solid #e6dccb;flex-direction:column;gap:0;padding:8px 0}nav.top ul.nav-menu.open{display:flex}nav.top ul.nav-menu a{display:block;padding:12px 20px}}
+</style>
 </head>
 <body>
+<nav class="top">
+  <div class="container">
+    <a class="nav-brand-img" href="https://jiangyude.com/"><img src="https://jiangyude.com/images/footer-signature.png" alt="江江教練 | 江昱德"></a>
+    <button class="nav-toggle" aria-label="選單"><span></span><span></span><span></span></button>
+    <ul class="nav-menu">
+      <li><a href="https://jiangyude.com/courses.html" class="active">課程</a></li>
+      <li><a href="https://jiangyude.com/offers.html">服務</a></li>
+      <li><a href="https://jiangyude.com/social-marketing.html">行銷</a></li>
+      <li><a href="https://jiangyude.com/articles.html">文章</a></li>
+      <li><a href="https://jiangyude.com/skills.html">免費資源</a></li>
+      <li><a href="/members/" rel="nofollow" class="nav-member">會員</a></li>
+    </ul>
+  </div>
+</nav>
+<script>(function(){var t=document.querySelector('.nav-toggle'),m=document.querySelector('.nav-menu');if(t&&m){t.addEventListener('click',function(){m.classList.toggle('open')});}})();</script>
 <div class="wrap">
   <div class="back"><a href="../">← 第二堂上課簡報</a><a href="../../">三堂課程頁</a></div>
   <h1>做教學影片：工具地圖、角色三視圖、分圖層動畫</h1>
