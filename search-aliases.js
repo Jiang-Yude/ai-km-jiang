@@ -3,6 +3,7 @@
    維護：新文章上稿時補一條；訪客搜尋 log 發現沒接住的問法，第一線修法＝來這裡補別名。
    key＝articles-data.js 的文章 id。 */
 window.SEARCH_ALIASES = {
+  "my-2026-ai-tools-one-agent": ["AI 工具盤點","2026 AI 工具","我在用哪些 AI 工具","AI 工具有哪些","AI 工具太多","AI 工具學不完","只用一個 AI","Claude Code 操作其他 AI","一人公司用什麼 AI 工具","AI 訂閱一個月多少錢","AI 工具怎麼選"],
   "ai-workbench-claude-code": ["AI 工作台","AI 工作台長什麼樣","Claude Code 管知識庫","Claude Code 管 Obsidian","Obsidian 加 Claude Code","知識工作者怎麼用 Claude Code","Claude Code 不寫程式能做什麼","每次開新對話都要重講背景","AI 記不住我的背景","AI 忘記我講過的規矩","AGENTS.md 怎麼寫","第一份 AGENTS.md","CLAUDE.md 怎麼寫","AI 工作日記","哪些事交給 AI 做"],
   "ai-rule-file-two-layers": ["AGENTS.md 太長","AGENTS.md 精簡","規則檔太長","規則檔瘦身","規則檔太長怎麼精簡","AI 規則越寫越長","CLAUDE.md 太長","按需載入","情境卡","叫 AI 換架構","可以更大膽的叫 AI 幫我改","大海撈針","AI 對話太長會忘記規則嗎","怎麼知道 AI 有沒有讀到 AGENTS.md","CLAUDE.md 金絲雀","每輪先喊名字","叫 AI 大膽一點","知識庫多久保養一次","知識庫保養節奏","每月健檢一次","換代模型出來再重整一次","模型換代 提示詞要不要重寫","每週整理工作日記","Opus 4.8 到 5.5"],
   "openrouter-nvidia-nemotron-free": ["免費 AI 模型","免費AI模型能用嗎","NVIDIA 免費模型","Nemotron 3 Ultra","Nemotron 免費","OpenRouter 免費模型","OpenRouter 免費額度","OpenRouter 免費模型 限制","OpenRouter 一天幾次","OpenRouter 註冊","OpenRouter API 金鑰","免費模型 資料 訓練","OpenRouter 隱私","free_model_daily_requests","免費模型一天50次"],
