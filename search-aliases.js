@@ -3,6 +3,7 @@
    維護：新文章上稿時補一條；訪客搜尋 log 發現沒接住的問法，第一線修法＝來這裡補別名。
    key＝articles-data.js 的文章 id。 */
 window.SEARCH_ALIASES = {
+  "ai-workbench-claude-code": ["AI 工作台","AI 工作台長什麼樣","Claude Code 管知識庫","Claude Code 管 Obsidian","Obsidian 加 Claude Code","知識工作者怎麼用 Claude Code","Claude Code 不寫程式能做什麼","每次開新對話都要重講背景","AI 記不住我的背景","AI 忘記我講過的規矩","AGENTS.md 怎麼寫","第一份 AGENTS.md","CLAUDE.md 怎麼寫","AI 工作日記","哪些事交給 AI 做"],
   "ai-rule-file-two-layers": ["AGENTS.md 太長","AGENTS.md 精簡","規則檔太長","規則檔瘦身","規則檔太長怎麼精簡","AI 規則越寫越長","CLAUDE.md 太長","按需載入","情境卡","叫 AI 換架構","可以更大膽的叫 AI 幫我改","大海撈針","AI 對話太長會忘記規則嗎","怎麼知道 AI 有沒有讀到 AGENTS.md","CLAUDE.md 金絲雀","每輪先喊名字","叫 AI 大膽一點","知識庫多久保養一次","知識庫保養節奏","每月健檢一次","換代模型出來再重整一次","模型換代 提示詞要不要重寫","每週整理工作日記","Opus 4.8 到 5.5"],
   "openrouter-nvidia-nemotron-free": ["免費 AI 模型","免費AI模型能用嗎","NVIDIA 免費模型","Nemotron 3 Ultra","Nemotron 免費","OpenRouter 免費模型","OpenRouter 免費額度","OpenRouter 免費模型 限制","OpenRouter 一天幾次","OpenRouter 註冊","OpenRouter API 金鑰","免費模型 資料 訓練","OpenRouter 隱私","free_model_daily_requests","免費模型一天50次"],
   "ai-only-small-tasks": ["AI只敢交小事", "只敢叫AI摘要", "AI只會摘要潤稿", "大題目交給AI做不好", "AI不懂我的工作流程", "怎麼教AI照我的標準做事", "隱性知識提煉", "五問釐清法", "AI角色扮演不夠", "規則檔", "不綁單一AI", "跨家審稿怎麼設定", "換一家AI來審", "高階模型提煉 便宜模型驗證", "雷總管 春總編 風組長", "把經驗交給AI"],

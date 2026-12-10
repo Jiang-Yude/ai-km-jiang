@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-workbench-claude-code",
+    url: "articles/ai-workbench-claude-code/",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    title: "每次開新對話都要重講背景？我讓 Claude Code 管我的知識庫｜AI 工作台長什麼樣：規則、記憶、日記都放在電腦裡",
+    problem: "每開一個新對話就要重講背景，AI 做好的東西還要自己搬，講過的規矩過幾天又忘。",
+    audience: "每天用 ChatGPT 或 Claude、想知道 Claude Code 這類裝在電腦上的 AI 除了寫程式還能怎麼用的知識工作者。",
+    summary: "我讓 Claude Code 直接在電腦上管我的 Obsidian 知識庫。工作台裡放五樣東西：所有 AI 共用的規則主檔 AGENTS.md、133 個技能 Skills、寫進檔案的記憶、Trello 代辦與工作日記、攔截程式 hook。AI 每次開工先讀這些，就接得上我的工作。文中附三類分工表（AI 直接做、一定問我、我拍板）、跨家審稿的實例，以及一段建出第一份規則檔的提示詞。",
+    tags: {
+      topic: ["AI工作流", "知識庫", "工作流程"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-rule-file-two-layers", "claude-or-chatgpt-rules-first", "ai-memory-retirement-five-layers", "rules-need-an-engine", "ai-employee-24h-division"],
+    cover: { wide: "images/articles/ai-workbench-claude-code-cover.jpg" }
+  },
+
+  {
     id: "muse-ai-taiwan-secretary-tips",
     url: "articles/muse-ai-taiwan-secretary-tips/",
     date: "2026-12-10",
@@ -170,7 +189,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-rule-file-slimming", "rule-file-rebound", "how-to-verify-ai-rule-changes"],
+    related: ["ai-workbench-claude-code", "ai-rule-file-slimming", "rule-file-rebound", "how-to-verify-ai-rule-changes"],
     cover: { wide: "images/articles/ai-rule-file-two-layers-cover.jpg" }
   },
 
@@ -793,7 +812,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["pstack-knowledge-workflow", "rules-need-an-engine", "how-to-verify-ai-rule-changes", "ai-rule-file-slimming"],
+    related: ["ai-workbench-claude-code", "pstack-knowledge-workflow", "rules-need-an-engine", "how-to-verify-ai-rule-changes", "ai-rule-file-slimming"],
     cover: { wide: "images/articles/ai-memory-retirement-five-layers-cover.jpg" }
   },
 
@@ -1001,7 +1020,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["team-ai-plan-hook", "rules-need-an-engine", "chatgpt-work-codex-choice", "mac-for-agent-beginners", "ai-rule-file-slimming", "muse-ai-taiwan-secretary-tips"],
+    related: ["ai-workbench-claude-code", "team-ai-plan-hook", "rules-need-an-engine", "chatgpt-work-codex-choice", "mac-for-agent-beginners", "ai-rule-file-slimming", "muse-ai-taiwan-secretary-tips"],
     cover: { wide: "images/articles/claude-or-chatgpt-rules-first-cover.jpg" }
   },
 
