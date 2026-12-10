@@ -42,6 +42,25 @@ window.ARTICLES = [
   },
 
   {
+    id: "solo-company-or-small-team",
+    url: "articles/solo-company-or-small-team/",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    title: "一人公司還是 2 到 4 人小團隊？先算工作流程數量，再決定加不加人",
+    problem: "想自己創業或導入 AI 的人，常卡在一個人加 AI 夠不夠、要不要找夥伴組小團隊。",
+    audience: "考慮一人創業的專業工作者，以及正在評估 AI 導入要不要加人的經營者。",
+    summary: "先分清個人工作室、一人公司與單人創辦新創三種生意，再整理 2 到 4 人小團隊與一人公司加 AI 員工各自適用的場景。用五個 AI 陪跑案例說明：人數不同，規劃方式一樣是先看有幾條工作流 AI 接得住。最後附加人之前的五題判斷清單與第一步。",
+    tags: {
+      topic: ["企業", "陪跑", "AI應用"],
+      level: ["基礎"],
+      content_type: ["觀點文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["personal-studio-vs-solo-company", "ai-employee-experienced-managers", "ai-adoption-raise-not-install", "how-to-train-your-ai-employee", "ai-agent-gap-fde", "company-shape-is-the-moat"],
+    cover: { wide: "images/articles/solo-company-or-small-team-cover.jpg" }
+  },
+
+  {
     id: "ai-short-drama-vexilla",
     url: "articles/ai-short-drama-vexilla/",
     date: "2026-12-08",
@@ -1134,7 +1153,7 @@ window.ARTICLES = [
       content_type: ["趨勢文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach/post/DflfDaJkj7t", vocus: null },
-    related: ["ai-adoption-raise-not-install", "ai-adoption-start-with-one-workflow", "ai-agent-gap-fde", "manage-ai-with-management-knowledge", "cathay-tech-conference-2026", "ai-hell-15-years-taiwan", "tacit-knowledge-to-your-own-ai"],
+    related: ["ai-adoption-raise-not-install", "ai-adoption-start-with-one-workflow", "ai-agent-gap-fde", "manage-ai-with-management-knowledge", "cathay-tech-conference-2026", "ai-hell-15-years-taiwan", "tacit-knowledge-to-your-own-ai", "solo-company-or-small-team"],
     cover: { wide: "images/articles/ai-employee-experienced-managers-cover.jpg" }
   },
 
@@ -1267,7 +1286,7 @@ window.ARTICLES = [
       content_type: ["趨勢文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach/post/DfR1PjOmBOr", vocus: null },
-    related: ["ai-adoption-raise-not-install", "ai-employee-experienced-managers"],
+    related: ["ai-adoption-raise-not-install", "ai-employee-experienced-managers", "solo-company-or-small-team"],
     cover: { wide: "images/articles/ai-agent-gap-fde-cover.jpg" }
   },
 
@@ -1836,7 +1855,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-adoption-start-with-one-workflow", "caught-ai-slacking-into-rules", "let-ai-review-itself", "delete-before-automate", "ai-employee-experienced-managers"],
+    related: ["ai-adoption-start-with-one-workflow", "caught-ai-slacking-into-rules", "let-ai-review-itself", "delete-before-automate", "ai-employee-experienced-managers", "solo-company-or-small-team"],
     cover: { wide: "images/articles/ai-adoption-raise-not-install-cover.jpg" }
   },
 
@@ -3796,7 +3815,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["company-shape-is-the-moat", "how-to-train-your-ai-employee", "ai-mvp-validation-before-product", "own-ai-team-at-work", "intangible-assets-grow-by-sharing", "first-principles-money-soup", "hormozi-stop-chasing-ai"],
+    related: ["company-shape-is-the-moat", "how-to-train-your-ai-employee", "ai-mvp-validation-before-product", "own-ai-team-at-work", "intangible-assets-grow-by-sharing", "first-principles-money-soup", "hormozi-stop-chasing-ai", "solo-company-or-small-team"],
     cover: { wide: "images/articles/mika-solo-company-summary.jpg" }
   },
 
@@ -4309,7 +4328,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["intangible-assets-grow-by-sharing", "ai-king-off-battlefield", "spacex-ipo-musk-trillionaire-knowledge-work", "ai-capability-tiers", "own-ai-team-at-work", "manage-ai-with-management-knowledge", "personal-studio-vs-solo-company", "answer-in-person-or-ai", "start-from-one-persons-problem", "hormozi-stop-chasing-ai"]
+    related: ["intangible-assets-grow-by-sharing", "ai-king-off-battlefield", "spacex-ipo-musk-trillionaire-knowledge-work", "ai-capability-tiers", "own-ai-team-at-work", "manage-ai-with-management-knowledge", "personal-studio-vs-solo-company", "answer-in-person-or-ai", "start-from-one-persons-problem", "hormozi-stop-chasing-ai", "solo-company-or-small-team"]
   },
 
   {
@@ -4624,7 +4643,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["strong-ai-models-knowledge-workflow-road", "questionnaire-to-slides-agent-workflow", "teacher-prep-knowledge-workflow", "own-ai-team-at-work", "agent-workflow-builds-automation", "line-group-ai-workflow", "elon-musk-live-skill", "codex-log-health-check", "how-ai-connects-software", "meeting-record-agent-workflow", "decision-ladder-non-programmer", "tidy-mess-before-consulting", "diary-driven-agent-3x4", "docs-as-system-design-agent", "what-is-loop-engineering", "map-is-not-the-territory", "intangible-assets-grow-by-sharing", "manage-ai-with-management-knowledge", "ai-handoff-instructions", "train-your-ai-agent-editor", "ai-that-knows-you", "personal-studio-vs-solo-company", "cli-api-mcp-computer-use", "knowledge-as-employee", "mika-to-laika-product-character-design", "agent-native-tools-software-interface", "ai-tools-professional-judgment", "answer-to-action-enterprise-ai-agent", "teach-ai-not-learn-ai", "talent-vs-expertise", "ai-employee-four-levels", "copied-mechanism-is-no-mechanism", "eight-ai-system-concepts-2026", "how-to-verify-ai-rule-changes", "start-from-one-persons-problem", "ai-slides-half-auto-google-slides", "slides-by-audience-sop", "ai-employee-ask-before-act", "how-i-teach-ai-to-edit-video"]
+    related: ["strong-ai-models-knowledge-workflow-road", "questionnaire-to-slides-agent-workflow", "teacher-prep-knowledge-workflow", "own-ai-team-at-work", "agent-workflow-builds-automation", "line-group-ai-workflow", "elon-musk-live-skill", "codex-log-health-check", "how-ai-connects-software", "meeting-record-agent-workflow", "decision-ladder-non-programmer", "tidy-mess-before-consulting", "diary-driven-agent-3x4", "docs-as-system-design-agent", "what-is-loop-engineering", "map-is-not-the-territory", "intangible-assets-grow-by-sharing", "manage-ai-with-management-knowledge", "ai-handoff-instructions", "train-your-ai-agent-editor", "ai-that-knows-you", "personal-studio-vs-solo-company", "cli-api-mcp-computer-use", "knowledge-as-employee", "mika-to-laika-product-character-design", "agent-native-tools-software-interface", "ai-tools-professional-judgment", "answer-to-action-enterprise-ai-agent", "teach-ai-not-learn-ai", "talent-vs-expertise", "ai-employee-four-levels", "copied-mechanism-is-no-mechanism", "eight-ai-system-concepts-2026", "how-to-verify-ai-rule-changes", "start-from-one-persons-problem", "ai-slides-half-auto-google-slides", "slides-by-audience-sop", "ai-employee-ask-before-act", "how-i-teach-ai-to-edit-video", "solo-company-or-small-team"]
   },
 
   {
