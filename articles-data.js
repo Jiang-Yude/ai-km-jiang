@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "muse-ai-privacy-permissions",
+    url: "articles/muse-ai-privacy-permissions/",
+    date: "2026-12-11",
+    updated: "2026-12-11",
+    title: "用 Muse AI 要注意哪些隱私？｜三種權限分開看，官方說法、外媒調查、過去紀錄一次整理",
+    problem: "個人 AI Agent 是現在的趨勢，Muse 給的額度又很多，很多人都想試試看。但也有不少人有些擔心和疑慮：用 Muse 這件事，到底要注意哪些事？",
+    audience: "很多人都想試試看 Muse，也有不少人有些擔心和疑慮。",
+    summary: "Meta 的 AI 助理 Muse 這幾天在台灣開放。用 Muse 會碰到三種不同的權限，要分開看。這篇把官方說法、媒體報導、過去紀錄和網友的不同意見整理在一起，官方說法與媒體報導都附出處，網友的說法會標明是網友說的。看完再決定要不要用、要開到什麼程度。",
+    tags: {
+      topic: ["AIAgent", "工具操作", "AI應用"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["muse-ai-taiwan-secretary-tips", "make-your-ai-secretary"],
+    cover: { wide: "images/articles/muse-ai-privacy-permissions-cover.jpg" }
+  },
+
+  {
     id: "ai-workbench-claude-code",
     url: "articles/ai-workbench-claude-code/",
     date: "2026-12-10",
@@ -75,7 +94,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["make-your-ai-secretary", "ai-employee-24h-division", "ai-memory-not-shared-agents-md", "claude-or-chatgpt-rules-first"],
+    related: ["muse-ai-privacy-permissions", "make-your-ai-secretary", "ai-employee-24h-division", "ai-memory-not-shared-agents-md", "claude-or-chatgpt-rules-first"],
     cover: { wide: "images/articles/muse-ai-taiwan-secretary-tips-cover.jpg" }
   },
 
@@ -2672,7 +2691,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["grok-bot-galaxy-day2-workshops", "ai-checks-line-oa-inbox", "ai-employee-24h-division", "muse-ai-taiwan-secretary-tips"],
+    related: ["grok-bot-galaxy-day2-workshops", "ai-checks-line-oa-inbox", "ai-employee-24h-division", "muse-ai-taiwan-secretary-tips", "muse-ai-privacy-permissions"],
     cover: { tall: "images/articles/make-your-ai-secretary-cover.jpg" }
   },
 
