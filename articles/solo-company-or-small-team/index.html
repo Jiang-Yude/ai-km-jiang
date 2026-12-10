@@ -1,0 +1,403 @@
+<!--
+============================================================
+  article-template.html  ·  深度文章新頁模板（暖色拿鐵版型）
+------------------------------------------------------------
+  新增一篇文章的步驟：
+    1. 複製本檔到 articles/<slug>/index.html
+       （趨勢文章放 ai-trends/<slug>/index.html）。
+    2. 全檔填掉所有雙大括號 placeholder：
+         TITLE        文章標題（純文字）
+         DESCRIPTION  meta description / og:description
+         SLUG         網址 slug，對應資料夾名
+         SECTION      所屬區段：articles 或 ai-trends
+         KICKER       hero 上方小標（例：AI 應用 / 需求驗證）
+         HERO_LEAD    hero 大標下的一段引言
+         BODY         正文（用下方 .section 區塊堆疊；可參考
+                          現有文章如 articles/ai-market-microcosm/）
+         CONTENT_TYPE 文章類型（教學文章／觀點文章／趨勢文章／案例文章）
+       canonical / og / twitter / JSON-LD 的網址也都用
+       https://jiangyude.com/SECTION/SLUG/ 帶入。
+    3. 到 articles-data.js 的 window.ARTICLES 陣列尾端加一筆物件
+       （含 id、url「SECTION/SLUG/」、date、title、summary、
+        tags.topic / level / content_type，related 為可選）。
+       標籤一律從 window.ARTICLE_TAGS 受控清單挑，不要自創字串。
+    4. 兩支互聯 script 已內建在本檔   <script src="/views.js"></script>
+  <script src="/mika-chat-widget.js" defer></script>
+  <script src="/member-comments.js" defer></script>
+</body> 前，不用再另外加。
+    5. 到 sitemap.xml 與 llms.txt 各補一筆，讓搜尋與 AI 索引得到。
+
+  部署前跑：node scripts/verify-interlink.js 確認互聯腳本齊全。
+============================================================
+-->
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>一人公司還是 2 到 4 人小團隊？先算工作流程數量，再決定加不加人</title>
+<meta name="description" content="一人公司還是 2 到 4 人小團隊，先分清個人工作室、一人公司與單人創辦新創，再看有幾條工作流 AI 接得住。本文整理兩種組織思路的適用場景、五個 AI 陪跑案例與加人之前的五題。">
+<link rel="canonical" href="https://jiangyude.com/articles/solo-company-or-small-team/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="一人公司還是 2 到 4 人小團隊？先算工作流程數量，再決定加不加人｜江江教練">
+<!-- 分享封面：hero 文字填好後在 repo 根目錄跑 og-shot.mjs 加文章 slug，自動截 1200×630 到 images/og/。 -->
+<meta property="og:image" content="https://jiangyude.com/images/og/solo-company-or-small-team.jpg">
+<meta property="og:description" content="一人公司還是 2 到 4 人小團隊，先分清個人工作室、一人公司與單人創辦新創，再看有幾條工作流 AI 接得住。本文整理兩種組織思路的適用場景、五個 AI 陪跑案例與加人之前的五題。">
+<meta property="og:url" content="https://jiangyude.com/articles/solo-company-or-small-team/">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="江江教練｜AI 教練・企業陪跑・知識管理">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="一人公司還是 2 到 4 人小團隊？先算工作流程數量，再決定加不加人｜江江教練">
+<meta name="twitter:image" content="https://jiangyude.com/images/og/solo-company-or-small-team.jpg">
+<meta name="twitter:description" content="一人公司還是 2 到 4 人小團隊，先分清個人工作室、一人公司與單人創辦新創，再看有幾條工作流 AI 接得住。本文整理兩種組織思路的適用場景、五個 AI 陪跑案例與加人之前的五題。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"一人公司還是 2 到 4 人小團隊？先算工作流程數量，再決定加不加人","description":"一人公司還是 2 到 4 人小團隊，先分清個人工作室、一人公司與單人創辦新創，再看有幾條工作流 AI 接得住。本文整理兩種組織思路的適用場景、五個 AI 陪跑案例與加人之前的五題。","datePublished":"2026-12-10","dateModified":"2026-12-10","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@aipkmcc","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/articles/solo-company-or-small-team/"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--ink:#1a1612;--paper:#fefcf8;--muted:#6a635a;--line:#d8cdb8;--green:#5f7553;--blue:#5689b8;--orange:#e85a4f;--soft:#faf5ec;--dark:#2a2018;--shadow:0 18px 45px rgba(107,74,42,.14);--sp-shadow:hsla(35,50%,60%,.15);--sp-shadow-edge:hsla(35,50%,68%,.03);--sp-radius:400px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Segoe UI",sans-serif}
+a{color:inherit}
+/* 官網共用導航列 nav.top（與首頁/文章總站同一條） */
+nav.top{position:sticky;top:0;background:rgba(254,252,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #d8cdb8;z-index:100}
+nav.top .container{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;padding:14px 32px}
+.nav-brand-img{justify-self:start;display:flex;align-items:center;text-decoration:none;flex-shrink:0;transition:opacity .2s}
+.nav-brand-img:hover{opacity:.8}.nav-brand-img img{height:40px;width:auto;display:block}
+nav.top ul.nav-menu{justify-self:end;display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:.95rem;white-space:nowrap}
+nav.top ul.nav-menu a{color:#3a342d;text-decoration:none;transition:color .2s;font-weight:500;white-space:nowrap}
+nav.top ul.nav-menu a:hover{color:#1a1612}nav.top ul.nav-menu a.active{color:#1a1612;font-weight:700}
+.nav-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative}
+.nav-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:#1a1612;border-radius:2px;transition:transform .25s,opacity .25s,top .25s}
+.nav-toggle span:nth-child(1){top:11px}.nav-toggle span:nth-child(2){top:17px}.nav-toggle span:nth-child(3){top:23px}
+.nav-toggle.open span:nth-child(1){top:17px;transform:rotate(45deg)}.nav-toggle.open span:nth-child(2){opacity:0}.nav-toggle.open span:nth-child(3){top:17px;transform:rotate(-45deg)}
+@media(max-width:860px){
+ nav.top .container{grid-template-columns:auto 1fr auto;padding:10px 16px;gap:12px}
+ .nav-brand-img img{height:32px}
+ .nav-toggle{display:block;justify-self:end}
+ nav.top ul.nav-menu{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(254,252,248,.98);backdrop-filter:blur(14px);border-bottom:1px solid #d8cdb8;flex-direction:column;gap:0;padding:8px 0;box-shadow:0 10px 24px rgba(107,74,42,.08)}
+ nav.top ul.nav-menu.open{display:flex}
+ nav.top ul.nav-menu li{border-bottom:1px solid #e8dfc9}
+ nav.top ul.nav-menu li:last-child{border-bottom:none}
+ nav.top ul.nav-menu a{display:block;padding:14px 20px;font-size:1.06rem}
+}
+/* 滑鼠暖光暈（與首頁同一支 spotlight.js） */
+body.spotlight::after{content:'';position:fixed;inset:0;background:radial-gradient(var(--sp-radius) circle at var(--mx,50%) var(--my,50%),var(--sp-shadow) 0%,var(--sp-shadow-edge) 45%,transparent 75%);pointer-events:none;z-index:9999;mix-blend-mode:multiply;transition:background .06s linear}
+.hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:72px;padding:96px clamp(20px,6vw,88px) 80px;background:linear-gradient(180deg,#fffcf0 0%,#f9e9d2 100%);color:#1a1612;border-bottom:1px solid #d8cdb8}
+.hero .wc{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}
+.hero .wc1{width:420px;height:360px;top:-120px;right:-80px;background:#e8884b;opacity:.15}
+.hero .wc2{width:360px;height:300px;bottom:-110px;left:-70px;background:#5f7553;opacity:.13}
+.hero .wc3{width:280px;height:260px;top:34%;left:14%;background:#a08144;opacity:.10}
+.hero>div{flex:none;width:860px;max-width:100%;position:relative;z-index:2}
+.hero-figure{margin:0;width:420px;flex:none;position:relative;z-index:2}
+.hero-figure img{display:block;width:100%;border-radius:16px;border:1px solid #d8cdb8;box-shadow:0 18px 45px rgba(107,74,42,.16);cursor:zoom-in}
+.hero-figure figcaption{margin-top:10px;font-size:14px;line-height:1.6;color:#6a635a}
+.inline-figure{margin:30px auto 8px;max-width:820px}
+.inline-figure img{display:block;width:100%;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff;cursor:zoom-in}
+.inline-figure figcaption{font-size:14px;line-height:1.6;color:var(--muted);margin-top:10px}
+.mika-figure{max-width:540px}
+.lightbox{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(12,10,8,.92);cursor:zoom-out;backdrop-filter:blur(4px)}
+.lightbox.open{display:flex}.lightbox img{max-width:96vw;max-height:92vh;border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.lightbox-close{position:fixed;top:18px;right:24px;color:#fff;font-size:34px;line-height:1;font-weight:700;cursor:pointer;opacity:.85}
+.kicker{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.55rem;color:#7a5c3a;font-weight:500}
+.hero h1{max-width:none;margin:16px 0 18px;font-size:clamp(36px,6vw,72px);line-height:1.08;overflow-wrap:anywhere}
+.hero p{max-width:none;font-size:clamp(18px,2vw,23px);line-height:1.62;color:#3a342d}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.cta a{display:inline-flex;align-items:center;text-decoration:none;border-radius:8px;padding:12px 16px;font-weight:900}
+.cta .primary{background:#fff;color:#1a1612}.cta .ghost{border:1px solid rgba(255,255,255,.32);color:#fff;background:rgba(255,255,255,.08)}
+.section{padding:54px clamp(20px,6vw,88px);border-top:1px solid var(--line)}
+.inner{width:min(1000px,100%);margin:0 auto}
+.section h2{font-size:clamp(26px,4.2vw,48px);line-height:1.12;margin:0 0 18px}
+.section h3{font-size:clamp(21px,3vw,30px);line-height:1.2;margin:30px 0 12px}
+.lead{font-size:clamp(18px,1.6vw,22px);line-height:1.7;color:#3a342d;max-width:900px}
+.section p{font-size:18px;line-height:1.74;color:#3a342d}.section p+p{margin-top:14px}
+.section ul,.section ol{padding-left:1.4em;font-size:18px;line-height:1.74;color:#3a342d}.section li{margin-bottom:8px}
+.meaning{margin:22px 0;padding:16px 18px;border-left:5px solid var(--blue);background:rgba(86,137,184,.12);border-radius:6px;line-height:1.7;font-size:19px}
+.meaning b{display:block;color:var(--blue);margin-bottom:4px}
+.caveat{margin:0 0 8px;padding:16px 18px;border-left:5px solid var(--orange);background:rgba(232,90,79,.1);border-radius:6px;line-height:1.7;font-size:18px;color:#3a342d}
+.caveat b{display:block;color:var(--orange);margin-bottom:4px}
+.infocard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 24px 22px;box-shadow:0 8px 22px rgba(107,74,42,.08);margin-top:8px}
+.infocard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.info-item{padding:18px 14px 0}
+.info-item b{display:block;font-size:14px;font-weight:900;letter-spacing:.04em;margin-bottom:7px;text-transform:uppercase}
+.info-item:nth-child(1) b{color:var(--green)}.info-item:nth-child(2) b{color:var(--orange)}.info-item:nth-child(3) b{color:var(--blue)}
+.info-item p{margin:0;font-size:17px;line-height:1.6;color:#3a342d}
+.tagrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.tag{font-size:14px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.duo.stack{grid-template-columns:1fr}
+.duo .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.duo .card.a{border-color:var(--orange)}.duo .card.b{border-color:var(--green);box-shadow:0 8px 24px rgba(95,117,83,.16)}
+.duo .card small{display:block;font:900 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;margin-bottom:9px}
+.duo .card.a small{color:var(--orange)}.duo .card.b small{color:var(--green)}
+.duo .card b{display:block;font-size:22px;line-height:1.3;margin-bottom:12px}.duo .card.a b{color:#c0512f}.duo .card.b b{color:#4a7a59}
+.duo .card p{margin:0;color:#3a342d;line-height:1.75;font-size:18px}
+.workflow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.workflow-step{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.workflow-step small{display:block;color:var(--orange);font:900 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:9px}
+.workflow-step b{display:block;font-size:18px;line-height:1.3;margin-bottom:9px}
+.workflow-step p{margin:0;color:#3a342d;line-height:1.6;font-size:16px}
+.codeblock{background:var(--dark);color:#f3ead9;border-radius:8px;padding:18px 20px;font:500 14px/1.65 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:pre-wrap;margin:20px 0;box-shadow:0 8px 22px rgba(107,74,42,.12)}
+.codeblock .c{color:#f6d7a6;font-weight:600}
+.skillcard{background:#fff;border:1px solid var(--green);border-radius:12px;padding:24px;box-shadow:0 10px 26px rgba(95,117,83,.16);margin-top:8px}
+.skillcard b{display:block;font-size:21px;margin-bottom:8px}
+.skillcard p{margin:0 0 16px;font-size:17px;line-height:1.65;color:#3a342d}
+.cta-band{background:#e6f0e5;color:#3a342d}.cta-band .section{border-top:none}
+.cta-band .inner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:26px;align-items:start}
+.cta-band h2{font-size:clamp(26px,4vw,44px);margin:0 0 16px}.cta-band p,.cta-band .lead{color:rgba(58,52,45,.9);font-size:18px;line-height:1.72}
+.cta-card{border:1px solid #cfe0d2;background:#fbfdfa;border-radius:8px;padding:22px}
+.cta-card b{display:block;color:#48b178;margin-bottom:10px;font-size:18px}.cta-card p{margin:0 0 14px}
+.footer{padding:30px clamp(20px,6vw,88px);font-size:14px;color:var(--muted);background:#fff;border-top:1px solid var(--line)}
+.footer-inner{width:min(1000px,100%);margin:0 auto}
+.footer-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:14px}.footer-links a{color:var(--blue);font-weight:900;text-decoration:none;font-size:14px}
+.footer-brand{font-weight:900;font-size:15px;margin-bottom:10px}.footer-note{font-size:13px;line-height:1.6}
+@media(max-width:820px){.infocard-grid{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.workflow-grid{grid-template-columns:1fr}.cta-band .inner{grid-template-columns:1fr}.section{padding:40px 20px}.hero{min-height:52vh;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:24px}.hero>div{width:100%}.hero-figure{width:100%;max-width:560px}}
+@media(max-width:820px){
+ html,body{overflow-x:hidden}
+ .hero>div,.section,.inner,.card,.workflow-step{min-width:0;max-width:100%}
+ .hero h1{font-size:clamp(32px,10vw,44px);overflow-wrap:anywhere;word-break:break-word}
+ .hero p,.section p,.section li,.card b{overflow-wrap:anywhere;word-break:break-word}
+}
+.article-meta{margin-top:18px;font-size:14px;line-height:1.6;color:#6a635a}
+/* 導覽列 A 版會員鈕（2026-12-05） */
+nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px solid #e0d6c3;padding:5px 14px 5px 10px;border-radius:999px;font-weight:600}nav.top ul.nav-menu a.nav-member:hover{color:#1a1612;border-color:#a08144;opacity:1}nav.top ul.nav-menu a.nav-member::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z'/%3E%3Cpath fill='%23FBBC05' d='M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z'/%3E%3C/svg%3E") center/16px no-repeat}@media(max-width:860px){nav.top ul.nav-menu a.nav-member{display:inline-block;margin:10px 20px;padding:8px 18px}}
+.readmore{margin-top:24px;padding:20px 22px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.readmore.near{margin:26px 0 6px;background:rgba(86,137,184,.07);border-color:#bcd0e2}
+.readmore.near b{color:var(--blue);font-size:18px}
+.readmore.near li{font-size:17px;line-height:1.7;margin-bottom:10px}
+.readmore b{display:block;margin-bottom:10px;font-size:19px}
+.readmore ul{margin:0;padding-left:1.25em}
+.readmore a{color:var(--blue);font-weight:700;text-decoration:none}
+.readmore a:hover{text-decoration:underline}
+.media-row{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:36px;align-items:center;margin:28px 0}.media-row.img-right{grid-template-columns:minmax(0,1fr) minmax(0,340px)}.media-row .inline-figure{margin:0;max-width:none}.media-row .media-text>*:first-child{margin-top:0}.media-row .media-text>*:last-child{margin-bottom:0}@media(max-width:820px){.media-row,.media-row.img-right{grid-template-columns:1fr;gap:18px}.media-row.img-right .media-fig{order:-1}.media-row .inline-figure{max-width:340px;margin:0 auto}}
+.hero h1{font-size:clamp(34px,5vw,60px)}
+</style>
+<!-- tracking:vercel-analytics -->
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+<body class="spotlight">
+<!-- 官網共用導航列 nav.top：與首頁/總站同一條，文章不要自己另做極簡 topbar（江江 2026-06-25：要同一個框架、同一條導航列）。把對應頁面的 class="active" 標在自己那欄。 -->
+<nav class="top">
+  <div class="container">
+    <a class="nav-brand-img" href="../../index.html"><img src="../../images/footer-signature.png" alt="江江教練 | 江昱德"></a>
+    <button class="nav-toggle" aria-label="選單"><span></span><span></span><span></span></button>
+    <ul class="nav-menu">
+      <li><a href="../../courses.html">課程</a></li>
+      <li><a href="../../offers.html">服務</a></li>
+      <li><a href="../../social-marketing.html">行銷</a></li>
+      <li><a href="../../articles.html" class="active">文章</a></li>
+      <li><a href="../../skills.html">免費資源</a></li>
+      <li><a href="/members/" rel="nofollow" class="nav-member">會員</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wc wc1"></div>
+  <div class="wc wc2"></div>
+  <div class="wc wc3"></div>
+  <div>
+    <div class="kicker">一人公司 · 小團隊 · AI 員工</div>
+    <h1>一人公司還是 2 到 4 人小團隊？</h1>
+    <p>先算工作流程數量，再決定加不加人。我用五個陪跑案例和自己的合作方式，整理兩種組織思路各自適用的場景，以及加人之前可以先問的五題。</p>
+    <div class="article-meta">發佈 2026-12-10｜最後更新 2026-12-10</div>
+  </div>
+  <figure class="hero-figure">
+    <img src="../../images/articles/solo-company-or-small-team-cover.jpg" alt="封面：一人公司還是 2 到 4 人小團隊？先算工作流，再決定加不加人" fetchpriority="high">
+    <figcaption>一個人加 AI 夠不夠，先看你做的是哪一種生意。</figcaption>
+  </figure>
+</section>
+
+<main>
+
+<section class="section" id="start"><div class="inner">
+  <p class="footer-note">發佈｜2026-12-10　最後更新｜2026-12-10</p>
+  <h2>這篇在講什麼</h2>
+  <p class="lead">AI 讓做東西變得很便宜，幾天就能做出一個 APP。可是做完之後客人在哪裡、誰去跑渠道、誰來做重度交付，還是要有人處理。所以很多人在問：一個人加 AI 夠不夠，還是要找 2 到 4 個人組小團隊？這篇先把三種常被混在一起的生意分清楚，再用我實際陪跑客戶、跟夥伴合作的經驗，整理什麼時候該加人、什麼時候先讓 AI 接。</p>
+  <div class="duo stack">
+    <div class="card a"><b>適合誰</b><ul><li>考慮一人創業，或已經是一人公司的專業工作者</li><li>正在評估 AI 導入要不要加人、找合夥人的經營者或主管</li><li>負責流程優化、工具導入，想知道 AI 能接多少的營運角色</li></ul></div>
+    <div class="card b"><b>你可以帶走什麼</b><ul><li>個人工作室、一人公司、單人創辦新創的分辨方式</li><li>小團隊與一人公司加 AI 員工各自適用的場景</li><li>加人之前的五題判斷清單，和可以先動的第一步</li></ul></div>
+  </div>
+</div></section>
+
+<section class="section" id="three-businesses"><div class="inner">
+  <h2>三種常被混在一起的生意：個人工作室、一人公司、單人創辦新創</h2>
+  <div class="media-row">
+    <div class="media-fig"><figure class="inline-figure portrait"><img src="../../images/articles/solo-company-or-small-team-three-businesses.jpg" alt="圖卡：三種生意，三種組織大小。個人工作室靠出賣自己的時間與勞力賺錢；一人公司先建立產品或系統，重複銷售與交付；單人創辦的新創拿創投資金，創辦人只有一位" loading="lazy"><figcaption>三種生意，三種組織大小。</figcaption></figure></div>
+    <div class="media-text">
+      <p><b>個人工作室（個人接案）</b>：靠出賣自己的時間與勞力來賺錢。工作暫停，收入通常也會跟著減少。</p>
+      <p><b>一人公司</b>：先花自己的時間與精力，打造出一套商業模式、產品或服務，再用這套模式去賺錢。核心是「先建立產品或系統 × 重複銷售與交付」，也就是產品化自己。</p>
+      <p><b>單人創辦的新創</b>：拿創投資金的新創公司，只是創辦人只有一位。</p>
+    </div>
+  </div>
+  <p>我對一人公司還有一層自己的定義：出發點是創辦人自己想解決的問題、想實現的方向，再為這個方向找到適合的產品、服務與客群。這是我個人的定義，和法律上的公司分類不同。</p>
+  <p>單人創辦的新創這幾年也變多了。Y Combinator（YC，美國知名的新創加速器）合夥人的 Podcast《Lightcone》2026 年 9 月那集，講者說 YC 錄取的公司裡，單人創辦的比例從過去約 5% 變成約 18 到 19%，原因是現在知道要做什麼，比有個技術長會寫程式更有價值；同一集也說共同創辦人還是有價值，有些是做起來之後才補。YC 官方 FAQ 也寫他們常常收單一創辦人，同時建議找共同創辦人。</p>
+  <div class="meaning"><b>先分清楚再談組織大小</b>三種生意的運作模式不一樣，適合的組織大小也不一樣。</div>
+  <div class="readmore near"><b>就近延伸閱讀</b><ul>
+    <li><a href="../personal-studio-vs-solo-company/">個人工作室與一人公司差在哪？我會看兩件事</a>　這一段只講定義，那篇有產品化自己的五個步驟</li>
+    <li><a href="../ai-employee-experienced-managers/">AI 員工誰帶得好？有經驗的主管可能更有優勢</a>　這一段只引一個數字，那篇整理了 YC 四集 Podcast 的團隊變化</li>
+  </ul></div>
+</div></section>
+
+<section class="section" id="when-small-team"><div class="inner">
+  <h2>2 到 4 人小團隊適用的場景</h2>
+  <ul>
+    <li>產品型生意（APP、軟體），開發、銷售、客服要同時推進</li>
+    <li>重度交付：客製專案、企業導入、線下密集營運，需要幾種專業同時在場</li>
+    <li>打算對接創投</li>
+    <li>已經有互補的夥伴，缺的能力剛好能拆給不同人</li>
+    <li>既有中小企業本來就有編制，要用 AI 重新設計流程</li>
+  </ul>
+  <div class="caveat"><b>比較不適合的情況</b>收入還沒驗證就先擴編。多一個人就多一份固定成本與分潤，選人、股權、決策分歧這些隱性成本也會一起進來。</div>
+</div></section>
+
+<section class="section" id="when-solo"><div class="inner">
+  <h2>一人公司加 AI 員工適用的場景</h2>
+  <ul>
+    <li>知識型服務：講師、顧問、內容工作者，交付能標準化或拆給 AI</li>
+    <li>不打算募資，目標是先做出穩定的營收</li>
+    <li>想漸進轉換：不斷收入、最小驗證、隨時停損</li>
+    <li>已經在經營，或願意經營內容當獲客渠道</li>
+  </ul>
+  <div class="caveat"><b>比較不適合的情況</b>交付量會跟客戶數一起直線上升，超過一個人加 AI 接得住的量；或是走創投賽道、要快速搶市占。</div>
+</div></section>
+
+<section class="section" id="five-cases"><div class="inner">
+  <h2>五個陪跑案例：人數不同，AI 接的工作也不同</h2>
+  <p class="lead">下面是我實際陪跑過的案子，人數從一個人到七八人都有。為了保護客戶，這裡只寫產業與規模。</p>
+  <div class="duo">
+    <div class="card b"><small>1 個人</small><b>社團執行秘書</b><p>同時兼好幾個社團與協會的秘書工作。四次陪跑、每次三小時，每次做出一個看得到的結果：資料整理、找資料與 LINE 上的 AI 應用、技能包，以及兩個社務題目。四次結束時她手上至少有五個能力，合在一起用，就像有五位 AI 員工各自負責一塊。</p></div>
+    <div class="card b"><small>1 個人</small><b>專業講師</b><p>原本規劃幫她建五位 AI 員工，第一位是課程設計助理。實際跑下來，每一次陪跑都往她當下最急的事走：有一次原訂線上一小時，最後變成實體三小時，產出一份 30 章、約 4.4 萬字的教學手冊。一個人的生意，AI 員工要跟著當下最痛的工作長。</p></div>
+    <div class="card b"><small>1 個人</small><b>環境教育工作者</b><p>手上累積了十個專案的資料。我先幫他盤點上千個檔案、好幾 GB 的資料，清理完再把整套交接到他自己的筆電，由他用自己的 AI 工具接手。規則文件由他本人用自己的話寫，不讓 AI 代寫。</p></div>
+    <div class="card b"><small>1 個人</small><b>個案諮詢老師</b><p>一整天在他的工作室把 AI 分身與工作流程建起來，後續線上收尾。客戶用自己的 AI 帳號跑，資料與成本都留在客戶手上。</p></div>
+  </div>
+  <div class="duo stack">
+    <div class="card a"><small>7 到 8 人</small><b>室內設計公司，團隊工作坊</b><p>老闆、行銷主管、行政財務都進來上課。第二堂現場，AI 不到三分鐘就讀完他們整個資料夾，大家當場嚇到。</p></div>
+  </div>
+  <p>那位環境教育工作者，我當時跟他說：</p>
+  <div class="meaning"><b>江江原話</b>「只要會寫文章跟分類資料夾，就可以設計自己的 Agent 框架。」（Agent 指能照規則自己做事的 AI 助理。）</div>
+  <p>個案諮詢那位老師，我的原則是：</p>
+  <div class="meaning"><b>江江原話</b>「不要去幫人家背他的算力啦，這個太貴了。」（算力指 AI 工具的訂閱與用量費。）</div>
+  <p>室內設計公司那堂課，我跟老闆講的心態是：</p>
+  <div class="meaning"><b>江江原話</b>「你是在教我做事，我是要你做事⋯⋯你要叫他做事，不是叫他教你做事。」</div>
+  <p>這五個案子，人數差了好幾倍，我規劃的方式其實一樣：先看他們有哪幾條每天在跑的工作流，再決定 AI 從哪一條接起。</p>
+  <div class="readmore near"><b>就近延伸閱讀</b><ul>
+    <li><a href="../ai-adoption-raise-not-install/">企業導入 AI 為什麼這麼難？</a>　這一段只講案例，那篇講工具買完之後怎麼從一件每天做的事開始養</li>
+  </ul></div>
+</div></section>
+
+<section class="section" id="count-workflows"><div class="inner">
+  <h2>加人之前，先算工作流程數量</h2>
+  <div class="media-row img-right">
+    <div class="media-text">
+      <p>談報價時我跟客戶講過一句話：</p>
+      <div class="meaning"><b>江江原話</b>「要規劃的是『設計多少條工作流』才有差⋯⋯這套模式是你們一個人用、還是十個人用，對我來說沒差。」</div>
+      <p>這句話放到組織大小的問題上也適用。決定要不要加人之前，先把每天在跑的工作流列出來，看哪幾條 AI 接得住、哪幾條一定要有人在場（例如跑業務、面對面交付、做最後判斷），剩下需要人的那幾條，才是真正要補人的地方。</p>
+    </div>
+    <div class="media-fig"><figure class="inline-figure portrait"><img src="../../images/articles/solo-company-or-small-team-workflow-first.jpg" alt="流程圖卡：加人之前，先算工作流。列出每天在跑的工作流，看哪幾條 AI 接得住、哪幾條一定要有人在場，剩下需要人的才是要補人的地方" loading="lazy"><figcaption>加人之前，先算工作流。</figcaption></figure></div>
+  </div>
+</div></section>
+
+<section class="section" id="my-way"><div class="inner">
+  <h2>我自己的做法：一人公司，搭配真人夥伴與 AI 員工</h2>
+  <p>我自己也是一人公司創業很久了。日常重複的整理與產製工作，我交給自己的 AI 員工處理；需要多種專業同時在場的事，我會跟真人夥伴合作。</p>
+  <p>例如我跟扶輪社的夥伴一起做智庫：我負責官網建置、AI 技術、課程研發與授課，招生、合約與對外聯繫、理事會的事由夥伴負責。另一個合作是公共藝術 AI 工作坊，每場約 30 人、分五組，我負責工作坊設計與網站，合作方負責統籌與業主端。</p>
+  <p>開會時我也會把 AI 帶進來。我說過一句話：</p>
+  <div class="meaning"><b>江江原話</b>「我帶著我的 Agent，你帶著你的 Agent，我們四個一起聊。」</div>
+  <p>人負責判斷與信任，AI 負責整理與提出風險。</p>
+  <div class="readmore near"><b>就近延伸閱讀</b><ul>
+    <li><a href="../how-to-train-your-ai-employee/">如何訓練自己的 AI 員工：員工＋顧問框架</a>　這一段只講分工，那篇講 AI 員工怎麼培訓</li>
+  </ul></div>
+</div></section>
+
+<section class="section" id="five-questions"><div class="inner">
+  <h2>加人之前先問這五題</h2>
+  <p>準備創業的人五題都看；已經在帶團隊的主管，可以先看第三題和第五題。</p>
+  <ol>
+    <li>你賣的是產品，還是你自己的知識與服務？客戶付錢時，買的是不是「你」？</li>
+    <li>現在有沒有人付過錢？還沒有的話，多找合夥人是在驗證市場，還是在多做東西？</li>
+    <li>你的交付量會不會跟客戶數一起往上衝？一個人加 AI 接不接得住？</li>
+    <li>你打算募資嗎？不募資的話，創投偏好的團隊組成還要不要當你的判斷依據？</li>
+    <li>你缺的是渠道還是交付？一定要找合夥人，還是外包、AI、專案合作也補得上？</li>
+  </ol>
+</div></section>
+
+<section class="section" id="first-step"><div class="inner">
+  <h2>可以先動的第一步：挑一條工作流試點</h2>
+  <div class="workflow-grid">
+    <div class="workflow-step"><small>STEP 01</small><b>挑一條工作流試點</b><p>挑每天都在做、最煩、做法又固定的那件事，先從這一件開始。</p></div>
+    <div class="workflow-step"><small>STEP 02</small><b>用自己的帳號跑</b><p>讓負責的人用自己的 AI 帳號操作，資料與經驗留在自己手上。</p></div>
+    <div class="workflow-step"><small>STEP 03</small><b>一次只教一步</b><p>第一條跑順了，再列下一條；跑過三四條，再回頭看哪些工作真的需要補人。</p></div>
+  </div>
+  <p>還沒驗證有人願意付錢之前，先別急著背固定人事成本。先讓一條工作流跑起來，再決定組織要長多大。</p>
+</div></section>
+
+<section class="section" id="more"><div class="inner">
+  <div class="readmore"><b>這篇提到過的</b><ul>
+    <li><a href="../personal-studio-vs-solo-company/">個人工作室與一人公司差在哪？我會看兩件事</a></li>
+    <li><a href="../ai-employee-experienced-managers/">AI 員工誰帶得好？有經驗的主管可能更有優勢</a></li>
+    <li><a href="../ai-adoption-raise-not-install/">企業導入 AI 為什麼這麼難？</a></li>
+    <li><a href="../how-to-train-your-ai-employee/">如何訓練自己的 AI 員工：員工＋顧問框架</a></li>
+  </ul>
+  <b style="margin-top:16px">再往前後延伸</b><ul>
+    <li><a href="../ai-agent-gap-fde/">AI 跑很快，企業跟很慢，中間的落差誰來補？</a>　陪跑教練在企業裡做的事</li>
+    <li><a href="../company-shape-is-the-moat/">AI 時代，公司還剩什麼別人拿不走？</a>　組織模式與信任才是護城河</li>
+    <li><a href="https://ycombinator.com/faq" target="_blank" rel="noopener">YC 官方 FAQ ↗</a>　單一創辦人那題</li>
+  </ul></div>
+</div></section>
+
+<section class="cta-band"><div class="section"><div class="inner">
+  <div><h2>先算工作流，再數人頭</h2><p class="lead">一人公司還是小團隊，先看你做的是哪一種生意，再看有幾條工作流 AI 接得住。剩下一定要有人的地方，才是真正要補人的地方。</p></div>
+  <div class="cta-card"><b>每月免費線上講座</b><p>想一起討論怎麼把自己的工作流交給 AI，歡迎加入我的 LINE 社群，每月固定兩場免費線上講座。</p><a href="https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ" target="_blank" rel="noopener">加入 LINE 社群 ↗</a></div>
+</div></div></section>
+
+</main>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">江江教練｜AI 教練・企業陪跑・知識管理</div>
+    <div class="footer-links">
+      <a href="../../articles.html">← 回深度文章總站</a>
+      <a href="../../index.html">首頁</a>
+      <a href="../../learn.html">自學資源</a>
+      <a href="../../skills.html">小工具</a>
+      <a href="https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ" target="_blank" rel="noopener">LINE 社群 ↗</a>
+      <a href="https://www.threads.com/@jiang_yude_coach" target="_blank" rel="noopener">Threads ↗</a>
+      <a href="https://vocus.cc/salon/Jiang_Coach" target="_blank" rel="noopener">方格子 ↗</a>
+    </div>
+    <div class="footer-note">這是一篇觀點文章，整理我陪跑客戶與自己合作的經驗，供你判斷一人公司與小團隊的組織大小。</div>
+  </div>
+</footer>
+
+<!-- 點圖放大 lightbox（hero 與內文圖通用，已內建，不用每篇重加） -->
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <span class="lightbox-close" aria-label="關閉">×</span>
+  <img id="lightbox-img" src="" alt="放大檢視">
+</div>
+<script>
+(function(){
+  var box=document.getElementById('lightbox'),boxImg=document.getElementById('lightbox-img');
+  document.querySelectorAll('.hero-figure img,.inline-figure img').forEach(function(img){
+    img.addEventListener('click',function(){boxImg.src=img.currentSrc||img.src;boxImg.alt=img.alt||'放大檢視';box.classList.add('open');box.setAttribute('aria-hidden','false');});
+  });
+  function close(){box.classList.remove('open');box.setAttribute('aria-hidden','true');boxImg.src='';}
+  box.addEventListener('click',close);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();
+</script>
+
+<script src="../../image-interactions.js"></script>
+
+<!-- 官網共用：滑鼠暖光暈 + 導航列漢堡選單 -->
+<script src="../../spotlight.js"></script>
+
+<!-- 文章自動互聯（相關文章）：兩支已內建，順序不可顛倒，不用再另外加 -->
+<script src="../../articles-data.js"></script>
+<script src="../../related-render.js"></script>
+<!-- tracking:cloudflare -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3e3c857121d416ab405270557d017d3"}'></script>
+</body>
+</html>
