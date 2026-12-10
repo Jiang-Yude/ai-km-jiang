@@ -42,6 +42,25 @@ window.ARTICLES = [
   },
 
   {
+    id: "ai-avatar-three-layers",
+    url: "articles/ai-avatar-three-layers/",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    title: "做 AI 分身、AI 客服，一般人該認真學什麼？｜從 A2O LITE 看 AI 分身三層：靈魂、大腦、外形",
+    problem: "AI 分身、AI 客服的技術一直出來，不知道自己該先學哪一塊。",
+    audience: "對 AI 分身好奇的人、想用 AI 客服的店家與一人公司。",
+    summary: "李秀滿新女團 A2O LITE 的 MV 用 4DGS 拍，每個成員也都有 AI 分身（BloomingTalk）。這呼應我之前提到的 AI 分身三層：靈魂是人設和知識、大腦是背後的 AI 模型、外形是聲音長相照片。外形跟大腦科技會一直進步，一般人要認真學的是靈魂，也就是把自己的知識提煉出來。AI 客服用得到跟用得好是兩件事，要先把接待客人的標準與判斷提煉出來。",
+    tags: {
+      topic: ["AI應用", "隱性知識", "AI趨勢"],
+      level: ["基礎"],
+      content_type: ["觀點文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["event-photos-ai-dedupe", "ai-customer-service-model-retest", "ai-video-more-ways", "ai-voice-clone-taiwan-accent", "ai-customer-service-api-cost"],
+    cover: { wide: "images/articles/ai-avatar-three-layers-cover.jpg" }
+  },
+
+  {
     id: "ai-workbench-claude-code",
     url: "articles/ai-workbench-claude-code/",
     date: "2026-12-10",
@@ -454,7 +473,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null, youtube: "https://youtu.be/CPGIe7A4H7c" },
-    related: ["ai-vs-script-four-situations", "when-ai-says-it-cannot", "teach-ai-not-learn-ai", "knowledge-as-employee", "tacit-knowledge-to-your-own-ai", "line-group-ai-workflow", "how-i-teach-ai-to-edit-video"],
+    related: ["ai-vs-script-four-situations", "when-ai-says-it-cannot", "teach-ai-not-learn-ai", "knowledge-as-employee", "tacit-knowledge-to-your-own-ai", "line-group-ai-workflow", "how-i-teach-ai-to-edit-video", "ai-avatar-three-layers"],
     cover: { wide: "images/articles/event-photos-ai-dedupe-cover.jpg" }
   },
 
@@ -887,7 +906,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["google-ai-pro-colab-flow-short-video", "claude-beat-synced-video", "ai-voice-clone-taiwan-accent", "debate-summary-video-prompts", "character-costume-sheet-three-views", "one-sentence-video-to-deep-article", "ai-short-drama-vexilla"],
+    related: ["google-ai-pro-colab-flow-short-video", "claude-beat-synced-video", "ai-voice-clone-taiwan-accent", "debate-summary-video-prompts", "character-costume-sheet-three-views", "one-sentence-video-to-deep-article", "ai-short-drama-vexilla", "ai-avatar-three-layers"],
     cover: { wide: "images/articles/ai-video-more-ways-cover.jpg" }
   },
 
@@ -1134,7 +1153,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-video-more-ways", "claude-beat-synced-video", "google-ai-pro-api-credits", "api-key-dont-paste-to-ai", "before-installing-others-skill", "debate-summary-video-prompts", "google-ai-pro-colab-flow-short-video", "youtube-english-dub-own-voice"],
+    related: ["ai-video-more-ways", "claude-beat-synced-video", "google-ai-pro-api-credits", "api-key-dont-paste-to-ai", "before-installing-others-skill", "debate-summary-video-prompts", "google-ai-pro-colab-flow-short-video", "youtube-english-dub-own-voice", "ai-avatar-three-layers"],
     cover: { wide: "images/articles/ai-voice-clone-taiwan-accent-hero.jpg" }
   },
 
@@ -1779,7 +1798,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-customer-service-api-cost", "opus-luna-model-division", "fixed-test-set-for-ai", "ai-cp-value-calculus", "doc-analysis-model-test"],
+    related: ["ai-customer-service-api-cost", "opus-luna-model-division", "fixed-test-set-for-ai", "ai-cp-value-calculus", "doc-analysis-model-test", "ai-avatar-three-layers"],
     cover: { wide: "images/articles/ai-customer-service-model-retest-cover.jpg" }
   },
 
@@ -2026,7 +2045,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["opus-luna-model-division", "cli-api-mcp-computer-use", "github-vercel-cloudflare-compare", "webnode-to-cloudflare-pages", "domain-and-account-ownership", "grok-bot-galaxy-day2-workshops", "token-money-worth-doing", "ai-customer-service-model-retest"],
+    related: ["opus-luna-model-division", "cli-api-mcp-computer-use", "github-vercel-cloudflare-compare", "webnode-to-cloudflare-pages", "domain-and-account-ownership", "grok-bot-galaxy-day2-workshops", "token-money-worth-doing", "ai-customer-service-model-retest", "ai-avatar-three-layers"],
     cover: { wide: "images/articles/ai-customer-service-api-cost-cover.jpg" }
   },
 
