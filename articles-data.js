@@ -56,7 +56,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-rule-file-two-layers", "claude-or-chatgpt-rules-first", "ai-memory-retirement-five-layers", "rules-need-an-engine", "ai-employee-24h-division"],
+    related: ["ai-rule-file-two-layers", "claude-or-chatgpt-rules-first", "ai-memory-retirement-five-layers", "rules-need-an-engine", "ai-employee-24h-division", "my-2026-ai-tools-one-agent"],
     cover: { wide: "images/articles/ai-workbench-claude-code-cover.jpg" }
   },
 
@@ -94,8 +94,27 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["muse-ai-privacy-permissions", "make-your-ai-secretary", "ai-employee-24h-division", "ai-memory-not-shared-agents-md", "claude-or-chatgpt-rules-first"],
+    related: ["muse-ai-privacy-permissions", "make-your-ai-secretary", "ai-employee-24h-division", "ai-memory-not-shared-agents-md", "claude-or-chatgpt-rules-first", "my-2026-ai-tools-one-agent"],
     cover: { wide: "images/articles/muse-ai-taiwan-secretary-tips-cover.jpg" }
+  },
+
+  {
+    id: "my-2026-ai-tools-one-agent",
+    url: "articles/my-2026-ai-tools-one-agent/",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    title: "2026 年我實際在用的 AI 工具有哪些？｜23 個工具，我只開 Claude Code，其他都交給它操作",
+    problem: "AI 工具越訂越多，每個都要自己學、自己切換，很累。",
+    audience: "AI 工具越訂越多覺得很累的人，以及想知道一人公司實際上每天在用哪些 AI 工具的人。",
+    summary: "2026 年底盤點我實際在用的工具：接在 Claude Code 底下的 23 個，加上手機上 2 個小秘書。在家我 99% 只開 Claude Code，叫它操作其他 AI 工具，只要熟悉一家 Agent。文中附工具地圖、工具金字塔圖卡、23 個工具的用途與接法表，以及一個月花多少的訂閱表。",
+    tags: {
+      topic: ["AI工作流", "工作流程"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-workbench-claude-code", "make-your-ai-secretary", "test-new-tools-on-colab", "openrouter-nvidia-nemotron-free", "muse-ai-taiwan-secretary-tips", "google-flow-free-ai-video"],
+    cover: { wide: "images/articles/my-2026-ai-tools-one-agent-cover.jpg" }
   },
 
   {
@@ -170,7 +189,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["google-ai-pro-colab-flow-short-video", "test-new-tools-on-colab", "cli-api-mcp-computer-use", "ai-video-more-ways"],
+    related: ["google-ai-pro-colab-flow-short-video", "test-new-tools-on-colab", "cli-api-mcp-computer-use", "ai-video-more-ways", "my-2026-ai-tools-one-agent"],
     cover: { wide: "images/articles/google-flow-free-ai-video-cover.jpg" }
   },
 
@@ -189,7 +208,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["colab-gpu-ai-retry-exit-rules", "cli-api-mcp-computer-use", "google-ai-pro-colab-flow-short-video", "where-is-my-server"],
+    related: ["colab-gpu-ai-retry-exit-rules", "cli-api-mcp-computer-use", "google-ai-pro-colab-flow-short-video", "where-is-my-server", "my-2026-ai-tools-one-agent"],
     cover: { wide: "images/articles/test-new-tools-on-colab-cover.jpg" }
   },
 
@@ -284,7 +303,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["threads-patrol-with-ai", "openrouter-deepseek-data-routing", "ai-data-red-lines", "cheap-model-for-chores", "opus-luna-model-division"],
+    related: ["threads-patrol-with-ai", "openrouter-deepseek-data-routing", "ai-data-red-lines", "cheap-model-for-chores", "opus-luna-model-division", "my-2026-ai-tools-one-agent"],
     cover: { wide: "images/articles/openrouter-nvidia-nemotron-free-cover.jpg" }
   },
 
@@ -2691,7 +2710,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["grok-bot-galaxy-day2-workshops", "ai-checks-line-oa-inbox", "ai-employee-24h-division", "muse-ai-taiwan-secretary-tips", "muse-ai-privacy-permissions"],
+    related: ["grok-bot-galaxy-day2-workshops", "ai-checks-line-oa-inbox", "ai-employee-24h-division", "muse-ai-taiwan-secretary-tips", "muse-ai-privacy-permissions", "my-2026-ai-tools-one-agent"],
     cover: { tall: "images/articles/make-your-ai-secretary-cover.jpg" }
   },
 
