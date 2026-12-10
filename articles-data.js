@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "muse-ai-taiwan-secretary-tips",
+    url: "articles/muse-ai-taiwan-secretary-tips/",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    title: "Muse AI 來台灣了：當小秘書、讓它秒懂你的幾個小技巧",
+    problem: "Muse AI 來台灣了，想知道怎麼當小秘書用，以及已經在用 ChatGPT 的人要不要搬家。",
+    audience: "想用 AI 個人助理管行事曆與信件的人，已經在用 ChatGPT、想讓 Muse 也立刻懂自己的人。",
+    summary: "Muse AI 是 Meta 推出的 AI 個人助理，這週正式來台灣。這篇講我對這波趨勢的看法、我用小秘書的方式、Muse 能怎麼用，以及不用搬家、用兩段指令讓 Muse 懂你的做法，並說明資安上可以怎麼設定。",
+    tags: {
+      topic: ["AI工作流", "工具操作"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["make-your-ai-secretary", "ai-employee-24h-division", "ai-memory-not-shared-agents-md", "claude-or-chatgpt-rules-first"],
+    cover: { wide: "images/articles/muse-ai-taiwan-secretary-tips-cover.jpg" }
+  },
+
+  {
     id: "ai-short-drama-vexilla",
     url: "articles/ai-short-drama-vexilla/",
     date: "2026-12-08",
@@ -151,7 +170,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach/post/DgovFV3AMXl", vocus: null },
-    related: ["why-ai-employees-burn-quota", "make-your-ai-secretary", "ai-agent-when-computer-off", "mac-for-agent-beginners", "where-is-my-server", "team-codex-quota-allocation", "line-web-agent-risk"],
+    related: ["why-ai-employees-burn-quota", "make-your-ai-secretary", "ai-agent-when-computer-off", "mac-for-agent-beginners", "where-is-my-server", "team-codex-quota-allocation", "line-web-agent-risk", "muse-ai-taiwan-secretary-tips"],
     cover: { wide: "images/articles/ai-employee-24h-division-cover.jpg" }
   },
 
@@ -736,7 +755,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-understands-ei-ha", "after-ai-says-remembered", "claude-skills-knowledge-assets", "rules-need-an-engine", "ai-handoff-instructions", "ai-data-red-lines", "youtube-english-dub-own-voice", "cheap-model-for-chores", "ai-waiting-or-stuck", "ai-only-small-tasks"],
+    related: ["ai-understands-ei-ha", "after-ai-says-remembered", "claude-skills-knowledge-assets", "rules-need-an-engine", "ai-handoff-instructions", "ai-data-red-lines", "youtube-english-dub-own-voice", "cheap-model-for-chores", "ai-waiting-or-stuck", "ai-only-small-tasks", "muse-ai-taiwan-secretary-tips"],
     cover: { tall: "images/articles/ai-memory-not-shared-agents-md-01.jpg" }
   },
 
@@ -963,7 +982,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["team-ai-plan-hook", "rules-need-an-engine", "chatgpt-work-codex-choice", "mac-for-agent-beginners", "ai-rule-file-slimming"],
+    related: ["team-ai-plan-hook", "rules-need-an-engine", "chatgpt-work-codex-choice", "mac-for-agent-beginners", "ai-rule-file-slimming", "muse-ai-taiwan-secretary-tips"],
     cover: { wide: "images/articles/claude-or-chatgpt-rules-first-cover.jpg" }
   },
 
@@ -2596,7 +2615,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["grok-bot-galaxy-day2-workshops", "ai-checks-line-oa-inbox", "ai-employee-24h-division"],
+    related: ["grok-bot-galaxy-day2-workshops", "ai-checks-line-oa-inbox", "ai-employee-24h-division", "muse-ai-taiwan-secretary-tips"],
     cover: { tall: "images/articles/make-your-ai-secretary-cover.jpg" }
   },
 
