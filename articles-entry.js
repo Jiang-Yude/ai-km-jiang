@@ -243,6 +243,8 @@ window.ARTICLE_ENTRIES = [
       "my-three-loops",                                // 同樣的事，每次都要重新跟 AI 交代一遍？
       "what-is-loop-engineering",                      // 每件事 AI 都要我確認，怎麼可以更自動？
       "agent-workflow-builds-automation",              // 所謂的 AI 自動化，到底是 AI 在跑還是程式在跑？
+      "muse-ai-taiwan-secretary-tips",                 // Muse AI 來台灣了：當小秘書、讓它秒懂你的幾個小技巧
+      "muse-ai-privacy-permissions",                   // 用 Muse AI 要注意哪些隱私？
     ],
     also: [
       "claude-multiple-google-accounts",               // 一個人管五個 Google 帳號，Claude 要怎麼一次串起來？
@@ -412,6 +414,7 @@ window.ARTICLE_ENTRIES = [
       "loop-engineering-guardrails",                   // AI 一直停下來要授權，怎麼讓它順順跑完？：迴圈護欄的五條規則
       "publish-gate",                                  // 多個 AI 改同一個網站，怎麼不打架：發佈閘門
       "map-is-not-the-territory",                      // 為什麼 AI 一直猜錯、要我重講一遍？：地圖不等於實際地形
+      "muse-ai-privacy-permissions",                   // 用 Muse AI 要注意哪些隱私？
     ]
   },
   {
