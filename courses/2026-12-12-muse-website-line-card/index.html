@@ -28,7 +28,7 @@ html{scroll-snap-type:y mandatory;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:26px/1.65 var(--sans);overflow-x:clip}
 img{max-width:100%;display:block}
 a{color:var(--deep)}
-section{min-height:100vh;min-height:100svh;scroll-snap-align:start;display:flex;align-items:center;padding:72px 150px 32px 72px;position:relative}
+section{min-height:100vh;min-height:100svh;scroll-snap-align:start;display:flex;align-items:center;padding:80px 150px 70px 72px;position:relative}
 section:nth-of-type(even){background:var(--bg2)}
 section{background-image:radial-gradient(1200px 500px at 90% -10%,rgba(168,135,79,.08),transparent 60%)}
 .in{width:100%;max-width:1180px;margin:0 auto}
@@ -117,13 +117,25 @@ tr:last-child td{border-bottom:none}
 #pend h2,#pend h3,#pend b{color:#fff}#pend .cap{color:#d9c08f}
 #pend .lk{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2);box-shadow:none}#pend .lk p{color:#e8d6c4}#pend .btn{border-color:#d9c08f;color:#d9c08f}#pend .btn.green{background:var(--green);border-color:var(--green);color:#fff}
 #pend .foot{font-size:20px;color:#d9c2ad;margin-top:18px}
-#ai-guide .prompt pre{max-height:62vh;font-size:20px}
+#ai-guide .prompt pre{max-height:56vh;font-size:20px}
 /* 導覽 */
 .bar-top{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--deep),var(--accent));z-index:70}
-.sitenav{position:fixed;top:0;left:0;right:0;height:50px;z-index:60;display:flex;align-items:center;gap:18px;padding:0 18px;background:rgba(251,249,244,.95);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);font-size:17px;line-height:1}
-.sitenav a{color:var(--deep);text-decoration:none}.sn-brand{font-weight:800;white-space:nowrap}
-.sn-links{display:flex;gap:14px;flex:1;overflow:hidden;white-space:nowrap}
-.sn-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+/* 江昱德知識官網導覽列（照首頁 nav.top 原樣） */
+nav.top{position:fixed;top:0;left:0;right:0;background:rgba(254,252,248,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #e6dccb;z-index:100;font-size:16px;line-height:1.5}
+nav.top .container{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;padding:12px 32px}
+.nav-brand-img{justify-self:start;display:flex;align-items:center;text-decoration:none}
+.nav-brand-img img{height:38px;width:auto;display:block}
+nav.top ul.nav-menu{justify-self:end;display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:.95rem;white-space:nowrap}
+nav.top ul.nav-menu a{color:#3a342d;text-decoration:none;font-weight:500}
+nav.top ul.nav-menu a:hover,nav.top ul.nav-menu a.active{color:#1a1612;font-weight:700}
+.nav-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative}
+.nav-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:#1a1612;border-radius:2px;transition:transform .25s,opacity .25s,top .25s}
+.nav-toggle span:nth-child(1){top:11px}.nav-toggle span:nth-child(2){top:17px}.nav-toggle span:nth-child(3){top:23px}
+.nav-toggle.open span:nth-child(1){top:17px;transform:rotate(45deg)}.nav-toggle.open span:nth-child(2){opacity:0}.nav-toggle.open span:nth-child(3){top:17px;transform:rotate(-45deg)}
+nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px solid #e0d6c3;padding:5px 14px;border-radius:999px;font-weight:600}
+@media(max-width:860px){nav.top .container{grid-template-columns:auto 1fr auto;padding:10px 16px;gap:12px}.nav-brand-img img{height:30px}.nav-toggle{display:block;justify-self:end}nav.top ul.nav-menu{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(254,252,248,.98);border-bottom:1px solid #e6dccb;flex-direction:column;gap:0;padding:8px 0}nav.top ul.nav-menu.open{display:flex}nav.top ul.nav-menu a{display:block;padding:12px 20px}nav.top ul.nav-menu a.nav-member{display:inline-block;margin:10px 20px;padding:8px 18px}}
+/* 簡報工具：浮在右下角 */
+.sn-tools{position:fixed;right:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:8px;background:rgba(254,252,248,.95);border:1px solid #e6dccb;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:var(--shadow)}
 .sn-page{font-size:16px;color:var(--ink2);min-width:64px;text-align:right}
 .sn-btn{font:inherit;font-size:16px;padding:7px 13px;border-radius:999px;border:1px solid #cdb9a6;background:#fff;color:var(--deep);cursor:pointer;text-decoration:none}
 .sn-btn.hot{background:var(--deep);color:#fff;border-color:var(--deep)}
@@ -162,17 +174,28 @@ dialog#lb::backdrop{background:#111}
   .steps li,.checks li{font-size:22px}.must{font-size:23px}
   .prompt pre{font-size:19px;max-height:60vh}
   th,td{font-size:19px;padding:10px 12px}
-  .parts,.sn-links{display:none}.sitenav{gap:8px;padding:0 10px}.sn-page{min-width:0;font-size:14px}.sn-btn{font-size:14px;padding:5px 9px}
+  .parts{display:none}.sn-tools{right:8px;left:8px;bottom:8px;justify-content:center}.sn-page{min-width:0;font-size:14px}.sn-btn{font-size:14px;padding:5px 9px}
   .gal{padding:52px 8px 10px}.gal-nav{width:48px;height:48px;font-size:38px}
 }
 </style>
 </head>
 <body>
 <div class="bar-top" id="bar"></div>
-<header class="sitenav">
-<a class="sn-brand" href="https://jiangyude.com/" target="_blank" rel="noopener">江江教練｜江昱德</a>
-<nav class="sn-links" aria-label="官網"><a href="https://jiangyude.com/" target="_blank" rel="noopener">首頁</a><a href="https://jiangyude.com/offers.html" target="_blank" rel="noopener">付費服務</a><a href="https://jiangyude.com/courses.html" target="_blank" rel="noopener">各式講座</a><a href="https://jiangyude.com/articles.html" target="_blank" rel="noopener">教學文章</a><a href="https://jiangyude.com/skills.html" target="_blank" rel="noopener">小工具</a><a href="https://www.impactsdgs.com/workshop-namecard" target="_blank" rel="noopener">活動介紹</a></nav>
-<div class="sn-tools"><span class="sn-page" id="snPage">1 / 1</span><button type="button" class="sn-btn" id="snToc">目錄</button><a class="sn-btn" href="#s03">AI 助教</a><button type="button" class="sn-btn hot" id="snQr">Muse 邀請碼</button></div>
+<nav class="top">
+  <div class="container">
+    <a class="nav-brand-img" href="https://jiangyude.com/"><img src="https://jiangyude.com/images/footer-signature.webp" alt="江江教練 | 江昱德" width="400" height="79"></a>
+    <button class="nav-toggle" aria-label="選單"><span></span><span></span><span></span></button>
+    <ul class="nav-menu">
+      <li><a href="https://jiangyude.com/courses.html" class="active">課程</a></li>
+      <li><a href="https://jiangyude.com/offers.html">服務</a></li>
+      <li><a href="https://jiangyude.com/social-marketing.html">行銷</a></li>
+      <li><a href="https://jiangyude.com/articles.html">文章</a></li>
+      <li><a href="https://jiangyude.com/skills.html">免費資源</a></li>
+      <li><a href="/members/" rel="nofollow" class="nav-member">會員</a></li>
+    </ul>
+  </div>
+</nav>
+<div class="sn-tools" aria-label="簡報工具"><span class="sn-page" id="snPage">1 / 1</span><button type="button" class="sn-btn" id="snToc">目錄</button><a class="sn-btn" href="#s03">AI 助教</a><button type="button" class="sn-btn hot" id="snQr">Muse 邀請碼</button></div>
 </header>
 <div class="sn-over" id="snQrBox" hidden><div class="sn-card"><img src="img/qr-muse-join.png" alt="加入 Muse 的 QR Code"><p>用手機相機掃這裡加入 Muse<br>48 小時內到「設定」輸入邀請碼 <b style="color:#b8432f;font-size:30px;letter-spacing:.1em">WXPWHK</b></p><button type="button" class="sn-btn" data-close>關閉</button></div></div>
 <div class="sn-over" id="snTocBox" hidden><div class="sn-card sn-toc"><ol id="snTocList"></ol><button type="button" class="sn-btn" data-close>關閉</button></div></div>
@@ -555,6 +578,7 @@ dialog#lb::backdrop{background:#111}
   const CANON = "https://jiangyude.com/courses/2026-12-12-muse-website-line-card/";
   const here = /^https?:/.test(location.href) && location.hostname.indexOf('jiangyude.com') > -1 ? location.href.split('#')[0] : CANON;
   const ai = document.getElementById('pr-ai'); if (ai) ai.textContent = ai.textContent.replace(CANON, here);
+  (function(){var t=document.querySelector('.nav-toggle'),m=document.querySelector('.nav-menu');if(t&&m){t.addEventListener('click',function(){t.classList.toggle('open');m.classList.toggle('open');});m.addEventListener('click',function(e){if(e.target.tagName==='A'){t.classList.remove('open');m.classList.remove('open');}});}})();
   const NAMES = ['開始','先看成品','Agent 概念','做官網','做名片','貼回官網','AI 助教','帶回去'];
   const secs = [...document.querySelectorAll('section[id]')];
   const grp = secs.map(s => { const c = s.querySelector('.cap'); const k = c ? c.textContent.split('｜')[0].trim() : ''; const i = NAMES.indexOf(k); return i < 0 ? 0 : i; });
