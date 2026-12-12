@@ -87,6 +87,31 @@ window.COURSES = [
     }
   },
   {
+    id: "2026-12-12-muse-website-line-card",
+    date: "2026-12-12",
+    date_label: "12-12 (六) 下午",
+    time: "14:00～17:00",
+    duration_min: 180,
+    title: "用 Muse AI 做個人網站＋LINE 名片工作坊",
+    type_label: "外部授課（永力社活動）",
+    image: "images/courses/2026-12-12-muse-website-line-card.jpg",
+    venue_mode: "physical",
+    venue_label: "實體（育成蕃薯藤餐廳）",
+    host: "江江教練",
+    tags: ["Muse", "個人網站", "LINE名片", "lineid.link", "AIAgent", "扶輪社"],
+    summary: "一個下午用 Muse AI 拍好專業形象照、做出個人網站，再用 LINE 名片小工具做成 LINE 電子名片，貼回網站。整份上課簡報也能丟給 AI 當助教，一步一步帶做。",
+    detail_url: "courses/2026-12-12-muse-website-line-card/",
+    detail_label: "上課簡報 ↗",
+    materials: [
+      { label: "活動介紹與報名（永力智庫） ↗", url: "https://www.impactsdgs.com/workshop-namecard" }
+    ],
+    registration: {
+      status: "private",
+      host_org: "台北永續影響力扶輪社",
+      note: "永力社主辦，活動介紹在永力智庫網站"
+    }
+  },
+  {
     id: "2026-11-29-ai-employee",
     date: "2026-11-29",
     time: "20:00",
