@@ -136,7 +136,7 @@
       return box;
     }
     var lab = el('label', 'agree'); var cb = el('input'); cb.type = 'checkbox';
-    lab.appendChild(cb); lab.appendChild(el('span', '', '我了解這是線上影音課程，付款後立即開通觀看；退款方式依購買頁說明。'));
+    lab.appendChild(cb); lab.appendChild(el('span', '', '我了解這是線上影音課程，付款後立即開通觀看；付款後 7 天內可以無條件全額退費。'));
     tgt.appendChild(lab);
     var go = el('button', 'btn coral sm', '前往付款 ' + money(o.price)); go.type = 'button'; go.disabled = true;
     var err = el('p', 'err');
