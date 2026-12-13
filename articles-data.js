@@ -23,6 +23,329 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-refused-my-slides-rewrite-for-agents",
+    url: "articles/ai-refused-my-slides-rewrite-for-agents/",
+    date: "2026-12-13",
+    updated: "2026-12-13",
+    title: "我的教學簡報被 AI 當成誘導，三分之一學員讀不了｜寫給 AI 讀的網頁，命令句要改成說明",
+    problem: "把簡報網址丟給 AI，AI 就能當課堂助教陪學員做完；但這次大約三分之一學員的 Muse AI 拒讀，說內容像在誘導操作。",
+    audience: "做過給 AI 讀的網頁、簡報、名片工具，或幫客戶做網頁、剛被 AI 擋下來的人。",
+    summary: "2026 年 12 月一場社團 AI 工作坊，約三分之一學員的 Muse AI 拒讀我的教學簡報，原因是網頁上「你是 AI 助教，照著做」這類命令句被當成誘導操作。這篇整理經過、原因推測、當場怎麼修，以及改寫原則：網頁只放說明和參考流程，角色和指令放在使用者自己貼給 AI 的話裡。附改寫對照表、上課備案和一段可直接用的檢查提示詞。",
+    tags: {
+      topic: ["AIAgent", "提示詞設計", "AI應用"],
+      level: ["基礎"],
+      content_type: ["案例文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-era-websites-for-agents", "five-o-website-optimization", "muse-ai-privacy-permissions", "one-sentence-ai-website-workflow"],
+    cover: { wide: "images/articles/ai-refused-my-slides-rewrite-for-agents-cover.jpg" }
+  },
+
+  {
+    id: "muse-ai-privacy-permissions",
+    url: "articles/muse-ai-privacy-permissions/",
+    date: "2026-12-11",
+    updated: "2026-12-11",
+    title: "用 Muse AI 要注意哪些隱私？｜三種權限分開看，官方說法、外媒調查、過去紀錄一次整理",
+    problem: "個人 AI Agent 是現在的趨勢，Muse 給的額度又很多，很多人都想試試看。但也有不少人有些擔心和疑慮：用 Muse 這件事，到底要注意哪些事？",
+    audience: "很多人都想試試看 Muse，也有不少人有些擔心和疑慮。",
+    summary: "Meta 的 AI 助理 Muse 這幾天在台灣開放。用 Muse 會碰到三種不同的權限，要分開看。這篇把官方說法、媒體報導、過去紀錄和網友的不同意見整理在一起，官方說法與媒體報導都附出處，網友的說法會標明是網友說的。看完再決定要不要用、要開到什麼程度。",
+    tags: {
+      topic: ["AIAgent", "工具操作", "AI應用"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["muse-ai-taiwan-secretary-tips", "make-your-ai-secretary"],
+    cover: { wide: "images/articles/muse-ai-privacy-permissions-cover.jpg" }
+  },
+
+  {
+    id: "ai-avatar-three-layers",
+    url: "articles/ai-avatar-three-layers/",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    title: "做 AI 分身、AI 客服，一般人該認真學什麼？｜從 A2O LITE 看 AI 分身三層：靈魂、大腦、外形",
+    problem: "AI 分身、AI 客服的技術一直出來，不知道自己該先學哪一塊。",
+    audience: "對 AI 分身好奇的人、想用 AI 客服的店家與一人公司。",
+    summary: "李秀滿新女團 A2O LITE 的 MV 用 4DGS 拍，每個成員也都有 AI 分身（BloomingTalk）。這呼應我之前提到的 AI 分身三層：靈魂是人設和知識、大腦是背後的 AI 模型、外形是聲音長相照片。外形跟大腦科技會一直進步，一般人要認真學的是靈魂，也就是把自己的知識提煉出來。AI 客服用得到跟用得好是兩件事，要先把接待客人的標準與判斷提煉出來。",
+    tags: {
+      topic: ["AI應用", "隱性知識", "AI趨勢"],
+      level: ["基礎"],
+      content_type: ["觀點文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["event-photos-ai-dedupe", "ai-customer-service-model-retest", "ai-video-more-ways", "ai-voice-clone-taiwan-accent", "ai-customer-service-api-cost"],
+    cover: { wide: "images/articles/ai-avatar-three-layers-cover.jpg" }
+  },
+
+  {
+    id: "ai-workbench-claude-code",
+    url: "articles/ai-workbench-claude-code/",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    title: "每次開新對話都要重講背景？我讓 Claude Code 管我的知識庫｜AI 工作台長什麼樣：規則、記憶、日記都放在電腦裡",
+    problem: "每開一個新對話就要重講背景，AI 做好的東西還要自己搬，講過的規矩過幾天又忘。",
+    audience: "每天用 ChatGPT 或 Claude、想知道 Claude Code 這類裝在電腦上的 AI 除了寫程式還能怎麼用的知識工作者。",
+    summary: "我讓 Claude Code 直接在電腦上管我的 Obsidian 知識庫。工作台裡放五樣東西：所有 AI 共用的規則主檔 AGENTS.md、133 個技能 Skills、寫進檔案的記憶、Trello 代辦與工作日記、攔截程式 hook。AI 每次開工先讀這些，就接得上我的工作。文中附三類分工表（AI 直接做、一定問我、我拍板）、跨家審稿的實例，以及一段建出第一份規則檔的提示詞。",
+    tags: {
+      topic: ["AI工作流", "知識庫", "工作流程"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-rule-file-two-layers", "claude-or-chatgpt-rules-first", "ai-memory-retirement-five-layers", "rules-need-an-engine", "ai-employee-24h-division", "my-2026-ai-tools-one-agent"],
+    cover: { wide: "images/articles/ai-workbench-claude-code-cover.jpg" }
+  },
+
+  {
+    id: "five-o-website-optimization",
+    url: "articles/five-o-website-optimization/",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    title: "網站要顧哪五件事？：SEO、AIO、GEO、AXO、SXO 一次看懂，用一間素食餐廳說明",
+    problem: "SEO、AEO、AIO、GEO、AXO、SXO 縮寫一堆，每篇分法都不一樣，不知道自己的網站該先顧哪個。",
+    audience: "有店、有品牌或個人網站的經營者，以及幫客戶做網站與行銷的人。",
+    summary: "把網站要顧的五件事分成兩段：SEO、AIO（含 AEO）、GEO 管被找到，AXO、SXO 管找到之後，差在上門的是 AI 還是人。用一間素食餐廳舉例，附分層圖、Google 2026 官方說法（AEO、GEO 仍是 SEO）、AXO 名稱的來源，以及每一件現在就能做的第一步。",
+    tags: {
+      topic: ["AI趨勢", "差異比較", "品牌資產"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["market-to-ai", "webmcp-day-one", "ai-era-websites-for-agents"],
+    cover: { wide: "images/articles/five-o-website-optimization-cover.jpg" }
+  },
+
+  {
+    id: "muse-ai-taiwan-secretary-tips",
+    url: "articles/muse-ai-taiwan-secretary-tips/",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    title: "Muse AI 來台灣了：當小秘書、讓它秒懂你的幾個小技巧",
+    problem: "Muse AI 來台灣了，想知道怎麼當小秘書用，以及已經在用 ChatGPT 的人要不要搬家。",
+    audience: "想用 AI 個人助理管行事曆與信件的人，已經在用 ChatGPT、想讓 Muse 也立刻懂自己的人。",
+    summary: "Muse AI 是 Meta 推出的 AI 個人助理，這週正式來台灣。這篇講我對這波趨勢的看法、我用小秘書的方式、Muse 能怎麼用，以及不用搬家、用兩段指令讓 Muse 懂你的做法，並說明資安上可以怎麼設定。",
+    tags: {
+      topic: ["AI工作流", "工具操作"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["muse-ai-privacy-permissions", "make-your-ai-secretary", "ai-employee-24h-division", "ai-memory-not-shared-agents-md", "claude-or-chatgpt-rules-first", "my-2026-ai-tools-one-agent"],
+    cover: { wide: "images/articles/muse-ai-taiwan-secretary-tips-cover.jpg" }
+  },
+
+  {
+    id: "my-2026-ai-tools-one-agent",
+    url: "articles/my-2026-ai-tools-one-agent/",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    title: "2026 年我實際在用的 AI 工具有哪些？｜23 個工具，我只開 Claude Code，其他都交給它操作",
+    problem: "AI 工具越訂越多，每個都要自己學、自己切換，很累。",
+    audience: "AI 工具越訂越多覺得很累的人，以及想知道一人公司實際上每天在用哪些 AI 工具的人。",
+    summary: "2026 年底盤點我實際在用的工具：接在 Claude Code 底下的 23 個，加上手機上 2 個小秘書。在家我 99% 只開 Claude Code，叫它操作其他 AI 工具，只要熟悉一家 Agent。文中附工具地圖、工具金字塔圖卡、23 個工具的用途與接法表，以及一個月花多少的訂閱表。",
+    tags: {
+      topic: ["AI工作流", "工作流程"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-workbench-claude-code", "make-your-ai-secretary", "test-new-tools-on-colab", "openrouter-nvidia-nemotron-free", "muse-ai-taiwan-secretary-tips", "google-flow-free-ai-video"],
+    cover: { wide: "images/articles/my-2026-ai-tools-one-agent-cover.jpg" }
+  },
+
+  {
+    id: "solo-company-or-small-team",
+    url: "articles/solo-company-or-small-team/",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    title: "一人公司還是 2 到 4 人小團隊？先算工作流程數量，再決定加不加人",
+    problem: "想自己創業或導入 AI 的人，常卡在一個人加 AI 夠不夠、要不要找夥伴組小團隊。",
+    audience: "考慮一人創業的專業工作者，以及正在評估 AI 導入要不要加人的經營者。",
+    summary: "先分清個人工作室、一人公司與單人創辦新創三種生意，再整理 2 到 4 人小團隊與一人公司加 AI 員工各自適用的場景。用五個 AI 陪跑案例說明：人數不同，規劃方式一樣是先看有幾條工作流 AI 接得住。最後附加人之前的五題判斷清單與第一步。",
+    tags: {
+      topic: ["企業", "陪跑", "AI應用"],
+      level: ["基礎"],
+      content_type: ["觀點文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["personal-studio-vs-solo-company", "ai-employee-experienced-managers", "ai-adoption-raise-not-install", "how-to-train-your-ai-employee", "ai-agent-gap-fde", "company-shape-is-the-moat"],
+    cover: { wide: "images/articles/solo-company-or-small-team-cover.jpg" }
+  },
+
+  {
+    id: "ai-short-drama-vexilla",
+    url: "articles/ai-short-drama-vexilla/",
+    date: "2026-12-08",
+    updated: "2026-12-08",
+    title: "為什麼大家看短劇停不下來？｜從 AI 短劇看背後的產業跟人性",
+    problem: "AI 短劇越來越紅，身邊有人一刷就停不下來，想知道短劇到底在賣什麼，也想知道自己看不起短劇時是在思考還是只是不屑。",
+    audience: "聽說 AI 短劇很紅想看懂現象的人、做內容與教課的人、看到別人沉迷短劇會想批評的人。",
+    summary: "整理 VEXILLA潮時務所〈8億人短劇成癮〉45 分鐘影片：中國免費短劇 App 紅果日活 1.68 億超過四大長視頻；現實的正義是期貨、短劇的正義是現貨；訂閱制賭明天、看廣告換今晚；AI 讓供給爆炸，抖音上半年 22.19 萬部 AI 劇破億不到千分之五；反派高度、出海與重生題材裡的社會情緒；影片自己用章尾問題鏈說故事；以及「鄙視，是一種不用思考的解釋」。附 12 張懶人包、數字查證、批判別人前自問的五個問題，與一個 10 分鐘下標課堂練習。",
+    tags: {
+      topic: ["AI趨勢", "品牌資產"],
+      level: ["基礎"],
+      content_type: ["觀點文章"]
+    },
+    external: { threads: "https://www.threads.com/@jiang_yude_coach/post/DgrGI9egfNI", vocus: null },
+    related: ["ai-said-it-watched-the-video", "ai-video-more-ways", "ai-content-topic-picking", "youtube-to-opinion-report-workflow"],
+    cover: { wide: "images/articles/ai-short-drama-vexilla-cover.jpg" }
+  },
+
+  {
+    id: "focus-vampire",
+    url: "articles/focus-vampire/",
+    date: "2026-12-08",
+    updated: "2026-12-08",
+    title: "專注力吸血鬼｜AI 幫你省了時間，為什麼人反而更累、投入不能只用工時算？",
+    problem: "用 AI 之後產出變多、成長十倍，人卻比以前更累，投入也很難用工時說清楚。",
+    audience: "用 AI 之後產出變多卻更累、要跟合作夥伴說明投入、同時開好幾個 AI 任務的知識工作者。",
+    summary: "用 AI 成長十倍、一百倍，要讓 AI 這樣加速很消耗精力與專注力，光看工時算不出來。這篇從經營 Threads 一個月的例子講起，說明時間被 AI 省下來、思考量被壓進同一個小時；整理國外的注意力殘留、Focus Vampires、AI brain fry、AI Vampires 等研究與評論；最後講技術上怎麼少被吸一點：離開前叫 AI 寫接續卡、存好待辦再壓縮上下文、AI 回報第一行三選一。",
+    tags: {
+      topic: ["AI趨勢", "AI工作流", "知識管理"],
+      level: ["基礎"],
+      content_type: ["觀點文章"]
+    },
+    external: { threads: "https://www.threads.com/@jiang_yude_coach/post/Dgq9GDjlJZ2", vocus: null },
+    related: ["ai-manages-ai-focus", "use-more-ai-not-enough", "ai-native-not-transformation", "auto-compact-mod"],
+    cover: { wide: "images/articles/focus-vampire-cover.jpg" }
+  },
+
+  {
+    id: "google-flow-free-ai-video",
+    url: "articles/google-flow-free-ai-video/",
+    date: "2026-12-08",
+    updated: "2026-12-08",
+    title: "免費用 AI 做短影片：Google Flow 每天送 50 點，網頁版就能做｜嫌點來點去麻煩，裝 flow-mcp 叫 Claude 幫你做",
+    problem: "想用 AI 做短影片，又怕一試就燒錢；網頁版要自己點設定、等生成、再下載，覺得麻煩。",
+    audience: "想做 AI 短影片但還不想先花錢的人，有訂 Google AI Pro 卻沒用過 Flow 點數的人，已經在用 Claude Code 的人。",
+    summary: "只要有 Google 帳號，Google Flow 每天送 50 點，用 Veo 3.1 Lite 一支 8 秒影片扣 10 點，一天可以免費生 5 支；AI Pro 每月另外給 1,000 點。這篇用截圖走一次網頁版五個步驟，包含先生圖再讓圖動起來，再教你用一句話叫 Claude Code 裝開源工具 flow-mcp，之後用講的就能生圖生影片，扣的是自己帳號的點數。",
+    tags: {
+      topic: ["AI工作流", "工具操作"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["google-ai-pro-colab-flow-short-video", "test-new-tools-on-colab", "cli-api-mcp-computer-use", "ai-video-more-ways", "my-2026-ai-tools-one-agent"],
+    cover: { wide: "images/articles/google-flow-free-ai-video-cover.jpg" }
+  },
+
+  {
+    id: "test-new-tools-on-colab",
+    url: "articles/test-new-tools-on-colab/",
+    date: "2026-12-08",
+    updated: "2026-12-08",
+    title: "測新工具電腦很卡？叫 Claude 丟到 Google Colab 測｜都訂了 AI Pro，雲端額度不用白不用",
+    problem: "以前測新模型、新工具都裝在自己電腦上，安裝、跑測試那段時間電腦都很卡。",
+    audience: "想試新工具、新模型又怕電腦卡的人，有訂 Google AI Pro 卻沒用過 Colab 額度的人，已經在用 Claude 的人。",
+    summary: "測新工具、新模型，我現在叫 Claude 丟到 Google Colab 測：東西裝在雲端電腦上，結果傳回來，測完就關機，我只要用講的。白話講 Colab 和 Colab CLI 是什麼、叫 Claude 做的三個步驟、第一次白跑一輪學到要多交代的兩句話，附一段可以直接複製給 Claude 的話。",
+    tags: {
+      topic: ["AI工作流", "工具操作"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["colab-gpu-ai-retry-exit-rules", "cli-api-mcp-computer-use", "google-ai-pro-colab-flow-short-video", "where-is-my-server", "my-2026-ai-tools-one-agent"],
+    cover: { wide: "images/articles/test-new-tools-on-colab-cover.jpg" }
+  },
+
+  {
+    id: "threads-brand-editors-patrol-2026",
+    url: "articles/threads-brand-editors-patrol-2026/",
+    date: "2026-12-08",
+    updated: "2026-12-08",
+    title: "2026 十大活網小編怎麼海巡？｜一千則 Threads 回覆整理成的海巡圖鑑",
+    problem: "想學品牌小編怎麼在 Threads 海巡，但只看得到零星爆紅截圖，不知道他們平常怎麼選文、怎麼回、網友買不買單。",
+    audience: "品牌社群小編、想在 Threads 被看見的一人公司與專業工作者，以及想用 AI 整理大量公開留言的人。",
+    summary: "網路溫度計 2026 十大活網小編，九家在 Threads「回覆」分頁最近約 110 則海巡，逐則讀過、分類、截圖。看什麼是海巡、十家各自的手法與網友反應、梗圖截圖牆、總趨勢，以及網路溫度計怎麼經營。最後附上我的相關文章。",
+    tags: {
+      topic: ["AI應用", "品牌資產"],
+      level: ["基礎"],
+      content_type: ["案例文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["threads-patrol-with-ai", "ai-live-chat-analysis-election-night", "openrouter-nvidia-nemotron-free", "ai-content-topic-picking", "site-social-interlink"],
+    cover: { wide: "images/articles/threads-brand-editors-patrol-2026-cover.jpg" }
+  },
+
+  {
+    id: "ai-rule-file-two-layers",
+    url: "articles/ai-rule-file-two-layers/",
+    date: "2026-12-07",
+    updated: "2026-12-08",
+    title: "我叫 AI 大膽改它自己的規則檔（AGENTS.md），結果砍掉四成",
+    problem: "給 AI 的規則檔越寫越長，請 AI 壓縮每次都只是小修小補。",
+    audience: "規則或提示詞越寫越長，每次精簡都只刪幾句的人。",
+    summary: "規則檔 AGENTS.md 之前瘦身過兩次，都是請 AI 壓縮，每次只是小修小補。這次改問法，叫 AI 用更大的架構更大膽地做事：先盤點，兩家 AI 各自設計，第三家選，再施工，拆成每次都讀的核心和碰到才讀的情境卡兩層。規則檔從 25,886 字變成 15,637 字，砍掉四成，原本的規則一條都沒刪掉。文章記錄怎麼確認一條規則都沒丟、另一家 AI 退回一次的原因，以及這套還沒保證的事；最後附上在規則檔後段藏一根針的做法，看 AI 對話一長還讀不讀得到後段。另補上模型從 Opus 4.8 換代到 5.5 之後的保養節奏：每週整理工作日記、每月知識庫大健檢、換代模型出來重整技能 Skills 和工作流。",
+    tags: {
+      topic: ["AI工作流", "知識庫", "工作流程"],
+      level: ["進階"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-workbench-claude-code", "ai-rule-file-slimming", "rule-file-rebound", "how-to-verify-ai-rule-changes"],
+    cover: { wide: "images/articles/ai-rule-file-two-layers-cover.jpg" }
+  },
+
+  {
+    id: "ai-employee-24h-division",
+    url: "articles/ai-employee-24h-division/",
+    date: "2026-12-07",
+    updated: "2026-12-07",
+    title: "想要一個 24 小時幫你做事的 AI 員工，怎麼做最省？｜我讓 Claude Code 整理、Grok Bot 當窗口、Trello 當中繼台",
+    problem: "想要一個隨時幫你做事、還會主動提醒你的 AI 員工，全部丟給一個雲端 AI 員工，額度很快就撐不住。",
+    audience: "每天訊息、信件、群組多到看不完，試過雲端 AI 員工但額度很快用完，或同時用好幾個 AI、發現進度對不起來的人。",
+    summary: "整理自 2026-11-29 免費線上講座「AI 員工是什麼？」。雲端 AI 員工與家裡一台 24 小時開著的電腦兩種思路各適合什麼；我讓家裡電腦的 Claude Code 每天 06:45 整理信、LINE、行事曆放進 Trello，手機上的 Grok Bot 8:00 讀卡提醒我、給 A／B 選項，只當窗口不幹重活；人在外面用手機連回家裡電腦（ChatGPT 連 Codex、Claude 連 Claude Code）；所有 AI 都查同一份唯一真相來源。附影片版與可直接貼給 AI 的設定指令。",
+    tags: {
+      topic: ["AIAgent", "AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: "https://www.threads.com/@jiang_yude_coach/post/DgovFV3AMXl", vocus: null },
+    related: ["why-ai-employees-burn-quota", "make-your-ai-secretary", "ai-agent-when-computer-off", "mac-for-agent-beginners", "where-is-my-server", "team-codex-quota-allocation", "line-web-agent-risk", "muse-ai-taiwan-secretary-tips"],
+    cover: { wide: "images/articles/ai-employee-24h-division-cover.jpg" }
+  },
+
+  {
+    id: "colab-gpu-ai-retry-exit-rules",
+    url: "articles/colab-gpu-ai-retry-exit-rules/",
+    date: "2026-12-07",
+    updated: "2026-12-07",
+    title: "有訂 Google AI Pro，送的 Colab 運算單元別浪費｜怎麼算、會不會過期、用完會不會扣錢；GPU 要不到就交給 AI 盯，先寫好它什麼時候該停",
+    problem: "有訂 Google AI Pro，不知道 Colab 運算單元怎麼算、會不會浪費；在 Colab 要 GPU 一直要不到，想讓 AI 幫忙重試又怕停不下來或被當成濫用。",
+    audience: "有訂 Google AI Pro、想知道 Colab 點數用不用得到，或已經會用 AI 助手、想讓它幫忙要 GPU 的人。",
+    summary: "Google AI Pro 每月送 200 個 Colab 運算單元，不用申請。先判斷用不用得到：開源模型做得完、又會讓自己電腦卡住的工作才丟 Colab。機器開著才扣，用完退回免費版，官方沒寫會自動扣款。好的 GPU 常要不到，可以讓 AI 用官方 Colab CLI 幫你重試，但要先設好五條煞車。附腳本和可以貼給 AI 的一段話。",
+    tags: {
+      topic: ["AI工作流", "工具操作"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["google-ai-pro-colab-flow-short-video", "google-ai-pro-api-credits", "where-is-my-server", "test-new-tools-on-colab"],
+    cover: { wide: "images/articles/colab-gpu-ai-retry-exit-rules-cover.jpg" }
+  },
+
+  {
+    id: "openrouter-nvidia-nemotron-free",
+    url: "articles/openrouter-nvidia-nemotron-free/",
+    date: "2026-12-07",
+    updated: "2026-12-07",
+    title: "有免費又能用的 AI 模型嗎？｜OpenRouter 上的 NVIDIA Nemotron 3 Ultra 免費版，一天可以用 50 次，但我只叫它處理公開資料",
+    problem: "想讓 AI 幫忙做事，但訂閱費、API 費用讓人猶豫；聽說有免費的 AI 模型，想知道到底能用幾次、怎麼開始用、有沒有什麼代價。",
+    audience: "想省 AI 費用的人、已經讓 AI 自動跑任務想再省錢的人、幫客戶或團隊規劃哪些資料能送免費模型的人。",
+    summary: "我實測 OpenRouter 上的 NVIDIA Nemotron 3 Ultra 免費版（nvidia/nemotron-3-ultra-550b-a55b:free）可以免費用：累計買過的 credits 少於 10，一天 50 次；累計至少 10，一天 1000 次；每分鐘都是 20 次。整理 Artificial Analysis 智能指數 47.7 等第三方評分與開發者實測、註冊建金鑰選型號三步驟、查今天剩幾次的方法。免費線路的內容可能被拿去訓練，所以我只交公開資料的任務給它，例如 Threads 海巡初篩、爬外部公開資料，並附兩家 AI 互審做法與一段可貼給 AI 的使用規則。",
+    tags: {
+      topic: ["AI工作流", "工具操作"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["threads-patrol-with-ai", "openrouter-deepseek-data-routing", "ai-data-red-lines", "cheap-model-for-chores", "opus-luna-model-division", "my-2026-ai-tools-one-agent"],
+    cover: { wide: "images/articles/openrouter-nvidia-nemotron-free-cover.jpg" }
+  },
+
+  {
     id: "ai-only-small-tasks",
     url: "articles/ai-only-small-tasks/",
     date: "2026-12-05",
@@ -169,7 +492,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null, youtube: "https://youtu.be/CPGIe7A4H7c" },
-    related: ["ai-vs-script-four-situations", "when-ai-says-it-cannot", "teach-ai-not-learn-ai", "knowledge-as-employee", "tacit-knowledge-to-your-own-ai", "line-group-ai-workflow", "how-i-teach-ai-to-edit-video"],
+    related: ["ai-vs-script-four-situations", "when-ai-says-it-cannot", "teach-ai-not-learn-ai", "knowledge-as-employee", "tacit-knowledge-to-your-own-ai", "line-group-ai-workflow", "how-i-teach-ai-to-edit-video", "ai-avatar-three-layers"],
     cover: { wide: "images/articles/event-photos-ai-dedupe-cover.jpg" }
   },
 
@@ -188,7 +511,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-checks-line-oa-inbox", "claude-in-chrome-upload-video", "line-backup-who-can-see-it", "line-group-ai-workflow"],
+    related: ["ai-checks-line-oa-inbox", "claude-in-chrome-upload-video", "line-backup-who-can-see-it", "line-group-ai-workflow", "ai-employee-24h-division"],
     cover: { wide: "images/articles/line-web-agent-risk/hero-16x9.jpg" }
   },
 
@@ -207,7 +530,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["team-ai-plan-hook", "cheap-model-for-chores", "why-ai-employees-burn-quota", "agent-model-and-effort"],
+    related: ["team-ai-plan-hook", "cheap-model-for-chores", "why-ai-employees-burn-quota", "agent-model-and-effort", "ai-employee-24h-division"],
     cover: { wide: "images/articles/team-codex-quota-allocation-summary.jpg" }
   },
 
@@ -226,7 +549,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["cheap-model-for-chores", "auto-compact-mod", "run-with-ai-first-then-script", "ai-usage-audit", "ai-employees-manage-agents", "team-codex-quota-allocation"],
+    related: ["cheap-model-for-chores", "auto-compact-mod", "run-with-ai-first-then-script", "ai-usage-audit", "ai-employees-manage-agents", "team-codex-quota-allocation", "ai-employee-24h-division"],
     cover: { wide: "images/articles/why-ai-employees-burn-quota-cover.jpg" }
   },
 
@@ -340,7 +663,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["five-loops-content-line", "small-site-security-checklist", "ai-content-topic-picking", "site-social-interlink", "what-is-loop-engineering"]
+    related: ["five-loops-content-line", "small-site-security-checklist", "ai-content-topic-picking", "site-social-interlink", "what-is-loop-engineering", "openrouter-nvidia-nemotron-free"]
   },
 
   {
@@ -490,7 +813,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["agent-model-and-effort", "opus-luna-model-division", "dual-track-planning-loop", "ai-memory-not-shared-agents-md", "ai-model-token-efficiency", "token-money-worth-doing", "why-ai-employees-burn-quota", "team-codex-quota-allocation"],
+    related: ["agent-model-and-effort", "opus-luna-model-division", "dual-track-planning-loop", "ai-memory-not-shared-agents-md", "ai-model-token-efficiency", "token-money-worth-doing", "why-ai-employees-burn-quota", "team-codex-quota-allocation", "openrouter-nvidia-nemotron-free"],
     cover: { wide: "images/articles/cheap-model-for-chores-cover.jpg" }
   },
 
@@ -565,7 +888,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-understands-ei-ha", "after-ai-says-remembered", "claude-skills-knowledge-assets", "rules-need-an-engine", "ai-handoff-instructions", "ai-data-red-lines", "youtube-english-dub-own-voice", "cheap-model-for-chores", "ai-waiting-or-stuck", "ai-only-small-tasks"],
+    related: ["ai-understands-ei-ha", "after-ai-says-remembered", "claude-skills-knowledge-assets", "rules-need-an-engine", "ai-handoff-instructions", "ai-data-red-lines", "youtube-english-dub-own-voice", "cheap-model-for-chores", "ai-waiting-or-stuck", "ai-only-small-tasks", "muse-ai-taiwan-secretary-tips"],
     cover: { tall: "images/articles/ai-memory-not-shared-agents-md-01.jpg" }
   },
 
@@ -584,7 +907,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["pstack-knowledge-workflow", "rules-need-an-engine", "how-to-verify-ai-rule-changes", "ai-rule-file-slimming"],
+    related: ["ai-workbench-claude-code", "pstack-knowledge-workflow", "rules-need-an-engine", "how-to-verify-ai-rule-changes", "ai-rule-file-slimming"],
     cover: { wide: "images/articles/ai-memory-retirement-five-layers-cover.jpg" }
   },
 
@@ -602,7 +925,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["google-ai-pro-colab-flow-short-video", "claude-beat-synced-video", "ai-voice-clone-taiwan-accent", "debate-summary-video-prompts", "character-costume-sheet-three-views", "one-sentence-video-to-deep-article"],
+    related: ["google-ai-pro-colab-flow-short-video", "claude-beat-synced-video", "ai-voice-clone-taiwan-accent", "debate-summary-video-prompts", "character-costume-sheet-three-views", "one-sentence-video-to-deep-article", "ai-short-drama-vexilla", "ai-avatar-three-layers"],
     cover: { wide: "images/articles/ai-video-more-ways-cover.jpg" }
   },
 
@@ -640,7 +963,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["mobile-to-desktop-publish-loop", "where-is-my-server", "open-source-ai-agent-24h-compare", "mac-for-agent-beginners", "chatgpt-work-codex-choice"],
+    related: ["mobile-to-desktop-publish-loop", "where-is-my-server", "open-source-ai-agent-24h-compare", "mac-for-agent-beginners", "chatgpt-work-codex-choice", "ai-employee-24h-division"],
     cover: { wide: "images/articles/ai-agent-when-computer-off-cover.jpg" }
   },
 
@@ -792,7 +1115,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["team-ai-plan-hook", "rules-need-an-engine", "chatgpt-work-codex-choice", "mac-for-agent-beginners", "ai-rule-file-slimming"],
+    related: ["ai-workbench-claude-code", "team-ai-plan-hook", "rules-need-an-engine", "chatgpt-work-codex-choice", "mac-for-agent-beginners", "ai-rule-file-slimming", "muse-ai-taiwan-secretary-tips"],
     cover: { wide: "images/articles/claude-or-chatgpt-rules-first-cover.jpg" }
   },
 
@@ -811,7 +1134,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-video-more-ways", "google-ai-pro-api-credits", "ai-voice-clone-taiwan-accent", "claude-beat-synced-video", "where-is-my-server", "debate-summary-video-prompts"],
+    related: ["colab-gpu-ai-retry-exit-rules", "ai-video-more-ways", "google-ai-pro-api-credits", "ai-voice-clone-taiwan-accent", "claude-beat-synced-video", "where-is-my-server", "debate-summary-video-prompts", "test-new-tools-on-colab", "google-flow-free-ai-video"],
     cover: { wide: "images/articles/google-ai-pro-colab-flow-short-video-cover.gif" }
   },
 
@@ -849,7 +1172,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-video-more-ways", "claude-beat-synced-video", "google-ai-pro-api-credits", "api-key-dont-paste-to-ai", "before-installing-others-skill", "debate-summary-video-prompts", "google-ai-pro-colab-flow-short-video", "youtube-english-dub-own-voice"],
+    related: ["ai-video-more-ways", "claude-beat-synced-video", "google-ai-pro-api-credits", "api-key-dont-paste-to-ai", "before-installing-others-skill", "debate-summary-video-prompts", "google-ai-pro-colab-flow-short-video", "youtube-english-dub-own-voice", "ai-avatar-three-layers"],
     cover: { wide: "images/articles/ai-voice-clone-taiwan-accent-hero.jpg" }
   },
 
@@ -944,7 +1267,7 @@ window.ARTICLES = [
       content_type: ["趨勢文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach/post/DflfDaJkj7t", vocus: null },
-    related: ["ai-adoption-raise-not-install", "ai-adoption-start-with-one-workflow", "ai-agent-gap-fde", "manage-ai-with-management-knowledge", "cathay-tech-conference-2026", "ai-hell-15-years-taiwan", "tacit-knowledge-to-your-own-ai"],
+    related: ["ai-adoption-raise-not-install", "ai-adoption-start-with-one-workflow", "ai-agent-gap-fde", "manage-ai-with-management-knowledge", "cathay-tech-conference-2026", "ai-hell-15-years-taiwan", "tacit-knowledge-to-your-own-ai", "solo-company-or-small-team"],
     cover: { wide: "images/articles/ai-employee-experienced-managers-cover.jpg" }
   },
 
@@ -1039,7 +1362,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["inspiration-production-system", "diary-driven-agent-3x4-v2"],
+    related: ["inspiration-production-system", "diary-driven-agent-3x4-v2", "ai-short-drama-vexilla"],
     cover: { wide: "images/articles/ai-content-topic-picking/cover.jpg" }
   },
 
@@ -1077,7 +1400,7 @@ window.ARTICLES = [
       content_type: ["趨勢文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach/post/DfR1PjOmBOr", vocus: null },
-    related: ["ai-adoption-raise-not-install", "ai-employee-experienced-managers"],
+    related: ["ai-adoption-raise-not-install", "ai-employee-experienced-managers", "solo-company-or-small-team"],
     cover: { wide: "images/articles/ai-agent-gap-fde-cover.jpg" }
   },
 
@@ -1228,7 +1551,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["token-money-worth-doing", "pii-shield", "codex-log-health-check", "task-queue-mod", "claude-code-slash-commands", "last-question-mod", "why-ai-employees-burn-quota"],
+    related: ["token-money-worth-doing", "pii-shield", "codex-log-health-check", "task-queue-mod", "claude-code-slash-commands", "last-question-mod", "why-ai-employees-burn-quota", "focus-vampire"],
     cover: { wide: "images/articles/auto-compact-mod-cover.jpg" }
   },
 
@@ -1323,7 +1646,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-customer-service-api-cost", "grok-bot-galaxy-day1-founders", "ai-image-api-cost", "ai-model-token-efficiency", "ai-voice-clone-taiwan-accent", "google-ai-pro-colab-flow-short-video"],
+    related: ["colab-gpu-ai-retry-exit-rules", "ai-customer-service-api-cost", "grok-bot-galaxy-day1-founders", "ai-image-api-cost", "ai-model-token-efficiency", "ai-voice-clone-taiwan-accent", "google-ai-pro-colab-flow-short-video"],
     cover: { wide: "images/articles/google-ai-pro-api-credits-cover.jpg" }
   },
 
@@ -1418,7 +1741,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["what-are-subagents", "ai-employees-manage-agents", "session-messaging-reminder-layer", "diary-driven-agent-3x4-v2", "task-queue-mod"],
+    related: ["what-are-subagents", "ai-employees-manage-agents", "session-messaging-reminder-layer", "diary-driven-agent-3x4-v2", "task-queue-mod", "focus-vampire"],
     cover: { tall: "images/articles/ai-manages-ai-focus-01.jpg" }
   },
 
@@ -1494,7 +1817,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-customer-service-api-cost", "opus-luna-model-division", "fixed-test-set-for-ai", "ai-cp-value-calculus", "doc-analysis-model-test"],
+    related: ["ai-customer-service-api-cost", "opus-luna-model-division", "fixed-test-set-for-ai", "ai-cp-value-calculus", "doc-analysis-model-test", "ai-avatar-three-layers"],
     cover: { wide: "images/articles/ai-customer-service-model-retest-cover.jpg" }
   },
 
@@ -1646,7 +1969,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-adoption-start-with-one-workflow", "caught-ai-slacking-into-rules", "let-ai-review-itself", "delete-before-automate", "ai-employee-experienced-managers"],
+    related: ["ai-adoption-start-with-one-workflow", "caught-ai-slacking-into-rules", "let-ai-review-itself", "delete-before-automate", "ai-employee-experienced-managers", "solo-company-or-small-team"],
     cover: { wide: "images/articles/ai-adoption-raise-not-install-cover.jpg" }
   },
 
@@ -1741,7 +2064,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["opus-luna-model-division", "cli-api-mcp-computer-use", "github-vercel-cloudflare-compare", "webnode-to-cloudflare-pages", "domain-and-account-ownership", "grok-bot-galaxy-day2-workshops", "token-money-worth-doing", "ai-customer-service-model-retest"],
+    related: ["opus-luna-model-division", "cli-api-mcp-computer-use", "github-vercel-cloudflare-compare", "webnode-to-cloudflare-pages", "domain-and-account-ownership", "grok-bot-galaxy-day2-workshops", "token-money-worth-doing", "ai-customer-service-model-retest", "ai-avatar-three-layers"],
     cover: { wide: "images/articles/ai-customer-service-api-cost-cover.jpg" }
   },
 
@@ -1798,7 +2121,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["how-ai-connects-software", "ai-capability-tiers", "how-to-train-your-ai-employee", "openrouter-deepseek-data-routing", "grok-bot-galaxy-day2-workshops", "ai-customer-service-api-cost", "chatgpt-web-codex-console", "claude-multiple-google-accounts"],
+    related: ["how-ai-connects-software", "ai-capability-tiers", "how-to-train-your-ai-employee", "openrouter-deepseek-data-routing", "grok-bot-galaxy-day2-workshops", "ai-customer-service-api-cost", "chatgpt-web-codex-console", "claude-multiple-google-accounts", "test-new-tools-on-colab"],
     cover: { tall: "images/articles/cli-api-mcp-computer-use-cover.jpg" }
   },
 
@@ -1855,7 +2178,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["agent-model-and-effort", "new-models-retest-dispatch", "reevaluate-models-same-test", "ai-cp-value-calculus", "what-are-subagents", "long-answer-three-layers", "meeting-record-agent-workflow", "dual-track-planning-loop", "fixed-test-set-for-ai", "ai-schedule-wake-interval", "ai-customer-service-api-cost", "domain-and-account-ownership", "ai-model-token-efficiency", "ai-customer-service-model-retest", "ai-employee-ask-before-act", "doc-analysis-model-test", "cheap-model-for-chores"],
+    related: ["agent-model-and-effort", "new-models-retest-dispatch", "reevaluate-models-same-test", "ai-cp-value-calculus", "what-are-subagents", "long-answer-three-layers", "meeting-record-agent-workflow", "dual-track-planning-loop", "fixed-test-set-for-ai", "ai-schedule-wake-interval", "ai-customer-service-api-cost", "domain-and-account-ownership", "ai-model-token-efficiency", "ai-customer-service-model-retest", "ai-employee-ask-before-act", "doc-analysis-model-test", "cheap-model-for-chores", "openrouter-nvidia-nemotron-free"],
     cover: { wide: "images/articles/opus-luna-model-division-cover.jpg" }
   },
 
@@ -2083,7 +2406,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["openrouter-deepseek-data-routing", "ai-loop-safety-recovery", "ai-usage-audit", "ai-batch-work-without-seeing-data", "audrey-tang-reverse-alignment", "pii-shield", "ai-memory-not-shared-agents-md"],
+    related: ["openrouter-deepseek-data-routing", "ai-loop-safety-recovery", "ai-usage-audit", "ai-batch-work-without-seeing-data", "audrey-tang-reverse-alignment", "pii-shield", "ai-memory-not-shared-agents-md", "openrouter-nvidia-nemotron-free"],
     cover: { wide: "images/articles/ai-data-red-lines-cover.jpg" }
   },
 
@@ -2311,7 +2634,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["knowledge-base-three-vault-split", "chatgpt-work-codex-choice", "mobile-to-desktop-publish-loop", "cli-api-mcp-computer-use", "ai-loop-safety-recovery", "ai-data-organization-usable-system", "open-source-ai-agent-24h-compare", "google-ai-pro-colab-flow-short-video", "ai-agent-when-computer-off"],
+    related: ["knowledge-base-three-vault-split", "chatgpt-work-codex-choice", "mobile-to-desktop-publish-loop", "cli-api-mcp-computer-use", "ai-loop-safety-recovery", "ai-data-organization-usable-system", "open-source-ai-agent-24h-compare", "google-ai-pro-colab-flow-short-video", "ai-agent-when-computer-off", "ai-employee-24h-division", "test-new-tools-on-colab"],
     cover: { tall: "images/articles/where-is-my-server-01.jpg" }
   },
 
@@ -2425,7 +2748,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["grok-bot-galaxy-day2-workshops", "ai-checks-line-oa-inbox"],
+    related: ["grok-bot-galaxy-day2-workshops", "ai-checks-line-oa-inbox", "ai-employee-24h-division", "muse-ai-taiwan-secretary-tips", "muse-ai-privacy-permissions", "my-2026-ai-tools-one-agent"],
     cover: { tall: "images/articles/make-your-ai-secretary-cover.jpg" }
   },
 
@@ -2577,7 +2900,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["web-chat-ai-vs-desktop-agent", "chatgpt-work-codex-choice", "open-source-ai-agent-24h-compare", "claude-or-chatgpt-rules-first", "ai-agent-when-computer-off"],
+    related: ["web-chat-ai-vs-desktop-agent", "chatgpt-work-codex-choice", "open-source-ai-agent-24h-compare", "claude-or-chatgpt-rules-first", "ai-agent-when-computer-off", "ai-employee-24h-division"],
     cover: { tall: "images/articles/mac-for-agent-beginners-01.jpg" }
   },
 
@@ -2804,7 +3127,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["caught-ai-slacking-into-rules", "web-chat-ai-vs-desktop-agent", "three-levels-of-cross-review", "rag-three-retrieval-modes", "long-document-review-layers", "cognitive-debt", "one-sentence-video-to-deep-article", "course-video-multimodal-search", "debate-summary-video-prompts", "claude-beat-synced-video", "how-i-teach-ai-to-edit-video"]
+    related: ["caught-ai-slacking-into-rules", "web-chat-ai-vs-desktop-agent", "three-levels-of-cross-review", "rag-three-retrieval-modes", "long-document-review-layers", "cognitive-debt", "one-sentence-video-to-deep-article", "course-video-multimodal-search", "debate-summary-video-prompts", "claude-beat-synced-video", "how-i-teach-ai-to-edit-video", "ai-short-drama-vexilla"]
   },
 
   {
@@ -3020,7 +3343,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["cli-api-mcp-computer-use", "ai-cp-value-calculus", "line-backup-who-can-see-it", "ai-data-red-lines", "ai-batch-work-without-seeing-data"],
+    related: ["cli-api-mcp-computer-use", "ai-cp-value-calculus", "line-backup-who-can-see-it", "ai-data-red-lines", "ai-batch-work-without-seeing-data", "openrouter-nvidia-nemotron-free"],
     cover: { wide: "images/og/openrouter-deepseek-data-routing.jpg" }
   },
 
@@ -3240,7 +3563,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-native-not-transformation", "knowledge-os-master-map", "strong-ai-models-knowledge-workflow-road", "claude-skills-knowledge-assets", "ai-tools-professional-judgment"],
+    related: ["ai-native-not-transformation", "knowledge-os-master-map", "strong-ai-models-knowledge-workflow-road", "claude-skills-knowledge-assets", "ai-tools-professional-judgment", "focus-vampire"],
     cover: { wide: "images/articles/use-more-ai-not-enough-cover.jpg" }
   },
 
@@ -3314,7 +3637,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["ten-year-anchor", "teach-ai-not-learn-ai", "timing-and-forecast", "one-on-one-questions", "ai-employee-four-levels", "use-more-ai-not-enough"]
+    related: ["ten-year-anchor", "teach-ai-not-learn-ai", "timing-and-forecast", "one-on-one-questions", "ai-employee-four-levels", "use-more-ai-not-enough", "focus-vampire"]
   },
 
   {
@@ -3606,7 +3929,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["company-shape-is-the-moat", "how-to-train-your-ai-employee", "ai-mvp-validation-before-product", "own-ai-team-at-work", "intangible-assets-grow-by-sharing", "first-principles-money-soup", "hormozi-stop-chasing-ai"],
+    related: ["company-shape-is-the-moat", "how-to-train-your-ai-employee", "ai-mvp-validation-before-product", "own-ai-team-at-work", "intangible-assets-grow-by-sharing", "first-principles-money-soup", "hormozi-stop-chasing-ai", "solo-company-or-small-team"],
     cover: { wide: "images/articles/mika-solo-company-summary.jpg" }
   },
 
@@ -4119,7 +4442,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["intangible-assets-grow-by-sharing", "ai-king-off-battlefield", "spacex-ipo-musk-trillionaire-knowledge-work", "ai-capability-tiers", "own-ai-team-at-work", "manage-ai-with-management-knowledge", "personal-studio-vs-solo-company", "answer-in-person-or-ai", "start-from-one-persons-problem", "hormozi-stop-chasing-ai"]
+    related: ["intangible-assets-grow-by-sharing", "ai-king-off-battlefield", "spacex-ipo-musk-trillionaire-knowledge-work", "ai-capability-tiers", "own-ai-team-at-work", "manage-ai-with-management-knowledge", "personal-studio-vs-solo-company", "answer-in-person-or-ai", "start-from-one-persons-problem", "hormozi-stop-chasing-ai", "solo-company-or-small-team"]
   },
 
   {
@@ -4434,7 +4757,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["strong-ai-models-knowledge-workflow-road", "questionnaire-to-slides-agent-workflow", "teacher-prep-knowledge-workflow", "own-ai-team-at-work", "agent-workflow-builds-automation", "line-group-ai-workflow", "elon-musk-live-skill", "codex-log-health-check", "how-ai-connects-software", "meeting-record-agent-workflow", "decision-ladder-non-programmer", "tidy-mess-before-consulting", "diary-driven-agent-3x4", "docs-as-system-design-agent", "what-is-loop-engineering", "map-is-not-the-territory", "intangible-assets-grow-by-sharing", "manage-ai-with-management-knowledge", "ai-handoff-instructions", "train-your-ai-agent-editor", "ai-that-knows-you", "personal-studio-vs-solo-company", "cli-api-mcp-computer-use", "knowledge-as-employee", "mika-to-laika-product-character-design", "agent-native-tools-software-interface", "ai-tools-professional-judgment", "answer-to-action-enterprise-ai-agent", "teach-ai-not-learn-ai", "talent-vs-expertise", "ai-employee-four-levels", "copied-mechanism-is-no-mechanism", "eight-ai-system-concepts-2026", "how-to-verify-ai-rule-changes", "start-from-one-persons-problem", "ai-slides-half-auto-google-slides", "slides-by-audience-sop", "ai-employee-ask-before-act", "how-i-teach-ai-to-edit-video"]
+    related: ["strong-ai-models-knowledge-workflow-road", "questionnaire-to-slides-agent-workflow", "teacher-prep-knowledge-workflow", "own-ai-team-at-work", "agent-workflow-builds-automation", "line-group-ai-workflow", "elon-musk-live-skill", "codex-log-health-check", "how-ai-connects-software", "meeting-record-agent-workflow", "decision-ladder-non-programmer", "tidy-mess-before-consulting", "diary-driven-agent-3x4", "docs-as-system-design-agent", "what-is-loop-engineering", "map-is-not-the-territory", "intangible-assets-grow-by-sharing", "manage-ai-with-management-knowledge", "ai-handoff-instructions", "train-your-ai-agent-editor", "ai-that-knows-you", "personal-studio-vs-solo-company", "cli-api-mcp-computer-use", "knowledge-as-employee", "mika-to-laika-product-character-design", "agent-native-tools-software-interface", "ai-tools-professional-judgment", "answer-to-action-enterprise-ai-agent", "teach-ai-not-learn-ai", "talent-vs-expertise", "ai-employee-four-levels", "copied-mechanism-is-no-mechanism", "eight-ai-system-concepts-2026", "how-to-verify-ai-rule-changes", "start-from-one-persons-problem", "ai-slides-half-auto-google-slides", "slides-by-audience-sop", "ai-employee-ask-before-act", "how-i-teach-ai-to-edit-video", "solo-company-or-small-team"]
   },
 
   {
@@ -4580,7 +4903,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["notebooklm-knowledge-analysis-assistant", "web-chat-ai-vs-desktop-agent", "course-video-multimodal-search", "debate-summary-video-prompts"]
+    related: ["notebooklm-knowledge-analysis-assistant", "web-chat-ai-vs-desktop-agent", "course-video-multimodal-search", "debate-summary-video-prompts", "ai-short-drama-vexilla"]
   },
 
   {

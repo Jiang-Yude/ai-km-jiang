@@ -87,6 +87,56 @@ window.COURSES = [
     }
   },
   {
+    id: "2026-12-13-ai-secretary",
+    date: "2026-12-13",
+    time: "20:00",
+    duration_min: 60,
+    title: "AI 小秘書：個人 agent 助理怎麼用",
+    type_label: "免費線上講座",
+    image: null,
+    venue_mode: "online",
+    venue_label: "線上",
+    host: "江江教練",
+    tags: ["AI秘書", "AI員工", "Muse", "Dot", "Grok Bot", "AIAgent"],
+    summary: "從 AI 員工講到 AI 秘書：獨立身分與權限、輕重緩急怎麼設定、群組訊息到行事曆與撞期提醒、省錢做法，以及資安和權限分兩塊看。",
+    detail_url: "courses/2026-12-13-ai-secretary/",
+    detail_label: "講座簡報 ↗",
+    registration: {
+      status: "open",
+      url: "https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ",
+      label: "加入 LINE 社群 ↗",
+      note: "免費。上課連結在課前半小時公布在 LINE 社群"
+    },
+    materials: [
+      { label: "講座簡報｜AI 小秘書：個人 agent 助理怎麼用 ↗", url: "https://jiangyude.com/courses/2026-12-13-ai-secretary/" }
+    ]
+  },
+  {
+    id: "2026-12-12-muse-website-line-card",
+    date: "2026-12-12",
+    date_label: "12-12 (六) 下午",
+    time: "14:00～17:00",
+    duration_min: 180,
+    title: "用 Muse AI 做個人網站＋LINE 名片工作坊",
+    type_label: "外部授課（永力社活動）",
+    image: "images/courses/2026-12-12-muse-website-line-card.jpg",
+    venue_mode: "physical",
+    venue_label: "實體（育成蕃薯藤餐廳）",
+    host: "江江教練",
+    tags: ["Muse", "個人網站", "LINE名片", "lineid.link", "AIAgent", "扶輪社"],
+    summary: "一個下午用 Muse AI 拍好專業形象照、做出個人網站，再用 LINE 名片小工具做成 LINE 電子名片，貼回網站。整份上課簡報也能丟給 AI 當助教，一步一步帶做。",
+    detail_url: "courses/2026-12-12-muse-website-line-card/",
+    detail_label: "上課簡報 ↗",
+    materials: [
+      { label: "活動介紹與報名（永力智庫） ↗", url: "https://www.impactsdgs.com/workshop-namecard" }
+    ],
+    registration: {
+      status: "private",
+      host_org: "台北永續影響力扶輪社",
+      note: "永力社主辦，活動介紹在永力智庫網站"
+    }
+  },
+  {
     id: "2026-11-29-ai-employee",
     date: "2026-11-29",
     time: "20:00",
