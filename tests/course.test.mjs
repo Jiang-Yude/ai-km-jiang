@@ -99,7 +99,7 @@ const env = {
   MEMBER_ENABLED: '1', GOOGLE_CLIENT_ID: 'c', GOOGLE_CLIENT_SECRET: 's', UPSTASH_REDIS_REST_URL: 'https://redis.test', UPSTASH_REDIS_REST_TOKEN: 't',
   CF_SITE_MODE: 'production', CF_PROD_KEYS: 'original',
   COURSE_ENABLED: '1', COURSE_DB: D1, PORTALY_API_KEY: 'pcs_test_fake', PORTALY_CALLBACK_SECRET: SECRET,
-  MEMBER_FILES: fakeBucket({ '_course/t/setup.mp4': 'ABCDEFGHIJ', 'members/x.html': 'secret' }),
+  MEMBER_FILES: fakeBucket({ '_course/t/setup.mp4': 'ABCDEFGHIJ', 'members/x.html': 'secret', '_course/line-ai/deck/u-setup/index.html': '<h1>deck</h1>', '_course/line-ai/deck/u-setup/assets/a.jpg': 'JPG', '_course/line-ai/kit/u-setup.zip': 'ZIP' }),
 };
 const call = (path, { method = 'GET', cookie = '', body, headers = {}, e = env } = {}) => {
   const h = new Headers(headers); if (cookie) h.set('Cookie', cookie);
@@ -146,13 +146,11 @@ await t('總開關：沒開 COURSE_ENABLED 或缺 D1 全部 503；缺金鑰時�
   assert.equal((await call('/member/course/checkout', { method: 'POST', cookie: login('k1'), body: { offerId: 'full', agree: true }, e: noKey })).status, 503);
 });
 
-await t('真的目錄現在全是草稿：目錄全部標不可買，結帳一律「尚未開賣」', async () => {
+await t('真的目錄 12-13 開賣：每個方案都是 live、有價格、有傳送門方案 ID，可以賣', async () => {
   const req = new Request(ORIGIN + '/member/course/catalog');
   const r = await handleCourse({ request: req, env }, { fetch: fetchImpl, now: () => clock });
   const offs = (await r.json()).offers;
-  assert.ok(offs.length > 0 && offs.every(o => o.forSale === false));
-  const r2 = await handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login('k2') }, body: JSON.stringify({ offerId: 'combo:line-secretary-gemini', agree: true }) }), env }, { fetch: fetchImpl, now: () => clock });
-  assert.equal(r2.status, 404);
+  assert.ok(offs.length > 0 && offs.every(o => o.forSale === true && Number.isInteger(o.price) && o.price > 0));
 });
 
 await t('目錄列出所有卡與方案；草稿標 forSale:false（按需購買版，先讓人看懂架構）', async () => {
@@ -282,6 +280,20 @@ await t('傳送門開單失敗：回 502，待付款紀錄標 failed', async () 
   portaly.failCreate = false;
   assert.equal(r.status, 502);
   assert.equal(D1.raw.prepare("SELECT status FROM purchase_intents WHERE member_sub='cat'").get().status, 'failed');
+});
+
+await t('簡報與技能包（R2，12-13）：沒買 403、沒登入擋；買了看得到簡報、圖與 zip；路徑穿越 404', async () => {
+  assert.equal((await call('/member/course/deck/u-setup/', { cookie: login('dan') })).status, 403);
+  assert.notEqual((await call('/member/course/deck/u-setup/')).status, 200);
+  const d = await call('/member/course/deck/u-setup/', { cookie: login('amy') });
+  assert.equal(d.status, 200); assert.equal(await d.text(), '<h1>deck</h1>'); assert.match(d.headers.get('content-type'), /text\/html/);
+  assert.equal((await call('/member/course/deck/u-setup', { cookie: login('amy') })).status, 301);
+  const im = await call('/member/course/deck/u-setup/assets/a.jpg', { cookie: login('amy') });
+  assert.equal(im.status, 200); assert.equal(im.headers.get('content-type'), 'image/jpeg');
+  const k = await call('/member/course/kit/u-setup', { cookie: login('amy') });
+  assert.equal(k.status, 200); assert.equal(await k.text(), 'ZIP'); assert.match(k.headers.get('content-disposition'), /attachment/);
+  assert.equal((await call('/member/course/deck/u-setup/../x', { cookie: login('amy') })).status, 404);
+  assert.equal((await call('/member/course/deck/nope/', { cookie: login('amy') })).status, 404);
 });
 
 await t('看課（R2）：沒買 403；買了拿到站內播放位址；影片串流支援 Range；影片沒上傳回準備中', async () => {
@@ -567,7 +579,7 @@ await t('真的目錄自我檢查：先修都存在、方案單元都存在、�
   for (const o of REAL_CATALOG.OFFERS) o.units.forEach(id => assert.ok(ids.has(id), o.id + ' 單元 ' + id));
   const r = advise('line-ai', { goal: ['secretary', 'backup'], ai: 'gemini', done: 'none' }, new Set());
   assert.ok(r.path.length >= 3);
-  assert.ok(r.path.every(p => p.forSale === false), '草稿階段都標不可購買');
+  assert.ok(r.path.filter(p => p.status === 'recommend').every(p => p.forSale === true), '12-13 開賣後推薦的課都可購買');
   for (const o of REAL_CATALOG.OFFERS) assert.ok(/^((unit|combo):)?[a-z0-9][a-z0-9-]{1,80}$/.test(o.id), '方案 id 格式 ' + o.id);
   const sets = REAL_CATALOG.OFFERS.map(o => [...o.units].sort().join('+'));
   assert.equal(new Set(sets).size, sets.length, '同一組卡不能有兩個方案');
