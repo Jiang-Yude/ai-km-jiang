@@ -202,6 +202,18 @@ async function loadPasscodes(files) { return validatePasscodes(await loadJson(fi
 // 會員自己用密語拿到的標籤（存在 member:user 的 ptags，各自有到期日）
 const livePtags = (u, now) => (Array.isArray(u && u.ptags) ? u.ptags : []).filter(p => p && TAG_RE.test(p.t) && Number(p.exp) > now);
 
+// 線上課用（2026-12-09）：只查這位會員自己的標籤＝後台授權（沒撤銷）＋通關密語（沒到期），不碰連結 cookie、不算管理員。
+// 讀不到授權檔就當沒有標籤（不解鎖，不會多給）。
+export async function memberTags(files, u, now) {
+  if (!u) return [];
+  let tags = [];
+  if (u.ak && files && typeof files.get === 'function') {
+    const g = await findGrant(files, u.ak);
+    if (g && !g.revoked && Array.isArray(g.tags)) tags = g.tags.filter(t => TAG_RE.test(t));
+  }
+  return [...new Set([...tags, ...livePtags(u, now).map(p => p.t)])];
+}
+
 export async function resolveIdentity(request, redis, cfg, now) {
   const files = cfg.files;
   const id = { user: null, admin: false, tags: [], label: '', masked: '', link: null };
@@ -279,12 +291,14 @@ function profileHtml(u) {
 function coursesHtml(o) {
   if (!o) return '';
   const owned = o.owned.length
-    ? `<ul class="plist">${o.owned.map(c => `<li><a href="/online-course/">✅ ${esc(c.title)}</a><small>${c.minutes ? `${c.minutes} 分鐘` : ''}${c.playable ? '' : `${c.minutes ? '・' : ''}影片準備中`}</small></li>`).join('')}</ul>`
+    ? `<ul class="plist">${o.owned.map(c => `<li><a href="/online-course/">✅ ${esc(c.title)}</a>${c.source === 'member' ? '<span class="tag">會員權限</span>' : ''}<small>${c.minutes ? `${c.minutes} 分鐘` : ''}${c.playable ? '' : `${c.minutes ? '・' : ''}影片準備中`}</small></li>`).join('')}</ul>`
     : '<p class="empty">還沒有買過的課。</p>';
   const not = o.notOwned.length
     ? `<h3 style="margin:16px 0 8px">還沒買的</h3><ul class="plist">${o.notOwned.map(c => `<li><a href="/online-course/">${esc(c.title)}</a><small>${c.offers.length ? c.offers.map(f => `${esc(f.title)} NT$${f.price}`).join('、') : '尚未開賣'}</small></li>`).join('')}</ul>`
     : '';
-  return `<section class="sec"><h2>我的課程</h2><h3 style="margin:8px 0">買過的</h3>${owned}${not}</section>`;
+  // 2026-12-09：有會員權限解鎖的課，標題改「可以看的」（不是每一堂都是買的）
+  const head = o.owned.some(c => c.source === 'member') ? '可以看的' : '買過的';
+  return `<section class="sec"><h2>我的課程</h2><h3 style="margin:8px 0">${head}</h3>${owned}${not}</section>`;
 }
 export async function handleMy(context, deps = {}) {
   const { request, env } = context;

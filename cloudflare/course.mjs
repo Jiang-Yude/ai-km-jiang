@@ -7,28 +7,37 @@
 //   POST /member/course/checkout {offerId, agree}  → 要登入；建待付款紀錄，向傳送門開結帳，回 checkoutUrl
 //   POST /member/course/portaly-callback        → 傳送門付款通知；驗章後寫訂單與權益
 //   GET  /member/course/status?id=<intent>      → 付款返回頁查狀態（只能查自己的）；還在等就主動向傳送門補查
-//   GET  /member/course/my                      → 我買過的單元（/member/my 也會帶 courses）
-//   GET  /member/course/play?unit=<unit>        → 有權益才發 Cloudflare Stream 短效播放網址
+//   GET  /member/course/my                      → 我買過的＋會員權限解鎖的單元（/member/my 也會帶 courses）
+//   GET  /member/course/play?unit=<unit>        → 有權益才給播放位址（2026-12-06 改 R2）
+//   GET  /member/course/video?unit=<unit>       → 有權益才從 R2 串影片（支援拖拉進度的 Range）
 //   GET  /member/course/advisor?topic=line-ai   → 咪卡三題；POST 同路徑 {topic, answers} → 規則式推薦，已買過的不推
 //
 // 身分歸屬：訂單綁官網 Google 登入的 sub，不用 email 比對，所以付款 email 跟登入 email 不同也能開課。
 // 付款證明只認驗過章的 callback，或伺服器主動向傳送門查到 completed；返回網址、截圖都不算。
 // 開關（預設全關）：COURSE_ENABLED=1、綁 D1 COURSE_DB、PORTALY_API_KEY、PORTALY_CALLBACK_SECRET 都在才開；
-//   缺一個所有路由回 503（catalog 與 advisor 只要 D1 就能看）。看課另外要 STREAM_ACCOUNT_ID、STREAM_API_TOKEN、STREAM_CUSTOMER_CODE。
+//   缺一個所有路由回 503（catalog 與 advisor 只要 D1 就能看）。看課另外要 R2 綁定 MEMBER_FILES（影片放 _course/）。
 
 import { memberConfig, redisClient, currentUser, headersBase } from './member.mjs';
 import { verifyCallback, portalyClient, keyMode } from './portaly.mjs';
 import * as CATALOG from './course-catalog.mjs';
+import { memberTags } from './member-access.mjs';
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { ...headersBase(), 'Content-Type': 'application/json; charset=utf-8' } });
 const ID_RE = /^jyc_[A-Za-z0-9_-]{20,40}$/;
 const UNIT_RE = /^[a-z0-9][a-z0-9-]{1,80}$/;
-const OFFER_RE = /^(unit:)?[a-z0-9][a-z0-9-]{1,80}$/;
+const OFFER_RE = /^((unit|combo):)?[a-z0-9][a-z0-9-]{1,80}$/;
 const RECHECK_AFTER = 15_000;
 const INTENT_TTL = 35 * 60_000; // 傳送門 session 30 分鐘過期，多留 5 分鐘
 const REUSE_WITHIN = 27 * 60_000; // 沿用待付款結帳頁的期限（傳送門 30 分鐘過期，留 3 分鐘給學員付完）
 const SESSION_LIFE = 31 * 60_000; // 傳送門付款頁 30 分鐘到期，多 1 分鐘保險
+// 傳送門回這些狀態＝確定還沒付（checkout_ready 是付款頁開著還沒送出）。其他沒見過的狀態一律當「可能在付」，不放行（2026-12-06 Fable 審：改白名單）
+const UNPAID_ST = new Set(['checkout_ready', 'created', 'pending', 'open', 'expired', 'abandoned']);
+// 沒見過的狀態、或傳送門查不到這筆：不靠時間放行（Codex 12-06 審 P1），請學員聯絡江江，江江在後台核實後人工解鎖（做法見 migrations/course/0002_unit_holds.sql 檔尾）
+const ASK_JIANG = '這筆付款的狀態需要人工確認，請聯絡江江並附上購買時間，確認後就能再買';
+// 解除「學員＋單元」預留：只刪 pending 的鎖，而且只在那筆單已經是失敗／過期／退款時才刪（放進同一個 batch，條件式，不會誤刪付款中的鎖）
+const releaseHolds = (db, intentId) => db.prepare(`DELETE FROM unit_holds WHERE intent_id = ? AND state = 'pending'
+  AND EXISTS (SELECT 1 FROM purchase_intents WHERE id = ? AND status IN ('failed','expired','refunded'))`).bind(intentId, intentId);
 const RECHECK_EXPIRED_SLOW = 10 * 60_000; // 過期超過一小時的單仍可補查（付了錢但通知漏接的救援路徑），只是 10 分鐘才查一次
 const PORTALY_CHECKOUT_RE = /^https:\/\/([a-z0-9-]+\.)*portaly\.(ai|cc)\//;
 const EV_COMPLETED = 'creator_subscription.checkout.completed';
@@ -66,26 +75,39 @@ export async function ownedUnits(db, sub) {
   return new Set((results || []).map(r => r.unit_id));
 }
 
-export async function myCourses(env, user, cat = CATALOG) {
+// 會員權限（2026-12-09 江江：「應該是原本的那一頁，會員進去是會員權限」）：陪跑、江江直接認證的人掛 course:<topic> 標籤，
+// 該主題所有單元都算擁有；買的照舊記在 entitlements。管理員不自動全解鎖（江江還要用買家身分實測結帳；要看課就給自己掛標籤）。
+// 標籤來源＝member-access 的 grants.json（撤銷的不算）＋通關密語（到期的不算）；讀不到就當沒有，不多給。
+export async function accessOf(env, cfg, user, cat = CATALOG, now = Date.now()) {
+  const bought = user ? await ownedUnits(cfg.db, user.sub) : new Set();
+  let tags = [];
+  if (user) { try { tags = await memberTags(env.MEMBER_FILES, user, now); } catch { tags = []; } }
+  // 隱藏（hidden）的單元不給（氖哥 12-09 審：還沒公開或下架的不能因標籤外流）；草稿照給，陪跑學員現在就要看
+  const member = new Set(cat.UNITS.filter(u => u.status !== 'hidden' && u.topic && tags.includes('course:' + u.topic)).map(u => u.id));
+  return { bought, member, owned: new Set([...bought, ...member]) };
+}
+
+export async function myCourses(env, user, cat = CATALOG, now = Date.now()) {
   const cfg = courseConfig(env);
   if (!cfg.browse || !user) return null;
   const { units } = catalogTools(cat);
-  const owned = await ownedUnits(cfg.db, user.sub);
-  return [...owned].filter(id => units.has(id)).map(id => {
+  const acc = await accessOf(env, cfg, user, cat, now);
+  return [...acc.owned].filter(id => units.has(id)).map(id => {
     const u = units.get(id);
-    return { unit: id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.streamUid };
+    return { unit: id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.video, source: acc.bought.has(id) ? 'bought' : 'member' };
   });
 }
 
 // 會員專區「我的課程」（2026-12-05 江江：「他買過什麼課程、有的沒有，在會員資料這邊都看得到」）
 // owned＝買過的單元（含之後下架的）；notOwned＝在賣、還沒買的單元，附可買的方案。草稿單元不列。
-export async function courseOverview(env, user, cat = CATALOG) {
+export async function courseOverview(env, user, cat = CATALOG, now = Date.now()) {
   const cfg = courseConfig(env);
   if (!cfg.browse || !user) return null;
   const { units, offers, sellable } = catalogTools(cat);
-  const owned = await ownedUnits(cfg.db, user.sub);
+  const acc = await accessOf(env, cfg, user, cat, now);
+  const owned = acc.owned;
   const mode = cfg.mode;
-  const row = u => ({ unit: u.id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.streamUid });
+  const row = u => ({ unit: u.id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.video, source: acc.bought.has(u.id) ? 'bought' : acc.member.has(u.id) ? 'member' : '' });
   const forSale = [...offers.values()].filter(o => sellable(o, mode));
   return {
     owned: [...owned].filter(id => units.has(id)).map(id => row(units.get(id))),
@@ -107,10 +129,31 @@ async function grant(db, intent, { sessionId, paymentReference, paidAmount, even
     ...units.map(u => db.prepare(`INSERT OR IGNORE INTO entitlements (member_sub, unit_id, source, status, granted_at)
       SELECT ?, ?, ?, 'active', ? WHERE EXISTS (SELECT 1 FROM orders WHERE id = ? AND status = 'paid')`)
       .bind(intent.member_sub, u, 'order:' + intent.id, now, intent.id)),
+    // 預留改 paid（不刪，當第二道鎖）；預留之前被放掉的（晚到的付款），能補就補
+    db.prepare("UPDATE unit_holds SET state = 'paid', updated_at = ? WHERE intent_id = ? AND EXISTS (SELECT 1 FROM orders WHERE id = ? AND status = 'paid')").bind(now, intent.id, intent.id),
+    ...units.map(u => db.prepare(`INSERT OR IGNORE INTO unit_holds (member_sub, unit_id, intent_id, state, created_at, updated_at)
+      SELECT ?, ?, ?, 'paid', ?, ? WHERE EXISTS (SELECT 1 FROM orders WHERE id = ? AND status = 'paid')`).bind(intent.member_sub, u, intent.id, now, now, intent.id)),
   ];
   if (eventKey) stmts.push(db.prepare('INSERT OR REPLACE INTO payment_events (event_key, event, session_id, intent_id, result, received_at) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(eventKey, event, sessionId, intent.id, 'granted', now));
   await db.batch(stmts);
+  await flagDoublePaid(db, intent, units, sessionId, now);
+}
+
+// 最後防線：同一張卡被兩筆付款開通、或付款時另一筆單還佔著這張卡，記異常（照樣開課，他付了錢；交江江到傳送門後台退款）
+// 用 INSERT OR IGNORE，之後的事件不會蓋掉這筆紀錄
+async function flagDoublePaid(db, intent, units, sessionId, now) {
+  const paid = await db.prepare("SELECT 1 FROM orders WHERE id = ? AND status = 'paid'").bind(intent.id).first();
+  if (!paid) return;
+  const ph = units.map(() => '?').join(',');
+  const ent = (await db.prepare(`SELECT DISTINCT unit_id FROM entitlements WHERE member_sub = ? AND status = 'active' AND source != ? AND source LIKE 'order:%' AND unit_id IN (${ph})`)
+    .bind(intent.member_sub, 'order:' + intent.id, ...units).all())?.results || [];
+  const hold = (await db.prepare(`SELECT DISTINCT unit_id FROM unit_holds WHERE member_sub = ? AND intent_id != ? AND unit_id IN (${ph})`)
+    .bind(intent.member_sub, intent.id, ...units).all())?.results || [];
+  if (!ent.length && !hold.length) return;
+  const note = (ent.length ? 'double-paid:' + ent.map(r => r.unit_id).join('+') : '') + (hold.length ? (ent.length ? ';' : '') + 'other-hold:' + hold.map(r => r.unit_id).join('+') : '');
+  await db.prepare('INSERT OR IGNORE INTO payment_events (event_key, event, session_id, intent_id, result, received_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind('dup:' + intent.id, 'duplicate', sessionId || null, intent.id, 'anomaly:' + note, now).run();
 }
 
 async function logEvent(db, key, event, sessionId, intentId, result, now) {
@@ -175,6 +218,7 @@ export async function handleCallback(request, cfg, now) {
       db.prepare("UPDATE purchase_intents SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, intent.id),
       db.prepare("UPDATE orders SET status = 'refunded', refunded_at = ? WHERE intent_id = ? AND status != 'refunded'").bind(now, intent.id),
       db.prepare("UPDATE entitlements SET status = 'revoked', revoked_at = ?, note = 'refund' WHERE source = ? AND status = 'active'").bind(now, 'order:' + intent.id),
+      db.prepare('DELETE FROM unit_holds WHERE intent_id = ?').bind(intent.id),
       db.prepare('INSERT OR REPLACE INTO payment_events (event_key, event, session_id, intent_id, result, received_at) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(key, p.event, intent.session_id, intent.id, 'revoked', now),
     ]);
@@ -205,13 +249,18 @@ export async function reconcileIntent(cfg, intent, { fetchImpl, now, session }) 
     return current();
   }
   if (st === 'failed') {
-    await cfg.db.prepare("UPDATE purchase_intents SET status = 'failed', updated_at = ? WHERE id = ? AND status IN ('pending','expired')").bind(now, intent.id).run();
+    await cfg.db.batch([
+      cfg.db.prepare("UPDATE purchase_intents SET status = 'failed', updated_at = ? WHERE id = ? AND status IN ('pending','expired')").bind(now, intent.id),
+      releaseHolds(cfg.db, intent.id)]);
     return current();
   }
   // initiated＝學員已送出付款、等銀行回覆：不論多久都不標過期（標了就可能讓他再買一次、付兩次錢），等傳送門給 completed 或 failed
   if (st === 'initiated') return intent.status;
-  if (now - intent.created_at > INTENT_TTL && intent.status === 'pending') {
-    await cfg.db.prepare("UPDATE purchase_intents SET status = 'expired', updated_at = ? WHERE id = ? AND status = 'pending'").bind(now, intent.id).run();
+  const age = now - intent.created_at;
+  if (intent.status === 'pending' && UNPAID_ST.has(st) && age > INTENT_TTL) {
+    await cfg.db.batch([
+      cfg.db.prepare("UPDATE purchase_intents SET status = 'expired', updated_at = ? WHERE id = ? AND status = 'pending'").bind(now, intent.id),
+      releaseHolds(cfg.db, intent.id)]);
     return current();
   }
   return intent.status;
@@ -219,25 +268,44 @@ export async function reconcileIntent(cfg, intent, { fetchImpl, now, session }) 
 
 // ── 咪卡選課（規則式） ──
 export function advise(topic, answers, owned, cat = CATALOG) {
+  // 2026-12-05 按需購買版：題目可帶 when（前一題選到才問）；選項帶 wants（目標技能）、knows（已會）、prefer（同技能多版本時選哪張）
   const spec = cat.ADVISOR[topic];
   if (!spec) return null;
-  const pick = qid => { const q = spec.questions.find(x => x.id === qid); return q && q.options.find(o => o.value === answers?.[qid]); };
-  const done = pick('done'), goal = pick('goal'), code = pick('code');
-  if (!done || !goal || !code) return null;
+  const vals = k => { const v = answers?.[k]; return Array.isArray(v) ? v.slice(0, 10).map(String) : v == null ? [] : [String(v)]; };
+  const asked = q => !q.when || Object.entries(q.when).every(([k, vs]) => vals(k).some(v => vs.includes(v)));
+  const picked = [];
+  for (const q of spec.questions) {
+    if (!asked(q)) continue;
+    const vs = vals(q.id);
+    if (!vs.length || (!q.multi && vs.length > 1)) return null;
+    for (const v of vs) { const o = q.options.find(x => x.value === v); if (!o) return null; picked.push(o); }
+  }
   const { units } = catalogTools(cat);
-  const knows = new Set(done.knows || []);
+  const wants = new Set(picked.flatMap(o => o.wants || []));
+  const knows = new Set(picked.flatMap(o => o.knows || []));
+  const prefer = picked.filter(o => o.prefer);
   const topicUnits = cat.UNITS.filter(u => u.topic === topic && u.status !== 'hidden');
-  // 目標單元＋往回補先修（只補在目錄裡的，避免推不存在的課）
+  let targets = topicUnits.filter(u => u.skills.some(s => wants.has(s)));
+  // 同一個技能有多個版本（02 Gemini／03 ChatGPT），照 prefer 只留一張
+  if (prefer.length) targets = targets.filter(u => !targets.some(v => v !== u && v.skills.some(s => u.skills.includes(s))) || prefer.some(o => o.prefer === u.id));
   const need = new Set();
   const add = id => { if (need.has(id) || !units.has(id)) return; need.add(id); (units.get(id).prereq || []).forEach(add); };
-  topicUnits.filter(u => u.skills.some(s => (goal.wants || []).includes(s))).forEach(u => add(u.id));
+  targets.forEach(u => add(u.id));
   const path = topicUnits.filter(u => need.has(u.id)).sort((a, b) => a.level - b.level);
-  const item = (u, status, reason) => ({ unit: u.id, title: u.title, status, reason, forSale: u.status === 'live' });
+  const why = Object.fromEntries(prefer.filter(o => o.why).map(o => [o.prefer, o.why]));
+  const generalWhy = picked.filter(o => o.why && !o.prefer).map(o => o.why);
+  const notes = picked.filter(o => o.note).map(o => o.note);
+  const item = (u, status, reason) => ({ unit: u.id, no: u.no || '', title: u.title, status, reason, needs: u.needs || '', forSale: u.status === 'live' });
   const out = path.map(u => owned.has(u.id) ? item(u, 'owned', '你已經買過，可以直接看')
     : u.skills.every(s => knows.has(s)) ? item(u, 'skip', '你說已經做到這一步，可以跳過；想複習再買')
-      : item(u, 'recommend', u.prereq.length ? '這是你目標的前一步' : '從這裡開始'));
-  const tip = code.value === 'guided' ? '建議照順序一個一個看，每個單元做完再往下。' : '可以直接從「建議」的第一個開始，跳過的之後再補。';
-  return { topic, title: spec.title, path: out, tip };
+      : item(u, 'recommend', why[u.id] || (targets.includes(u) ? '這堂就是你要的' : generalWhy[0] || '這是前一步，先把 LINE 接好')));
+  // 建議買的卡剛好等於某個方案（情境組合或單張）就直接推那個方案
+  const buy = out.filter(p => p.status === 'recommend').map(p => p.unit).sort();
+  const match = buy.length ? cat.OFFERS.find(o => o.units.length === buy.length && [...o.units].sort().every((id, i) => id === buy[i])) : null;
+  const offer = match ? { id: match.id, kind: match.kind || 'unit', title: match.title, price: match.price, forSale: match.status === 'live' } : null;
+  const tip = !buy.length ? '你要的課都已經有了，直接去「我的課程」看。'
+    : out.some(p => p.status === 'skip') ? '已經會的那堂不用買，只買你缺的。' : '照順序看，每堂做完再往下。';
+  return { topic, title: spec.title, path: out, offer, tip, notes };
 }
 
 // ── 主入口 ──
@@ -264,12 +332,22 @@ export async function handleCourse(context, deps = {}) {
     const user = mcfg.enabled ? await currentUser(request, redisClient(mcfg, fetchImpl)) : null;
 
     if (path === '/member/course/catalog' && method === 'GET') {
+      // 按需購買版：列出主題下所有卡與方案（草稿也列，標 forSale:false＋價格暫定），讓學員先看懂架構；能不能買只看 sellable
       const topic = url.searchParams.get('topic') || '';
-      const owned = user ? await ownedUnits(cfg.db, user.sub) : new Set();
-      const offers = cat.OFFERS.filter(o => tools.sellable(o, cfg.mode) && (!topic || o.units.some(id => tools.units.get(id)?.topic === topic)))
-        .map(o => ({ id: o.id, title: o.title, price: o.price, units: o.units.map(id => ({ id, title: tools.units.get(id).title, owned: owned.has(id) })),
+      const acc = await accessOf(env, cfg, user, cat, now);
+      const owned = acc.owned;
+      const inTopic = id => !topic || tools.units.get(id)?.topic === topic;
+      const units = cat.UNITS.filter(u => u.status !== 'hidden' && inTopic(u.id)).map(u => ({ id: u.id, no: u.no || '', title: u.title,
+        outcome: u.outcome || '', check: u.check || '', needs: u.needs || '', format: u.format || '', minutes: u.minutes || 0, prereq: u.prereq || [], owned: owned.has(u.id), member: acc.member.has(u.id), live: u.status === 'live' }));
+      const offers = cat.OFFERS.filter(o => o.status !== 'hidden' && o.units.some(inTopic))
+        .map(o => ({ id: o.id, kind: o.kind || 'unit', listed: o.listed !== false, title: o.title, scenario: o.scenario || '', price: o.price, forSale: tools.sellable(o, cfg.mode),
+          units: o.units.map(id => ({ id, no: tools.units.get(id).no || '', title: tools.units.get(id).title, owned: owned.has(id) })),
           ownedAll: o.units.every(id => owned.has(id)) }));
-      return json({ loggedIn: !!user, offers, terms: cat.TERMS_VERSION });
+      const future = (cat.FUTURE || []).filter(f => !f.hide).map(f => ({ id: f.id, title: f.title, outcome: f.outcome }));
+      const names = new Map([...tools.units.values()].map(u => [u.id, u.title]).concat((cat.FUTURE || []).map(f => [f.id, f.title])));
+      const cross = (cat.CROSS_EXAMPLES || []).map(x => ({ title: x.title, note: x.note || '',
+        cards: x.cards.map(id => ({ id, title: names.get(id) || id, ready: tools.units.has(id) })) }));
+      return json({ loggedIn: !!user, member: units.some(u => u.member), units, offers, future, cross, terms: cat.TERMS_VERSION });
     }
 
     if (path === '/member/course/advisor') {
@@ -277,19 +355,19 @@ export async function handleCourse(context, deps = {}) {
       if (method === 'GET') {
         const spec = cat.ADVISOR[topic];
         if (!spec) return json({ error: 'unknown topic' }, 404);
-        return json({ topic, title: spec.title, questions: spec.questions.map(q => ({ id: q.id, text: q.text, options: q.options.map(o => ({ value: o.value, label: o.label })) })) });
+        return json({ topic, title: spec.title, questions: spec.questions.map(q => ({ id: q.id, text: q.text, multi: !!q.multi, when: q.when || null, options: q.options.map(o => ({ value: o.value, label: o.label })) })) });
       }
       if (method !== 'POST') return json({ error: 'method not allowed' }, 405);
       const body = await readJson(request);
-      const owned = user ? await ownedUnits(cfg.db, user.sub) : new Set();
+      const owned = (await accessOf(env, cfg, user, cat, now)).owned;
       const r = advise(String(body.topic || ''), body.answers || {}, owned, cat);
-      if (!r) return json({ error: '請三題都選' }, 400);
+      if (!r) return json({ error: '題目還沒選完' }, 400);
       return json({ ...r, loggedIn: !!user });
     }
 
     if (!user) return json({ error: '請先登入', login: '/member/login?return=' + encodeURIComponent('/members/') }, 401);
 
-    if (path === '/member/course/my' && method === 'GET') return json({ courses: await myCourses(env, user, cat) });
+    if (path === '/member/course/my' && method === 'GET') return json({ courses: await myCourses(env, user, cat, now) });
 
     if (path === '/member/course/checkout') {
       if (method !== 'POST') return json({ error: 'method not allowed' }, 405);
@@ -302,31 +380,65 @@ export async function handleCourse(context, deps = {}) {
       const offer = tools.offers.get(offerId);
       if (!tools.sellable(offer, cfg.mode)) return json({ error: '這個方案尚未開賣' }, 404);
       if (body.agree !== true) return json({ error: '請先閱讀並同意購買說明' }, 400);
-      const owned = await ownedUnits(cfg.db, user.sub);
+      const acc = await accessOf(env, cfg, user, cat, now);
+      const owned = acc.owned;
+      const viaMember = offer.units.filter(id => acc.member.has(id));
+      if (viaMember.length) return json({ error: '你已有會員權限，「' + viaMember.map(id => tools.units.get(id).title).join('、') + '」可以直接看，不用再買', owned: viaMember, member: true }, 409);
       if (offer.units.every(id => owned.has(id))) return json({ error: '你已經擁有這個方案的全部單元', owned: true }, 409);
-      // 同一人同方案 30 分鐘內已有待付款，就沿用那筆結帳網址，避免開兩張單重複扣款
-      // 同人同方案只能有一筆待付款（資料庫唯一索引擋並發）。27 分鐘內沿用；更舊的先問傳送門那張單的實際狀態，確定不會再被付款才換新單
-      const recent = await cfg.db.prepare("SELECT * FROM purchase_intents WHERE member_sub = ? AND offer_id = ? AND status = 'pending' LIMIT 1").bind(user.sub, offer.id).first();
-      if (recent) {
-        const age = now - recent.created_at;
-        if (recent.checkout_url && age < REUSE_WITHIN) return json({ intent: recent.id, checkoutUrl: recent.checkout_url, reused: true });
-        if (!recent.session_id) {
-          if (age < 60_000) return json({ error: '付款頁正在建立，請過幾秒再按一次' }, 409);
-          await cfg.db.prepare("UPDATE purchase_intents SET status = 'failed', updated_at = ? WHERE id = ? AND status = 'pending' AND session_id IS NULL").bind(now, recent.id).run();
-        } else {
-          if (!await claimRecheck(cfg.db, recent, now)) return json({ error: '正在確認上一筆付款，請過幾秒再按一次', intent: recent.id }, 409);
-          let sess;
-          try { sess = await portalyClient({ apiKey: cfg.apiKey, fetchImpl }).getSession(recent.session_id); }
-          catch { return json({ error: '暫時確認不了上一筆付款，請稍後再試' }, 503); }
-          const st = String(sess?.status || '');
-          if (st === 'completed') {
-            const r = await reconcileIntent(cfg, recent, { fetchImpl, now, session: sess });
-            return json({ error: r === 'paid' ? '上一筆已經付款成功，課程已開通' : '上一筆付款正在確認中，請稍後再看', intent: recent.id }, 409);
-          }
-          if (st === 'initiated') return json({ error: '上一筆付款還在處理中（銀行確認中），請稍後再看，不要重複付款', intent: recent.id }, 409);
-          if (st !== 'failed' && age < SESSION_LIFE) return json({ error: '上一張付款頁快到期了，請等一兩分鐘再按購買', intent: recent.id }, 409);
-          await cfg.db.prepare("UPDATE purchase_intents SET status = ?, updated_at = ? WHERE id = ? AND status = 'pending'").bind(st === 'failed' ? 'failed' : 'expired', now, recent.id).run();
+      // 組合裡有已經買過的卡，就不讓買組合（避免重複付費），請改買剩下的單張
+      const have = offer.units.filter(id => owned.has(id));
+      if (have.length) return json({ error: '你已經有「' + have.map(id => tools.units.get(id).title).join('、') + '」，改買剩下的單堂就好', owned: have }, 409);
+      // 2026-12-06 防重複付費（Fable＋氖哥研究）：「學員＋單元」預留表當鎖。
+      // 先查這些卡上擋路的舊單，逐筆向傳送門確認；確定沒付、也不會再付才解鎖。查詢只為給友善訊息，真正的保證是下面 batch 的主鍵。
+      const ph = offer.units.map(() => '?').join(',');
+      const held = (await cfg.db.prepare(`SELECT h.unit_id AS hold_unit, h.state AS hold_state, i.* FROM unit_holds h JOIN purchase_intents i ON i.id = h.intent_id
+        WHERE h.member_sub = ? AND h.unit_id IN (${ph})`).bind(user.sub, ...offer.units).all())?.results || [];
+      const setSt = (id, st, extra = '') => cfg.db.prepare(`UPDATE purchase_intents SET status = ?, updated_at = ? WHERE id = ? AND status IN ('pending','expired')${extra}`).bind(st, now, id);
+      const UNPAID_MSG = '你有一筆還沒付完的訂單包含同一堂課。先把那筆付完，或等它過期（約 30 分鐘）再買，避免重複付款';
+      const settleOld = async old => {
+        const age = now - old.created_at;
+        const same = old.offer_id === offer.id;
+        if (old.hold_state === 'paid' || old.status === 'paid') return json({ error: '你已經買過「' + (tools.units.get(old.hold_unit)?.title || old.hold_unit) + '」了，到「我的課程」直接看', owned: [old.hold_unit] }, 409);
+        if (!['pending', 'expired'].includes(old.status)) { // 失敗、退款留下的殘鎖
+          await cfg.db.prepare("DELETE FROM unit_holds WHERE intent_id = ? AND state = 'pending'").bind(old.id).run(); return null;
         }
+        // 同人同方案 27 分鐘內已有待付款，就沿用那筆結帳網址，避免開兩張單重複扣款
+        if (same && old.status === 'pending' && old.checkout_url && age < REUSE_WITHIN) return json({ intent: old.id, checkoutUrl: old.checkout_url, reused: true });
+        if (!old.session_id) { // 付款頁沒開成，網址沒交給學員，付不了
+          if (age < 60_000) return json({ error: '付款頁正在建立，請過幾秒再按一次' }, 409);
+          await cfg.db.batch([setSt(old.id, 'failed', ' AND session_id IS NULL'), releaseHolds(cfg.db, old.id)]); return null;
+        }
+        const busy = () => age < SESSION_LIFE
+          ? json(same ? { error: '上一張付款頁快到期了，請等一兩分鐘再按購買', intent: old.id } : { error: UNPAID_MSG, intent: old.id, checkoutUrl: old.checkout_url || undefined }, 409)
+          : json({ error: '正在確認上一筆付款，請過幾秒再按一次', intent: old.id }, 409);
+        if (!await claimRecheck(cfg.db, old, now)) return busy();
+        let sess;
+        try { sess = await portalyClient({ apiKey: cfg.apiKey, fetchImpl }).getSession(old.session_id); }
+        catch { return json({ error: age < SESSION_LIFE + 10 * 60_000 ? '暫時確認不了上一筆付款，請稍後再試' : ASK_JIANG, intent: old.id }, 503); }
+        const st = String(sess?.status || '');
+        if (st === 'completed') {
+          const r = await reconcileIntent(cfg, old, { fetchImpl, now, session: sess });
+          return json({ error: r === 'paid' ? '上一筆已經付款成功，課程已開通' : '上一筆付款正在確認中，請稍後再看', intent: old.id }, 409);
+        }
+        if (st === 'initiated') return json({ error: '上一筆付款還在處理中（銀行確認中），請稍後再看，不要重複付款', intent: old.id }, 409);
+        if (st === 'failed') { await cfg.db.batch([setSt(old.id, 'failed'), releaseHolds(cfg.db, old.id)]); return null; }
+        if (age < SESSION_LIFE) return busy();
+        if (UNPAID_ST.has(st)) { await cfg.db.batch([setSt(old.id, 'expired'), releaseHolds(cfg.db, old.id)]); return null; }
+        return json({ error: ASK_JIANG, intent: old.id }, 409);
+      };
+      // Codex 12-06 複審：套 0002 前就存在、同一張卡重疊的舊待付款單，回填時只有第一筆拿得到鎖；沒有鎖的待付款單也當擋路的單處理
+      // Codex 終審：只拿到部分卡鎖的舊組合單也要算，所以這位學員所有待付款單都比對 units_json，不看有沒有鎖
+      const seen = new Set(held.map(r => r.id));
+      const legacy = (await cfg.db.prepare("SELECT * FROM purchase_intents WHERE member_sub = ? AND status = 'pending'").bind(user.sub).all())?.results || [];
+      for (const r of legacy) {
+        if (seen.has(r.id)) continue;
+        let us = []; try { us = JSON.parse(r.units_json); } catch {}
+        const hit = us.find(id => offer.units.includes(id));
+        if (hit) held.push({ ...r, hold_unit: hit, hold_state: 'pending' });
+      }
+      for (const old of new Map(held.map(r => [r.id, r])).values()) {
+        const r = await settleOld(old);
+        if (r) return r;
       }
       const client = portalyClient({ apiKey: cfg.apiKey, fetchImpl });
       // 傳送門方案要是「單次付款、上架中、新台幣、價格跟官網目錄一樣」才賣，避免誤填月繳方案變成每月扣款
@@ -336,11 +448,15 @@ export async function handleCourse(context, deps = {}) {
         return json({ error: '這個方案的付款設定還沒對好，暫時不能購買' }, 503);
       }
       const id = newIntentId();
+      // 建單＋鎖卡放同一個 batch（D1 的 batch 是一個交易）：兩個並發請求搶同一張卡，只有一個整批成功，另一個撞主鍵整批回滾
       try {
-      await cfg.db.prepare(`INSERT INTO purchase_intents (id, member_sub, offer_id, offer_version, amount, currency, units_json, terms_version, agreed_at, mode, status, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, 'TWD', ?, ?, ?, ?, 'pending', ?, ?)`).bind(id, user.sub, offer.id, offer.version, offer.price, JSON.stringify(offer.units), cat.TERMS_VERSION, now, cfg.mode, now, now).run();
+        await cfg.db.batch([
+          cfg.db.prepare(`INSERT INTO purchase_intents (id, member_sub, offer_id, offer_version, amount, currency, units_json, terms_version, agreed_at, mode, status, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, 'TWD', ?, ?, ?, ?, 'pending', ?, ?)`).bind(id, user.sub, offer.id, offer.version, offer.price, JSON.stringify(offer.units), cat.TERMS_VERSION, now, cfg.mode, now, now),
+          ...offer.units.map(u => cfg.db.prepare("INSERT INTO unit_holds (member_sub, unit_id, intent_id, state, created_at, updated_at) VALUES (?, ?, ?, 'pending', ?, ?)").bind(user.sub, u, id, now, now)),
+        ]);
       } catch (e) {
-        if (/UNIQUE/i.test(String(e && e.message))) return json({ error: '付款頁正在建立，請過幾秒再按一次' }, 409);
+        if (/UNIQUE|PRIMARY KEY|constraint/i.test(String(e && e.message))) return json({ error: '你有另一筆購買正在處理同一堂課，請過幾秒再按一次，避免重複付款' }, 409);
         throw e;
       }
       let s;
@@ -354,15 +470,19 @@ export async function handleCourse(context, deps = {}) {
           metadata: { tracking: JSON.stringify({ i: id }) },
         });
       } catch {
-        await cfg.db.prepare("UPDATE purchase_intents SET status = 'failed', updated_at = ? WHERE id = ?").bind(now, id).run();
+        await cfg.db.batch([setSt(id, 'failed'), releaseHolds(cfg.db, id)]);
         return json({ error: '付款頁暫時開不起來，請稍後再試' }, 502);
       }
       // 沒帶折扣碼開單，傳送門回的金額一定要等於目錄價，不然先收錯錢（Codex 審 #3）
       if (!s || !s.sessionId || !PORTALY_CHECKOUT_RE.test(String(s.checkoutUrl || '')) || Number(s.amount) !== offer.price) {
-        await cfg.db.prepare("UPDATE purchase_intents SET status = 'failed', updated_at = ? WHERE id = ?").bind(now, id).run();
+        await cfg.db.batch([setSt(id, 'failed'), releaseHolds(cfg.db, id)]);
         return json({ error: '付款頁暫時開不起來，請稍後再試' }, 502);
       }
-      await cfg.db.prepare('UPDATE purchase_intents SET session_id = ?, checkout_url = ?, updated_at = ? WHERE id = ?').bind(String(s.sessionId), String(s.checkoutUrl), now, id).run();
+      // 寫回付款頁要「這筆還是待付款、還沒寫過」才算數（Codex 12-06 審 P1）：寫回太慢、這筆已被別的請求判失敗放鎖時，
+      // 不把網址交給學員（交了就可能兩張都付）。傳送門那張沒人拿到網址，付不了，自然過期。
+      const w = await cfg.db.prepare("UPDATE purchase_intents SET session_id = ?, checkout_url = ?, updated_at = ? WHERE id = ? AND status = 'pending' AND session_id IS NULL")
+        .bind(String(s.sessionId), String(s.checkoutUrl), now, id).run();
+      if (Number(w?.meta?.changes ?? w?.changes ?? 0) !== 1) return json({ error: '付款頁建立太久，這次先取消了，請再按一次購買' }, 409);
       return json({ intent: id, checkoutUrl: s.checkoutUrl });
     }
 
@@ -380,22 +500,16 @@ export async function handleCourse(context, deps = {}) {
       return json({ status, units });
     }
 
-    if (path === '/member/course/play' && method === 'GET') {
+    if ((path === '/member/course/play' || path === '/member/course/video') && method === 'GET') {
       const unit = url.searchParams.get('unit') || '';
       if (!UNIT_RE.test(unit) || !tools.units.has(unit)) return json({ error: 'not found' }, 404);
-      const owned = await ownedUnits(cfg.db, user.sub);
+      const owned = (await accessOf(env, cfg, user, cat, now)).owned;
       if (!owned.has(unit)) return json({ error: '還沒有這個單元的觀看權' }, 403);
       const u = tools.units.get(unit);
-      if (!u.streamUid) return json({ error: '影片還在準備中' }, 404);
-      if (!env.STREAM_ACCOUNT_ID || !env.STREAM_API_TOKEN || !env.STREAM_CUSTOMER_CODE) return json({ error: '影片服務尚未設定' }, 503);
-      const exp = Math.floor(now / 1000) + Math.max(3600, (u.minutes || 0) * 60 + 1800);
-      const r = await fetchImpl(`https://api.cloudflare.com/client/v4/accounts/${env.STREAM_ACCOUNT_ID}/stream/${u.streamUid}/token`, {
-        method: 'POST', headers: { Authorization: 'Bearer ' + env.STREAM_API_TOKEN, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ exp }), signal: AbortSignal.timeout(8000),
-      });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok || !data?.result?.token) return json({ error: '影片暫時無法播放' }, 502);
-      return json({ iframe: `https://customer-${env.STREAM_CUSTOMER_CODE}.cloudflarestream.com/${data.result.token}/iframe`, exp });
+      if (!u.video || !String(u.video).startsWith('_course/')) return json({ error: '影片還在準備中' }, 404);
+      if (!env.MEMBER_FILES) return json({ error: '影片服務尚未設定' }, 503);
+      if (path === '/member/course/play') return json({ src: '/member/course/video?unit=' + encodeURIComponent(unit) });
+      return await streamVideo(env.MEMBER_FILES, u.video, request);
     }
 
     return json({ error: 'not found' }, 404);
@@ -403,6 +517,26 @@ export async function handleCourse(context, deps = {}) {
     if (e instanceof RangeError || e instanceof SyntaxError) return json({ error: 'bad request' }, 400);
     return json({ error: 'service temporarily unavailable' }, 503);
   }
+}
+
+// R2 影片串流：支援 Range（拖拉進度），不給快取、不給下載檔名
+async function streamVideo(bucket, key, request) {
+  const hasRange = request.headers.has('range');
+  const obj = await bucket.get(key, hasRange ? { range: request.headers } : undefined);
+  if (!obj) return json({ error: '影片還在準備中' }, 404);
+  const h = new Headers({ 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, no-store',
+    'X-Content-Type-Options': 'nosniff', 'Content-Disposition': 'inline' });
+  const size = obj.size;
+  if (hasRange && obj.range) {
+    const r = obj.range;
+    const offset = 'suffix' in r ? size - r.suffix : (r.offset || 0);
+    const length = 'suffix' in r ? r.suffix : (r.length ?? size - offset);
+    h.set('Content-Range', `bytes ${offset}-${offset + length - 1}/${size}`);
+    h.set('Content-Length', String(length));
+    return new Response(obj.body, { status: 206, headers: h });
+  }
+  h.set('Content-Length', String(size));
+  return new Response(obj.body, { status: 200, headers: h });
 }
 
 async function readJson(request, max = 4096) {

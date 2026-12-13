@@ -43,7 +43,16 @@ migrations_dir = "migrations/course"
 binding = "MEMBER_FILES"
 bucket_name = "jy-member-files"
 
+# 2026-12-13 江江「你直接推了啦…就让大家看一下这个界面，就先上了吧」：正式站開瀏覽（COURSE_ENABLED＋正式 D1 jy-course）。
+# 正式站沒有 PORTALY_API_KEY、PORTALY_CALLBACK_SECRET，所以 sell=false、按鈕顯示「尚未開賣」；方案也全是 draft。真正開賣仍要江江當次說「以這組資料開賣」。
+[[env.production.d1_databases]]
+binding = "COURSE_DB"
+database_name = "jy-course"
+database_id = "815c611a-e070-4afe-8ae2-282f51975225"
+migrations_dir = "migrations/course"
+
 [env.production.vars]
+COURSE_ENABLED = "1"
 # 會員區總開關（2026-12-02）：缺 ACCESS_SECRET 或 MEMBER_FILES 時照樣全擋
 MEMBERS_AREA_ENABLED = "1"
 MEMBER_RECO_ENABLED = "1"

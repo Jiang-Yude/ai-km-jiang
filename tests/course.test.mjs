@@ -17,6 +17,7 @@ let pass = 0; const t = async (name, fn) => { await fn(); pass++; console.log(' 
 function fakeD1() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('../migrations/course/0001_init.sql', import.meta.url), 'utf8'));
+  db.exec(readFileSync(new URL('../migrations/course/0002_unit_holds.sql', import.meta.url), 'utf8'));
   const stmt = (sql, args = []) => ({
     bind: (...a) => stmt(sql, a),
     first: async () => db.prepare(sql).get(...args) ?? null,
@@ -49,6 +50,7 @@ const fetchImpl = async (url, opt = {}) => {
     if (portaly.failCreate) return Response.json({ error: { code: 'X' } }, { status: 500 });
     const body = JSON.parse(opt.body);
     portaly.created.push(body);
+    if (portaly.onCreate) portaly.onCreate(body);
     const sessionId = 'sess_' + portaly.created.length;
     const amount = portaly.createAmount ?? portaly.plans[body.planId].amount;
     portaly.sessions.set(sessionId, { sessionId, status: 'checkout_ready', amount, currency: 'TWD', mode: 'test', merchantOrderNumber: body.merchantOrderNumber });
@@ -62,13 +64,26 @@ const fetchImpl = async (url, opt = {}) => {
   throw new Error('unexpected fetch ' + u);
 };
 
+// ── 假 R2（只做 get 與 range） ──
+function fakeBucket(files) {
+  return { async get(key, opt) {
+    if (!(key in files)) return null;
+    const data = new TextEncoder().encode(files[key]); const size = data.length;
+    let range = null, body = data;
+    const rh = opt && opt.range && opt.range.get && opt.range.get('range');
+    if (rh) { const m = /bytes=(\d*)-(\d*)/.exec(rh); const a = m[1] === '' ? size - +m[2] : +m[1]; const b = m[1] === '' || m[2] === '' ? size - 1 : +m[2];
+      range = { offset: a, length: b - a + 1 }; body = data.slice(a, b + 1); }
+    return { size, range, body, text: async () => new TextDecoder().decode(body) };
+  } };
+}
+
 // ── 測試用目錄（真的目錄全是草稿，賣不了） ──
 const CAT = {
   TERMS_VERSION: 't1',
   UNITS: [
-    { id: 'u-setup', topic: 'line-ai', title: '開帳號', level: 0, skills: ['oa-setup'], prereq: [], minutes: 10, streamUid: 'vid1', status: 'live' },
-    { id: 'u-hook', topic: 'line-ai', title: 'Webhook', level: 1, skills: ['webhook'], prereq: ['u-setup'], minutes: 20, streamUid: 'vid2', status: 'live' },
-    { id: 'u-ai', topic: 'line-ai', title: '接 AI', level: 1, skills: ['ai-reply'], prereq: ['u-hook'], minutes: 20, streamUid: '', status: 'live' },
+    { id: 'u-setup', topic: 'line-ai', title: '開帳號', level: 0, skills: ['oa-setup'], prereq: [], minutes: 10, video: '_course/t/setup.mp4', status: 'live' },
+    { id: 'u-hook', topic: 'line-ai', title: 'Webhook', level: 1, skills: ['webhook'], prereq: ['u-setup'], minutes: 20, video: '_course/t/hook.mp4', status: 'live' },
+    { id: 'u-ai', topic: 'line-ai', title: '接 AI', level: 1, skills: ['ai-reply'], prereq: ['u-hook'], minutes: 20, video: '', status: 'live' },
   ],
   OFFERS: [
     { id: 'full', version: 1, title: '完整版', units: ['u-setup', 'u-hook', 'u-ai'], price: 990, portalyPlanId: { test: 'plan_t', live: '' }, status: 'live' },
@@ -84,7 +99,7 @@ const env = {
   MEMBER_ENABLED: '1', GOOGLE_CLIENT_ID: 'c', GOOGLE_CLIENT_SECRET: 's', UPSTASH_REDIS_REST_URL: 'https://redis.test', UPSTASH_REDIS_REST_TOKEN: 't',
   CF_SITE_MODE: 'production', CF_PROD_KEYS: 'original',
   COURSE_ENABLED: '1', COURSE_DB: D1, PORTALY_API_KEY: 'pcs_test_fake', PORTALY_CALLBACK_SECRET: SECRET,
-  STREAM_ACCOUNT_ID: 'acct', STREAM_API_TOKEN: 'st', STREAM_CUSTOMER_CODE: 'abc',
+  MEMBER_FILES: fakeBucket({ '_course/t/setup.mp4': 'ABCDEFGHIJ', 'members/x.html': 'secret' }),
 };
 const call = (path, { method = 'GET', cookie = '', body, headers = {}, e = env } = {}) => {
   const h = new Headers(headers); if (cookie) h.set('Cookie', cookie);
@@ -131,17 +146,20 @@ await t('總開關：沒開 COURSE_ENABLED 或缺 D1 全部 503；缺金鑰時�
   assert.equal((await call('/member/course/checkout', { method: 'POST', cookie: login('k1'), body: { offerId: 'full', agree: true }, e: noKey })).status, 503);
 });
 
-await t('真的目錄現在全是草稿：目錄是空的，結帳一律「尚未開賣」', async () => {
+await t('真的目錄現在全是草稿：目錄全部標不可買，結帳一律「尚未開賣」', async () => {
   const req = new Request(ORIGIN + '/member/course/catalog');
   const r = await handleCourse({ request: req, env }, { fetch: fetchImpl, now: () => clock });
-  assert.deepEqual((await r.json()).offers, []);
-  const r2 = await handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login('k2') }, body: JSON.stringify({ offerId: 'line-ai-full', agree: true }) }), env }, { fetch: fetchImpl, now: () => clock });
+  const offs = (await r.json()).offers;
+  assert.ok(offs.length > 0 && offs.every(o => o.forSale === false));
+  const r2 = await handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login('k2') }, body: JSON.stringify({ offerId: 'combo:line-secretary-gemini', agree: true }) }), env }, { fetch: fetchImpl, now: () => clock });
   assert.equal(r2.status, 404);
 });
 
-await t('目錄只列在賣的方案；草稿不出現', async () => {
+await t('目錄列出所有卡與方案；草稿標 forSale:false（按需購買版，先讓人看懂架構）', async () => {
   const d = await (await call('/member/course/catalog?topic=line-ai')).json();
-  assert.deepEqual(d.offers.map(o => o.id), ['full', 'unit:u-ai']);
+  assert.deepEqual(d.offers.filter(o => o.forSale).map(o => o.id), ['full', 'unit:u-ai']);
+  assert.equal(d.offers.find(o => o.id === 'draft').forSale, false);
+  assert.equal(d.units.length, 3);
   assert.equal(d.loggedIn, false);
 });
 
@@ -217,6 +235,31 @@ await t('已全部擁有就不讓再買（409）；目錄標出已擁有', async
   assert.equal(d.offers.find(o => o.id === 'full').ownedAll, true);
 });
 
+await t('組合裡有已買過的卡就不給買組合（409），請改買剩下的單張', async () => {
+  const CAT2 = { ...CAT, UNITS: [...CAT.UNITS, { id: 'u-new', topic: 'line-ai', title: '新卡', level: 2, skills: ['new'], prereq: [], minutes: 5, video: '', status: 'live' }],
+    OFFERS: [...CAT.OFFERS, { id: 'combo:xx', kind: 'combo', version: 1, title: '組合', units: ['u-hook', 'u-new'], price: 500, portalyPlanId: { test: 'plan_c', live: '' }, status: 'live' }] };
+  const owned = ['u-hook'];
+  const r = await handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login('amy') }, body: JSON.stringify({ offerId: 'combo:xx', agree: true }) }), env }, { fetch: fetchImpl, now: () => clock, catalog: CAT2 });
+  const j = await r.json();
+  assert.equal(r.status, 409, JSON.stringify(j));
+  assert.match(j.error, /Webhook.*改買剩下的單堂/);
+  void owned;
+});
+
+await t('別的方案還有沒付完的單包含同一張卡，就不給開新付款頁（防重複付費）', async () => {
+  const nu = { id: 'u-z', topic: 'line-ai', title: '新卡Z', level: 2, skills: ['z'], prereq: [], minutes: 5, video: '', status: 'live' };
+  const nu2 = { ...nu, id: 'u-z2', title: '新卡Z2', skills: ['z2'] };
+  const CAT3 = { ...CAT, UNITS: [...CAT.UNITS, nu, nu2], OFFERS: [...CAT.OFFERS,
+    { id: 'unit:u-z', kind: 'unit', version: 1, title: 'Z', units: ['u-z'], price: 300, portalyPlanId: { test: 'plan_z', live: '' }, status: 'live' },
+    { id: 'combo:zz', kind: 'combo', version: 1, title: 'Z 組合', units: ['u-z', 'u-z2'], price: 600, portalyPlanId: { test: 'plan_zz', live: '' }, status: 'live' }] };
+  portaly.plans.plan_z = { id: 'plan_z', billingPeriod: 'one-time', status: 'active', amount: 300, currency: 'TWD' };
+  portaly.plans.plan_zz = { id: 'plan_zz', billingPeriod: 'one-time', status: 'active', amount: 600, currency: 'TWD' };
+  const go = offerId => handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login('zed') }, body: JSON.stringify({ offerId, agree: true }) }), env }, { fetch: fetchImpl, now: () => clock, catalog: CAT3 });
+  const a = await go('unit:u-z'); assert.equal(a.status, 200, JSON.stringify(await a.clone().json()));
+  const b = await go('combo:zz'); const j = await b.json();
+  assert.equal(b.status, 409, JSON.stringify(j)); assert.match(j.error, /還沒付完/);
+});
+
 await t('通知漏接：返回頁 15 秒後主動向傳送門補查，查到 completed 就開課', async () => {
   const c = login('bob');
   const d = await (await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).json();
@@ -241,11 +284,18 @@ await t('傳送門開單失敗：回 502，待付款紀錄標 failed', async () 
   assert.equal(D1.raw.prepare("SELECT status FROM purchase_intents WHERE member_sub='cat'").get().status, 'failed');
 });
 
-await t('看課：沒買 403；買了拿到短效播放網址；影片沒上傳回準備中', async () => {
+await t('看課（R2）：沒買 403；買了拿到站內播放位址；影片串流支援 Range；影片沒上傳回準備中', async () => {
   assert.equal((await call('/member/course/play?unit=u-setup', { cookie: login('dan') })).status, 403);
+  assert.equal((await call('/member/course/video?unit=u-setup', { cookie: login('dan') })).status, 403);
+  assert.equal((await call('/member/course/video?unit=u-setup')).status, 401);
   const ok = await (await call('/member/course/play?unit=u-setup', { cookie: login('amy') })).json();
-  assert.equal(ok.iframe, 'https://customer-abc.cloudflarestream.com/signed-token/iframe');
-  assert.ok(ok.exp > clock / 1000);
+  assert.equal(ok.src, '/member/course/video?unit=u-setup');
+  const full = await call('/member/course/video?unit=u-setup', { cookie: login('amy') });
+  assert.equal(full.status, 200); assert.equal(await full.text(), 'ABCDEFGHIJ');
+  assert.equal(full.headers.get('cache-control'), 'private, no-store');
+  const part = await call('/member/course/video?unit=u-setup', { cookie: login('amy'), headers: { Range: 'bytes=2-5' } });
+  assert.equal(part.status, 206); assert.equal(await part.text(), 'CDEF');
+  assert.equal(part.headers.get('content-range'), 'bytes 2-5/10');
   assert.equal((await call('/member/course/play?unit=u-ai', { cookie: login('amy') })).status, 404);
   assert.equal((await call('/member/course/play?unit=../x', { cookie: login('amy') })).status, 404);
 });
@@ -487,29 +537,343 @@ await t('Codex 確認修正：結帳時查到上一筆已付款（completed）�
   assert.equal(intentRow(d.intent).status, 'paid');
 });
 
-await t('咪卡選課：已會的跳過、已買的標已買、自動補先修、不推目錄外的課', async () => {
-  const owned = new Set(['u-hook']);
-  const r = advise('line-ai', { done: 'oa', goal: 'auto-reply', code: 'guided' }, owned, CAT);
-  assert.deepEqual(r.path.map(p => [p.unit, p.status]), [['u-setup', 'skip'], ['u-hook', 'owned'], ['u-ai', 'recommend']]);
-  assert.match(r.tip, /照順序/);
-  const goalMissing = advise('line-ai', { done: 'none', goal: 'service', code: 'yes' }, new Set(), CAT);
-  assert.deepEqual(goalMissing.path, [], '目錄沒有客服單元就不硬推');
-  assert.equal(advise('line-ai', { done: 'none' }, new Set(), CAT), null);
-  assert.equal(advise('nope', {}, new Set(), CAT), null);
-  const api = await (await call('/member/course/advisor', { method: 'POST', cookie: login('amy'), body: { topic: 'line-ai', answers: { done: 'none', goal: 'auto-reply', code: 'yes' } } })).json();
-  assert.ok(api.path.every(p => p.status === 'recommend'), 'amy 退款後沒有任何單元，全部建議');
+await t('咪卡選課（真目錄）：複選目標、AI 版本二選一、已會跳過、已買標已買、吻合方案就推方案', async () => {
+  const a = advise('line-ai', { goal: ['secretary'], ai: 'gemini', done: 'none' }, new Set());
+  assert.deepEqual(a.path.map(p => [p.unit, p.status]), [['line-ai-01-basic', 'recommend'], ['line-ai-02-secretary-gemini', 'recommend']]);
+  assert.equal(a.offer.id, 'combo:line-secretary-gemini');
+  const b = advise('line-ai', { goal: ['secretary'], ai: 'plus', done: 'sheet' }, new Set());
+  assert.deepEqual(b.path.map(p => p.status), ['skip', 'recommend']);
+  assert.equal(b.offer.id, 'unit:line-ai-03-secretary-chatgpt');
+  const c = advise('line-ai', { goal: ['secretary', 'backup'], ai: 'free', done: 'oa' }, new Set());
+  assert.equal(c.offer.id, 'combo:line-secretary-gemini-backup');
+  assert.match(c.path.find(p => p.unit === 'line-ai-02-secretary-gemini').reason, /Plus/);
+  const d = advise('line-ai', { goal: ['secretary'], ai: 'plus', done: 'none' }, new Set(['line-ai-01-basic']));
+  assert.equal(d.path[0].status, 'owned'); assert.equal(d.offer.id, 'unit:line-ai-03-secretary-chatgpt');
+  const v = advise('line-ai', { goal: ['video'], done: 'unsure' }, new Set());
+  assert.equal(v.offer.id, 'combo:line-photo-backup'); assert.match(v.notes[0], /照片快速套版/);
+  assert.equal(advise('line-ai', { goal: ['secretary'], done: 'none' }, new Set()), null, '選了小秘書就要回答 AI 題');
+  assert.equal(advise('line-ai', { goal: ['backup'], done: 'none' }, new Set()).path.length, 2, '沒選小秘書就不用答 AI 題');
+  assert.equal(advise('line-ai', { goal: ['nope'], done: 'none' }, new Set()), null);
+  assert.equal(advise('line-ai', { goal: ['backup'], done: ['none', 'sheet'] }, new Set()), null, '單選題不能送兩個');
+  assert.equal(advise('nope', {}, new Set()), null);
   const q = await (await call('/member/course/advisor?topic=line-ai')).json();
   assert.equal(q.questions.length, 3);
-  assert.ok(!JSON.stringify(q).includes('knows'), '題目不露出內部規則');
+  assert.ok(!/knows|wants|prefer/.test(JSON.stringify(q)), '題目不露出內部規則');
 });
 
 await t('真的目錄自我檢查：先修都存在、方案單元都存在、選課規則能跑', async () => {
   const ids = new Set(REAL_CATALOG.UNITS.map(u => u.id));
   for (const u of REAL_CATALOG.UNITS) u.prereq.forEach(p => assert.ok(ids.has(p), u.id + ' 先修 ' + p));
   for (const o of REAL_CATALOG.OFFERS) o.units.forEach(id => assert.ok(ids.has(id), o.id + ' 單元 ' + id));
-  const r = advise('line-ai', { done: 'none', goal: 'service', code: 'yes' }, new Set());
-  assert.ok(r.path.length >= 4);
+  const r = advise('line-ai', { goal: ['secretary', 'backup'], ai: 'gemini', done: 'none' }, new Set());
+  assert.ok(r.path.length >= 3);
   assert.ok(r.path.every(p => p.forSale === false), '草稿階段都標不可購買');
+  for (const o of REAL_CATALOG.OFFERS) assert.ok(/^((unit|combo):)?[a-z0-9][a-z0-9-]{1,80}$/.test(o.id), '方案 id 格式 ' + o.id);
+  const sets = REAL_CATALOG.OFFERS.map(o => [...o.units].sort().join('+'));
+  assert.equal(new Set(sets).size, sets.length, '同一組卡不能有兩個方案');
+});
+
+// ── 2026-12-06 防重複付費：學員＋單元預留表（Fable、氖哥研究後實作） ──
+const mkCat = (tag, plans) => {
+  const a = { id: 'u-' + tag + 'a', topic: 'line-ai', title: tag + 'A', level: 2, skills: [tag + 'a'], prereq: [], minutes: 5, video: '', status: 'live' };
+  const b = { ...a, id: 'u-' + tag + 'b', title: tag + 'B', skills: [tag + 'b'] };
+  portaly.plans['p_' + tag + '1'] = { id: 'p_' + tag + '1', billingPeriod: 'one-time', status: 'active', amount: 300, currency: 'TWD' };
+  portaly.plans['p_' + tag + '2'] = { id: 'p_' + tag + '2', billingPeriod: 'one-time', status: 'active', amount: 600, currency: 'TWD' };
+  const cat = { ...CAT, UNITS: [...CAT.UNITS, a, b], OFFERS: [...CAT.OFFERS,
+    { id: 'unit:' + a.id, kind: 'unit', version: 1, title: 'A', units: [a.id], price: 300, portalyPlanId: { test: 'p_' + tag + '1', live: '' }, status: 'live' },
+    { id: 'combo:' + tag + 'ab', kind: 'combo', version: 1, title: 'AB', units: [a.id, b.id], price: 600, portalyPlanId: { test: 'p_' + tag + '2', live: '' }, status: 'live' }] };
+  const go = (who, offerId) => handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login(who) }, body: JSON.stringify({ offerId, agree: true }) }), env }, { fetch: fetchImpl, now: () => clock, catalog: cat });
+  return { go, single: 'unit:' + a.id, combo: 'combo:' + tag + 'ab', ua: a.id, ub: b.id };
+};
+const holds = who => D1.raw.prepare('SELECT unit_id, intent_id, state FROM unit_holds WHERE member_sub = ? ORDER BY unit_id').all(who);
+
+await t('防重複付費：同一人同時按 01 單張與 01+02 組合，只開得出一張付款頁，沒有孤兒單', async () => {
+  const k = mkCat('race');
+  const before = portaly.created.length;
+  const [r1, r2] = await Promise.all([k.go('racer', k.single), k.go('racer', k.combo)]);
+  const st = [r1.status, r2.status].sort();
+  assert.deepEqual(st, [200, 409], st.join(','));
+  assert.equal(portaly.created.length - before, 1, '傳送門只被開一次單');
+  const pend = D1.raw.prepare("SELECT COUNT(*) n FROM purchase_intents WHERE member_sub = 'racer' AND status = 'pending'").get().n;
+  assert.equal(pend, 1, '只有一筆待付款');
+  const hs = holds('racer'); const ids = new Set(hs.map(h => h.intent_id));
+  assert.equal(ids.size, 1, '所有鎖都屬於同一筆');
+});
+
+await t('防重複付費：開付款頁失敗會把鎖放掉，學員可以馬上重買', async () => {
+  const k = mkCat('fail');
+  portaly.failCreate = true;
+  const a = await k.go('failer', k.combo); assert.equal(a.status, 502);
+  portaly.failCreate = false;
+  assert.equal(holds('failer').length, 0, '鎖已放掉');
+  const b = await k.go('failer', k.combo); assert.equal(b.status, 200);
+  assert.equal(holds('failer').length, 2);
+});
+
+await t('防重複付費：逾時的重疊舊單先問傳送門，completed 開課、initiated 擋、查不到 503、確定沒付才放行', async () => {
+  const k = mkCat('old');
+  const sid = who => intentRow(D1.raw.prepare('SELECT id FROM purchase_intents WHERE member_sub = ? ORDER BY created_at DESC LIMIT 1').get(who).id).session_id;
+  // completed：開課、不建新單
+  let a = await k.go('o1', k.single); assert.equal(a.status, 200);
+  portaly.sessions.get(sid('o1')).status = 'completed';
+  clock += 40 * 60_000;
+  let b = await k.go('o1', k.combo); let j = await b.json();
+  assert.equal(b.status, 409); assert.match(j.error, /付款成功/);
+  assert.equal(D1.raw.prepare("SELECT COUNT(*) n FROM entitlements WHERE member_sub = 'o1' AND status = 'active'").get().n, 1);
+  assert.equal(holds('o1')[0].state, 'paid');
+  // initiated：擋下，鎖還在
+  a = await k.go('o2', k.single); assert.equal(a.status, 200);
+  portaly.sessions.get(sid('o2')).status = 'initiated';
+  clock += 40 * 60_000;
+  b = await k.go('o2', k.combo); j = await b.json();
+  assert.equal(b.status, 409); assert.match(j.error, /銀行確認中/);
+  assert.equal(holds('o2').length, 1);
+  // 沒見過的狀態：付款頁過期 40 分鐘後仍擋（白名單）
+  a = await k.go('o3', k.single); assert.equal(a.status, 200);
+  portaly.sessions.get(sid('o3')).status = 'weird_new_state';
+  clock += 40 * 60_000;
+  b = await k.go('o3', k.combo); assert.equal(b.status, 409);
+  assert.equal(holds('o3').length, 1, '沒見過的狀態不放鎖');
+  // 傳送門查不到（404 → 丟錯）：503，鎖還在
+  a = await k.go('o4', k.single); assert.equal(a.status, 200);
+  portaly.sessions.delete(sid('o4'));
+  clock += 40 * 60_000;
+  b = await k.go('o4', k.combo); assert.equal(b.status, 503);
+  assert.equal(holds('o4').length, 1);
+  // checkout_ready 且過期：舊單標 expired、鎖放掉、新單建立
+  a = await k.go('o5', k.single); assert.equal(a.status, 200);
+  const old5 = D1.raw.prepare("SELECT id FROM purchase_intents WHERE member_sub = 'o5'").get().id;
+  clock += 40 * 60_000;
+  b = await k.go('o5', k.combo); assert.equal(b.status, 200);
+  assert.equal(intentRow(old5).status, 'expired');
+  assert.equal(holds('o5').length, 2); assert.ok(holds('o5').every(h => h.intent_id !== old5));
+});
+
+await t('防重複付費：付款失敗（failed）不用等 30 分鐘，馬上能改買組合', async () => {
+  const k = mkCat('fl');
+  const a = await (await k.go('f1', k.single)).json();
+  portaly.sessions.get(intentRow(a.intent).session_id).status = 'failed';
+  clock += 20_000;
+  const b = await k.go('f1', k.combo); assert.equal(b.status, 200);
+  assert.equal(intentRow(a.intent).status, 'failed');
+});
+
+await t('防重複付費：已付的卡鎖改成 paid，再買含同卡的方案被擋；退款後鎖刪掉可以再買', async () => {
+  const k = mkCat('rf');
+  const a = await (await k.go('r1', k.single)).json();
+  await signed(completed(intentRow(a.intent)));
+  assert.equal(holds('r1')[0].state, 'paid');
+  // 就算已擁有那一層檢查漏了，鎖也擋得住：直接刪掉權益模擬空窗
+  D1.raw.prepare("UPDATE entitlements SET status = 'revoked' WHERE member_sub = 'r1'").run();
+  let b = await k.go('r1', k.combo); let j = await b.json();
+  assert.equal(b.status, 409, JSON.stringify(j)); assert.match(j.error, /已經買過/);
+  D1.raw.prepare("UPDATE entitlements SET status = 'active' WHERE member_sub = 'r1'").run();
+  const row = intentRow(a.intent);
+  await signed({ event: 'creator_subscription.payment.refunded', orderId: 'ord_r1', subscriptionId: row.session_id, orderMerchantOrderNumber: row.id, amount: row.amount });
+  assert.equal(holds('r1').length, 0, '退款後鎖刪掉');
+  b = await k.go('r1', k.combo); assert.equal(b.status, 200);
+});
+
+await t('防重複付費兜底：萬一舊單鎖已放掉才收到它的付款通知，照樣開課（他付了錢）並記重複付款異常、掃描抓得到', async () => {
+  const k = mkCat('dp');
+  const a = await (await k.go('d1', k.single)).json();
+  const oldRow = intentRow(a.intent);
+  clock += 40 * 60_000;
+  const b = await (await k.go('d1', k.combo)).json();
+  assert.ok(b.checkoutUrl, '舊單過期放行，新單開出');
+  // 舊付款頁其實被付了（通知很晚才到）
+  await signed(completed(oldRow));
+  let ev = D1.raw.prepare("SELECT result FROM payment_events WHERE event_key = ?").get('dup:' + oldRow.id);
+  assert.match(ev.result, /^anomaly:other-hold:/);
+  // 新單也付了：兩筆都開到同一張卡
+  await signed(completed(intentRow(b.intent), { paymentReference: 'txn_2' }));
+  ev = D1.raw.prepare("SELECT result FROM payment_events WHERE event_key = ?").get('dup:' + b.intent);
+  assert.match(ev.result, /double-paid:u-dpa/);
+  const scan = D1.raw.prepare(`SELECT e.unit_id, COUNT(*) n FROM entitlements e JOIN orders o ON e.source = 'order:' || o.id
+    WHERE e.member_sub = 'd1' AND e.status = 'active' AND o.status = 'paid' GROUP BY 1 HAVING n > 1`).all();
+  assert.deepEqual(scan.map(r => r.unit_id), ['u-dpa'], '保底掃描抓得到');
+});
+
+await t('Codex 審修正：沒見過的狀態五小時後仍不放行，請學員聯絡江江', async () => {
+  const k = mkCat('unk');
+  const a = await (await k.go('k1', k.single)).json();
+  portaly.sessions.get(intentRow(a.intent).session_id).status = 'mystery';
+  clock += 5 * 3600_000;
+  const b = await k.go('k1', k.combo); const j = await b.json();
+  assert.equal(b.status, 409); assert.match(j.error, /聯絡江江/);
+  assert.equal(holds('k1').length, 1);
+  portaly.sessions.delete(intentRow(a.intent).session_id);
+  clock += 60_000;
+  const c = await k.go('k1', k.combo); const jc = await c.json();
+  assert.equal(c.status, 503); assert.match(jc.error, /聯絡江江/);
+});
+
+await t('Codex 審修正：付款頁寫回太慢、期間那筆已被判失敗，就不交付款網址', async () => {
+  const k = mkCat('slow');
+  portaly.onCreate = body => { D1.raw.prepare("UPDATE purchase_intents SET status = 'failed' WHERE id = ?").run(body.merchantOrderNumber); };
+  const a = await k.go('s1', k.single); const j = await a.json();
+  portaly.onCreate = null;
+  assert.equal(a.status, 409, JSON.stringify(j)); assert.ok(!j.checkoutUrl, '不交網址');
+});
+
+await t('Codex 審修正：套 0002 之前就有的待付款、已付款單，migration 會補上鎖', async () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync(new URL('../migrations/course/0001_init.sql', import.meta.url), 'utf8'));
+  const ins = db.prepare(`INSERT INTO purchase_intents (id, member_sub, offer_id, offer_version, amount, currency, units_json, terms_version, agreed_at, mode, status, created_at, updated_at)
+    VALUES (?, 'm', ?, 1, 100, 'TWD', ?, 't', 1, 'test', ?, ?, 1)`);
+  ins.run('jyc_paid_aaaaaaaaaaaaaaaaaaaa', 'o1', '["u1"]', 'paid', 1);
+  ins.run('jyc_pend_aaaaaaaaaaaaaaaaaaaa', 'o2', '["u1","u2"]', 'pending', 2);
+  ins.run('jyc_fail_aaaaaaaaaaaaaaaaaaaa', 'o3', '["u3"]', 'failed', 3);
+  db.exec(readFileSync(new URL('../migrations/course/0002_unit_holds.sql', import.meta.url), 'utf8'));
+  const rows = db.prepare('SELECT unit_id, intent_id, state FROM unit_holds ORDER BY unit_id').all();
+  assert.deepEqual(rows.map(r => [r.unit_id, r.intent_id.slice(0, 8), r.state]), [['u1', 'jyc_paid', 'paid'], ['u2', 'jyc_pend', 'pending']]);
+});
+
+await t('Codex 複審修正：套 0002 前兩筆舊單重疊、只有一筆拿到鎖，另一筆還在銀行處理中也擋得住', async () => {
+  const k = mkCat('leg');
+  const a = await (await k.go('l1', k.single)).json();
+  const b = await (await k.go('l1', 'unit:u-lega')).json();  // 同方案沿用，改造一筆沒有鎖的舊單
+  assert.equal(a.intent, b.intent);
+  // 手動造一筆「沒有鎖、銀行處理中」的舊單（模擬 0002 回填時被 OR IGNORE 略過）
+  const id = 'jyc_legacyxxxxxxxxxxxxxxxxx';
+  D1.raw.prepare(`INSERT INTO purchase_intents (id, member_sub, offer_id, offer_version, amount, currency, units_json, terms_version, agreed_at, mode, session_id, checkout_url, status, created_at, updated_at)
+    VALUES (?, 'l1', 'old-offer', 1, 600, 'TWD', '["u-lega"]', 't', 1, 'test', 'legacy-sess', 'https://portaly.ai/checkout/subscription/legacy-sess', 'pending', ?, ?)`).run(id, clock - 3600_000, clock - 3600_000);
+  portaly.sessions.set('legacy-sess', { sessionId: 'legacy-sess', status: 'initiated', amount: 600, currency: 'TWD', mode: 'test', merchantOrderNumber: id });
+  clock += 40 * 60_000;  // 有鎖的那筆過期放掉
+  const before = portaly.created.length;
+  const c = await k.go('l1', k.combo); const j = await c.json();
+  assert.equal(c.status, 409, JSON.stringify(j)); assert.match(j.error, /銀行確認中/);
+  assert.equal(portaly.created.length, before, '沒開新付款頁');
+});
+
+await t('Codex 終審修正：舊組合單只拿到部分卡的鎖，買缺鎖的那張仍擋得住', async () => {
+  const k = mkCat('part');
+  const id = 'jyc_partialxxxxxxxxxxxxxxxx';
+  D1.raw.prepare(`INSERT INTO purchase_intents (id, member_sub, offer_id, offer_version, amount, currency, units_json, terms_version, agreed_at, mode, session_id, checkout_url, status, created_at, updated_at)
+    VALUES (?, 'p1', 'old-combo', 1, 600, 'TWD', ?, 't', 1, 'test', 'part-sess', 'https://portaly.ai/checkout/subscription/part-sess', 'pending', ?, ?)`).run(id, JSON.stringify([k.ua, k.ub]), clock - 3600_000, clock - 3600_000);
+  D1.raw.prepare("INSERT INTO unit_holds (member_sub, unit_id, intent_id, state, created_at, updated_at) VALUES ('p1', ?, ?, 'pending', 1, 1)").run(k.ub, id);
+  portaly.sessions.set('part-sess', { sessionId: 'part-sess', status: 'initiated', amount: 600, currency: 'TWD', mode: 'test', merchantOrderNumber: id });
+  const before = portaly.created.length;
+  const r = await k.go('p1', k.single); const j = await r.json();
+  assert.equal(r.status, 409, JSON.stringify(j)); assert.match(j.error, /銀行確認中/);
+  assert.equal(portaly.created.length, before);
+});
+
+
+// ── 2026-12-09 會員權限：有 course:<topic> 標籤＝該主題全部解鎖（陪跑、江江直接認證）；買的照舊 ──
+const GRANTS = { grants: {
+  'ak-tag': { label: '福研', tags: ['org:fuyan', 'role:member:star4', 'course:line-ai'] },
+  'ak-org': { label: '只有組織', tags: ['org:fuyan'] },
+  'ak-rev': { label: '撤銷', tags: ['course:line-ai'], revoked: true },
+  'ak-boss': { label: '江江', tags: [] },
+} };
+const mEnv = { ...env, MEMBER_ADMIN_EMAILS: 'boss@example.com',
+  MEMBER_FILES: fakeBucket({ '_course/t/setup.mp4': 'ABCDEFGHIJ', '_system/grants.json': JSON.stringify(GRANTS) }) };
+const mLogin = async (sub, extra = {}) => {
+  const sid = ('M' + sub).padEnd(44, 'y');
+  kv.set('member:sess:' + sid, sub); kv.set('member:user:' + sub, JSON.stringify({ sub, name: sub, ...extra }));
+  return '__Host-jy_sess=' + sid;
+};
+const hashOf = async e => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('jy-member:' + e))))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const mCall = (path, cookie, opt = {}) => call(path, { cookie, e: mEnv, ...opt });
+const unlocked = async cookie => (await (await mCall('/member/course/catalog?topic=line-ai', cookie)).json()).units.filter(u => u.owned).map(u => u.id).sort();
+
+await t('會員權限：有 course:line-ai 標籤，目錄全標擁有、可播放、我的課程列出且標會員、結帳擋下說明已有會員權限', async () => {
+  const ck = await mLogin('mem-tag', { ak: 'ak-tag' });
+  const cat = await (await mCall('/member/course/catalog?topic=line-ai', ck)).json();
+  assert.equal(cat.member, true);
+  assert.deepEqual(cat.units.filter(u => u.owned).map(u => u.id).sort(), ['u-ai', 'u-hook', 'u-setup']);
+  assert.ok(cat.units.every(u => u.member)); assert.ok(cat.offers.filter(o => o.id !== 'draft').every(o => o.ownedAll));
+  const play = await mCall('/member/course/play?unit=u-setup', ck);
+  assert.equal(play.status, 200); assert.equal((await play.json()).src, '/member/course/video?unit=u-setup');
+  const vid = await mCall('/member/course/video?unit=u-setup', ck);
+  assert.equal(vid.status, 200); assert.equal(await vid.text(), 'ABCDEFGHIJ');
+  const my = await (await mCall('/member/course/my', ck)).json();
+  assert.deepEqual(my.courses.map(c => c.unit + ':' + c.source).sort(), ['u-ai:member', 'u-hook:member', 'u-setup:member']);
+  const before = portaly.created.length;
+  for (const offerId of ['full', 'unit:u-ai']) {
+    const r = await mCall('/member/course/checkout', ck, { method: 'POST', body: { offerId, agree: true } });
+    const j = await r.json();
+    assert.equal(r.status, 409, offerId); assert.match(j.error, /你已有會員權限/); assert.equal(j.member, true);
+  }
+  assert.equal(portaly.created.length, before, '會員不會被開付款頁');
+  assert.equal(D1.raw.prepare("SELECT COUNT(*) n FROM purchase_intents WHERE member_sub = 'mem-tag'").get().n, 0);
+  // 會員專區首頁的「我的課程」：標會員權限
+  const ov = await courseOverview(mEnv, { sub: 'mem-tag', ak: 'ak-tag' }, CAT);
+  assert.ok(ov.owned.length === 3 && ov.owned.every(c => c.source === 'member')); assert.equal(ov.notOwned.length, 0);
+});
+
+await t('會員權限：咪卡選課把會員已解鎖的單元標成已擁有（真目錄）', async () => {
+  const ck = await mLogin('mem-tag2', { ak: 'ak-tag' });
+  const req = new Request(ORIGIN + '/member/course/advisor', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: ck }, body: JSON.stringify({ topic: 'line-ai', answers: { goal: ['secretary', 'backup'], ai: 'gemini', done: 'none' } }) });
+  const r = await (await handleCourse({ request: req, env: mEnv }, { fetch: fetchImpl, now: () => clock })).json();
+  assert.ok(r.path.length >= 3); assert.ok(r.path.every(p => p.status === 'owned'), JSON.stringify(r.path.map(p => p.status)));
+});
+
+await t('會員權限：沒標籤（只有組織標籤）、沒登入，行為照舊', async () => {
+  const ck = await mLogin('mem-org', { ak: 'ak-org' });
+  assert.deepEqual(await unlocked(ck), []);
+  assert.equal((await mCall('/member/course/play?unit=u-setup', ck)).status, 403);
+  const anon = await (await mCall('/member/course/catalog?topic=line-ai', '')).json();
+  assert.equal(anon.member, false); assert.ok(anon.units.every(u => !u.owned && !u.member));
+  assert.equal((await mCall('/member/course/play?unit=u-setup', '')).status, 401);
+  // 沒有 ak 的一般會員也一樣
+  assert.deepEqual(await unlocked(await mLogin('mem-noak')), []);
+});
+
+await t('會員權限：授權被撤銷就不算，播放擋下、可以照常結帳', async () => {
+  const ck = await mLogin('mem-rev', { ak: 'ak-rev' });
+  assert.deepEqual(await unlocked(ck), []);
+  assert.equal((await mCall('/member/course/play?unit=u-setup', ck)).status, 403);
+  const r = await mCall('/member/course/checkout', ck, { method: 'POST', body: { offerId: 'unit:u-ai', agree: true } });
+  assert.equal(r.status, 200, JSON.stringify(await r.clone().json())); assert.match((await r.json()).checkoutUrl, /^https:\/\/portaly\.ai\//);
+});
+
+await t('會員權限：管理員沒掛標籤不自動解鎖（留給江江用買家身分實測結帳）；掛了標籤才解鎖', async () => {
+  const ck = await mLogin('mem-boss', { ak: 'ak-boss', eh: await hashOf('boss@example.com') });
+  assert.deepEqual(await unlocked(ck), []);
+  assert.equal((await mCall('/member/course/play?unit=u-setup', ck)).status, 403);
+  const r = await mCall('/member/course/checkout', ck, { method: 'POST', body: { offerId: 'unit:u-ai', agree: true } });
+  assert.equal(r.status, 200);
+  const ck2 = await mLogin('mem-boss2', { ak: 'ak-tag', eh: await hashOf('boss@example.com') });
+  assert.deepEqual(await unlocked(ck2), ['u-ai', 'u-hook', 'u-setup']);
+});
+
+await t('會員權限：通關密語拿到的 course 標籤，到期前算、到期後不算；讀不到授權檔就不解鎖', async () => {
+  const live = await mLogin('mem-pt1', { ptags: [{ t: 'course:line-ai', exp: clock + 86400_000 }] });
+  assert.deepEqual(await unlocked(live), ['u-ai', 'u-hook', 'u-setup']);
+  const dead = await mLogin('mem-pt2', { ptags: [{ t: 'course:line-ai', exp: clock - 1 }] });
+  assert.deepEqual(await unlocked(dead), []);
+  const broken = { ...mEnv, MEMBER_FILES: { get: async () => { throw new Error('R2 down'); } } };
+  const ck = await mLogin('mem-tag3', { ak: 'ak-tag' });
+  const c = await (await call('/member/course/catalog?topic=line-ai', { cookie: ck, e: broken })).json();
+  assert.ok(c.units.every(u => !u.owned), '授權檔讀不到不多給');
+});
+
+
+await t('會員權限：會員專區首頁「我的課程」標「可以看的」與會員權限', async () => {
+  const ck = await mLogin('mem-page', { ak: 'ak-tag' });
+  const aEnv = { ...mEnv, MEMBERS_AREA_ENABLED: '1', ACCESS_SECRET: 'x'.repeat(40) };
+  const r = await handleMembers({ request: new Request(ORIGIN + '/members/', { headers: { Cookie: ck } }), env: aEnv },
+    { fetch: fetchImpl, now: () => clock, courseOverview: (e, u) => courseOverview(e, u, CAT) });
+  const html = await r.text();
+  assert.equal(r.status, 200); assert.match(html, /可以看的/); assert.equal((html.match(/會員權限<\/span>/g) || []).length, 3);
+});
+
+
+await t('會員權限（氖哥審）：隱藏單元不因標籤外流；目錄的 member 只看這個主題', async () => {
+  const HC = { ...CAT, UNITS: [...CAT.UNITS, { id: 'u-secret', topic: 'line-ai', title: '還沒公開', level: 1, skills: ['x'], prereq: [], minutes: 1, video: '_course/t/setup.mp4', status: 'hidden' },
+    { id: 'u-other', topic: 'editor', title: '別的主題', level: 0, skills: ['y'], prereq: [], minutes: 1, video: '_course/t/setup.mp4', status: 'live' }] };
+  const ck = await mLogin('mem-hid', { ak: 'ak-tag' });
+  const go = path => handleCourse({ request: new Request(ORIGIN + path, { headers: { Cookie: ck } }), env: mEnv }, { fetch: fetchImpl, now: () => clock, catalog: HC });
+  assert.equal((await go('/member/course/play?unit=u-secret')).status, 403);
+  assert.equal((await go('/member/course/video?unit=u-secret')).status, 403);
+  assert.equal((await go('/member/course/play?unit=u-other')).status, 403, '別的主題不解鎖');
+  const my = await (await go('/member/course/my')).json();
+  assert.ok(!my.courses.some(c => c.unit === 'u-secret' || c.unit === 'u-other'));
+  const ed = await (await go('/member/course/catalog?topic=editor')).json();
+  assert.equal(ed.member, false, '只有 line-ai 標籤，editor 主題不顯示會員');
+  assert.equal((await (await go('/member/course/catalog?topic=line-ai')).json()).member, true);
 });
 
 console.log(`\n全部 ${pass} 項通過`);
