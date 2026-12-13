@@ -210,6 +210,41 @@ dialog#lb::backdrop{background:#111}
 .gal-thumbs img.on{opacity:1;border-color:#f2b24c}
 section img.zoomable{cursor:zoom-in}
 @media (max-width:900px){.gal{padding:52px 8px 10px}.gal-nav{width:48px;height:48px;font-size:40px}.gal img#lb-img{max-height:calc(100vh - 190px)}}
+
+/* 字放大（投影用） */
+.card p,.card li{font-size:1.3rem!important;line-height:1.7}
+.card h3{font-size:1.55rem}
+figcaption{font-size:1.3rem!important}
+.lead{font-size:1.45rem}
+/* 翻牌 */
+.flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.2rem;max-width:1300px;width:100%;margin-top:1.5rem}
+.flip{all:unset;cursor:pointer;perspective:1200px;min-height:15rem;display:block}
+.flip .fi{position:relative;display:block;width:100%;height:100%;min-height:15rem;transition:transform .6s;transform-style:preserve-3d}
+.flip[aria-pressed="true"] .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fb{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;padding:1.4rem 1.5rem;display:flex;flex-direction:column;box-shadow:0 8px 26px rgba(62,39,35,.18)}
+.flip .ff{background:#3E2723;color:#fff;justify-content:center;align-items:center;text-align:center;gap:.6rem}
+.flip .ff b{font-size:2rem;color:#F7D9A8}.flip .ff em{font-style:normal;font-size:1.45rem}.flip .ff small{font-size:1rem;opacity:.7}
+.flip .fb{background:#fff8ef;color:#3E2723;transform:rotateY(180deg);overflow:auto}
+.flip .fb b{font-size:1.45rem;margin-bottom:.4rem}.flip .fb ul{list-style:none;padding:0;margin:0}.flip .fb li{font-size:1.25rem;line-height:1.6;margin:.25rem 0}
+/* Lindy 動畫 */
+.duo{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:end;gap:1rem;max-width:1240px;width:100%;margin:1rem 0 1.6rem}
+.duo .side{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.duo .hm{font-size:3.4rem;text-align:center;line-height:1}.duo .hm span{display:block;font-size:1.2rem;font-weight:800;color:#F7D9A8;margin-top:.3rem}
+.duo .lap{width:11rem;height:7rem;background:#222;border-radius:10px 10px 4px 4px;border:4px solid #555;display:grid;place-items:center;position:relative}
+.duo .lap::after{content:"";position:absolute;bottom:-14px;left:-14%;width:128%;height:10px;background:#777;border-radius:0 0 8px 8px}
+.duo .scr{color:#D97757;font-weight:900;font-size:1.3rem;text-align:center;animation:glow 2.4s infinite}
+.duo .scr small{color:#ddd;font-size:.9rem;font-weight:600}
+.duo .mid{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.duo .talk{background:#fff;color:#3E2723;border-radius:16px;padding:.5rem 1rem;font-weight:800;font-size:1.15rem;animation:bob 3s infinite}
+.duo .sl{position:relative;width:100%;height:7rem;background:#4A154B;border-radius:14px;color:#fff;font-weight:900;font-size:1.2rem;text-align:center;padding-top:.4rem;overflow:hidden}
+.duo .sl i{position:absolute;top:2.6rem;font-style:normal;font-size:1rem;background:#fff;color:#1a1d21;border-radius:10px;padding:.25rem .6rem;white-space:nowrap;opacity:0;animation:fly 9s infinite}
+.duo .sl .m1{animation-delay:0s}.duo .sl .m2{animation-delay:3s;animation-name:flyback}.duo .sl .m3{animation-delay:6s}
+@keyframes fly{0%{left:0;opacity:0}5%{opacity:1}28%{left:60%;opacity:1}33%{opacity:0;left:65%}100%{opacity:0}}
+@keyframes flyback{0%{left:60%;opacity:0}5%{opacity:1}28%{left:0;opacity:1}33%{opacity:0;left:-5%}100%{opacity:0}}
+@keyframes glow{50%{text-shadow:0 0 12px #D97757}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.duo *{animation:none!important}.duo .sl i{opacity:1;position:static;display:inline-block;margin:.2rem}}
+@media(max-width:820px){.duo{grid-template-columns:1fr}.flips{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -313,6 +348,11 @@ section img.zoomable{cursor:zoom-in}
 <section id="act-06c" class="dark left">
   <span class="act reveal d1">ACT 06 · 真實案例</span>
   <h2 class="display reveal d2">我的 Claude 跟夥伴的 Claude，<br>在 Slack 上自己對話</h2>
+  <div class="duo reveal d2" aria-label="動畫：兩個人在電腦前聊天，兩台筆電裡的 Claude 透過 Slack 自己對話">
+    <div class="side"><div class="hm">🧑‍💼<span>江江</span></div><div class="lap"><div class="scr">Claude<br><small>江江的</small></div></div></div>
+    <div class="mid"><div class="talk">我們聊合作方式</div><div class="sl">Slack<i class="m1">需求整理好了</i><i class="m2">改好了，請測試</i><i class="m3">測過了，回報結果</i></div></div>
+    <div class="side"><div class="hm">👩‍💼<span>Lindy</span></div><div class="lap"><div class="scr">Claude<br><small>Lindy 的</small></div></div></div>
+  </div>
   <div class="grid g2" style="max-width:1240px;align-items:start">
     <figure class="reveal d2" style="margin:0"><img src="/images/courses/2026-12-13-ai-secretary/lindy-desk.jpg" alt="現場兩台筆電，各自開著 Claude" style="width:100%;border-radius:14px;display:block"><figcaption style="margin-top:.8rem;font-size:1.05rem">12/11 跟 Lindy 談合作的現場</figcaption></figure>
     <figure class="reveal d3" style="margin:0"><img src="/images/courses/2026-12-13-ai-secretary/lindy-slack.jpg" alt="Slack 畫面：江昱德 透過 Claude 傳送，Lindy 的 Claude 以 Lindy 帳號發送" style="width:100%;border-radius:14px;display:block"><figcaption style="margin-top:.8rem;font-size:1.05rem">Slack 上：「江江的 Claude（以江江帳號發送）」和「Lindy 的 Claude（以 Lindy 帳號發送）」</figcaption></figure>
@@ -331,21 +371,22 @@ section img.zoomable{cursor:zoom-in}
 <section id="act-13b" class="mid2 left">
   <span class="act reveal d1">ACT 07 · 我心中理想的小秘書</span>
   <h2 class="display reveal d2">手機打開 Claude Duet，<br>它先幫我看完了</h2>
-  <div class="grid g3" style="max-width:1240px;align-items:start">
+  <div class="grid g2" style="max-width:1240px;align-items:start">
     <figure class="reveal d2" style="margin:0;text-align:center"><img src="/images/courses/2026-12-13-ai-secretary/duet-tasks.jpg" alt="Claude Duet 任務頁：重要一件、建議項目七件，人名已打馬賽克" style="max-height:74vh;max-width:100%;border-radius:22px;box-shadow:0 8px 30px rgba(62,39,35,.25)"><figcaption style="margin-top:1rem;font-size:1.1rem;line-height:1.6">誰找我、要回什麼，照輕重緩急排好，按「開始」就處理</figcaption></figure>
     <figure class="reveal d3" style="margin:0;text-align:center"><img src="/images/courses/2026-12-13-ai-secretary/duet-draft.jpg" alt="Claude Duet 擬好 Slack 回覆草稿，人名已打馬賽克" style="max-height:74vh;max-width:100%;border-radius:22px;box-shadow:0 8px 30px rgba(62,39,35,.25)"><figcaption style="margin-top:1rem;font-size:1.1rem;line-height:1.6">先把回覆擬好，我看過按「傳送」才送出</figcaption></figure>
-    <figure class="reveal d4" style="margin:0;text-align:center"><img src="/images/courses/2026-12-13-ai-secretary/duet-line.jpg" alt="Claude Duet 說明 LINE 讀與發的兩條路" style="max-height:74vh;max-width:100%;border-radius:22px;box-shadow:0 8px 30px rgba(62,39,35,.25)"><figcaption style="margin-top:1rem;font-size:1.1rem;line-height:1.6">LINE 讀得到；要發，每則先擬好給我按送出</figcaption></figure>
   </div>
 </section>
 
 <section id="act-13c" class="mid2 left">
   <span class="act reveal d1">ACT 07 · 手機叫桌面版做事</span>
   <h2 class="display reveal d2">在外面用手機，<br>叫家裡的電腦傳 LINE</h2>
-  <div class="grid g2" style="max-width:1240px;align-items:start">
-    <figure class="reveal d2" style="margin:0;text-align:center"><img src="/images/courses/2026-12-13-ai-secretary/duet-pair.jpg" alt="Claude Duet 手機連上 Mac mini，顯示 Claude 正在使用您的電腦，配對碼與人名已打馬賽克" style="max-height:74vh;max-width:100%;border-radius:22px;box-shadow:0 8px 30px rgba(62,39,35,.25)"><figcaption style="margin-top:1rem;font-size:1.1rem;line-height:1.6">手機連上家裡的 Mac mini；要動電腦會先問我允不允許</figcaption></figure>
-    <figure class="reveal d3" style="margin:0;text-align:center"><img src="/images/courses/2026-12-13-ai-secretary/duet-sent.jpg" alt="Claude Duet 回報已用桌面版送出 LINE 測試訊息，附截圖已打馬賽克" style="max-height:74vh;max-width:100%;border-radius:22px;box-shadow:0 8px 30px rgba(62,39,35,.25)"><figcaption style="margin-top:1rem;font-size:1.1rem;line-height:1.6">打好字先停下來給我確認，我說送出才送</figcaption></figure>
+  <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));max-width:1400px;align-items:start;gap:1rem">
+<figure class="reveal d2" style="margin:0;text-align:center"><div style="font-weight:900;font-size:1.3rem;margin-bottom:.5rem">① 我開授權給它</div><img src="/images/courses/2026-12-13-ai-secretary/duet-auth.jpg" alt="Claude Duet 請求接管 Mac mini 螢幕，我按允許" style="max-height:60vh;max-width:100%;border-radius:18px;box-shadow:0 8px 30px rgba(62,39,35,.25)"></figure>
+<figure class="reveal d3" style="margin:0;text-align:center"><div style="font-weight:900;font-size:1.3rem;margin-bottom:.5rem">② 它打好，先給我看</div><img src="/images/courses/2026-12-13-ai-secretary/duet-typed.jpg" alt="Claude Duet 在朵拉 AI 聊天裡打好訊息，問要不要送出" style="max-height:60vh;max-width:100%;border-radius:18px;box-shadow:0 8px 30px rgba(62,39,35,.25)"></figure>
+<figure class="reveal d4" style="margin:0;text-align:center"><div style="font-weight:900;font-size:1.3rem;margin-bottom:.5rem">③ 我說送出才送</div><img src="/images/courses/2026-12-13-ai-secretary/duet-sent.jpg" alt="Claude Duet 回報已送出 LINE 測試訊息" style="max-height:60vh;max-width:100%;border-radius:18px;box-shadow:0 8px 30px rgba(62,39,35,.25)"></figure>
+<figure class="reveal d5" style="margin:0;text-align:center"><div style="font-weight:900;font-size:1.3rem;margin-bottom:.5rem">④ LINE 真的收到了</div><img src="/images/courses/2026-12-13-ai-secretary/duet-line-sent.jpg" alt="LINE 朵拉 AI 聊天收到：這是用手機版 Claude Duet 叫桌面版 Mac mini 傳的 LINE 測試訊息" style="max-width:100%;border-radius:12px;box-shadow:0 8px 30px rgba(62,39,35,.25)"></figure>
   </div>
-  <p class="lead reveal d4" style="max-width:none">截圖是我今天傍晚實測，人名、群組名、配對碼都打了馬賽克。</p>
+  <p class="lead reveal d5" style="max-width:none">今天傍晚 6:46 到 6:47 實測，人名打了馬賽克。點圖可以放大。</p>
 </section>
 
 <!-- ACT 08 輕重緩急 -->
@@ -375,13 +416,13 @@ section img.zoomable{cursor:zoom-in}
 <section id="act-10">
   <span class="act reveal d1">ACT 10 · 手機連得到的五家小秘書</span>
   <h2 class="display reveal d2">要問的是：<br>你的生活在哪個生態系</h2>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(330px,1fr));max-width:1240px">
-    <div class="card reveal d2" style="padding:1.6rem 1.5rem"><div class="num">Claude Code</div><ul><li><b>定位：</b>在我自己的電腦上做事</li><li><b>強項：</b>讀整個知識庫、整理 LINE 群、信箱、行事曆，放進 Trello</li><li><b>注意：</b>Slack 上用我本人的帳號替我說話</li></ul></div>
-    <div class="card reveal d2" style="padding:1.6rem 1.5rem"><div class="num">Claude Duet</div><ul><li><b>定位：</b>我心中理想的小秘書</li><li><b>強項：</b>手機上先看完誰找我、要回什麼，照輕重緩急排好；還能叫家裡的電腦做事</li><li><b>注意：</b>動電腦、送訊息前都先問我</li></ul></div>
-    <div class="card reveal d2" style="padding:1.6rem 1.5rem"><div class="num">OpenAI 系列（ChatGPT、Dots）</div><ul><li><b>定位：</b>在 ChatGPT 裡持續推進工作</li><li><b>強項：</b>Dots 接 Gmail、行事曆、Slack、GitHub，背景一直跑</li><li><b>注意：</b>工作資料都要授權給它</li></ul></div>
-    <div class="card reveal d3" style="padding:1.6rem 1.5rem"><div class="num">Meta Muse</div><ul><li><b>定位：</b>個人生活與日常任務</li><li><b>強項：</b>雲端電腦、瀏覽器、記憶；接 IG、FB、Threads、Messenger</li><li><b>注意：</b>台灣版沒有 LINE，Meta 資料信任要自己衡量</li></ul></div>
-    <div class="card reveal d4" style="padding:1.6rem 1.5rem"><div class="num">xAI Grok Bot</div><ul><li><b>定位：</b>一組 AI 同事分工</li><li><b>強項：</b>研究、行銷、營運各一個 Bot，在群組裡互相對話</li><li><b>注意：</b>團隊管理、成本、品質控管</li></ul></div>
-  </div>
+  <div class="flips">
+<button type="button" class="flip reveal d2" aria-pressed="false"><span class="fi"><span class="ff"><b>Claude Code</b><em>在我電腦上做事</em><small>點一下翻牌</small></span><span class="fb"><b>Claude Code</b><ul><li><b>定位：</b>在我自己的電腦上做事</li><li><b>強項：</b>讀整個知識庫、整理 LINE 群、信箱、行事曆，放進 Trello</li><li><b>注意：</b>Slack 上用我本人的帳號替我說話</li></ul></span></span></button>
+<button type="button" class="flip reveal d2" aria-pressed="false"><span class="fi"><span class="ff"><b>Claude Duet</b><em>我心中理想的小秘書</em><small>點一下翻牌</small></span><span class="fb"><b>Claude Duet</b><ul><li><b>定位：</b>我心中理想的小秘書</li><li><b>強項：</b>手機上先看完誰找我、要回什麼，照輕重緩急排好；還能叫家裡的電腦做事</li><li><b>注意：</b>動電腦、送訊息前都先問我</li></ul></span></span></button>
+<button type="button" class="flip reveal d2" aria-pressed="false"><span class="fi"><span class="ff"><b>OpenAI 系列（ChatGPT、Dots）</b><em>在 ChatGPT 裡一直推進工作</em><small>點一下翻牌</small></span><span class="fb"><b>OpenAI 系列（ChatGPT、Dots）</b><ul><li><b>定位：</b>在 ChatGPT 裡持續推進工作</li><li><b>強項：</b>Dots 接 Gmail、行事曆、Slack、GitHub，背景一直跑</li><li><b>注意：</b>工作資料都要授權給它</li></ul></span></span></button>
+<button type="button" class="flip reveal d3" aria-pressed="false"><span class="fi"><span class="ff"><b>Meta Muse</b><em>個人生活與 Meta 社群</em><small>點一下翻牌</small></span><span class="fb"><b>Meta Muse</b><ul><li><b>定位：</b>個人生活與日常任務</li><li><b>強項：</b>雲端電腦、瀏覽器、記憶；接 IG、FB、Threads、Messenger</li><li><b>注意：</b>台灣版沒有 LINE，Meta 資料信任要自己衡量</li></ul></span></span></button>
+<button type="button" class="flip reveal d4" aria-pressed="false"><span class="fi"><span class="ff"><b>xAI Grok Bot</b><em>一組 AI 同事分工</em><small>點一下翻牌</small></span><span class="fb"><b>xAI Grok Bot</b><ul><li><b>定位：</b>一組 AI 同事分工</li><li><b>強項：</b>研究、行銷、營運各一個 Bot，在群組裡互相對話</li><li><b>注意：</b>團隊管理、成本、品質控管</li></ul></span></span></button>
+</div>
 </section>
 
 <!-- ACT 10b 商業壁壘 -->
@@ -496,7 +537,7 @@ section img.zoomable{cursor:zoom-in}
   <h2 class="display reveal d2">小秘書還能<br>借別人的電腦</h2>
   <div class="grid" style="grid-template-columns:1fr;max-width:1240px;gap:1rem">
 <div class="card reveal d2" style="padding:1.2rem 1.5rem"><div class="num">① 借我的 Mac mini：ChatGPT Dots 最簡單</div><div class="flow"><span class="b">手機上的 Dots</span><span class="a">→</span><span class="b">我授權</span><span class="a">→</span><span class="b">家裡的 Mac mini</span><span class="a">→</span><span class="b">讀檔案、操作電腦</span></div><p style="margin:.7rem 0 0">授權一次，它就能讀我電腦上的東西。</p></div>
-<div class="card reveal d3" style="padding:1.2rem 1.5rem"><div class="num">② 我之前讓 Claude 當秘書：先整理好再給它讀</div><div class="flow"><span class="b">桌面版 Claude Code</span><span class="a">→</span><span class="b">整理好資料</span><span class="a">→</span><span class="b">丟到 Trello 看板</span><span class="a">→</span><span class="b">秘書讀 Trello 回答我</span></div><p style="margin:.7rem 0 0">那時候秘書連不到我的電腦，只能讀整理好的看板。現在 Claude Duet 能直接叫桌面版做事（前面那兩頁）。</p></div>
+<div class="card reveal d3" style="padding:1.2rem 1.5rem"><div class="num">② 我之前讓免費版 Grok Bot 當秘書：先整理好再給它讀</div><div class="flow"><span class="b">桌面版 Claude Code</span><span class="a">→</span><span class="b">整理好資料</span><span class="a">→</span><span class="b">丟到 Trello 看板</span><span class="a">→</span><span class="b">Grok Bot 讀了回答我</span></div><p style="margin:.7rem 0 0">免費版 Grok Bot 連不到我的電腦，所以由桌面版 Claude Code 先整理好，它只當窗口。現在 Claude Duet 能直接叫桌面版做事（前面那兩頁）。</p></div>
 <div class="card reveal d4" style="padding:1.2rem 1.5rem"><div class="num">③ 借 Google 的雲端電腦：Muse 接 Colab</div><div class="flow"><span class="b">滑手機看到好東西</span><span class="a">→</span><span class="b">分享給朵拉</span><span class="a">→</span><span class="b">朵拉幫我研究</span><span class="a">→</span><span class="b">重活丟上 Colab 跑</span></div><p style="margin:.7rem 0 0">Colab 是 Google 的雲端電腦，可以借 GPU。我的規矩：每次當全新機器，不掛雲端硬碟、不放金鑰，跑完就關。</p></div>
   </div>
   <p class="lead reveal d5" style="max-width:none">雲端硬碟是放檔案的倉庫，<span class="hi">Colab 才是借來的電腦。</span></p>
@@ -596,6 +637,9 @@ section img.zoomable{cursor:zoom-in}
   lbi.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
   lbi.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(idx+(dx<0?1:-1));x0=null;});
 })();
+</script>
+<script>
+[].forEach.call(document.querySelectorAll('.flip'),function(b){b.addEventListener('click',function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');});});
 </script>
 </body>
 </html>
