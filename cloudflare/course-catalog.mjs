@@ -64,7 +64,7 @@ const [U1, U2, U3, U4] = UNITS.map(u => u.id);
 
 export const OFFERS = [
   ...UNITS.map(u => unitOffer(u.id, OFFERS_UNIT_PRICE[u.id])),
-  combo('line-secretary-gemini', 'Gemini 群組小秘書', '群組裡講好的約，AI 自動排進行事曆，早晚提醒你', [U1, U2]),
+  combo('line-secretary-gemini', 'Gemini 群組小秘書', '群組講好的約，AI 排進行事曆，早晚整理成清單，打開看就不漏', [U1, U2]),
   combo('line-secretary-chatgpt', 'ChatGPT 群組小秘書', '同上，用你已經在付費的 ChatGPT Plus 來做', [U1, U3]),
   combo('line-photo-backup', '群組照片自動留存', '活動照片丟進 LINE 群組，自動存進雲端硬碟，不怕過期', [U1, U4]),
   combo('line-secretary-gemini-backup', 'Gemini 小秘書＋照片留存', '小秘書和照片備存都要', [U1, U2, U4], false),

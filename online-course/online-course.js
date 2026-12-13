@@ -37,7 +37,7 @@
   };
   var Q_ORDER = { done: ['sheet', 'oa', 'none', 'unsure'] };
   var COMBO_COPY = {
-    'combo:line-secretary-gemini': '群組講好的約，AI 自動排進行事曆，早晚提醒你',
+    'combo:line-secretary-gemini': '群組講好的約，AI 排進行事曆，早晚整理成清單，打開看就不漏',
     'combo:line-secretary-chatgpt': '同一個小秘書，用你已經在付費的 ChatGPT Plus 做',
     'combo:line-photo-backup': '活動照片丟進群組，自動存進雲端硬碟，不怕過期',
   };

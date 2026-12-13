@@ -120,6 +120,7 @@
 
   /* ── 朵拉：固定大小，瞬間跳到目標左右兩側的定點，手對齊目標指過去、嘴巴動 ── */
   const M = 'img/dora/';
+  const VOICE = /*VOICE*/{}/*END*/;
   const mika = document.createElement('div'); mika.className = 'lyh-mika'; mika.hidden = true;
   mika.innerHTML = '<img alt="" width="100" height="170"><div class="lyh-say" role="status" aria-live="polite"><b>朵拉</b><span></span></div>';
   root.appendChild(mika);
@@ -130,10 +131,21 @@
   let zhVoice = null;
   function pickVoice() { if (!TTS) return; const vs = TTS.getVoices(); zhVoice = vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; }
   if (TTS) { pickVoice(); TTS.onvoiceschanged = pickVoice; }
-  function hush() { if (TTS) TTS.cancel(); }
+  // 2026-12-13 江江：「朵拉声音要换…用 Lite 去换正常的朵拉的声音」→ 每句先播預錄的朵拉聲（Gemini Lite），沒有預錄檔的句子才退回瀏覽器語音。
+  // VOICE 由 _agent/tmp/2026-12-13 線上課朵拉配音 的 script.json 順序產生，改了解說文字要重錄那一句。
+  let au = null;
+  function hush() { if (TTS) TTS.cancel(); if (au) { au.pause(); au = null; } }
   function speak(text) {
-    const st = { on: false }; if (!TTS) return st;
+    const st = { on: false };
     hush();
+    const f = VOICE[text];
+    if (f) {
+      const a = new Audio('voice/' + f); au = a; st.a = a;
+      a.onended = a.onerror = () => { st.on = false; };
+      st.on = true; a.play().catch(() => { st.on = false; });
+      return st;
+    }
+    if (!TTS) return st;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'zh-TW'; if (zhVoice) u.voice = zhVoice; u.rate = 1.1;
     u.onend = u.onerror = () => { st.on = false; };
@@ -185,7 +197,8 @@
     while (t < dur || (sp && sp.on && t < 20000)) {
       if (g !== gen) { talking = false; hush(); throw 0; }
       await sleep(160); const on = running(); setTalk(on); if (on) t += 160;
-      if (sp && TTS) { if (!on && TTS.speaking && !TTS.paused) TTS.pause(); else if (on && TTS.paused) TTS.resume(); }
+      if (sp && sp.a) { if (!on && !sp.a.paused) sp.a.pause(); else if (on && sp.a.paused && sp.on) sp.a.play().catch(() => { sp.on = false; }); }
+      else if (sp && TTS) { if (!on && TTS.speaking && !TTS.paused) TTS.pause(); else if (on && TTS.paused) TTS.resume(); }
     }
     setTalk(false); talking = false; sp = null;
     await wait(450, g);
