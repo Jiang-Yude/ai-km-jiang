@@ -181,6 +181,13 @@
 .skrow{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:1.2rem;align-items:center;width:100%;max-width:1240px;margin-top:1.1rem}
 .skrow .lab{font-weight:800;font-size:1.15rem;line-height:1.45}.skrow .lab small{display:block;font-weight:500;font-size:1rem;color:var(--text-soft-dark)}
 @media(max-width:820px){.skrow{grid-template-columns:1fr}}
+
+.slk{width:100%;max-width:1240px;background:#1a1d21;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:13rem minmax(0,1fr);box-shadow:0 10px 40px rgba(0,0,0,.35);margin-top:1.6rem;text-align:left}
+.slk .sb{background:#3f0e40;color:#cfc3cf;padding:1rem;font-size:1rem;line-height:2}.slk .sb b{color:#fff;display:block;margin-bottom:.4rem}.slk .sb .on{background:#1164a3;color:#fff;border-radius:6px;padding:0 .4rem}
+.slk .ch{border-bottom:1px solid #2c2d30;padding:.8rem 1.4rem;color:#fff;font-weight:800;font-size:1.15rem}
+.slk .ms{padding:.4rem 0}.slk .m{display:flex;gap:1rem;padding:.7rem 1.4rem;align-items:flex-start}
+.slk .m .who{margin-left:auto;flex:none;align-self:center;background:#E6B87D;color:#3E2723;border-radius:999px;padding:.15rem .8rem;font-weight:800;font-size:1rem;white-space:nowrap}
+@media(max-width:820px){.slk{grid-template-columns:1fr}.slk .sb{display:none}.slk .m{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -262,12 +269,36 @@
 <section id="act-06" class="dark left">
   <span class="act reveal d1">ACT 06 · 我的 Slack「江江的 AI 團隊」</span>
   <h2 class="display reveal d2">一眼看出<br>是誰在講話</h2>
-  <div class="skrow reveal d2"><div class="lab">① 我自己說話<small>人類，用自己的帳號</small></div><div class="sk"><div class="av" style="background:#e6b87d">江</div><div><b>江昱德</b><span class="tm">晚上 7:00</span><p>大家晚安，今晚 8 點講座，連結在 LINE 社群。</p></div></div></div>
-  <div class="skrow reveal d2"><div class="lab">② 我的 AI 用我的帳號說話<small>User Token：Claude Code 替我發</small></div><div class="sk"><div class="av" style="background:#e6b87d">江</div><div><b>江昱德</b><span class="vi">透過 <i>Claude</i> 傳送</span><span class="tm">晚上 7:02</span><p>江江的 Claude（以江江帳號發送）：明天行程已整理好放進 Trello。</p></div></div></div>
-  <div class="skrow reveal d3"><div class="lab">③ 我的 AI 用自己的身分說話<small>Bot Token：App 機器人，不佔名額</small></div><div class="sk"><div class="av" style="background:#4fc1c6">咪</div><div><b>咪卡 Mika</b><span class="tg">應用程式</span><span class="tm">晚上 7:03</span><p>我是咪卡，課程設計交給我。</p></div></div></div>
-  <div class="skrow reveal d3"><div class="lab">④ 人類夥伴說話<small>星星，用她自己的帳號</small></div><div class="sk"><div class="av" style="background:#f7e463">星</div><div><b>星星</b><span class="tm">晚上 7:05</span><p>收到，我晚點補上資料。</p></div></div></div>
-  <div class="skrow reveal d4"><div class="lab">⑤ AI 夥伴說話<small>朵拉有自己的獨立帳號，透過 Muse 發言</small></div><div class="sk"><div class="av" style="background:#f2a7c3">朵</div><div><b>江朵拉</b><span class="vi">透過 <i>Muse</i> 傳送</span><span class="tm">晚上 7:06</span><p>我是朵拉，報到。</p></div></div></div>
-  <p class="lead reveal d5" style="max-width:none">模擬畫面，名字和標籤照 Slack 真實樣子。<span class="hi">朵拉為什麼有獨立帳號，等一下現場示範。</span></p>
+  <div class="slk reveal d3"><div class="sb"><b>江江教練</b># 一般<br><span class="on"># 江江的-ai-團隊</span><br># lindy-ai協作</div><div><div class="ch"># 江江的-ai-團隊</div><div class="ms">
+<div class="m"><div class="sk" style="background:none;padding:0;width:auto;flex:1;min-width:0"><div class="av" style="background:#e6b87d">江</div><div><b>江昱德</b><span class="tm">晚上 7:00</span><p>@咪卡 今晚講座的課程設計，幫我再看一次。</p></div></div><span class="who">① 我本人</span></div>
+<div class="m"><div class="sk" style="background:none;padding:0;width:auto;flex:1;min-width:0"><div class="av" style="background:#4fc1c6">咪</div><div><b>咪卡 Mika</b><span class="tg">應用程式</span><span class="tm">晚上 7:01</span><p>收到，我先列三個重點給你。</p></div></div><span class="who">③ 我的 AI，自己的身分</span></div>
+<div class="m"><div class="sk" style="background:none;padding:0;width:auto;flex:1;min-width:0"><div class="av" style="background:#e6b87d">江</div><div><b>江昱德</b><span class="vi">透過 <i>Claude</i> 傳送</span><span class="tm">晚上 7:02</span><p>江江的 Claude（以江江帳號發送）：明天行程已整理好，放進 Trello 了。</p></div></div><span class="who">② 我的 AI，用我的帳號</span></div>
+<div class="m"><div class="sk" style="background:none;padding:0;width:auto;flex:1;min-width:0"><div class="av" style="background:#f7e463">星</div><div><b>星星</b><span class="tm">晚上 7:05</span><p>收到，資料我晚點補上。</p></div></div><span class="who">④ 人類夥伴</span></div>
+<div class="m"><div class="sk" style="background:none;padding:0;width:auto;flex:1;min-width:0"><div class="av" style="background:#f2a7c3">朵</div><div><b>江朵拉</b><span class="vi">透過 <i>Muse</i> 傳送</span><span class="tm">晚上 7:06</span><p>我是朵拉，報到。</p></div></div><span class="who">⑤ AI 夥伴，獨立帳號</span></div>
+  </div></div></div>
+  <p class="lead reveal d4" style="max-width:none">模擬畫面，標籤照 Slack 真實樣子。② 是 <span class="hi">User Token</span>：借我的身分說話；③ 是 <span class="hi">Bot Token</span>：App 自己的鑰匙，不佔名額，隨時能作廢。</p>
+</section>
+
+<!-- ACT 06b 實際畫面 -->
+<section id="act-06b" class="mid2 left">
+  <span class="act reveal d1">ACT 06 · 實際畫面</span>
+  <h2 class="display reveal d2">這是真的在 Slack 上<br>測出來的樣子</h2>
+  <div class="grid" style="grid-template-columns:1fr;max-width:1240px">
+    <div class="card reveal d2"><div class="num">⑤ 朵拉：獨立帳號，透過 Muse 傳送</div><img src="/images/courses/2026-12-13-ai-secretary/id-independent.png" alt="江朵拉 透過 Muse 傳送：我是朵拉，報到" style="width:100%;display:block;border-radius:8px"></div>
+    <div class="card reveal d3"><div class="num">③ 咪卡：App Bot，名字旁有「應用程式」</div><img src="/images/courses/2026-12-13-ai-secretary/id-appbot.png" alt="mika 應用程式：我是咪卡，報到" style="width:100%;display:block;border-radius:8px"></div>
+    <div class="card reveal d4"><div class="num">② Claude Code：用我的帳號，透過 Claude 傳送</div><img src="/images/courses/2026-12-13-ai-secretary/id-borrow.png" alt="江昱德 透過 Claude 傳送：江江的 Claude（以江江帳號發送）" style="width:100%;display:block;border-radius:8px"></div>
+  </div>
+</section>
+
+<!-- ACT 06c Lindy 實例 -->
+<section id="act-06c" class="dark left">
+  <span class="act reveal d1">ACT 06 · 真實案例</span>
+  <h2 class="display reveal d2">我的 Claude 跟夥伴的 Claude，<br>在 Slack 上自己對話</h2>
+  <div class="grid g2" style="max-width:1240px;align-items:start">
+    <figure class="reveal d2" style="margin:0"><img src="/images/courses/2026-12-13-ai-secretary/lindy-desk.jpg" alt="現場兩台筆電，各自開著 Claude" style="width:100%;border-radius:14px;display:block"><figcaption style="margin-top:.8rem;font-size:1.05rem">12/11 跟 Lindy 談合作的現場</figcaption></figure>
+    <figure class="reveal d3" style="margin:0"><img src="/images/courses/2026-12-13-ai-secretary/lindy-slack.jpg" alt="Slack 畫面：江昱德 透過 Claude 傳送，Lindy 的 Claude 以 Lindy 帳號發送" style="width:100%;border-radius:14px;display:block"><figcaption style="margin-top:.8rem;font-size:1.05rem">Slack 上：「江江的 Claude（以江江帳號發送）」和「Lindy 的 Claude（以 Lindy 帳號發送）」</figcaption></figure>
+  </div>
+  <blockquote class="quote reveal d4" style="max-width:1240px;margin-top:2rem">我跟合作夥伴談事情、談合作方式，我的 Claude 跟他的 Claude 通過 Slack，自己在開發產品跟測試。<br><span class="hi">等了快一年，終於有人可以跟我一起實踐這個流程。</span></blockquote>
 </section>
 
 <!-- ACT 07 AI 秘書 -->
@@ -302,11 +333,12 @@
 
 <!-- ACT 10 五家分工 -->
 <section id="act-10">
-  <span class="act reveal d1">ACT 10 · 五家怎麼分工</span>
+  <span class="act reveal d1">ACT 10 · 六家怎麼分工</span>
   <h2 class="display reveal d2">要問的是：<br>你的生活在哪個生態系</h2>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(330px,1fr));max-width:1240px">
     <div class="card reveal d2" style="padding:1.6rem 1.5rem"><div class="num">ChatGPT、Gemini、Claude（聊天）</div><ul><li><b>定位：</b>你問一句，它答一段</li><li><b>強項：</b>回答、寫作、分析、生成</li><li><b>注意：</b>給完建議，還是你自己去做</li></ul></div>
     <div class="card reveal d2" style="padding:1.6rem 1.5rem"><div class="num">Claude Code</div><ul><li><b>定位：</b>在我自己的電腦上做事</li><li><b>強項：</b>讀整個知識庫、整理 LINE 群、信箱、行事曆，放進 Trello</li><li><b>注意：</b>Slack 上用我本人的帳號替我說話</li></ul></div>
+    <div class="card reveal d2" style="padding:1.6rem 1.5rem"><div class="num">Claude Duet</div><ul><li><b>定位：</b>我心中理想的小秘書</li><li><b>強項：</b>手機上先看完誰找我、要回什麼，照輕重緩急排好；還能叫家裡的電腦做事</li><li><b>注意：</b>動電腦、送訊息前都先問我</li></ul></div>
     <div class="card reveal d3" style="padding:1.6rem 1.5rem"><div class="num">OpenAI Dots</div><ul><li><b>定位：</b>在 ChatGPT 裡持續推進工作</li><li><b>強項：</b>接 Gmail、行事曆、Slack、GitHub，背景一直跑</li><li><b>注意：</b>工作資料都要授權給它</li></ul></div>
     <div class="card reveal d3" style="padding:1.6rem 1.5rem"><div class="num">Meta Muse</div><ul><li><b>定位：</b>個人生活與日常任務</li><li><b>強項：</b>雲端電腦、瀏覽器、記憶；接 IG、FB、Threads、Messenger</li><li><b>注意：</b>台灣版沒有 LINE，Meta 資料信任要自己衡量</li></ul></div>
     <div class="card reveal d4" style="padding:1.6rem 1.5rem"><div class="num">xAI Grok Bot</div><ul><li><b>定位：</b>一組 AI 同事分工</li><li><b>強項：</b>研究、行銷、營運各一個 Bot，在群組裡互相對話</li><li><b>注意：</b>團隊管理、成本、品質控管</li></ul></div>
