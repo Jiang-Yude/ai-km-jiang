@@ -512,6 +512,30 @@ export async function handleCourse(context, deps = {}) {
       return await streamVideo(env.MEMBER_FILES, u.video, request);
     }
 
+    // 2026-12-13 江江「简报现在立刻就可以补上…请你把技能包都补上…你先放 R2 空间看看」：
+    // 買了該單元才看得到的網頁簡報（含圖）與提示詞技能包 zip，檔案放 R2 _course/<topic>/deck/<unit>/、_course/<topic>/kit/<unit>.zip。
+    const dm = url.pathname.match(/^\/member\/course\/(deck|kit)\/([a-z0-9][a-z0-9-]{1,80})(\/[A-Za-z0-9._\/-]*)?$/);
+    if (dm && method === 'GET') {
+      const [, kind, unit, restRaw] = dm;
+      if (!tools.units.has(unit)) return json({ error: 'not found' }, 404);
+      const rest = restRaw || '';
+      if (rest.includes('..') || rest.includes('//')) return json({ error: 'not found' }, 404);
+      const owned = (await accessOf(env, cfg, user, cat, now)).owned;
+      if (!owned.has(unit)) return json({ error: '還沒有這個單元的觀看權' }, 403);
+      if (!env.MEMBER_FILES) return json({ error: '檔案服務尚未設定' }, 503);
+      const u = tools.units.get(unit);
+      const base = '_course/' + u.topic + '/';
+      if (kind === 'deck' && rest === '') return new Response(null, { status: 301, headers: { Location: '/member/course/deck/' + unit + '/', 'Cache-Control': 'no-store' } });
+      const key = kind === 'kit' ? base + 'kit/' + unit + '.zip' : base + 'deck/' + unit + (rest === '/' ? '/index.html' : rest);
+      const obj = await env.MEMBER_FILES.get(key);
+      if (!obj) return json({ error: '檔案還在準備中' }, 404);
+      const ext = (key.split('.').pop() || '').toLowerCase();
+      const type = { html: 'text/html; charset=utf-8', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', zip: 'application/zip', css: 'text/css', js: 'text/javascript' }[ext] || 'application/octet-stream';
+      const h = new Headers({ 'Content-Type': type, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' });
+      if (kind === 'kit') h.set('Content-Disposition', "attachment; filename=\"" + unit + ".zip\"");
+      return new Response(obj.body, { status: 200, headers: h });
+    }
+
     return json({ error: 'not found' }, 404);
   } catch (e) {
     if (e instanceof RangeError || e instanceof SyntaxError) return json({ error: 'bad request' }, 400);

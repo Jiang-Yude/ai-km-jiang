@@ -327,6 +327,11 @@
         info.appendChild(el('h3', '', (u.no ? u.no + ' ' : '') + c.title));
         info.appendChild(el('p', '', (UNIT_COPY[c.unit] || {}).head || u.outcome || ''));
         var acts = el('div', 'acts'); var play = el('button', 'btn sm', '播放影片'); play.type = 'button'; acts.appendChild(play); info.appendChild(acts);
+        // 12-13 江江：簡報與技能包補上（買了才看得到，檔案在 R2）
+        var more = el('div', 'acts');
+        var deck = el('a', 'btn sm ghost', '看網頁簡報'); deck.href = '/member/course/deck/' + encodeURIComponent(c.unit) + '/'; deck.target = '_blank'; deck.rel = 'noopener';
+        var kit = el('a', 'btn sm ghost', '下載提示詞技能包'); kit.href = '/member/course/kit/' + encodeURIComponent(c.unit);
+        more.appendChild(deck); more.appendChild(kit); info.appendChild(more);
         var msg = el('p', 'msg'); msg.setAttribute('aria-live', 'polite'); info.appendChild(msg);
         function start() {
           if (!c.playable) { msg.textContent = '影片準備中，上傳後就能看。'; return; }

@@ -99,7 +99,7 @@ const env = {
   MEMBER_ENABLED: '1', GOOGLE_CLIENT_ID: 'c', GOOGLE_CLIENT_SECRET: 's', UPSTASH_REDIS_REST_URL: 'https://redis.test', UPSTASH_REDIS_REST_TOKEN: 't',
   CF_SITE_MODE: 'production', CF_PROD_KEYS: 'original',
   COURSE_ENABLED: '1', COURSE_DB: D1, PORTALY_API_KEY: 'pcs_test_fake', PORTALY_CALLBACK_SECRET: SECRET,
-  MEMBER_FILES: fakeBucket({ '_course/t/setup.mp4': 'ABCDEFGHIJ', 'members/x.html': 'secret' }),
+  MEMBER_FILES: fakeBucket({ '_course/t/setup.mp4': 'ABCDEFGHIJ', 'members/x.html': 'secret', '_course/line-ai/deck/u-setup/index.html': '<h1>deck</h1>', '_course/line-ai/deck/u-setup/assets/a.jpg': 'JPG', '_course/line-ai/kit/u-setup.zip': 'ZIP' }),
 };
 const call = (path, { method = 'GET', cookie = '', body, headers = {}, e = env } = {}) => {
   const h = new Headers(headers); if (cookie) h.set('Cookie', cookie);
@@ -280,6 +280,20 @@ await t('傳送門開單失敗：回 502，待付款紀錄標 failed', async () 
   portaly.failCreate = false;
   assert.equal(r.status, 502);
   assert.equal(D1.raw.prepare("SELECT status FROM purchase_intents WHERE member_sub='cat'").get().status, 'failed');
+});
+
+await t('簡報與技能包（R2，12-13）：沒買 403、沒登入擋；買了看得到簡報、圖與 zip；路徑穿越 404', async () => {
+  assert.equal((await call('/member/course/deck/u-setup/', { cookie: login('dan') })).status, 403);
+  assert.notEqual((await call('/member/course/deck/u-setup/')).status, 200);
+  const d = await call('/member/course/deck/u-setup/', { cookie: login('amy') });
+  assert.equal(d.status, 200); assert.equal(await d.text(), '<h1>deck</h1>'); assert.match(d.headers.get('content-type'), /text\/html/);
+  assert.equal((await call('/member/course/deck/u-setup', { cookie: login('amy') })).status, 301);
+  const im = await call('/member/course/deck/u-setup/assets/a.jpg', { cookie: login('amy') });
+  assert.equal(im.status, 200); assert.equal(im.headers.get('content-type'), 'image/jpeg');
+  const k = await call('/member/course/kit/u-setup', { cookie: login('amy') });
+  assert.equal(k.status, 200); assert.equal(await k.text(), 'ZIP'); assert.match(k.headers.get('content-disposition'), /attachment/);
+  assert.equal((await call('/member/course/deck/u-setup/../x', { cookie: login('amy') })).status, 404);
+  assert.equal((await call('/member/course/deck/nope/', { cookie: login('amy') })).status, 404);
 });
 
 await t('看課（R2）：沒買 403；買了拿到站內播放位址；影片串流支援 Range；影片沒上傳回準備中', async () => {
