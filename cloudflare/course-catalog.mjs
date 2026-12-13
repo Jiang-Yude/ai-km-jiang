@@ -1,8 +1,8 @@
 // 官網線上課目錄（2026-12-05 立；同日改成「按需購買」架構）
 // 江江原則：重點不是買整套，按需購買。每個單元是一張能力卡，卡跟卡可以組合，之後還有技能樹。
 //   原則正本＝主知識庫「2026-12-05-2229 商品開發：課程與服務按需購買原則」。
-// ⚠️ 價格是佔位（江江原話：價格我到時候再調整，先看整個大架構）。全部 status:'draft'，結帳 API 只賣
-//    status:'live' 且有價格、有 Portaly planId 的方案，草稿一律回「尚未開賣」。
+// 2026-12-13 江江「照這組開賣」：價格定案 500／300／300／500、組合＝單堂相加，全部改 status:'live'。（舊註：價格是佔位，全部 status:'draft'，結帳 API 只賣
+//    status:'live' 且有價格、有 Portaly planId 的方案，草稿一律回「尚未開賣」。）
 //    開賣要江江當次說「以這組資料開賣」，改這個檔、跨家審過才上線。
 // ✅ 開賣前必修已修（2026-12-06）：Codex 12-05 審出的兩點（同時按兩個方案各開一張付款頁、重疊舊單逾時沒問傳送門就放行），
 //    依 Fable＋氖哥研究改成「學員＋單元」預留表（migrations/course/0002_unit_holds.sql）＋逾時舊單先問傳送門＋重複付款異常紀錄，
@@ -15,7 +15,7 @@
 // 影片（2026-12-06 江江定改放 R2）：video＝R2（綁定 MEMBER_FILES）裡的物件路徑，放在 _course/ 底下（會員檔案區只讀 members/，所以直接連不到）。
 //   播放一律經 /member/course/video，有買才串給你；空字串＝影片還沒上傳。
 
-export const TERMS_VERSION = '2026-12-05-draft-ondemand';
+export const TERMS_VERSION = '2026-12-13-ondemand-7day-refund';
 
 const FORMAT = '影片（講清楚概念與流程）＋互動網頁簡報＋提示詞與技能包（可交給自己的 AI 照著做）';
 
@@ -23,16 +23,16 @@ export const UNITS = [
   { id: 'line-ai-01-basic', topic: 'line-ai', no: '01', title: 'LINE 基礎串接', level: 0,
     outcome: 'LINE 官方帳號接好，群組訊息自動存進 Google 試算表',
     check: '已經能讓群組訊息自動寫進 Google 試算表',
-    skills: ['line-sheet'], prereq: [], needs: '', format: FORMAT, minutes: 7, video: '_course/line-ai/01-basic.mp4', status: 'draft' },
+    skills: ['line-sheet'], prereq: [], needs: '', format: FORMAT, minutes: 7, video: '_course/line-ai/01-basic.mp4', status: 'live' },
   { id: 'line-ai-02-secretary-gemini', topic: 'line-ai', no: '02', title: 'AI 小秘書設定（Gemini 版）', level: 1,
     outcome: 'AI 讀群組訊息，抓出約定排進行事曆與待辦，每天早晚回報',
-    skills: ['secretary'], prereq: ['line-ai-01-basic'], needs: '', format: FORMAT, minutes: 5, video: '_course/line-ai/02-secretary-gemini.mp4', status: 'draft' },
+    skills: ['secretary'], prereq: ['line-ai-01-basic'], needs: '', format: FORMAT, minutes: 5, video: '_course/line-ai/02-secretary-gemini.mp4', status: 'live' },
   { id: 'line-ai-03-secretary-chatgpt', topic: 'line-ai', no: '03', title: 'AI 小秘書設定（ChatGPT 版）', level: 1,
     outcome: '同 02 的小秘書，改用 ChatGPT 來做',
-    skills: ['secretary'], prereq: ['line-ai-01-basic'], needs: '需自備 ChatGPT Plus', format: FORMAT, minutes: 5, video: '_course/line-ai/03-secretary-chatgpt.mp4', status: 'draft' },
+    skills: ['secretary'], prereq: ['line-ai-01-basic'], needs: '需自備 ChatGPT Plus', format: FORMAT, minutes: 5, video: '_course/line-ai/03-secretary-chatgpt.mp4', status: 'live' },
   { id: 'line-ai-04-drive', topic: 'line-ai', no: '04', title: '資料備存到 Google 雲端硬碟', level: 1,
     outcome: '群組照片、檔案自動存進 Google 雲端硬碟，不會過期',
-    skills: ['drive-backup'], prereq: ['line-ai-01-basic'], needs: '', format: FORMAT, minutes: 6, video: '_course/line-ai/04-drive.mp4', status: 'draft' },
+    skills: ['drive-backup'], prereq: ['line-ai-01-basic'], needs: '', format: FORMAT, minutes: 6, video: '_course/line-ai/04-drive.mp4', status: 'live' },
 ];
 
 // 傳送門方案 ID（2026-12-06 由 scripts/portaly-plans.mjs 建立；傳送門方案測試與正式共用，所以兩邊同一個 ID）。
@@ -53,12 +53,12 @@ const PLAN_IDS = {
 const PLAN = (offerId) => ({ test: PLAN_IDS[offerId] || '', live: PLAN_IDS[offerId] || '' });
 const unitOffer = (id, price) => {
   const u = UNITS.find(x => x.id === id);
-  return { id: 'unit:' + id, kind: 'unit', version: 1, title: u.no + ' ' + u.title, units: [id], price, portalyPlanId: PLAN('unit:' + id), status: 'draft' };
+  return { id: 'unit:' + id, kind: 'unit', version: 1, title: u.no + ' ' + u.title, units: [id], price, portalyPlanId: PLAN('unit:' + id), status: 'live' };
 };
 
 // 組合價先用單價加總（佔位，不預設折扣；要不要打折江江拍板）。listed:false＝不放在情境組合區，只在咪卡推薦剛好吻合時出現。
 const combo = (id, title, scenario, units, listed = true) => ({ id: 'combo:' + id, kind: 'combo', version: 1, title, scenario, units, listed,
-  price: units.reduce((n, uid) => n + OFFERS_UNIT_PRICE[uid], 0), portalyPlanId: PLAN('combo:' + id), status: 'draft' });
+  price: units.reduce((n, uid) => n + OFFERS_UNIT_PRICE[uid], 0), portalyPlanId: PLAN('combo:' + id), status: 'live' });
 const OFFERS_UNIT_PRICE = { 'line-ai-01-basic': 500, 'line-ai-02-secretary-gemini': 300, 'line-ai-03-secretary-chatgpt': 300, 'line-ai-04-drive': 500 };
 const [U1, U2, U3, U4] = UNITS.map(u => u.id);
 

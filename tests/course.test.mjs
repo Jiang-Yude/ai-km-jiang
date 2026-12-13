@@ -146,13 +146,11 @@ await t('總開關：沒開 COURSE_ENABLED 或缺 D1 全部 503；缺金鑰時�
   assert.equal((await call('/member/course/checkout', { method: 'POST', cookie: login('k1'), body: { offerId: 'full', agree: true }, e: noKey })).status, 503);
 });
 
-await t('真的目錄現在全是草稿：目錄全部標不可買，結帳一律「尚未開賣」', async () => {
+await t('真的目錄 12-13 開賣：每個方案都是 live、有價格、有傳送門方案 ID，可以賣', async () => {
   const req = new Request(ORIGIN + '/member/course/catalog');
   const r = await handleCourse({ request: req, env }, { fetch: fetchImpl, now: () => clock });
   const offs = (await r.json()).offers;
-  assert.ok(offs.length > 0 && offs.every(o => o.forSale === false));
-  const r2 = await handleCourse({ request: new Request(ORIGIN + '/member/course/checkout', { method: 'POST', headers: { Origin: ORIGIN, 'X-JY-Member': '1', Cookie: login('k2') }, body: JSON.stringify({ offerId: 'combo:line-secretary-gemini', agree: true }) }), env }, { fetch: fetchImpl, now: () => clock });
-  assert.equal(r2.status, 404);
+  assert.ok(offs.length > 0 && offs.every(o => o.forSale === true && Number.isInteger(o.price) && o.price > 0));
 });
 
 await t('目錄列出所有卡與方案；草稿標 forSale:false（按需購買版，先讓人看懂架構）', async () => {
@@ -567,7 +565,7 @@ await t('真的目錄自我檢查：先修都存在、方案單元都存在、�
   for (const o of REAL_CATALOG.OFFERS) o.units.forEach(id => assert.ok(ids.has(id), o.id + ' 單元 ' + id));
   const r = advise('line-ai', { goal: ['secretary', 'backup'], ai: 'gemini', done: 'none' }, new Set());
   assert.ok(r.path.length >= 3);
-  assert.ok(r.path.every(p => p.forSale === false), '草稿階段都標不可購買');
+  assert.ok(r.path.filter(p => p.status === 'recommend').every(p => p.forSale === true), '12-13 開賣後推薦的課都可購買');
   for (const o of REAL_CATALOG.OFFERS) assert.ok(/^((unit|combo):)?[a-z0-9][a-z0-9-]{1,80}$/.test(o.id), '方案 id 格式 ' + o.id);
   const sets = REAL_CATALOG.OFFERS.map(o => [...o.units].sort().join('+'));
   assert.equal(new Set(sets).size, sets.length, '同一組卡不能有兩個方案');
