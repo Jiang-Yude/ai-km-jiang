@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>AI 小秘書：個人 agent 助理怎麼用｜12/13 免費線上講座</title>
+<style>
+  :root{
+    --bg-1:#F5EDE7; --bg-2:#EFEBE9; --bg-3:#E8DED9; --bg-4:#D7CCC8;
+    --bg-7:#8B6F5C; --bg-8:#5D4037; --bg-9:#3E2723;
+    --accent:#D88C3A; --accent-light:#D4A574; --accent-on-dark:#E6B87D;
+    --text-on-light:#4E342E; --text-soft-light:#5D4037;
+    --text-on-dark:#F5EDE0; --text-soft-dark:rgba(245,237,224,.78);
+    --line-light:#BCAAA4; --line-dark:rgba(245,237,224,.22);
+    --font:"PingFang TC","Noto Sans TC","Inter",system-ui,sans-serif;
+    --mono:"JetBrains Mono","SF Mono",ui-monospace,monospace;
+    --fs:1;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  /* 投影簡報用：1rem = 20px，最小字體不低於 20px */
+  html{scroll-behavior:smooth; font-size:calc(20px * var(--fs));}
+  body{
+    background:var(--bg-1); color:var(--text-on-light);
+    font-family:var(--font); font-size:1rem;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* 段落基礎 */
+  section{
+    min-height:100vh; display:flex; flex-direction:column;
+    justify-content:center; align-items:center;
+    padding:14vh 8vw; position:relative; text-align:center;
+  }
+  section.left{align-items:flex-start; text-align:left;}
+  /* 深色段落 */
+  section.dark{background:var(--bg-9); color:var(--text-on-dark);}
+  section.dark .lead{color:var(--text-soft-dark);}
+  section.dark .act{color:var(--accent-on-dark);}
+  section.dark .act::before{background:var(--accent-on-dark);}
+  section.mid{background:var(--bg-3);}
+  section.mid2{background:var(--bg-2);}
+
+  /* ACT 小標 */
+  .act{
+    display:inline-flex; align-items:center; gap:.9rem;
+    color:var(--accent); font-weight:700; font-size:1rem;
+    letter-spacing:.32em; text-transform:uppercase;
+    margin-bottom:2.2rem; font-family:var(--mono);
+  }
+  .act::before{content:""; width:48px; height:2px; background:var(--accent);}
+
+  /* 大標 */
+  .display{
+    font-weight:800; line-height:1.18; letter-spacing:-.01em;
+    font-size:clamp(2.4rem, 6vw, 5.2rem);
+    color:inherit;
+  }
+  .display .en{font-family:"Helvetica Neue",var(--font); font-weight:800;}
+  .lead{
+    font-size:clamp(1.15rem,2vw,1.6rem); line-height:1.85;
+    color:var(--text-soft-light); margin-top:1.8rem; max-width:46ch;
+  }
+  section:not(.left) .lead{margin-left:auto;margin-right:auto;}
+  .hi{color:var(--accent); font-weight:700;}
+  section.dark .hi{color:var(--accent-on-dark);}
+
+  /* 海報式封面標籤 */
+  .ribbon{
+    display:inline-block; margin-top:2.4rem;
+    border:1px solid var(--accent); color:var(--accent);
+    border-radius:999px; padding:.55rem 1.5rem;
+    font-size:1rem; letter-spacing:.05em;
+  }
+
+  /* 卡片網格 */
+  .grid{display:grid; gap:1.6rem; width:100%; max-width:1040px; margin-top:3rem;}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  .g2{grid-template-columns:repeat(2,1fr);}
+  @media(max-width:820px){.g3,.g2{grid-template-columns:1fr;}}
+  .card{
+    background:rgba(255,251,235,.72); border:1px solid var(--line-light);
+    border-radius:16px; padding:2rem 1.8rem; text-align:left;
+    box-shadow:0 2px 14px rgba(62,39,35,.05);
+  }
+  section.dark .card{
+    background:rgba(255,248,240,.06); border-color:var(--line-dark);
+  }
+  .num{
+    font-family:var(--mono); font-weight:700; color:var(--accent);
+    font-size:1.05rem; letter-spacing:.1em; margin-bottom:1rem;
+    display:flex; align-items:center; gap:.6rem;
+  }
+  section.dark .num{color:var(--accent-on-dark);}
+  .num::after{content:""; flex:1; height:1px; background:currentColor; opacity:.35;}
+  .card h3{font-size:1.3rem; font-weight:800; margin-bottom:1rem; line-height:1.4;}
+  .card ul{list-style:none;}
+  .card li{
+    font-size:1.02rem; line-height:1.75; padding-left:1.3rem;
+    position:relative; color:var(--text-soft-light);
+  }
+  section.dark .card li{color:var(--text-soft-dark);}
+  .card li::before{content:"·"; position:absolute; left:.3rem; color:var(--accent); font-weight:700;}
+  .card p{font-size:1.05rem; line-height:1.8; color:var(--text-soft-light);}
+  section.dark .card p{color:var(--text-soft-dark);}
+
+  /* 引言塊 */
+  .quote{
+    max-width:760px; font-size:clamp(1.25rem,2.2vw,1.75rem);
+    line-height:1.9; font-weight:500; text-align:left;
+    border-left:4px solid var(--accent); padding-left:2rem; margin-top:1rem;
+  }
+  section.dark .quote{border-color:var(--accent-on-dark);}
+
+  /* 提示詞卡 */
+  .prompt{
+    background:rgba(255,248,240,.5); border:1px dashed var(--line-light);
+    border-radius:14px; padding:1.8rem; text-align:left;
+  }
+  section.dark .prompt{background:rgba(255,248,240,.06); border-color:var(--line-dark);}
+  .prompt .tag{
+    display:inline-block; background:var(--accent); color:#fff;
+    font-size:1rem; font-weight:700; letter-spacing:.05em;
+    padding:.3rem .9rem; border-radius:999px; margin-bottom:1rem;
+  }
+  .prompt p{font-size:1.02rem; line-height:1.8; color:var(--text-soft-light);}
+  section.dark .prompt p{color:var(--text-soft-dark);}
+
+  /* 進場動畫 */
+  .reveal{opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1; transform:none;}
+  .d1{transition-delay:.05s;} .d2{transition-delay:.15s;}
+  .d3{transition-delay:.25s;} .d4{transition-delay:.35s;} .d5{transition-delay:.45s;}
+
+  /* 頂部進度條 */
+  #progress{position:fixed; top:0; left:0; height:4px; width:0;
+    background:linear-gradient(90deg,var(--accent),var(--accent-light)); z-index:50;}
+
+  /* 回首頁（裝飾，指回本檔頂端） */
+  .home{
+    position:fixed; top:18px; left:22px; z-index:40;
+    background:rgba(255,251,235,.92); border:1px solid var(--line-light);
+    border-radius:999px; padding:.5rem 1.1rem; font-size:1rem;
+    color:var(--text-on-light); text-decoration:none;
+  }
+
+  /* 字級調整 */
+  .fontw{position:fixed; top:14px; right:22px; z-index:40; display:flex; gap:.3rem;
+    background:rgba(255,251,235,.92); border-radius:999px; padding:.3rem; border:1px solid var(--line-light);}
+  .fontw button{
+    border:none; background:transparent; cursor:pointer; color:var(--text-on-light);
+    width:38px; height:32px; border-radius:999px; font-size:1rem; font-family:var(--mono);
+  }
+  .fontw button:hover{background:rgba(216,140,58,.12);}
+
+  /* 右側圓點導航 */
+  .dots{position:fixed; right:20px; top:50%; transform:translateY(-50%); z-index:40;
+    display:flex; flex-direction:column; gap:13px;}
+  .dots a{width:9px; height:9px; border-radius:50%; background:var(--line-light); transition:all .25s;}
+  .dots a.active{background:var(--accent); transform:scale(1.35);}
+.sh-nav{position:absolute;top:0;left:0;right:0;z-index:190;background:rgba(245,237,231,0.90);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(78,52,46,0.12)}
+.sh-nav-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:11px 32px}
+.sh-brand{display:flex;align-items:center;flex-shrink:0}.sh-brand img{height:34px;width:auto;display:block}
+.sh-menu{display:flex;align-items:center;gap:22px;list-style:none;margin:0;padding:0}
+.sh-menu a{color:#5D4037;font-size:16px;font-weight:500;text-decoration:none;white-space:nowrap}
+.sh-menu a:hover{color:#D88C3A}
+.sh-menu a.sh-en{border:1px solid rgba(78,52,46,0.25);border-radius:999px;padding:3px 12px;font-weight:600}
+.sh-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative}
+.sh-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:#4E342E;border-radius:2px}
+.sh-toggle span:nth-child(1){top:11px}.sh-toggle span:nth-child(2){top:17px}.sh-toggle span:nth-child(3){top:23px}
+@media(max-width:820px){.sh-nav-in{padding:9px 16px}.sh-toggle{display:block}.sh-menu{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:rgba(245,237,231,0.98);padding:6px 0}.sh-menu.open{display:flex}.sh-menu a{display:block;padding:13px 20px;font-size:17px}.sh-menu a.sh-en{display:inline-block;margin:10px 20px}}
+.home{display:none}
+.fontw{top:72px}
+#act-01{padding-top:18vh}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<a href="#act-01" class="home">← 回頂端</a>
+<div class="fontw">
+  <button onclick="setFont(-1)">A-</button>
+  <button onclick="setFont(0)">A</button>
+  <button onclick="setFont(1)">A+</button>
+</div>
+<nav class="dots" id="dots"></nav>
+
+<!-- ACT 01 封面 -->
+<section id="act-01">
+<header class="sh-nav"><div class="sh-nav-in">
+<a class="sh-brand" href="https://jiangyude.com/"><img src="https://jiangyude.com/images/footer-signature.png" alt="江江教練 ｜ 江昱德 · 知識官網"></a>
+<button class="sh-toggle" type="button" aria-label="開關選單"><span></span><span></span><span></span></button>
+<ul class="sh-menu">
+<li><a href="https://jiangyude.com/">首頁</a></li>
+<li><a href="https://jiangyude.com/knowledge-architecture.html">知識架構</a></li>
+<li><a href="https://jiangyude.com/courses.html">課程</a></li>
+<li><a href="https://jiangyude.com/articles.html">深度文章</a></li>
+<li><a href="https://jiangyude.com/skills.html">技能包下載</a></li>
+<li><a href="https://jiangyude.com/cases.html">服務方案</a></li>
+<li><a class="sh-en" href="https://jiangyude.com/en/index.html" hreflang="en">EN</a></li>
+</ul></div></header>
+<script>(function(){var t=document.querySelector('.sh-toggle'),m=document.querySelector('.sh-menu');if(t&&m){t.addEventListener('click',function(){m.classList.toggle('open')});}})();</script>
+  <span class="act reveal d1">ACT 01 · COVER</span>
+  <h1 class="display reveal d2">AI 小秘書<br>個人 <span class="en">agent</span> 助理怎麼用</h1>
+  <p class="lead reveal d3">從 AI 員工講到 AI 秘書：<br>主動看行程、分輕重緩急、提醒撞期。</p>
+  <span class="ribbon reveal d4">免費線上講座 · 2026/12/13（日）20:00 · 江江教練</span>
+</section>
+
+<!-- ACT 02 開場 -->
+<section id="act-02" class="mid2 left">
+  <span class="act reveal d1">ACT 02 · 今晚為什麼講這個</span>
+  <h2 class="display reveal d2">Meta 的 Muse<br>來台灣了</h2>
+  <p class="lead reveal d3">我用 Grok Bot 跟 ChatGPT 的 Dots 已經兩三個月，覺得<span class="hi">小秘書真的很厲害</span>。Muse 裝好了，然後呢？你是不是只拿來聊天？</p>
+</section>
+
+<!-- ACT 03 三件事 -->
+<section id="act-03">
+  <span class="act reveal d1">ACT 03 · 今晚帶走三件事</span>
+  <h2 class="display reveal d2">不要只跟 AI 聊天，<br>把事情交給它</h2>
+  <div class="grid g3">
+    <div class="card reveal d2"><div class="num">01</div><h3>小秘書能做什麼</h3><p>主動看行程、整理訊息、提醒撞期。</p></div>
+    <div class="card reveal d3"><div class="num">02</div><h3>怎麼讓它不出錯</h3><p>獨立身分、分輕重緩急、權限給最小。</p></div>
+    <div class="card reveal d4"><div class="num">03</div><h3>明天怎麼開始</h3><p>五條秘書規則，複製改成你自己的。</p></div>
+  </div>
+</section>
+
+<!-- ACT 04 AI 員工 -->
+<section id="act-04" class="mid left">
+  <span class="act reveal d1">ACT 04 · AI 員工是什麼</span>
+  <h2 class="display reveal d2">差別在：<br>有沒有自己的身分</h2>
+  <div class="grid g2">
+    <div class="card reveal d2"><div class="num">AI 代理</div><h3>用你的電腦、你的帳號</h3><p>它幫你寄報價單，客戶看到的寄件人是你。明明是 AI 寄的，對方分不出來。</p></div>
+    <div class="card reveal d3"><div class="num">AI 員工</div><h3>自己的電腦、自己的帳號</h3><p>「我是江江教練的助理，江江在忙，由我來跟你聯繫。」對方一看就知道是誰。</p></div>
+  </div>
+  <p class="lead reveal d4">不是不能用工具，是不要叫 AI 偽裝成真人。<span class="hi">有自己的獨立權限，是最好的。</span></p>
+</section>
+
+<!-- ACT 05 獨立身分實例 -->
+<section id="act-05">
+  <span class="act reveal d1">ACT 05 · 我實際做過的</span>
+  <h2 class="display reveal d2">朵拉有<br>自己的 email</h2>
+  <div class="grid g3">
+    <div class="card reveal d2"><div class="num">分得出誰打的</div><p>朵拉用自己的帳號改文件，修訂紀錄就分得出哪一句是朵拉打的。</p></div>
+    <div class="card reveal d3"><div class="num">命名要謹慎</div><p>信箱取了就不能改。Grok Bot 的信箱可以延伸子信箱，先取團隊共用的名字，再掛每個 AI 的名字。</p></div>
+    <div class="card reveal d4"><div class="num">現在的限制</div><p>AI 還不能自己申請 Google 帳號，社群帳號也要人類去申請。</p></div>
+  </div>
+</section>
+
+<!-- ACT 06 Slack AI 團隊 -->
+<section id="act-06" class="dark">
+  <span class="act reveal d1">ACT 06 · AI 員工怎麼接</span>
+  <h2 class="display reveal d2">我的 Slack<br>「江江的 AI 團隊」</h2>
+  <div class="grid g2">
+    <div class="card reveal d2"><div class="num">用我本人的帳號</div><ul><li>Claude Code（唯一一個）</li></ul></div>
+    <div class="card reveal d3"><div class="num">用自己的帳號報到</div><ul><li>瑪卡，住在 Muse</li><li>咪卡，住在 Grok Bot</li><li>朵拉，住在 Muse、Grok Bot</li></ul></div>
+  </div>
+  <p class="lead reveal d4">名字寫成「名字（住哪個 App）」。<span class="hi">Slack 講話、Trello 追進度、知識庫收檔。</span></p>
+</section>
+
+<!-- ACT 07 AI 秘書 -->
+<section id="act-07" class="mid2 left">
+  <span class="act reveal d1">ACT 07 · 最實用的</span>
+  <h2 class="display reveal d2">AI 秘書</h2>
+  <blockquote class="quote reveal d3">聊天機器人要你開口才動。<br><span class="hi">小秘書會自己去查，有事主動找你。</span></blockquote>
+</section>
+
+<!-- ACT 08 輕重緩急 -->
+<section id="act-08">
+  <span class="act reveal d1">ACT 08 · 主動的權限</span>
+  <h2 class="display reveal d2">告訴它<br>什麼事輕、什麼事重</h2>
+  <div class="grid g3">
+    <div class="card reveal d2"><div class="num">我在忙</div><h3>傳訊息、跳通知</h3><p>一般的事，傳訊息給我就好。</p></div>
+    <div class="card reveal d3"><div class="num">我在開會</div><h3>不要跳通知</h3><p>先記下來，等我開完會再報。</p></div>
+    <div class="card reveal d4"><div class="num">特別緊急</div><h3>直接打電話給我</h3><p>就算知道我在開會，也可以打來中斷會議。</p></div>
+  </div>
+  <p class="lead reveal d5">這是我預計要設定成的程度。</p>
+</section>
+
+<!-- ACT 09 打電話 -->
+<section id="act-09" class="mid left">
+  <span class="act reveal d1">ACT 09 · 要打給你，就要有自己的號碼</span>
+  <h2 class="display reveal d2">這又回到<br>AI 員工的獨立身分</h2>
+  <div class="grid g2">
+    <div class="card reveal d2"><div class="num">已經做得到</div><h3>Muse 在美國能打電話</h3><p>2026/11/12 起開給美國付費方案。每一通先問你同意，用 Meta 的號碼撥出，打完把摘要傳給你。</p></div>
+    <div class="card reveal d3"><div class="num">還做不到</div><h3>打給你本人</h3><p>目前只能打給美國的店家，不能打個人電話，也不能打美國以外的號碼。</p></div>
+  </div>
+  <p class="lead reveal d4">來源：Meta 說明中心〈How to make phone calls with Muse〉、TechCrunch 2026/11/12</p>
+</section>
+
+<!-- ACT 10 四家分工 -->
+<section id="act-10">
+  <span class="act reveal d1">ACT 10 · 四家怎麼分工</span>
+  <h2 class="display reveal d2">要問的是：<br>你的生活在哪個生態系</h2>
+  <div class="grid g2">
+    <div class="card reveal d2"><div class="num">ChatGPT、Gemini、Claude</div><p>回答、寫作、分析、生成。適合寫作、學習、程式。</p></div>
+    <div class="card reveal d2"><div class="num">OpenAI Dots</div><p>在 ChatGPT 裡持續推進工作，接 Slack、GitHub。適合工作都在 ChatGPT 的人。</p></div>
+    <div class="card reveal d3"><div class="num">Meta Muse</div><p>個人生活與日常任務，接 IG、FB、Threads、Messenger。適合創作者、小編、小店。</p></div>
+    <div class="card reveal d3"><div class="num">xAI Grok Bot</div><p>一組 AI 同事分工：研究、行銷、營運。適合想組 AI 團隊的人。</p></div>
+  </div>
+  <p class="lead reveal d4">瑪卡整理 IG 創作者實測的共同說法，不是官方規格。</p>
+</section>
+
+<!-- ACT 11 群組到行事曆 -->
+<section id="act-11" class="mid2 left">
+  <span class="act reveal d1">ACT 11 · 秘書的日常</span>
+  <h2 class="display reveal d2">從群組訊息<br>到行事曆</h2>
+  <div class="grid g3">
+    <div class="card reveal d2"><div class="num">【AI預排】</div><p>日期時間清楚、確定要去。例：12/8 實體碰面。</p></div>
+    <div class="card reveal d3"><div class="num">【AI暫定】</div><p>時間或會不會出席還不確定。例：籌備小組線上會議。</p></div>
+    <div class="card reveal d4"><div class="num">【AI暫留・等回覆】</div><p>給對方幾個時段，每個先佔位，選定後刪掉其他筆。</p></div>
+  </div>
+  <p class="lead reveal d5"><span class="hi">AI 說建好了不算數，叫它讀回來給你看。</span></p>
+</section>
+
+<!-- ACT 12 撞期 -->
+<section id="act-12">
+  <span class="act reveal d1">ACT 12 · 最值錢的</span>
+  <h2 class="display reveal d2">建之前<br>先發現撞期</h2>
+  <div class="grid g2">
+    <div class="card reveal d2"><div class="num">接太緊</div><p>下午工作坊 14:00 開場，同天例會 14:00 才結束。秘書沒有擅自改，只提醒兩件事接得太緊。</p></div>
+    <div class="card reveal d3"><div class="num">可能衝突</div><p>看不出我有沒有報名，同一天另有全天課。它標成暫定，寫下可能衝突。</p></div>
+  </div>
+  <div class="prompt reveal d4" style="margin-top:1.6rem;max-width:1040px;width:100%"><span class="tag">可以直接抄的問法</span><p>今天群組有沒有人改時間？如果有，幫我查新的時間有沒有撞期。撞期就告訴我跟哪一件撞，不要自己改。</p></div>
+</section>
+
+<!-- ACT 13 早晚報 -->
+<section id="act-13" class="mid left">
+  <span class="act reveal d1">ACT 13 · 秘書早晚報</span>
+  <h2 class="display reveal d2">讓它<br>主動報告</h2>
+  <div class="grid g2">
+    <div class="card reveal d2"><div class="num">起點</div><h3>Gemini 排程</h3><p>早上 7 點報今天，下午 5 點報今晚和明天。</p></div>
+    <div class="card reveal d3"><div class="num">我喜歡的格式</div><h3>三塊分開列</h3><p>一條線畫出當天鬆緊；「需要你」和「已經解決」分開；昨天沒做完的另一塊。</p></div>
+  </div>
+  <blockquote class="quote reveal d4">說「沒事」也要講查了哪些地方，<span class="hi">每個地方查到什麼。</span></blockquote>
+</section>
+
+<!-- ACT 14 省錢做法 -->
+<section id="act-14">
+  <span class="act reveal d1">ACT 14 · 小秘書怎麼設定</span>
+  <h2 class="display reveal d2">省錢做法：<br>秘書只當窗口</h2>
+  <div class="grid g3">
+    <div class="card reveal d2"><div class="num">做法一</div><h3>Claude Code 整理</h3><p>訂閱的 Claude Code 每天 6:45、16:45 掃 LINE 群、信箱、行事曆、社群留言，放到 Trello 看板，小秘書只負責轉達。Grok Bot 有一段時間就這樣用。</p></div>
+    <div class="card reveal d3"><div class="num">做法二（我現在）</div><h3>20 美元用 Dots</h3><p>ChatGPT 每月 20 美元就能用 Dots，直接讓它讀 Google 行事曆、email、LINE 訊息。</p></div>
+    <div class="card reveal d4"><div class="num">我的分工</div><h3>Muse 只讀 Meta 的部分</h3><p>這幾家都接得上，但我不讓 Muse 讀 Google 系統。</p></div>
+  </div>
+</section>
+
+<!-- ACT 15 資安與權限 -->
+<section id="act-15" class="mid2 left">
+  <span class="act reveal d1">ACT 15 · 很多人擔心的</span>
+  <h2 class="display reveal d2">資安和權限，<br>分兩塊講</h2>
+  <div class="grid g2">
+    <div class="card reveal d2"><div class="num">權限：你開了哪些門</div><p>讀信、寄信、發文、下單、讀 LINE 是不同的門，每一項分開給，給最小。付款、寄信、對外發文前，看清楚對象、金額、內容。</p></div>
+    <div class="card reveal d3"><div class="num">隱私：平台本來就在收</div><p>Meta 的隱私政策寫明，會用你在 IG、Threads、FB 發的內容和互動推薦內容與廣告。公開的貼文和照片也拿去訓練 Meta 的 AI，私人訊息不拿。2025/12/16 起，跟 Meta AI 聊天助理的對話也拿來投放廣告，報導說這項不能完全關，只能調廣告偏好。</p></div>
+  </div>
+  <p class="lead reveal d4">能調的是廣告偏好，<span class="hi">敏感的事不要丟給它。</span></p>
+</section>
+
+<!-- ACT 16 改善模型開關 -->
+<section id="act-16" class="dark">
+  <span class="act reveal d1">ACT 16 · 現場打開設定看</span>
+  <h2 class="display reveal d2">「協助改善我們的<br>AI 模型」是什麼意思</h2>
+  <p class="lead reveal d3">Muse 設定 → 資料控制。說明寫：允許我們使用你與 Muse 的互動資料來開發和改善 Meta AI 領域。</p>
+  <div class="grid g3">
+    <div class="card reveal d2"><div class="num">互動資料</div><p>你跟 Muse 之間的往來：你說的話、傳給它的檔案和照片、交辦的任務、它做事的過程。打開開關不會讓它去讀你手機或電腦；它能讀哪些資料，看你接了哪些帳號。</p></div>
+    <div class="card reveal d3"><div class="num">這個開關</div><p>管的是要不要拿去訓練 Meta 的 AI。預設是開的，關掉後以前的互動也一起適用。</p></div>
+    <div class="card reveal d4"><div class="num">跟廣告</div><p>Meta 說 Muse 的對話和雲端電腦裡的資料，不給廣告系統。</p></div>
+  </div>
+</section>
+
+<!-- ACT 17 五條規則 -->
+<section id="act-17" class="mid left">
+  <span class="act reveal d1">ACT 17 · 明天就能開始</span>
+  <h2 class="display reveal d2">五條秘書規則，<br>複製改成你的</h2>
+  <div class="prompt reveal d3" style="margin-top:2rem;max-width:1040px;width:100%"><span class="tag">秘書規則</span>
+    <p>1. 行事曆只放跟人有約的事；自己要做的事放待辦。<br>
+    2. 日期時間清楚就直接建，標【AI預排】；不清楚先預留，標【AI暫定】。<br>
+    3. 不刪任何行程、不改我自己建的行程、不加受邀者、不寄通知。<br>
+    4. 每天晚上告訴我明天的行程，沒有就說沒有。<br>
+    5. 有衝突、看不懂的，列出來問我，不要自己決定。</p>
+  </div>
+  <p class="lead reveal d4">新手先從<span class="hi">只讀、只報告</span>開始，跑一兩週確定它判斷得準，再放手讓它寫行事曆。</p>
+</section>
+
+<!-- ACT 18 加碼 -->
+<section id="act-18">
+  <span class="act reveal d1">ACT 18 · 加碼</span>
+  <h2 class="display reveal d2">小秘書還能<br>借 Google 的電腦</h2>
+  <div class="grid g3">
+    <div class="card reveal d2"><div class="num">Google Cloud</div><p>代管的 MCP 伺服器，2025/12/10 宣布，2026/5/1 正式上線，目前超過 50 個。</p></div>
+    <div class="card reveal d3"><div class="num">Colab MCP</div><p>Google 官方開源，讓 Claude Code、Gemini CLI 開 Colab 筆記本、借 GPU 跑程式。</p></div>
+    <div class="card reveal d4"><div class="num">我的做法</div><p>Colab CLI 丟重活：每次當全新機器，不掛雲端硬碟、不放金鑰，跑完就關。</p></div>
+  </div>
+  <p class="lead reveal d5">雲端硬碟是放檔案的倉庫，<span class="hi">Colab 才是借來的電腦。</span></p>
+</section>
+
+<!-- ACT 19 收尾 -->
+<section id="act-19" class="dark">
+  <span class="act reveal d1">ACT 19 · 今晚回家做一件事</span>
+  <h2 class="display reveal d2">先交辦一件<br>完整的小事</h2>
+  <div class="grid g3">
+    <div class="card reveal d2"><div class="num">Muse 邀請碼</div><h3>BWMDN6</h3><p>註冊後 48 小時內到「設定」輸入，貼在對話框不會生效。白天已輸入過的人不用再輸入。</p></div>
+    <div class="card reveal d3"><div class="num">回家做一件事</div><h3>讓它記住一件事</h3><p>記住一件你不想再重講的事，再交辦一件完整的小任務。</p></div>
+    <div class="card reveal d4"><div class="num">下一場</div><h3>12/17（四）20:00</h3><p>Claude 讀書會直播，連結在 LINE 社群公布。</p></div>
+  </div>
+</section>
+
+<script>
+  // 進場動畫
+  const io = new IntersectionObserver((es)=>{
+    es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+  }, {threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // 進度條
+  const bar = document.getElementById('progress');
+  addEventListener('scroll', ()=>{
+    const h = document.documentElement;
+    bar.style.width = (h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+  });
+
+  // 右側圓點導航
+  const secs = Array.from(document.querySelectorAll('section'));
+  const dots = document.getElementById('dots');
+  secs.forEach((s,k)=>{
+    const a=document.createElement('a'); a.href='#'+s.id; a.title='ACT '+String(k+1).padStart(2,'0');
+    dots.appendChild(a);
+  });
+  const dotEls = Array.from(dots.children);
+  const dio = new IntersectionObserver((es)=>{
+    es.forEach(e=>{ if(e.isIntersecting){
+      const i = secs.indexOf(e.target);
+      dotEls.forEach((d,k)=>d.classList.toggle('active', k===i));
+    }});
+  }, {threshold:.5});
+  secs.forEach(s=>dio.observe(s));
+
+  // 字級調整
+  let fs=1;
+  function setFont(d){
+    fs = d===0 ? 1 : Math.min(1.6, Math.max(1, fs + d*0.1));
+    document.documentElement.style.setProperty('--fs', fs);
+  }
+</script>
+<script src="/mika-chat-widget.js" defer></script>
+</body>
+</html>
