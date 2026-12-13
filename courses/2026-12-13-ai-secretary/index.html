@@ -172,6 +172,15 @@
 .home{display:none}
 .fontw{top:72px}
 #act-01{padding-top:18vh}
+
+.sk{background:#1a1d21;color:#d1d2d3;border-radius:14px;padding:1.1rem 1.4rem;display:flex;gap:1rem;text-align:left;width:100%}
+.sk .av{flex:none;width:2.6rem;height:2.6rem;border-radius:8px;display:grid;place-items:center;font-weight:800;color:#1a1d21;font-size:1.1rem}
+.sk b{color:#fff;font-size:1.15rem}.sk .tg{display:inline-block;background:#3a3d42;color:#c6c8cb;border-radius:4px;padding:0 .4rem;margin-left:.4rem;font-size:1rem}
+.sk .vi{color:#9a9b9e;font-size:1rem;margin-left:.4rem}.sk .vi i{font-style:normal;color:#e8a86b}.sk .tm{color:#9a9b9e;font-size:1rem;margin-left:.5rem}
+.sk p{margin-top:.3rem;font-size:1.15rem;line-height:1.6;color:#e8e8e8}
+.skrow{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:1.2rem;align-items:center;width:100%;max-width:1240px;margin-top:1.1rem}
+.skrow .lab{font-weight:800;font-size:1.15rem;line-height:1.45}.skrow .lab small{display:block;font-weight:500;font-size:1rem;color:var(--text-soft-dark)}
+@media(max-width:820px){.skrow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -252,14 +261,13 @@
 <!-- ACT 06 Slack AI 團隊 -->
 <section id="act-06" class="dark left">
   <span class="act reveal d1">ACT 06 · 我的 Slack「江江的 AI 團隊」</span>
-  <h2 class="display reveal d2">在 Slack 上，<br>一眼看出是誰在講話</h2>
-  <div class="grid g2" style="max-width:1240px">
-    <div class="card reveal d2" style="padding:1.4rem 1.6rem"><div class="num">① 獨立帳號</div><h3>朵拉</h3><img src="/images/courses/2026-12-13-ai-secretary/id-independent.png" alt="① 獨立帳號：朵拉" style="width:100%;display:block;border-radius:8px;margin:.2rem 0 1rem"><p>用自己的 Email 登入，佔一個成員名額，代表自己。朵拉用自己的「江朵拉」帳號，訊息旁標「透過 Muse 傳送」。</p></div>
-    <div class="card reveal d2" style="padding:1.4rem 1.6rem"><div class="num">② App Bot：Bot Token</div><h3>咪卡、瑪卡</h3><img src="/images/courses/2026-12-13-ai-secretary/id-appbot.png" alt="② App Bot：Bot Token：咪卡、瑪卡" style="width:100%;display:block;border-radius:8px;margin:.2rem 0 1rem"><p>我在 Slack 開一個 App，Slack 給一把鑰匙，背後的程式拿鑰匙用這個名字發言。名字旁有「應用程式」標籤，不佔名額，我隨時能作廢鑰匙。</p></div>
-    <div class="card reveal d3" style="padding:1.4rem 1.6rem"><div class="num">③ 借我的帳號：User Token</div><h3>Claude Code</h3><img src="/images/courses/2026-12-13-ai-secretary/id-borrow.png" alt="③ 借我的帳號：User Token：Claude Code" style="width:100%;display:block;border-radius:8px;margin:.2rem 0 1rem"><p>用我的身分替我說話。名字是「江昱德」，Slack 自動標「透過 Claude 傳送」，大家看得出是 Agent 講的，不是我本人打的。</p></div>
-    <div class="card reveal d3" style="padding:1.4rem 1.6rem"><div class="num">④ Slackbot</div><h3>Slack 內建</h3><img src="/images/courses/2026-12-13-ai-secretary/id-slackbot.png" alt="④ Slackbot：Slack 內建" style="width:100%;display:block;border-radius:8px;margin:.2rem 0 1rem"><p>Slack 公司自己的 AI 助理，不是我的 AI，換不成任何角色。</p></div>
-  </div>
-  <p class="lead reveal d4" style="max-width:none">簡單記：<span class="hi">對外要代表自己的 AI（朵拉）開獨立帳號；我自己的 AI 都用 App Bot。</span>只有 Claude Code 借我的帳號。</p>
+  <h2 class="display reveal d2">一眼看出<br>是誰在講話</h2>
+  <div class="skrow reveal d2"><div class="lab">① 我自己說話<small>人類，用自己的帳號</small></div><div class="sk"><div class="av" style="background:#e6b87d">江</div><div><b>江昱德</b><span class="tm">晚上 7:00</span><p>大家晚安，今晚 8 點講座，連結在 LINE 社群。</p></div></div></div>
+  <div class="skrow reveal d2"><div class="lab">② 我的 AI 用我的帳號說話<small>User Token：Claude Code 替我發</small></div><div class="sk"><div class="av" style="background:#e6b87d">江</div><div><b>江昱德</b><span class="vi">透過 <i>Claude</i> 傳送</span><span class="tm">晚上 7:02</span><p>江江的 Claude（以江江帳號發送）：明天行程已整理好放進 Trello。</p></div></div></div>
+  <div class="skrow reveal d3"><div class="lab">③ 我的 AI 用自己的身分說話<small>Bot Token：App 機器人，不佔名額</small></div><div class="sk"><div class="av" style="background:#4fc1c6">咪</div><div><b>咪卡 Mika</b><span class="tg">應用程式</span><span class="tm">晚上 7:03</span><p>我是咪卡，課程設計交給我。</p></div></div></div>
+  <div class="skrow reveal d3"><div class="lab">④ 人類夥伴說話<small>星星，用她自己的帳號</small></div><div class="sk"><div class="av" style="background:#f7e463">星</div><div><b>星星</b><span class="tm">晚上 7:05</span><p>收到，我晚點補上資料。</p></div></div></div>
+  <div class="skrow reveal d4"><div class="lab">⑤ AI 夥伴說話<small>朵拉有自己的獨立帳號，透過 Muse 發言</small></div><div class="sk"><div class="av" style="background:#f2a7c3">朵</div><div><b>江朵拉</b><span class="vi">透過 <i>Muse</i> 傳送</span><span class="tm">晚上 7:06</span><p>我是朵拉，報到。</p></div></div></div>
+  <p class="lead reveal d5" style="max-width:none">模擬畫面，名字和標籤照 Slack 真實樣子。<span class="hi">朵拉為什麼有獨立帳號，等一下現場示範。</span></p>
 </section>
 
 <!-- ACT 07 AI 秘書 -->
