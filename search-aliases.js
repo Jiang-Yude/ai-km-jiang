@@ -287,5 +287,6 @@ window.SEARCH_ALIASES = {
   "last-question-mod": ["忘了剛剛問什麼","忘了剛剛問 AI 什麼","忘記剛剛問 AI 什麼","上一題提示","上一題提示列","切回任務忘了問什麼","Claude Code 上一題","Claude Code Mod是什麼","Claude Code 上下文用了多少","上下文圓圈","圓圈四種顏色","last-question","claude-last-question"],
   "ai-live-chat-analysis-election-night": ["直播留言分析","分析直播留言","聊天室留言分析","開票夜留言","選舉直播留言","YouTube 直播聊天室","留言要怎麼分析","AI 分析留言","數人不數次","QBQ 六層次","QBQ 分析架構","幾千則留言怎麼整理"],
   "when-ai-says-it-cannot": ["AI 說做不到","AI 說不行","AI 說做不到怎麼辦","怎麼追問 AI","逼 AI 想辦法","AI 只能這樣","AI 一直說不行","AI 轉影片很慢","影片轉出很慢","剪輯台轉出","直接錄影轉出","校稿版","螢幕錄影轉出","逐格截圖太慢","AI 剪輯實戰","八個追問","把一種做法當上限"],
-  "why-ai-employees-burn-quota": ["AI 員工額度消耗很快","AI 員工很燒錢","ChatGPT Dot 額度用很快","Grok Bot 額度一下就用完","AI 員工沒做事額度一直少","沒叫它做事也在扣額度","心跳機制","heartbeat","主動巡查","AI Agent 巡查間隔","86400 倍","即時回覆會不會很貴","webhook 事件觸發","提示快取","prompt caching 折扣","快取 5 分鐘過期","省 token","Coco 節奏","OpenClaw 龍蝦 AI"]
+  "why-ai-employees-burn-quota": ["AI 員工額度消耗很快","AI 員工很燒錢","ChatGPT Dot 額度用很快","Grok Bot 額度一下就用完","AI 員工沒做事額度一直少","沒叫它做事也在扣額度","心跳機制","heartbeat","主動巡查","AI Agent 巡查間隔","86400 倍","即時回覆會不會很貴","webhook 事件觸發","提示快取","prompt caching 折扣","快取 5 分鐘過期","省 token","Coco 節奏","OpenClaw 龍蝦 AI"],
+  "ai-prompt-to-partner-five-stages": ["AI 五階","AI 五個階段","AI 升級路線","AI 團隊怎麼升級","提示詞升級成技能包","技能包升級","技能 Skills 跟 AI 員工差在哪","靈魂檔","Soul.md","AI 角色設定","AI 助教跟 AI 客服","老師跟老闆兩種 AI","AI 合作夥伴","AI 員工要獨立到什麼程度","盤點我的 AI","AI 員工 老師 老闆 客服"],
 };
