@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "interoperable-context-rules-as-files",
+    url: "articles/interoperable-context-rules-as-files/",
+    date: "2026-12-14",
+    updated: "2026-12-14",
+    title: "換一家 AI，之前教的東西帶得走嗎？｜OpenAI、微軟、NVIDIA、Notion 聯合信：寫成檔案的帶得走，記憶不在承諾裡",
+    problem: "在 ChatGPT、Claude 累積的規則和習慣，換一家 AI 不知道帶不帶得走；看到四家公司的聯合信新聞，不確定跟自己有什麼關係。",
+    audience: "同時用兩家以上 AI、或在用 Claude Code、Codex、Gemini CLI 這類會讀資料夾的 AI 工具，想知道這則新聞對自己有什麼影響的知識工作者。",
+    summary: "2026 年 12 月 7 日，OpenAI、微軟、NVIDIA、Notion 發出聯合信 Interoperable Context，說要讓知識庫、技能、指令和文件跨 AI 共用，並點名 MCP、AGENTS.md、Agent Skills、Agent Plugins 四個標準；信裡也寫明對話紀錄、記憶、個人化設定可以留在各家平台。這篇整理哪些在承諾裡、哪些不在、信裡沒寫的時程與權限，對照江江官網這幾年分享的「公共脈絡」做法（規則和知識寫成檔案，每家 AI 讀同一份），附知識架構頁的示意動畫，最後是今天就能做的三步：把最常重講的三條規則寫成檔案。",
+    tags: {
+      topic: ["AI工作流", "AI趨勢", "知識庫"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-memory-not-shared-agents-md", "ai-rule-file-two-layers", "knowledge-os-master-map", "claude-skills-knowledge-assets", "ai-handoff-instructions", "after-ai-says-remembered"],
+    cover: { wide: "images/articles/interoperable-context-rules-as-files-cover.jpg" }
+  },
+
+  {
     id: "ai-refused-my-slides-rewrite-for-agents",
     url: "articles/ai-refused-my-slides-rewrite-for-agents/",
     date: "2026-12-13",
@@ -284,7 +303,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-workbench-claude-code", "ai-rule-file-slimming", "rule-file-rebound", "how-to-verify-ai-rule-changes"],
+    related: ["interoperable-context-rules-as-files", "ai-workbench-claude-code", "ai-rule-file-slimming", "rule-file-rebound", "how-to-verify-ai-rule-changes"],
     cover: { wide: "images/articles/ai-rule-file-two-layers-cover.jpg" }
   },
 
@@ -888,7 +907,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-understands-ei-ha", "after-ai-says-remembered", "claude-skills-knowledge-assets", "rules-need-an-engine", "ai-handoff-instructions", "ai-data-red-lines", "youtube-english-dub-own-voice", "cheap-model-for-chores", "ai-waiting-or-stuck", "ai-only-small-tasks", "muse-ai-taiwan-secretary-tips"],
+    related: ["interoperable-context-rules-as-files", "ai-understands-ei-ha", "after-ai-says-remembered", "claude-skills-knowledge-assets", "rules-need-an-engine", "ai-handoff-instructions", "ai-data-red-lines", "youtube-english-dub-own-voice", "cheap-model-for-chores", "ai-waiting-or-stuck", "ai-only-small-tasks", "muse-ai-taiwan-secretary-tips"],
     cover: { tall: "images/articles/ai-memory-not-shared-agents-md-01.jpg" }
   },
 
@@ -4187,7 +4206,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["knowledge-as-employee", "docs-as-system-design-agent", "knowledge-base-three-vault-split", "tag-wiki-method", "what-is-loop-engineering", "talent-vs-expertise", "use-more-ai-not-enough", "session-messaging-reminder-layer"]
+    related: ["interoperable-context-rules-as-files", "knowledge-as-employee", "docs-as-system-design-agent", "knowledge-base-three-vault-split", "tag-wiki-method", "what-is-loop-engineering", "talent-vs-expertise", "use-more-ai-not-enough", "session-messaging-reminder-layer"]
   },
 
   {
