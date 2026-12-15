@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "multi-ai-review-six-modes",
+    url: "articles/multi-ai-review-six-modes/",
+    date: "2026-12-15",
+    updated: "2026-12-15",
+    title: "讓幾家 AI 一起審，要找幾家、誰先誰後？｜我現在用的六種多 AI 互相檢查模式，從單軌互審到兩家挑刺",
+    problem: "想讓幾家 AI 互相檢查，卻每次都在猶豫要找幾家、誰先誰後、要不要多找一家專門唱反調。",
+    audience: "已經會叫兩個 AI 互相檢查，但每次都在猶豫要找幾家的人。",
+    summary: "同一件事要讓幾家 AI 一起看，我分成六種做法：單軌互審、雙軌互審、三家兩投、一家挑刺、三家一刺、兩家挑刺，從最省排到最重。每種寫清楚誰出方案、誰挑刺、誰拍板、用幾個模型、什麼時候用，並附可以一步一步播放的流程圖。也講專門挑刺的那一家要多聰明，以及挑出問題才回頭看那一家過程的省力做法。文末有挑刺提示詞可以直接複製。",
+    tags: {
+      topic: ["AI工作流", "輔助決策"],
+      level: ["進階"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["let-ai-review-itself", "one-sentence-video-to-deep-article", "three-levels-of-cross-review", "dual-track-planning-loop", "openrouter-nvidia-nemotron-free"],
+    cover: { wide: "images/articles/multi-ai-review-six-modes-summary.jpg" }
+  },
+
+  {
     id: "ai-prompt-to-partner-five-stages",
     url: "articles/ai-prompt-to-partner-five-stages/",
     date: "2026-12-14",
@@ -398,7 +417,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["threads-patrol-with-ai", "openrouter-deepseek-data-routing", "ai-data-red-lines", "cheap-model-for-chores", "opus-luna-model-division", "my-2026-ai-tools-one-agent"],
+    related: ["multi-ai-review-six-modes", "threads-patrol-with-ai", "openrouter-deepseek-data-routing", "ai-data-red-lines", "cheap-model-for-chores", "opus-luna-model-division", "my-2026-ai-tools-one-agent"],
     cover: { wide: "images/articles/openrouter-nvidia-nemotron-free-cover.jpg" }
   },
 
@@ -2216,7 +2235,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-video-more-ways", "audrey-tang-reverse-alignment", "claude-skills-knowledge-assets", "three-levels-of-cross-review", "ai-user-testing", "ai-said-it-watched-the-video", "what-is-loop-engineering", "cathay-tech-conference-2026", "dual-track-planning-loop", "debate-summary-video-prompts"],
+    related: ["multi-ai-review-six-modes", "ai-video-more-ways", "audrey-tang-reverse-alignment", "claude-skills-knowledge-assets", "three-levels-of-cross-review", "ai-user-testing", "ai-said-it-watched-the-video", "what-is-loop-engineering", "cathay-tech-conference-2026", "dual-track-planning-loop", "debate-summary-video-prompts"],
     cover: { wide: "images/articles/one-sentence-video-to-deep-article/cover.jpg" }
   },
 
@@ -2786,7 +2805,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["rule-file-rebound", "three-levels-of-cross-review", "dual-track-planning-loop", "how-to-verify-ai-rule-changes", "decision-ladder-non-programmer", "ai-rule-file-slimming", "ai-slides-half-auto-google-slides", "ai-adoption-raise-not-install", "how-i-teach-ai-to-edit-video", "why-ai-sounds-smart-but-gets-it-wrong", "ai-waiting-or-stuck"],
+    related: ["multi-ai-review-six-modes", "rule-file-rebound", "three-levels-of-cross-review", "dual-track-planning-loop", "how-to-verify-ai-rule-changes", "decision-ladder-non-programmer", "ai-rule-file-slimming", "ai-slides-half-auto-google-slides", "ai-adoption-raise-not-install", "how-i-teach-ai-to-edit-video", "why-ai-sounds-smart-but-gets-it-wrong", "ai-waiting-or-stuck"],
     cover: { tall: "images/articles/let-ai-review-itself-cover.jpg" }
   },
 
@@ -3548,7 +3567,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["after-ai-says-remembered", "long-document-review-layers", "mobile-to-desktop-publish-loop", "ai-said-it-watched-the-video", "cross-ai-review-both-wrong", "webmcp-day-one", "how-to-verify-ai-rule-changes", "let-ai-review-itself", "ai-rule-file-slimming", "fixed-test-set-for-ai", "reevaluate-models-same-test", "one-sentence-ai-website-workflow", "one-sentence-video-to-deep-article", "debate-summary-video-prompts", "ai-only-small-tasks"]
+    related: ["multi-ai-review-six-modes", "after-ai-says-remembered", "long-document-review-layers", "mobile-to-desktop-publish-loop", "ai-said-it-watched-the-video", "cross-ai-review-both-wrong", "webmcp-day-one", "how-to-verify-ai-rule-changes", "let-ai-review-itself", "ai-rule-file-slimming", "fixed-test-set-for-ai", "reevaluate-models-same-test", "one-sentence-ai-website-workflow", "one-sentence-video-to-deep-article", "debate-summary-video-prompts", "ai-only-small-tasks"]
   },
 
   {
@@ -4151,7 +4170,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["loop-engineering-guardrails", "a2a-agent-protocol", "docs-as-system-design-agent", "ai-handoff-instructions", "long-task-completion-rate", "session-messaging-reminder-layer", "before-installing-others-skill", "parallel-site-editing", "let-ai-review-itself", "reevaluate-models-same-test", "one-sentence-video-to-deep-article", "opus-luna-model-division", "ai-slides-half-auto-google-slides", "pstack-knowledge-workflow", "cheap-model-for-chores"],
+    related: ["multi-ai-review-six-modes", "loop-engineering-guardrails", "a2a-agent-protocol", "docs-as-system-design-agent", "ai-handoff-instructions", "long-task-completion-rate", "session-messaging-reminder-layer", "before-installing-others-skill", "parallel-site-editing", "let-ai-review-itself", "reevaluate-models-same-test", "one-sentence-video-to-deep-article", "opus-luna-model-division", "ai-slides-half-auto-google-slides", "pstack-knowledge-workflow", "cheap-model-for-chores"],
     cover: { tall: "images/articles/dual-track-planning-loop-cover.jpg" }
   },
 
