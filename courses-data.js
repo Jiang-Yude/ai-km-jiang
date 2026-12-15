@@ -50,6 +50,29 @@
 
 window.COURSES = [
   {
+    id: "2026-12-27-ai-editing-desk",
+    date: "2026-12-27",
+    date_label: "12/27（日）下午",
+    time: "14:00～17:00",
+    duration_min: 180,
+    title: "打造你的 AI 剪輯台：台北實體工作坊",
+    type_label: "付費實體工作坊",
+    image: "images/courses/2026-12-27-ai-editing-desk.jpg",
+    venue_mode: "physical",
+    venue_label: "實體（台北中山區・捷運民權西路站旁）",
+    host: "江江教練",
+    tags: ["AI剪輯台", "影片", "風格卡", "提示詞", "技能包"],
+    summary: "3 小時，把你手上的內容做成你的第一支影片。最重要的是打造你自己的風格；上課送 6 款通用影片模板，課後一年同步更新。NT$3,000，最多 10 位，12/18 統計人數，滿 5 位開課，沒有滿 5 位就改到 1 月再開課。",
+    detail_url: "courses/2026-12-27-ai-editing-desk/",
+    detail_label: "課程介紹與課表 ↗",
+    registration: {
+      status: "open",
+      url: "https://line.me/R/ti/p/@713kczfc",
+      label: "用 LINE 報名 ↗",
+      note: "NT$3,000。先登記，12/18（五）統計人數，滿 5 位開課"
+    }
+  },
+  {
     id: "2026-12-10-claude-academy-reading",
     date: "2026-12-10",
     date_label: "12/10 起每週四晚上",
