@@ -42,6 +42,25 @@ window.ARTICLES = [
   },
 
   {
+    id: "ai-define-beautiful-reusable-assets",
+    url: "articles/ai-define-beautiful-reusable-assets/",
+    date: "2026-12-14",
+    updated: "2026-12-14",
+    title: "叫 AI 做漂亮一點，它聽不懂怎麼辦？｜把感覺提煉成判斷標準，留下可重複使用的資產",
+    problem: "叫 AI 做漂亮一點，它交出說不上哪裡不對的東西；每次用 AI 做完，下次又要從頭來。",
+    audience: "常叫 AI 做圖、簡報、文案，想讓它自己檢查改到好、又想留下可累積東西的人。",
+    summary: "用 AI 復原圓明園的作品講兩個做法：把「漂亮」提煉成一句判得出對錯的標準（像不像真實照片），讓另一個 AI 當評審改到過關；以及影片只是副產品，真正的資產是可重複使用的 3D 模型。附五種提煉標準的做法與一段提示詞。",
+    tags: {
+      topic: ["AI工作流", "知識管理", "隱性知識"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["what-is-loop-engineering", "how-i-teach-ai-to-edit-video", "claude-skills-knowledge-assets", "loop-round-limit"],
+    cover: { wide: "images/articles/ai-define-beautiful-reusable-assets-cover.jpg" }
+  },
+
+  {
     id: "ai-prompt-to-partner-five-stages",
     url: "articles/ai-prompt-to-partner-five-stages/",
     date: "2026-12-14",
@@ -908,7 +927,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["when-ai-says-it-cannot", "ai-vs-script-four-situations", "rules-need-an-engine", "let-ai-review-itself", "claude-beat-synced-video", "ai-said-it-watched-the-video", "how-to-train-your-ai-employee", "ai-employee-four-levels", "knowledge-as-employee", "event-photos-ai-dedupe"],
+    related: ["when-ai-says-it-cannot", "ai-vs-script-four-situations", "rules-need-an-engine", "let-ai-review-itself", "claude-beat-synced-video", "ai-said-it-watched-the-video", "how-to-train-your-ai-employee", "ai-employee-four-levels", "knowledge-as-employee", "event-photos-ai-dedupe", "ai-define-beautiful-reusable-assets"],
     cover: { wide: "images/articles/how-i-teach-ai-to-edit-video-cover.jpg" }
   },
 
@@ -2957,7 +2976,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["what-is-loop-engineering", "loop-engineering-guardrails", "after-ai-says-remembered", "dual-track-planning-loop", "what-is-graph-engineering", "ai-usage-audit", "loop-four-entries", "ai-schedule-wake-interval", "ai-employee-ask-before-act", "claude-code-slash-commands", "ai-waiting-or-stuck"],
+    related: ["what-is-loop-engineering", "loop-engineering-guardrails", "after-ai-says-remembered", "dual-track-planning-loop", "what-is-graph-engineering", "ai-usage-audit", "loop-four-entries", "ai-schedule-wake-interval", "ai-employee-ask-before-act", "claude-code-slash-commands", "ai-waiting-or-stuck", "ai-define-beautiful-reusable-assets"],
     cover: { wide: "images/articles/loop-round-limit-cover.jpg" }
   },
 
@@ -4665,7 +4684,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["what-is-graph-engineering", "strong-ai-models-knowledge-workflow-road", "questionnaire-to-slides-agent-workflow", "loop-round-limit", "five-loops-content-line", "loop-four-entries", "one-sentence-video-to-deep-article", "ai-employees-manage-agents", "diary-driven-agent-3x4-v2", "pstack-knowledge-workflow"],
+    related: ["what-is-graph-engineering", "strong-ai-models-knowledge-workflow-road", "questionnaire-to-slides-agent-workflow", "loop-round-limit", "five-loops-content-line", "loop-four-entries", "one-sentence-video-to-deep-article", "ai-employees-manage-agents", "diary-driven-agent-3x4-v2", "pstack-knowledge-workflow", "ai-define-beautiful-reusable-assets"],
     cover: { tall: "images/articles/what-is-loop-engineering-01.jpg" }
   },
 
@@ -5256,7 +5275,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["semantic-rules-before-prompt-templates", "ai-data-organization-usable-system", "manage-ai-with-management-knowledge", "chatgpt-work-skills-web-version", "old-prompts-intent-first-loop-engineering", "ai-employee-four-levels", "use-more-ai-not-enough", "ai-adoption-start-with-one-workflow", "one-sentence-ai-website-workflow", "one-sentence-video-to-deep-article", "ai-retrieval-pages-backlinks", "skill-pack-three-layers", "claude-beat-synced-video", "tacit-knowledge-to-your-own-ai", "ai-memory-not-shared-agents-md"]
+    related: ["semantic-rules-before-prompt-templates", "ai-data-organization-usable-system", "manage-ai-with-management-knowledge", "chatgpt-work-skills-web-version", "old-prompts-intent-first-loop-engineering", "ai-employee-four-levels", "use-more-ai-not-enough", "ai-adoption-start-with-one-workflow", "one-sentence-ai-website-workflow", "one-sentence-video-to-deep-article", "ai-retrieval-pages-backlinks", "skill-pack-three-layers", "claude-beat-synced-video", "tacit-knowledge-to-your-own-ai", "ai-memory-not-shared-agents-md", "ai-define-beautiful-reusable-assets"]
   },
 
   {
