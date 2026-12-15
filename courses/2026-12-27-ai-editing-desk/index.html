@@ -127,32 +127,55 @@ footer{text-align:center;padding-block:28px 96px;color:var(--soft);font-size:13p
   .ba th,.ba td{padding:12px 14px;font-size:15px}
 }
 
-.sh-nav{position:sticky;top:0;z-index:190;background:rgba(246,245,241,0.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.sh-nav-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:11px 32px}
-.sh-brand{display:flex;align-items:center;flex-shrink:0}.sh-brand img{height:34px;width:auto;display:block}
-.sh-menu{display:flex;align-items:center;gap:22px;list-style:none;margin:0;padding:0}
-.sh-menu a{color:var(--ink);font-size:16px;font-weight:500;text-decoration:none;white-space:nowrap}
-.sh-menu a:hover{color:var(--accent-text)}
-.sh-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative}
-.sh-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:var(--ink);border-radius:2px}
-.sh-toggle span:nth-child(1){top:11px}.sh-toggle span:nth-child(2){top:17px}.sh-toggle span:nth-child(3){top:23px}
-@media(max-width:820px){.sh-nav-in{padding:9px 16px}.sh-toggle{display:block}.sh-menu{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:rgba(246,245,241,0.98);padding:6px 0}.sh-menu.open{display:flex}.sh-menu a{display:block;padding:13px 20px;font-size:17px}}
+/* 官網共用導覽列：照抄 styles.css 的 nav.top（2026-12-15 江江：導覽列要跟全站一致），變數換成實值 */
+nav.top{position:sticky;top:0;background:rgba(254,252,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #d8cdb8;z-index:100;-webkit-font-smoothing:antialiased;font-family:-apple-system,"PingFang TC","Noto Sans TC","Inter",sans-serif;line-height:1.75}
+nav.top .container{max-width:1180px;margin:0 auto;padding:14px 32px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;position:relative}
+nav.top a{text-decoration:none}
+.nav-brand-img{justify-self:start;display:flex;align-items:center;flex-shrink:0;transition:opacity .2s}
+.nav-brand-img:hover{opacity:.8}
+.nav-brand-img img{height:40px;width:auto;display:block}
+nav.top ul.nav-menu{justify-self:end;display:flex;align-items:center;gap:22px;list-style:none;margin:0;padding:0;white-space:nowrap}
+nav.top ul.nav-menu a{color:#3a342d;transition:color .2s;font-weight:500;font-size:16px;white-space:nowrap}
+nav.top ul.nav-menu a:hover{color:#1a1612}
+nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px solid #e0d6c3;padding:5px 14px 5px 10px;border-radius:999px;font-weight:600}
+nav.top ul.nav-menu a.nav-member:hover{color:#1a1612;border-color:#a08144}
+nav.top ul.nav-menu a.nav-member::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z'/%3E%3Cpath fill='%23FBBC05' d='M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z'/%3E%3C/svg%3E") center/16px no-repeat}
+.nav-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative}
+.nav-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:#1a1612;border-radius:2px;transition:transform .25s,opacity .25s,top .25s}
+.nav-toggle span:nth-child(1){top:11px}.nav-toggle span:nth-child(2){top:17px}.nav-toggle span:nth-child(3){top:23px}
+.nav-toggle.open span:nth-child(1){top:17px;transform:rotate(45deg)}.nav-toggle.open span:nth-child(2){opacity:0}.nav-toggle.open span:nth-child(3){top:17px;transform:rotate(-45deg)}
+@media(max-width:720px){
+  nav.top .container{grid-template-columns:auto 1fr auto;padding:10px 12px 10px 16px;gap:12px}
+  .nav-brand-img img{height:32px}
+  .nav-toggle{display:block;justify-self:end}
+  nav.top ul.nav-menu{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(254,252,248,.98);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #d8cdb8;flex-direction:column;align-items:stretch;gap:0;padding:8px 0;box-shadow:0 10px 24px rgba(107,74,42,.08)}
+  nav.top ul.nav-menu.open{display:flex}
+  nav.top ul.nav-menu li{padding:0;border-bottom:1px solid #e8dfc9}
+  nav.top ul.nav-menu li:last-child{border-bottom:none}
+  nav.top ul.nav-menu a{display:block;padding:14px 20px;font-size:18px}
+}
+
+/* 手機底部報名列在時，咪卡浮鈕往上讓開，才不會蓋住 LINE 報名鈕 */
+@media(max-width:860px){#mkw-root{bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}}
 </style>
 </head>
 <body>
 
-<header class="sh-nav"><div class="sh-nav-in">
-<a class="sh-brand" href="/"><img src="/images/footer-signature.png" alt="江江教練 ｜ 江昱德 · 知識官網"></a>
-<button class="sh-toggle" type="button" aria-label="開關選單"><span></span><span></span><span></span></button>
-<ul class="sh-menu">
-<li><a href="/courses.html">課程</a></li>
-<li><a href="/offers.html">服務</a></li>
-<li><a href="/social-marketing.html">行銷</a></li>
-<li><a href="/articles.html">文章</a></li>
-<li><a href="/skills.html">免費資源</a></li>
-<li><a href="/members/" rel="nofollow">會員</a></li>
-</ul></div></header>
-<script>(function(){var t=document.querySelector('.sh-toggle'),m=document.querySelector('.sh-menu');if(t&&m){t.addEventListener('click',function(){m.classList.toggle('open')});}})();</script>
+<nav class="top">
+  <div class="container">
+    <a class="nav-brand-img" href="/"><img src="/images/footer-signature.png" alt="江江教練 | 江昱德" /></a>
+    <button class="nav-toggle" aria-label="選單"><span></span><span></span><span></span></button>
+    <ul class="nav-menu">
+      <li><a href="/courses.html" class="active">課程</a></li>
+      <li><a href="/offers.html">服務</a></li>
+      <li><a href="/social-marketing.html">行銷</a></li>
+      <li><a href="/articles.html">文章</a></li>
+      <li><a href="/skills.html">免費資源</a></li>
+      <li><a href="/members/" rel="nofollow" class="nav-member">會員</a></li>
+    </ul>
+  </div>
+</nav>
+<script>(function(){var t=document.querySelector('.nav-toggle'),m=document.querySelector('.nav-menu');if(t&&m){t.addEventListener('click',function(){t.classList.toggle('open');m.classList.toggle('open')});m.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){t.classList.remove('open');m.classList.remove('open')})});}})();</script>
 
 <header class="hero w">
   <span class="pill">台北實體工作坊｜首梯</span>
