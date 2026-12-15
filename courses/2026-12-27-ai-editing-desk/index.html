@@ -157,6 +157,21 @@ nav.top ul.nav-menu a.nav-member::before{content:"";display:inline-block;width:1
 
 /* 手機底部報名列在時，咪卡浮鈕往上讓開，才不會蓋住 LINE 報名鈕 */
 @media(max-width:860px){#mkw-root{bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}}
+
+/* 模板大圖相簿（沿用天翼簡報 #lb） */
+dialog#lb{padding:0;border:0;border-radius:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:#111;margin:0}
+dialog#lb::backdrop{background:#111}
+.gal{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 70px 12px}
+.gal img#lb-img{max-width:100%;max-height:calc(100vh - 210px);object-fit:contain;border-radius:4px;margin:0 auto}
+.gal-x{position:absolute;top:12px;right:16px;font-size:34px;background:none;border:none;color:#fff;cursor:pointer;padding:4px 14px}
+.gal-count{position:absolute;top:18px;left:22px;color:#ddd;font-size:20px}
+.gal-nav{position:absolute;top:45%;transform:translateY(-50%);font-size:64px;line-height:1;background:rgba(255,255,255,.12);border:none;color:#fff;cursor:pointer;border-radius:50%;width:72px;height:72px}
+.gal-nav.prev{left:10px}.gal-nav.next{right:10px}
+.gal-cap{color:#eee;font-size:20px;margin:10px 0 6px;text-align:center;max-width:90%}
+.gal-thumbs{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:4px}
+.gal-thumbs img{width:84px;height:48px;object-fit:cover;opacity:.5;cursor:pointer;border-radius:4px;flex:none;border:2px solid transparent}
+.gal-thumbs img.on{opacity:1;border-color:#f2b705}
+@media (max-width:900px){.gal{padding:52px 8px 10px}.gal-nav{width:48px;height:48px;font-size:40px}.gal img#lb-img{max-height:calc(100vh - 190px)}}
 </style>
 </head>
 <body>
@@ -345,6 +360,37 @@ nav.top ul.nav-menu a.nav-member::before{content:"";display:inline-block;width:1
 <footer class="w">打造你的 AI 剪輯台｜講師 江昱德（江江教練）｜LINE 官方帳號 @713kczfc</footer>
 
 <div class="mbar"><div><b>NT$3,000</b><span>12/27（日）台北首梯｜10 位</span></div><a class="btn y" href="https://line.me/R/ti/p/@713kczfc" target="_blank" rel="noopener">LINE 報名</a></div>
+<dialog id="lb" aria-label="看模板大圖">
+  <div class="gal">
+    <button class="gal-x" id="lb-x" type="button" aria-label="關閉">✕</button>
+    <div class="gal-count" id="lb-count"></div>
+    <button class="gal-nav prev" id="lb-prev" type="button" aria-label="上一張">‹</button>
+    <img id="lb-img" alt="放大的模板畫面">
+    <button class="gal-nav next" id="lb-next" type="button" aria-label="下一張">›</button>
+    <div class="gal-cap" id="lb-cap"></div>
+    <div class="gal-thumbs" id="lb-thumbs"></div>
+  </div>
+</dialog>
+<script>
+// 點模板圖放大：6 張連成一組，左右鍵、手機左右滑、點縮圖切換（江江規則：同區照片都要能這樣看）
+(function(){
+  var lb=document.getElementById('lb');if(!lb||!lb.showModal)return;
+  var lbi=document.getElementById('lb-img'),cnt=document.getElementById('lb-count'),cap=document.getElementById('lb-cap'),th=document.getElementById('lb-thumbs'),idx=0;
+  var set=[].slice.call(document.querySelectorAll('.tpl img'));
+  set.forEach(function(x,k){var t=document.createElement('img');t.src=x.src;t.alt='';t.addEventListener('click',function(){show(k)});th.appendChild(t);
+    x.style.cursor='zoom-in';x.addEventListener('click',function(){lb.showModal();show(k)});});
+  function show(i){idx=(i+set.length)%set.length;var im=set[idx];lbi.src=im.src;lbi.alt=im.alt;cnt.textContent=(idx+1)+' / '+set.length;
+    var fc=im.closest('figure');cap.textContent=fc&&fc.querySelector('figcaption')?fc.querySelector('figcaption').textContent:'';
+    [].forEach.call(th.children,function(c,k){c.classList.toggle('on',k===idx)});var cur=th.children[idx];if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'});}
+  document.getElementById('lb-prev').addEventListener('click',function(e){e.stopPropagation();show(idx-1)});
+  document.getElementById('lb-next').addEventListener('click',function(e){e.stopPropagation();show(idx+1)});
+  document.getElementById('lb-x').addEventListener('click',function(){lb.close()});
+  lb.addEventListener('click',function(e){if(e.target===lb)lb.close()});
+  document.addEventListener('keydown',function(e){if(!lb.open)return;if(e.key==='ArrowRight'){e.preventDefault();show(idx+1)}else if(e.key==='ArrowLeft'){e.preventDefault();show(idx-1)}});
+  var x0=null;lbi.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  lbi.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(idx+(dx<0?1:-1));x0=null});
+})();
+</script>
 <script src="/mika-chat-widget.js" defer></script>
 </body>
 </html>
