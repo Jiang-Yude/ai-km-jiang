@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "knowledge-system-three-layers",
+    url: "articles/knowledge-system-three-layers/",
+    date: "2026-12-15",
+    updated: "2026-12-15",
+    title: "資料越堆越多，AI 怎麼知道該先讀哪一份？｜我的知識庫分三層：線上工作台、控制層、內容層",
+    problem: "規則檔、技能包、資料夾、看板越來越多，AI 不知道該先讀哪一份，自己也記不得哪個放哪裡。",
+    audience: "已經開始用 AI 整理資料、規則和檔案越寫越多的人。",
+    summary: "把知識庫分成三層：線上工作台（Trello、Slack）、控制層（規則主檔每次讀、情境卡聊到才讀、技能包做到才讀，有些技能包加靈魂檔長成 AI 角色）、內容層（資料庫、知識庫、規則庫）。附一條新規則怎麼從討論走進控制層的實例，以及四個起步動作。",
+    tags: {
+      topic: ["知識管理", "AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-prompt-to-partner-five-stages", "tag-wiki-method", "ai-rule-file-two-layers", "diary-driven-agent-3x4-v2", "ai-workbench-claude-code"],
+    cover: { wide: "images/articles/knowledge-system-three-layers-cover.jpg" }
+  },
+
+  {
     id: "multi-ai-review-six-modes",
     url: "articles/multi-ai-review-six-modes/",
     date: "2026-12-15",

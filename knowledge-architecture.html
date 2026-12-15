@@ -46,7 +46,7 @@
 .tx-chips span{font-size:14px;font-weight:600;color:#7a5f2e;background:#f6ecd9;border:1px solid #ead7b3;border-radius:999px;padding:5px 13px;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s}
 .tx.in .tx-ctrl{opacity:1;transform:none}
 .tx.in .tx-chips span{opacity:1;transform:none;transition-delay:2.3s}
-.tx.in .tx-chips span:nth-child(2){transition-delay:.08s}.tx.in .tx-chips span:nth-child(3){transition-delay:.16s}.tx.in .tx-chips span:nth-child(4){transition-delay:.24s}.tx.in .tx-chips span:nth-child(5){transition-delay:.32s}
+.tx.in .tx-chips span:nth-child(2){transition-delay:.08s}.tx.in .tx-chips span:nth-child(3){transition-delay:.16s}.tx.in .tx-chips span:nth-child(4){transition-delay:.24s}.tx.in .tx-chips span:nth-child(5){transition-delay:.32s}.tx.in .tx-chips span:nth-child(6){transition-delay:.40s}
 .tx-steps{display:grid;grid-template-columns:1fr 64px 1fr 64px 1fr;align-items:start;margin-top:40px}
 /* 階梯：資料庫最低、知識庫中間、規則庫最高（2026-09-30 江江：要有一點階梯狀，讓人知道一層一層累積上去） */
 .tx-step.s1{margin-top:64px;--w:104px}.tx-step.s2{margin-top:32px;--w:72px}.tx-step.s3{margin-top:0;--w:40px}
@@ -329,8 +329,8 @@
     <!-- 分層圖（2026-09-30 江江：「这里能不能也再更优化一点」）：控制層在上面管整套，三庫由低往高，一庫比一庫多做一步 -->
     <div class="tx" id="tiers-stack">
       <div class="tx-ctrl">
-        <div class="tx-ctrl-head"><span class="tx-plus">＋</span><div><h3>控制層</h3><p>決定整套怎麼運轉的那一層。</p></div></div>
-        <div class="tx-chips"><span>AGENTS.md</span><span>技能包路由</span><span>標籤字典</span><span>Hook</span><span>審查規則</span></div>
+        <div class="tx-ctrl-head"><span class="tx-plus">＋</span><div><h3>控制層</h3><p>決定整套怎麼運轉的那一層。規則主檔（AGENTS.md）每次都讀；情境卡在聊到相關關鍵字時自動讀進來，效力和主檔一樣。</p></div></div>
+        <div class="tx-chips"><span>AGENTS.md</span><span>情境卡</span><span>技能包路由</span><span>標籤字典</span><span>Hook</span><span>審查規則</span></div>
       </div>
       <div class="tx-steps">
         <div class="tx-step s1" style="--c:var(--c-sky);--c2:rgba(86,137,184,.12)">
@@ -360,6 +360,48 @@
       </div>
       <p class="tx-note">大部分人做到第二層就停了：文件裡不見得有判斷。缺了規則庫，AI 就停在「查得到資料，但選不出答案」。</p>
     </div>
+    <!-- 2026-12-15 江江：技能包延伸成有靈魂檔的 AI 角色；資料夾外的線上工作台 Trello、Slack -->
+    <style>
+      .kx-wrap{max-width:960px;margin:56px auto 0}
+      .kx-card{background:var(--paper);border:1.5px solid var(--c-sand);border-radius:22px;padding:26px 28px;margin-bottom:24px}
+      .kx-card h3{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:500;color:var(--c-sand);margin:0 0 8px}
+      .kx-card>p{margin:0 0 18px;color:var(--ink-soft);font-size:1.02rem;line-height:1.8}
+      .kx-flow{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;align-items:center;gap:6px;margin-bottom:18px}
+      .kx-node{background:#f6ecd9;border:1px solid #ead7b3;border-radius:14px;padding:12px 14px;text-align:center}
+      .kx-node b{display:block;color:#7a5f2e;font-size:1.05rem}
+      .kx-node span{font-size:14px;color:var(--ink-soft)}
+      .kx-ar{text-align:center;color:#8a6a2e;font-weight:800;font-size:20px}
+      .kx-roles{display:flex;flex-wrap:wrap;gap:8px;border-top:1px dashed var(--line);padding-top:14px}
+      .kx-roles span{font-size:14px;font-weight:600;color:#7a5f2e;background:#f6ecd9;border:1px solid #ead7b3;border-radius:999px;padding:5px 13px}
+      .kx-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+      .kx-two div{background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+      .kx-two b{display:block;color:#7a5f2e;font-size:1.08rem;margin-bottom:4px}
+      .kx-two p{margin:0;font-size:1rem;color:var(--ink-soft);line-height:1.75}
+      @media (max-width:720px){.kx-flow{grid-template-columns:1fr}.kx-ar{transform:rotate(90deg)}.kx-two{grid-template-columns:1fr}}
+    </style>
+    <div class="kx-wrap">
+      <div class="kx-card">
+        <h3>技能包會長大，有些長成 AI 角色</h3>
+        <p>技能包一開始只是某件事的做法。用久了，有些技能包會再加上一份設定檔（我叫它「靈魂檔」），寫下它的個性、怎麼判斷、怎麼說話，就成了有名字的 AI 角色。換不同家的 AI 來跑，讀同一份靈魂檔就能沿用，不用從頭教。</p>
+        <div class="kx-flow">
+          <div class="kx-node"><b>技能包</b><span>某件事的做法</span></div>
+          <div class="kx-ar" aria-hidden="true">→</div>
+          <div class="kx-node"><b>＋靈魂檔</b><span>個性、判斷、語氣</span></div>
+          <div class="kx-ar" aria-hidden="true">→</div>
+          <div class="kx-node"><b>AI 角色</b><span>有名字、有分工</span></div>
+        </div>
+        <div class="kx-roles"><span>春總編｜寫文案</span><span>咪卡｜官網導覽與課堂助教</span><span>朵拉｜AI 小編，寫實習日記</span><span>獨角獸小青｜備課、學員提問、課後整理</span></div>
+      </div>
+      <div class="kx-card">
+        <h3>資料夾外面，還有兩個線上工作台</h3>
+        <p>規則和知識都在電腦的資料夾裡；要做的事和叫 AI 做事的地方，放在線上，換電腦、出門用手機也接得上。</p>
+        <div class="kx-two">
+          <div><b>Trello 看板</b><p>要做、要追的事都放這裡。人和 AI 看同一張看板；只要把看板接給 AI，換哪一家都能接著進度做。</p></div>
+          <div><b>Slack</b><p>在這裡派工作給 AI 角色。一個工作區是一間公司，一個頻道是一個專案。</p></div>
+        </div>
+      </div>
+    </div>
+    <p style="max-width:960px;margin:24px auto 0;font-size:1.05rem;line-height:1.8;color:var(--ink-soft);text-align:center">想看更詳細的內容，可以看這篇文章：<a href="articles/knowledge-system-three-layers/">資料越堆越多，AI 怎麼知道該先讀哪一份？｜我的知識庫分三層</a></p>
     <div style="margin-top:40px; max-width:720px; margin-left:auto; margin-right:auto;">
       <p style="font-size:1.1rem; color:var(--ink-soft); line-height:1.85; text-align:center; background:var(--bg-soft); border:1px solid var(--line-soft); border-radius:var(--radius-lg); padding:28px 32px;">最後一關，AI 先整理，人再決定要不要讓它進正式知識庫。這一關的判準與審批，就是江江幫你守的價值，輔助你決策、累積你自己的知識資產。</p>
     </div>
@@ -428,7 +470,7 @@
     <div class="fouro-control">
       <div class="fouro-tag">控制層</div>
       <p class="fouro-lead-in" style="text-align:center;">決定整套怎麼運轉的那一層</p>
-      <p class="fouro-desc">AGENTS.md、Skills 檢索、標籤字典、Hook、Loop、審查規則。</p>
+      <p class="fouro-desc">AGENTS.md、情境卡、Skills 檢索、標籤字典、Hook、Loop、審查規則。</p>
     </div>
 
     <details class="fouro-details">
