@@ -327,11 +327,83 @@
       <p class="section-sub">留給 AI 的是資料，它只能幫你查；留的是判斷，它才能替你出手。</p>
     </div>
     <!-- 分層圖（2026-09-30 江江：「这里能不能也再更优化一点」）：控制層在上面管整套，三庫由低往高，一庫比一庫多做一步 -->
-    <div class="tx" id="tiers-stack">
-      <div class="tx-ctrl">
-        <div class="tx-ctrl-head"><span class="tx-plus">＋</span><div><h3>控制層</h3><p>決定整套怎麼運轉的那一層。規則主檔（AGENTS.md）每次都讀；情境卡在聊到相關關鍵字時自動讀進來，效力和主檔一樣。</p></div></div>
-        <div class="tx-chips"><span>AGENTS.md</span><span>情境卡</span><span>技能包路由</span><span>標籤字典</span><span>Hook</span><span>審查規則</span></div>
+    <!-- 2026-12-15 江江：整區合成一張三層架構圖（線上工作台／控制層／內容層），Codex gpt-6.3-astra 與氖哥共同設計 -->
+    <style>
+      .ka{background:var(--paper);border:1.5px solid var(--c-sand);border-radius:22px;padding:8px 28px 26px;box-shadow:0 10px 30px rgba(107,74,42,.08)}
+      .ka-l{padding:22px 0 18px;border-bottom:1px solid var(--line)}
+      .ka-l:last-of-type{border-bottom:0}
+      .ka-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+      .ka-h h3{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:500;color:var(--c-sand);margin:0}
+      .ka-h span{color:var(--ink-soft);font-size:1rem}
+      .ka-n{background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+      .ka-n b{display:block;color:#7a5f2e;font-size:1.05rem}
+      .ka-n span{font-size:14px;color:var(--ink-soft);line-height:1.6}
+      .ka-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      .ka-sep{text-align:center;margin:-1px 0 0;border-top:1.5px dashed var(--c-sand)}
+      .ka-sep span{display:inline-block;transform:translateY(-50%);background:var(--paper);padding:0 12px;font-size:14px;color:#8a6a2e;font-weight:600}
+      .ka-grid{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:start}
+      .ka-main{display:flex;flex-direction:column;gap:4px}
+      .ka-dn{font-style:normal;color:var(--c-sand);font-weight:800;text-align:center;font-size:18px;line-height:1.2;max-width:240px}
+      .ka-main>.ka-n{max-width:240px}
+      .ka-row{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr);align-items:center}
+      .ka-rt{font-style:normal;color:var(--c-sand);font-weight:800;text-align:center;font-size:18px}
+      .ka-role{background:#f6ecd9;border-color:var(--c-sand)}
+      .ka-side{display:flex;flex-direction:column;gap:10px}
+      .ka-side .ka-n{background:var(--paper);border-style:dashed}
+      .ka-chips{display:flex;flex-wrap:wrap;gap:6px}
+      .ka-chips span,.ka-find em{font-style:normal;font-size:14px;font-weight:600;color:#7a5f2e;background:#f6ecd9;border:1px solid #ead7b3;border-radius:999px;padding:4px 12px}
+      .ka .tx-steps{margin-top:8px}
+      .ka .tx-step::before{display:none}
+      .ka-back{margin:18px 0 0;text-align:center;font-size:15px;color:#8a6a2e;font-weight:600}
+      .ka-find{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:14px}
+      .ka-find>span{font-size:14px;color:var(--ink-soft)}
+      .ka .tx-note{margin-top:18px}
+      .ka-roles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin:10px 0 0}
+      .ka-roles>b{font-size:14px;color:var(--ink-soft);font-weight:600}
+      .ka-roles span{font-size:14px;font-weight:600;color:#7a5f2e;background:#f6ecd9;border:1px solid #ead7b3;border-radius:999px;padding:5px 13px}
+      .tx.ka .ka-ctrl,.tx.ka .ka-on,.tx.ka .ka-sep{opacity:0;transform:translateY(-14px);transition:opacity .6s,transform .6s}
+      .tx.ka.in .ka-ctrl{opacity:1;transform:none;transition-delay:2s}
+      .tx.ka.in .ka-sep,.tx.ka.in .ka-on{opacity:1;transform:none;transition-delay:2.6s}
+      @media (max-width:860px){.ka{padding:6px 16px 20px}.ka-grid{grid-template-columns:1fr}.ka-main>.ka-n,.ka-dn{max-width:none}.ka-row{grid-template-columns:1fr}.ka-rt{transform:rotate(90deg)}}
+      @media (max-width:520px){.ka-two{grid-template-columns:1fr}}
+      @media (prefers-reduced-motion:reduce){.tx.ka .ka-ctrl,.tx.ka .ka-on,.tx.ka .ka-sep{opacity:1!important;transform:none!important}}
+    </style>
+    <div class="tx ka" id="tiers-stack">
+      <div class="ka-l ka-on">
+        <div class="ka-h"><h3>線上工作台</h3><span>派工作、追進度，換電腦、出門用手機也接得上</span></div>
+        <div class="ka-two">
+          <div class="ka-n"><b>Trello 看板</b><span>要做、要追的事都放這裡，人和 AI 看同一張</span></div>
+          <div class="ka-n"><b>Slack</b><span>在這裡派工作給 AI 角色，一個頻道一個專案</span></div>
+        </div>
       </div>
+      <div class="ka-sep"><span>以下都在電腦的資料夾裡</span></div>
+      <div class="ka-l ka-ctrl">
+        <div class="ka-h"><h3>控制層</h3><span>決定 AI 怎麼做事</span></div>
+        <div class="ka-grid">
+          <div class="ka-main">
+            <div class="ka-n"><b>規則主檔</b><span>AGENTS.md，每次都先讀紅線和目錄</span></div>
+            <i class="ka-dn" aria-hidden="true">↓</i>
+            <div class="ka-n"><b>情境卡</b><span>聊到相關的事才自動讀進來，效力和主檔一樣</span></div>
+            <i class="ka-dn" aria-hidden="true">↓</i>
+            <div class="ka-row">
+              <div class="ka-n"><b>技能包</b><span>某件事的做法</span></div>
+              <i class="ka-rt" aria-hidden="true">→</i>
+              <div class="ka-n"><b>＋靈魂檔</b><span>個性、判斷、語氣</span></div>
+              <i class="ka-rt" aria-hidden="true">→</i>
+              <div class="ka-n ka-role"><b>AI 角色</b><span>有名字、有分工</span></div>
+            </div>
+            <div class="ka-roles"><b>現在有名字的：</b><span>春總編｜寫文案</span><span>咪卡｜官網導覽與課堂助教</span><span>朵拉｜AI 小編，寫實習日記</span><span>獨角獸小青｜備課、學員提問、課後整理</span></div>
+          </div>
+          <div class="ka-side">
+            <div class="ka-n"><b>關鍵字偵測</b><span>聊到關鍵字，就把對應的情境卡交給 AI</span></div>
+            <div class="ka-n"><b>防漏檢查（Hook）</b><span>事先設好的必做步驟漏了，系統會自動擋下來</span></div>
+            <div class="ka-n"><b>標籤字典</b><span>統一標籤用詞，AI 照字典上標籤</span></div>
+            <div class="ka-n"><b>審查規則</b><span>交件前請另一家 AI 再檢查一次</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="ka-l ka-content">
+        <div class="ka-h"><h3>內容層</h3><span>你累積的知識，分三庫</span></div>
       <div class="tx-steps">
         <div class="tx-step s1" style="--c:var(--c-sky);--c2:rgba(86,137,184,.12)">
           <svg class="tx-ico" viewBox="0 0 48 40" aria-hidden="true"><rect x="6" y="14" width="30" height="22" rx="3"/><rect x="10" y="9" width="30" height="22" rx="3"/><rect x="14" y="4" width="30" height="22" rx="3"/><path d="M19 11h18M19 16h18M19 21h11"/></svg>
@@ -358,47 +430,9 @@
           <div class="tx-ex"><span>判斷標準</span><span>決策模式</span><span>價值觀</span></div>
         </div>
       </div>
-      <p class="tx-note">大部分人做到第二層就停了：文件裡不見得有判斷。缺了規則庫，AI 就停在「查得到資料，但選不出答案」。</p>
-    </div>
-    <!-- 2026-12-15 江江：技能包延伸成有靈魂檔的 AI 角色；資料夾外的線上工作台 Trello、Slack -->
-    <style>
-      .kx-wrap{max-width:960px;margin:56px auto 0}
-      .kx-card{background:var(--paper);border:1.5px solid var(--c-sand);border-radius:22px;padding:26px 28px;margin-bottom:24px}
-      .kx-card h3{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:500;color:var(--c-sand);margin:0 0 8px}
-      .kx-card>p{margin:0 0 18px;color:var(--ink-soft);font-size:1.02rem;line-height:1.8}
-      .kx-flow{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;align-items:center;gap:6px;margin-bottom:18px}
-      .kx-node{background:#f6ecd9;border:1px solid #ead7b3;border-radius:14px;padding:12px 14px;text-align:center}
-      .kx-node b{display:block;color:#7a5f2e;font-size:1.05rem}
-      .kx-node span{font-size:14px;color:var(--ink-soft)}
-      .kx-ar{text-align:center;color:#8a6a2e;font-weight:800;font-size:20px}
-      .kx-roles{display:flex;flex-wrap:wrap;gap:8px;border-top:1px dashed var(--line);padding-top:14px}
-      .kx-roles span{font-size:14px;font-weight:600;color:#7a5f2e;background:#f6ecd9;border:1px solid #ead7b3;border-radius:999px;padding:5px 13px}
-      .kx-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-      .kx-two div{background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-      .kx-two b{display:block;color:#7a5f2e;font-size:1.08rem;margin-bottom:4px}
-      .kx-two p{margin:0;font-size:1rem;color:var(--ink-soft);line-height:1.75}
-      @media (max-width:720px){.kx-flow{grid-template-columns:1fr}.kx-ar{transform:rotate(90deg)}.kx-two{grid-template-columns:1fr}}
-    </style>
-    <div class="kx-wrap">
-      <div class="kx-card">
-        <h3>技能包會長大，有些長成 AI 角色</h3>
-        <p>技能包一開始只是某件事的做法。用久了，有些技能包會再加上一份設定檔（我叫它「靈魂檔」），寫下它的個性、怎麼判斷、怎麼說話，就成了有名字的 AI 角色。換不同家的 AI 來跑，讀同一份靈魂檔就能沿用，不用從頭教。</p>
-        <div class="kx-flow">
-          <div class="kx-node"><b>技能包</b><span>某件事的做法</span></div>
-          <div class="kx-ar" aria-hidden="true">→</div>
-          <div class="kx-node"><b>＋靈魂檔</b><span>個性、判斷、語氣</span></div>
-          <div class="kx-ar" aria-hidden="true">→</div>
-          <div class="kx-node"><b>AI 角色</b><span>有名字、有分工</span></div>
-        </div>
-        <div class="kx-roles"><span>春總編｜寫文案</span><span>咪卡｜官網導覽與課堂助教</span><span>朵拉｜AI 小編，寫實習日記</span><span>獨角獸小青｜備課、學員提問、課後整理</span></div>
-      </div>
-      <div class="kx-card">
-        <h3>資料夾外面，還有兩個線上工作台</h3>
-        <p>規則和知識都在電腦的資料夾裡；要做的事和叫 AI 做事的地方，放在線上，換電腦、出門用手機也接得上。</p>
-        <div class="kx-two">
-          <div><b>Trello 看板</b><p>要做、要追的事都放這裡。人和 AI 看同一張看板；只要把看板接給 AI，換哪一家都能接著進度做。</p></div>
-          <div><b>Slack</b><p>在這裡派工作給 AI 角色。一個工作區是一間公司，一個頻道是一個專案。</p></div>
-        </div>
+        <p class="ka-back">規則庫提煉出的判斷，會回頭寫進上面的規則主檔、情境卡和技能包。</p>
+        <div class="ka-find"><span>靠這三樣找得到：</span><em>分類資料夾</em><em>標籤與檢索頁</em><em>工作日記</em></div>
+        <p class="tx-note">大部分人做到知識庫就停了：文件裡不見得有判斷。缺了規則庫，AI 就停在「查得到資料，但選不出答案」。</p>
       </div>
     </div>
     <div style="margin-top:40px; max-width:720px; margin-left:auto; margin-right:auto;">
