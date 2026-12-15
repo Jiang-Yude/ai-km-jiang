@@ -3,7 +3,7 @@
    會自動注入 CSS 與 HTML。聊天記錄與開合狀態存 localStorage，跨頁面延續。
    目前為純介面：回覆是示意文字，後端接上後把 fakeReply() 換成真 API 呼叫。
 
-   人設來源：github.com/Jiang-Yude/mika SKILL.md v1.7.0（commit 28e6fa5，唯一真相）。
+   人設來源：github.com/Jiang-Yude/mika SKILL.md（以正本最新版為準，唯一真相）。
    本檔管的是「訪客看到的第一句話」（GREETING 與標題列），api/mika-chat.js 管的是
    送出訊息之後的模型回答，兩支都是同一份人設的下游副本，改一支要記得改另一支。
    2026-08-26 補這段版本標記：在那之前整支檔零標記，所以自介停在舊講法沒人發現。 */
@@ -48,8 +48,8 @@
   css.addEventListener('error', markCss);
   setTimeout(markCss, 1500);
 
-  /* 開場白（2026-08-26 江江拍板，同步上游 v1.7.0）──
-     三處都改了：①自介從「江江教練官網的 AI 小幫手」改成核可寫法「江江教練的 AI 助理」
+  /* 開場白（2026-08-26 江江拍板，同步上游正本）──
+     三處都改了：①自介從「江江教練官網的 AI 小幫手」改成核可寫法「江江教練的 AI 助教」
      ②第一句問的不再是稱呼，改成先問他最近想做想學什麼（上游規定問句在選單前面）
      ③下面三顆快捷鈕當備案，給講不出來的人挑。
      ⚠️ 快捷鈕不等於上游 SKILL.md 第六節那份數字選單（看內容／拿工具／看服務與案例）。
@@ -58,7 +58,7 @@
      （差別在導向：現版三顆有兩顆通往服務，上游那版三顆只有一顆。）
      連帶把「把第一句當稱呼收下」的邏輯整段移除，不問了就不該再收，
      留著會把訪客的需求誤存成名字（8/20 樂齡課出過這個事故）。 */
-  var GREETING = '嗨，我是咪卡，江江教練的 AI 助理 🐾\n最近有什麼想做、想學的事情嗎？';
+  var GREETING = '嗨，我是咪卡，江江教練的 AI 助教 🐾\n最近有什麼想做、想學的事情嗎？';
   /* 簡單模式（2026-08-20 江江拍板）：學員說一句「簡單模式」或按新手鈕就切過去，
      之後一直維持（存 localStorage，跨頁沿用）。複雜版沒有退場，只是不再一次攤在他眼前。 */
   var SIMPLE_KEY = 'mikaChat.simple.v1';
@@ -267,7 +267,7 @@
       '<div class="mkw-head">' +
         '<span class="mkw-head-avatar"></span>' +
         '<div><div class="mkw-head-title">咪卡</div>' +
-        '<div class="mkw-head-sub">AI 助理</div></div>' +
+        '<div class="mkw-head-sub">AI 助教</div></div>' +
         '<div class="mkw-head-actions">' +
           '<button class="mkw-icon-btn mkw-size" type="button" title="切換視窗大小" aria-label="切換視窗大小">⤢</button>' +
           '<button class="mkw-icon-btn mkw-clear" type="button" title="清除對話" aria-label="清除對話">⟲</button>' +
@@ -579,7 +579,7 @@
 
   function updateSub() {
     var n = getName();
-    root.querySelector('.mkw-head-sub').textContent = n ? '嗨，' + n : 'AI 助理';
+    root.querySelector('.mkw-head-sub').textContent = n ? '嗨，' + n : 'AI 助教';
   }
 
   function setOpen(open) {
