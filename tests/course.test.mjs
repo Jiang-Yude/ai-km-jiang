@@ -43,7 +43,12 @@ let streamCalls = 0;
 const fetchImpl = async (url, opt = {}) => {
   const u = String(url);
   if (u === 'https://redis.test/pipeline') {
-    return Response.json(JSON.parse(opt.body).map(([cmd, key]) => ({ result: cmd === 'GET' ? (kv.get(key) ?? null) : 1 })));
+    // 12-16：SET／DEL 也要真的寫（交給 AI 連結存在 Redis）
+    return Response.json(JSON.parse(opt.body).map(([cmd, key, val]) => {
+      if (cmd === 'SET') { kv.set(key, val); return { result: 'OK' }; }
+      if (cmd === 'DEL') { return { result: kv.delete(key) ? 1 : 0 }; }
+      return { result: cmd === 'GET' ? (kv.get(key) ?? null) : 1 };
+    }));
   }
   if (u === 'https://portaly.ai/api/creator-subscription/checkout-sessions' && opt.method === 'POST') {
     assert.match(opt.headers.Authorization, /^Bearer pcs_test_/);
@@ -886,6 +891,77 @@ await t('會員權限（氖哥審）：隱藏單元不因標籤外流；目錄�
   const ed = await (await go('/member/course/catalog?topic=editor')).json();
   assert.equal(ed.member, false, '只有 line-ai 標籤，editor 主題不顯示會員');
   assert.equal((await (await go('/member/course/catalog?topic=line-ai')).json()).member, true);
+});
+
+
+// ── 2026-12-16 交給 AI：學員產生私人連結，AI 不用登入就能讀說明、下載技能包、看簡報 ──
+const aEnv = { ...mEnv, MEMBER_FILES: fakeBucket({ '_system/grants.json': JSON.stringify(GRANTS),
+  '_course/line-ai/agent/u-setup.md': '# 開帳號 操作說明', '_course/line-ai/kit/u-setup.zip': 'ZIP', '_course/line-ai/deck/u-setup/index.html': '<h1>deck</h1>', '_course/line-ai/deck/u-setup/a.png': 'PNG' }) };
+const aCall = (path, opt = {}) => call(path, { e: aEnv, ...opt });
+const tokenOf = u => u.match(/\/member\/course\/agent\/(jya_[A-Za-z0-9_-]+)\/$/)[1];
+
+await t('交給 AI：沒登入 401、沒課 403、缺標頭 403；有標籤產生連結，Redis 只存雜湊', async () => {
+  assert.equal((await aCall('/member/course/agent-link', { method: 'POST', body: { topic: 'line-ai' } })).status, 401);
+  const none = await mLogin('ag-none', { ak: 'ak-org' });
+  assert.equal((await aCall('/member/course/agent-link', { method: 'POST', cookie: none, body: { topic: 'line-ai' } })).status, 403);
+  const ck = await mLogin('ag-mem', { ak: 'ak-tag' });
+  assert.equal((await aCall('/member/course/agent-link', { method: 'POST', cookie: ck, body: { topic: 'line-ai' }, headers: { raw: '1', Origin: 'https://evil.example', 'X-JY-Member': '1' } })).status, 403);
+  assert.equal((await aCall('/member/course/agent-link', { method: 'POST', cookie: ck, body: { topic: 'BAD TOPIC' } })).status, 400);
+  const r = await aCall('/member/course/agent-link', { method: 'POST', cookie: ck, body: { topic: 'line-ai' } });
+  assert.equal(r.status, 200);
+  const j = await r.json();
+  const tok = tokenOf(j.url);
+  assert.ok(j.url.startsWith(ORIGIN + '/member/course/agent/jya_'));
+  assert.equal(j.expiresAt, clock + 7 * 24 * 3600 * 1000);
+  assert.ok(![...kv.keys()].some(k => k.includes(tok)), 'Redis 不能存連結原文');
+  assert.ok(![...kv.values()].some(v => String(v).includes(tok)));
+});
+
+await t('交給 AI：AI 不帶登入讀總說明、操作說明、技能包、簡報；路徑穿越與別的單元擋下', async () => {
+  const ck = await mLogin('ag-read', { ak: 'ak-tag' });
+  const j = await (await aCall('/member/course/agent-link', { method: 'POST', cookie: ck, body: { topic: 'line-ai' } })).json();
+  const base = new URL(j.url).pathname;
+  const idx = await aCall(base);
+  assert.equal(idx.status, 200); assert.match(idx.headers.get('content-type'), /text\/markdown/);
+  const md = await idx.text();
+  assert.match(md, /給 AI：請這樣做/); assert.match(md, /guide\/u-setup\.md/); assert.match(md, /kit\/u-hook\.zip/);
+  assert.ok(!md.includes('ag-read'), '總說明不放學員身分');
+  assert.equal((await aCall(base + 'index.md')).status, 200);
+  const g = await aCall(base + 'guide/u-setup.md');
+  assert.equal(g.status, 200); assert.equal(await g.text(), '# 開帳號 操作說明'); assert.match(g.headers.get('content-type'), /text\/markdown/);
+  const k = await aCall(base + 'kit/u-setup.zip');
+  assert.equal(k.status, 200); assert.match(k.headers.get('content-disposition'), /u-setup\.zip/);
+  assert.equal((await aCall(base + 'deck/u-setup')).status, 301);
+  assert.equal(await (await aCall(base + 'deck/u-setup/')).text(), '<h1>deck</h1>');
+  assert.equal((await aCall(base + 'deck/u-setup/a.png')).headers.get('content-type'), 'image/png');
+  assert.equal((await aCall(base + 'deck/u-setup/../x')).status, 404);
+  assert.equal((await aCall(base + 'guide/u-nope.md')).status, 403);
+  assert.equal((await aCall(base + 'guide/u-hook.md')).status, 404, '檔案還沒上傳回準備中');
+  assert.equal((await aCall(base + 'video/u-setup')).status, 404);
+  assert.equal((await aCall('/member/course/agent/jya_' + 'x'.repeat(32) + '/')).status, 410, '假連結');
+});
+
+await t('交給 AI：重產舊連結作廢、過期失效、撤銷標籤立刻讀不到', async () => {
+  const ck = await mLogin('ag-life', { ak: 'ak-tag' });
+  const a = await (await aCall('/member/course/agent-link', { method: 'POST', cookie: ck, body: { topic: 'line-ai' } })).json();
+  const b = await (await aCall('/member/course/agent-link', { method: 'POST', cookie: ck, body: { topic: 'line-ai' } })).json();
+  assert.equal((await aCall(new URL(a.url).pathname)).status, 410, '舊的作廢');
+  assert.equal((await aCall(new URL(b.url).pathname)).status, 200);
+  const save = clock; clock += 7 * 24 * 3600 * 1000 + 1;
+  assert.equal((await aCall(new URL(b.url).pathname)).status, 410, '過期');
+  clock = save;
+  kv.set('member:user:ag-life', JSON.stringify({ sub: 'ag-life', name: 'x', ak: 'ak-rev' }));
+  assert.equal((await aCall(new URL(b.url).pathname)).status, 403, '標籤撤銷就讀不到');
+});
+
+await t('交給 AI：買單堂的人只拿到買的那堂', async () => {
+  const ck = login('amy');  // amy 前面買了完整版；另做一位只買 u-ai 的
+  D1.raw.prepare("INSERT INTO entitlements (member_sub, unit_id, source, status, granted_at) VALUES ('ag-one','u-ai','order:x','active',1)").run();
+  const one = await mLogin('ag-one', {});
+  const j = await (await aCall('/member/course/agent-link', { method: 'POST', cookie: one, body: { topic: 'line-ai' } })).json();
+  const md = await (await aCall(new URL(j.url).pathname)).text();
+  assert.match(md, /u-ai/); assert.ok(!md.includes('u-setup'));
+  assert.ok(ck);
 });
 
 console.log(`\n全部 ${pass} 項通過`);

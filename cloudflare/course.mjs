@@ -365,6 +365,41 @@ export async function handleCourse(context, deps = {}) {
       return json({ ...r, loggedIn: !!user });
     }
 
+    // 交給 AI 的私人連結：AI 不帶登入，憑連結讀（所以放在登入關卡前面）
+    const am = url.pathname.match(/^\/member\/course\/agent\/(jya_[A-Za-z0-9_-]{30,40})(\/.*)?$/);
+    if (am && method === 'GET') {
+      const [, token, restRaw] = am;
+      const rest = restRaw || '';
+      if (rest.includes('..') || rest.includes('//')) return json({ error: 'not found' }, 404);
+      const redis = redisClient(mcfg, fetchImpl);
+      const [raw] = await redis(['GET', 'course:agent:' + await sha256hex(token)]);
+      const rec = raw ? JSON.parse(raw) : null;
+      if (!rec || !rec.sub || !(rec.exp > now)) return text('這個連結已經失效或過期。請學員登入 jiangyude.com/online-course/ 在「我的課程」重新按「交給 AI」產生新連結。\n', 410);
+      const [uraw] = await redis(['GET', 'member:user:' + rec.sub]);
+      if (!uraw) return text('找不到這位學員的會員資料，請學員重新登入官網後再產生連結。\n', 410);
+      const owner = JSON.parse(uraw);
+      const acc = await accessOf(env, cfg, { ...owner, sub: rec.sub }, cat, now);
+      const mine = agentUnits(tools, acc.owned, rec.topic);
+      if (!mine.length) return text('這位學員目前沒有這個主題的觀看權。\n', 403);
+      const base = url.origin + '/member/course/agent/' + token;
+      if (rest === '' || rest === '/' || rest === '/index.md') return text(agentIndex(mine, base, url.origin, rec.exp), 200, 'text/markdown; charset=utf-8');
+      const fm = rest.match(/^\/(guide|kit|deck)\/([a-z0-9][a-z0-9-]{1,80})(\.md|\.zip)?(\/[A-Za-z0-9._\/-]*)?$/);
+      if (!fm) return json({ error: 'not found' }, 404);
+      const [, kind, unit, ext, deckRest] = fm;
+      const u = mine.find(x => x.id === unit);
+      if (!u) return json({ error: '還沒有這個單元的觀看權' }, 403);
+      if (!env.MEMBER_FILES) return json({ error: '檔案服務尚未設定' }, 503);
+      const pre = '_course/' + u.topic + '/';
+      let key;
+      if (kind === 'guide' && ext === '.md' && !deckRest) key = pre + 'agent/' + unit + '.md';
+      else if (kind === 'kit' && ext === '.zip' && !deckRest) key = pre + 'kit/' + unit + '.zip';
+      else if (kind === 'deck' && !ext) {
+        if (!deckRest) return new Response(null, { status: 301, headers: { Location: base + '/deck/' + unit + '/', 'Cache-Control': 'no-store' } });
+        key = pre + 'deck/' + unit + (deckRest === '/' ? '/index.html' : deckRest);
+      } else return json({ error: 'not found' }, 404);
+      return await serveR2(env.MEMBER_FILES, key, kind === 'kit' ? unit + '.zip' : '');
+    }
+
     if (!user) return json({ error: '請先登入', login: '/member/login?return=' + encodeURIComponent('/members/') }, 401);
 
     if (path === '/member/course/my' && method === 'GET') return json({ courses: await myCourses(env, user, cat, now) });
@@ -512,6 +547,31 @@ export async function handleCourse(context, deps = {}) {
       return await streamVideo(env.MEMBER_FILES, u.video, request);
     }
 
+    // ── 交給 AI（2026-12-16 江江：「Vicky 只要登錄 Google…它的 Codex 就可以讀這一頁，然後把它的所有東西都裝好」）──
+    // 登入的學員按一下，產生 7 天有效的私人連結，貼給自己的 AI（Codex、Claude Code、Gemini）就能讀說明、下載技能包、看簡報。
+    // 學員不用管鑰匙（12-09 江江否決發 agent 鑰匙）；連結只綁「這個人＋這個主題」，每次讀都重算權限（退費、撤標籤立刻失效）；
+    // 重產一次舊的就作廢。Redis 只存連結的雜湊，原文不落地。影片 AI 看不到，操作說明就是影片的文字版。
+    if (path === '/member/course/agent-link' && method === 'POST') {
+      if (writeGuard(request, url)) return json({ error: 'forbidden' }, 403);
+      if (!user) return json({ error: '請先登入' }, 401);
+      const body = await readJson(request);
+      const topic = String(body.topic || '');
+      if (!TOPIC_RE.test(topic)) return json({ error: 'bad topic' }, 400);
+      const acc = await accessOf(env, cfg, user, cat, now);
+      if (!agentUnits(tools, acc.owned, topic).length) return json({ error: '你還沒有這個主題的課' }, 403);
+      const redis = redisClient(mcfg, fetchImpl);
+      const token = 'jya_' + b64url(crypto.getRandomValues(new Uint8Array(24)));
+      const h = await sha256hex(token);
+      const exp = now + AGENT_TTL * 1000;
+      const ptr = 'course:agentptr:' + user.sub + ':' + topic;
+      const [old] = await redis(['GET', ptr]);
+      const cmds = [];
+      if (old) cmds.push(['DEL', 'course:agent:' + old]);
+      cmds.push(['SET', 'course:agent:' + h, JSON.stringify({ sub: user.sub, topic, exp }), 'EX', AGENT_TTL], ['SET', ptr, h, 'EX', AGENT_TTL]);
+      await redis(...cmds);
+      return json({ url: url.origin + '/member/course/agent/' + token + '/', expiresAt: exp });
+    }
+
     // 2026-12-13 江江「简报现在立刻就可以补上…请你把技能包都补上…你先放 R2 空间看看」：
     // 買了該單元才看得到的網頁簡報（含圖）與提示詞技能包 zip，檔案放 R2 _course/<topic>/deck/<unit>/、_course/<topic>/kit/<unit>.zip。
     const dm = url.pathname.match(/^\/member\/course\/(deck|kit)\/([a-z0-9][a-z0-9-]{1,80})(\/[A-Za-z0-9._\/-]*)?$/);
@@ -560,6 +620,62 @@ async function streamVideo(bucket, key, request) {
     return new Response(obj.body, { status: 206, headers: h });
   }
   h.set('Content-Length', String(size));
+  return new Response(obj.body, { status: 200, headers: h });
+}
+
+// ── 交給 AI 的工具 ──
+const TOPIC_RE = /^[a-z0-9][a-z0-9-]{0,40}$/;
+export const AGENT_TTL = 7 * 24 * 3600; // 秒；7 天
+const AGENT_TOPIC_NAME = { 'line-ai': 'LINE 接 AI 應用' };
+const text = (body, status = 200, type = 'text/plain; charset=utf-8') =>
+  new Response(body, { status, headers: { ...headersBase(), 'Content-Type': type } });
+async function sha256hex(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+// 學員在這個主題擁有、而且沒隱藏的單元，照課號排
+export function agentUnits(tools, owned, topic) {
+  return [...owned].map(id => tools.units.get(id)).filter(u => u && u.topic === topic && u.status !== 'hidden')
+    .sort((a, b) => String(a.no).localeCompare(String(b.no)));
+}
+// 給 AI 讀的總說明（markdown）。不放學員姓名、Email。
+export function agentIndex(units, base, origin, exp) {
+  const topic = units[0].topic;
+  const name = AGENT_TOPIC_NAME[topic] || topic;
+  const until = new Date(exp + 8 * 3600_000).toISOString().slice(0, 16).replace('T', ' ');
+  const L = [];
+  L.push('# ' + name + '｜給 AI 的課程包', '');
+  L.push('這是江江教練官網（' + origin + '）線上課「' + name + '」的學員私人連結，給學員自己的 AI 代理（Codex、Claude Code、Gemini 等）讀。');
+  L.push('連結到 ' + until + '（台灣時間）失效。這是學員本人的權限，請不要轉給別人或貼到公開的地方。', '');
+  L.push('## 給 AI：請這樣做', '');
+  L.push('1. 先把下面每一堂的「操作說明」全部讀完，再開始動手。影片你看不到，操作說明就是影片內容的文字版。');
+  L.push('2. 下載每一堂的技能包（zip，裡面是 SKILL.md 與提示詞原文），解壓到你的技能資料夾：Codex 放 `~/.codex/skills/`，Claude Code 放 `~/.claude/skills/`，其他 AI 放目前的工作資料夾。');
+  L.push('3. 照課號順序做。01 是地基，要先完成；02（Gemini 版）和 03（ChatGPT 版）是同一個小秘書，問學員用哪個 AI 再做其中一個；04 接在 01 後面。');
+  L.push('4. 登入、輸入密碼、複製權杖或金鑰、按授權同意、付款，一律請學員本人在自己的畫面上做。你不要索取帳密，也不要把權杖寫進對話、程式碼或檔案。');
+  L.push('5. 每做完一步，照操作說明的「驗收」確認成功再往下。畫面跟說明不一樣時，以學員畫面為準，請學員截圖給你看。');
+  L.push('6. 網頁簡報可以給學員對照畫面；學員想看影片，請他登入 ' + origin + '/online-course/ 的「我的課程」。', '');
+  L.push('一次下載全部技能包（macOS／Linux，Codex 用）：', '', '```bash', 'mkdir -p ~/.codex/skills && cd ~/.codex/skills');
+  for (const u of units) L.push('curl -fsSL "' + base + '/kit/' + u.id + '.zip" -o "' + u.id + '.zip" && unzip -oq "' + u.id + '.zip" && rm "' + u.id + '.zip"');
+  L.push('```', '', 'Windows 用 PowerShell 的 `Invoke-WebRequest` 下載、`Expand-Archive` 解壓，做法相同。', '');
+  L.push('## 課程清單（這位學員有的 ' + units.length + ' 堂）', '');
+  for (const u of units) {
+    L.push('### ' + (u.no ? u.no + ' ' : '') + u.title, '');
+    if (u.outcome) L.push('- 這堂做完：' + u.outcome);
+    if (u.needs) L.push('- 需要：' + u.needs);
+    if (u.prereq && u.prereq.length) L.push('- 先完成：' + u.prereq.map(p => units.find(x => x.id === p)?.no || p).join('、'));
+    L.push('- 操作說明（先讀）：' + base + '/guide/' + u.id + '.md');
+    L.push('- 技能包：' + base + '/kit/' + u.id + '.zip');
+    L.push('- 網頁簡報（給學員對照畫面）：' + base + '/deck/' + u.id + '/', '');
+  }
+  return L.join('\n') + '\n';
+}
+const FILE_TYPES = { html: 'text/html; charset=utf-8', md: 'text/markdown; charset=utf-8', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', zip: 'application/zip', css: 'text/css', js: 'text/javascript' };
+async function serveR2(bucket, key, downloadName) {
+  const obj = await bucket.get(key);
+  if (!obj) return json({ error: '檔案還在準備中' }, 404);
+  const ext = (key.split('.').pop() || '').toLowerCase();
+  const h = new Headers({ 'Content-Type': FILE_TYPES[ext] || 'application/octet-stream', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' });
+  if (downloadName) h.set('Content-Disposition', 'attachment; filename="' + downloadName + '"');
   return new Response(obj.body, { status: 200, headers: h });
 }
 
