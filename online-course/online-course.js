@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   var TOPIC = 'line-ai';
+  var TOPIC_NAME = 'LINE 接 AI 應用';
   var LOGIN = '/member/login?return=' + encodeURIComponent('/online-course/');
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
@@ -317,7 +318,7 @@
         gen.disabled = false;
         if (!d.url || !/^https:\/\/[A-Za-z0-9.:-]+\/member\/course\/agent\/jya_[A-Za-z0-9_-]+\/$/.test(d.url)) { msg.textContent = d.error || '暫時產生不了，請稍後再試'; return; }
         var until = new Date(d.expiresAt); var two = function (n) { return (n < 10 ? '0' : '') + n; };
-        var prompt = '請讀這個網址，照裡面「給 AI：請這樣做」的步驟，陪我把 LINE 接 AI 應用課做完：\n' + d.url + '\n（這是我的私人課程連結，不要外傳。登入、密碼、金鑰我自己來。）';
+        var prompt = '請讀這個網址，照裡面「給 AI：請這樣做」的步驟，陪我把「' + TOPIC_NAME + '」課做完：\n' + d.url + '\n（這是我的私人課程連結，不要外傳。登入、密碼、金鑰我自己來。）';
         var old = box.querySelector('.agent-out'); if (old) old.remove();
         var out = el('div', 'agent-out');
         var ta = el('textarea'); ta.readOnly = true; ta.rows = 4; ta.value = prompt; out.appendChild(ta);

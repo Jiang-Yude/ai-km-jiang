@@ -367,14 +367,18 @@ export async function handleCourse(context, deps = {}) {
 
     // 交給 AI 的私人連結：AI 不帶登入，憑連結讀（所以放在登入關卡前面）
     const am = url.pathname.match(/^\/member\/course\/agent\/(jya_[A-Za-z0-9_-]{30,40})(\/.*)?$/);
-    if (am && method === 'GET') {
+    if (am && method !== 'GET' && method !== 'HEAD') return json({ error: 'method not allowed' }, 405);
+    if (am) {
       const [, token, restRaw] = am;
       const rest = restRaw || '';
       if (rest.includes('..') || rest.includes('//')) return json({ error: 'not found' }, 404);
+      if (!mcfg.enabled) return json({ error: '會員功能暫停中' }, 503);
       const redis = redisClient(mcfg, fetchImpl);
-      const [raw] = await redis(['GET', 'course:agent:' + await sha256hex(token)]);
+      const th = await sha256hex(token);
+      const [raw] = await redis(['GET', 'course:agent:' + th]);
       const rec = raw ? JSON.parse(raw) : null;
-      if (!rec || !rec.sub || !(rec.exp > now)) return text('這個連結已經失效或過期。請學員登入 jiangyude.com/online-course/ 在「我的課程」重新按「交給 AI」產生新連結。\n', 410);
+      const [cur] = rec && rec.sub ? await redis(['GET', 'course:agentptr:' + rec.sub + ':' + rec.topic]) : [null];
+      if (!rec || !rec.sub || !(rec.exp > now) || cur !== th) return text('這個連結已經失效或過期。請學員登入 jiangyude.com/online-course/ 在「我的課程」重新按「交給 AI」產生新連結。\n', 410);
       const [uraw] = await redis(['GET', 'member:user:' + rec.sub]);
       if (!uraw) return text('找不到這位學員的會員資料，請學員重新登入官網後再產生連結。\n', 410);
       const owner = JSON.parse(uraw);
@@ -394,10 +398,10 @@ export async function handleCourse(context, deps = {}) {
       if (kind === 'guide' && ext === '.md' && !deckRest) key = pre + 'agent/' + unit + '.md';
       else if (kind === 'kit' && ext === '.zip' && !deckRest) key = pre + 'kit/' + unit + '.zip';
       else if (kind === 'deck' && !ext) {
-        if (!deckRest) return new Response(null, { status: 301, headers: { Location: base + '/deck/' + unit + '/', 'Cache-Control': 'no-store' } });
+        if (!deckRest) return new Response(null, { status: 301, headers: { Location: base + '/deck/' + unit + '/', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
         key = pre + 'deck/' + unit + (deckRest === '/' ? '/index.html' : deckRest);
       } else return json({ error: 'not found' }, 404);
-      return await serveR2(env.MEMBER_FILES, key, kind === 'kit' ? unit + '.zip' : '');
+      return await serveR2(env.MEMBER_FILES, key, kind === 'kit' ? unit + '.zip' : '', kind === 'deck');
     }
 
     if (!user) return json({ error: '請先登入', login: '/member/login?return=' + encodeURIComponent('/members/') }, 401);
@@ -628,7 +632,7 @@ const TOPIC_RE = /^[a-z0-9][a-z0-9-]{0,40}$/;
 export const AGENT_TTL = 7 * 24 * 3600; // 秒；7 天
 const AGENT_TOPIC_NAME = { 'line-ai': 'LINE 接 AI 應用' };
 const text = (body, status = 200, type = 'text/plain; charset=utf-8') =>
-  new Response(body, { status, headers: { ...headersBase(), 'Content-Type': type } });
+  new Response(body, { status, headers: { ...headersBase(), 'Content-Type': type, 'Referrer-Policy': 'no-referrer' } });
 async function sha256hex(s) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -650,19 +654,20 @@ export function agentIndex(units, base, origin, exp) {
   L.push('## 給 AI：請這樣做', '');
   L.push('1. 先把下面每一堂的「操作說明」全部讀完，再開始動手。影片你看不到，操作說明就是影片內容的文字版。');
   L.push('2. 下載每一堂的技能包（zip，裡面是 SKILL.md 與提示詞原文），解壓到你的技能資料夾：Codex 放 `~/.codex/skills/`，Claude Code 放 `~/.claude/skills/`，其他 AI 放目前的工作資料夾。');
-  L.push('3. 照課號順序做。01 是地基，要先完成；02（Gemini 版）和 03（ChatGPT 版）是同一個小秘書，問學員用哪個 AI 再做其中一個；04 接在 01 後面。');
+  L.push('3. 照課號順序做；每堂的「先完成」寫了前置課，前置課不在這份清單裡的，代表學員沒有那堂，先問學員是否已經做好。' + (units.some(u => u.id === 'line-ai-02-secretary-gemini') && units.some(u => u.id === 'line-ai-03-secretary-chatgpt') ? '02（Gemini 版）和 03（ChatGPT 版）是同一個小秘書，先問學員用哪個 AI，只做其中一個。' : ''));
   L.push('4. 登入、輸入密碼、複製權杖或金鑰、按授權同意、付款，一律請學員本人在自己的畫面上做。你不要索取帳密，也不要把權杖寫進對話、程式碼或檔案。');
   L.push('5. 每做完一步，照操作說明的「驗收」確認成功再往下。畫面跟說明不一樣時，以學員畫面為準，請學員截圖給你看。');
-  L.push('6. 網頁簡報可以給學員對照畫面；學員想看影片，請他登入 ' + origin + '/online-course/ 的「我的課程」。', '');
-  L.push('一次下載全部技能包（macOS／Linux，Codex 用）：', '', '```bash', 'mkdir -p ~/.codex/skills && cd ~/.codex/skills');
-  for (const u of units) L.push('curl -fsSL "' + base + '/kit/' + u.id + '.zip" -o "' + u.id + '.zip" && unzip -oq "' + u.id + '.zip" && rm "' + u.id + '.zip"');
+  L.push('6. 你的沙盒如果擋了網路下載或寫入技能資料夾，請學員放行，或改解壓到目前的工作資料夾。');
+  L.push('7. 網頁簡報可以給學員對照畫面；學員想看影片，請他登入 ' + origin + '/online-course/ 的「我的課程」。', '');
+  L.push('一次下載全部技能包（macOS／Linux，Codex 用；已經有同名技能資料夾的不會覆蓋，要更新先問學員）：', '', '```bash', 'mkdir -p ~/.codex/skills && T=$(mktemp -d)');
+  for (const u of units) L.push('curl -fsSL "' + base + '/kit/' + u.id + '.zip" -o "$T/' + u.id + '.zip" && unzip -nq "$T/' + u.id + '.zip" -d ~/.codex/skills');
   L.push('```', '', 'Windows 用 PowerShell 的 `Invoke-WebRequest` 下載、`Expand-Archive` 解壓，做法相同。', '');
   L.push('## 課程清單（這位學員有的 ' + units.length + ' 堂）', '');
   for (const u of units) {
     L.push('### ' + (u.no ? u.no + ' ' : '') + u.title, '');
     if (u.outcome) L.push('- 這堂做完：' + u.outcome);
     if (u.needs) L.push('- 需要：' + u.needs);
-    if (u.prereq && u.prereq.length) L.push('- 先完成：' + u.prereq.map(p => units.find(x => x.id === p)?.no || p).join('、'));
+    if (u.prereq && u.prereq.length) L.push('- 先完成：' + u.prereq.map(p => { const x = units.find(y => y.id === p); return x ? (x.no || '') + ' ' + x.title : p + '（學員沒有這堂，先問他是否已完成）'; }).join('、'));
     L.push('- 操作說明（先讀）：' + base + '/guide/' + u.id + '.md');
     L.push('- 技能包：' + base + '/kit/' + u.id + '.zip');
     L.push('- 網頁簡報（給學員對照畫面）：' + base + '/deck/' + u.id + '/', '');
@@ -670,12 +675,13 @@ export function agentIndex(units, base, origin, exp) {
   return L.join('\n') + '\n';
 }
 const FILE_TYPES = { html: 'text/html; charset=utf-8', md: 'text/markdown; charset=utf-8', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', zip: 'application/zip', css: 'text/css', js: 'text/javascript' };
-async function serveR2(bucket, key, downloadName) {
+async function serveR2(bucket, key, downloadName, sandbox = false) {
   const obj = await bucket.get(key);
   if (!obj) return json({ error: '檔案還在準備中' }, 404);
   const ext = (key.split('.').pop() || '').toLowerCase();
-  const h = new Headers({ 'Content-Type': FILE_TYPES[ext] || 'application/octet-stream', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' });
+  const h = new Headers({ 'Content-Type': FILE_TYPES[ext] || 'application/octet-stream', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' });
   if (downloadName) h.set('Content-Disposition', 'attachment; filename="' + downloadName + '"');
+  if (sandbox && /^(html|svg)$/.test(ext)) h.set('Content-Security-Policy', 'sandbox allow-scripts allow-popups');
   return new Response(obj.body, { status: 200, headers: h });
 }
 

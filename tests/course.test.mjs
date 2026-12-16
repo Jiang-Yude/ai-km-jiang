@@ -932,7 +932,11 @@ await t('交給 AI：AI 不帶登入讀總說明、操作說明、技能包、�
   const k = await aCall(base + 'kit/u-setup.zip');
   assert.equal(k.status, 200); assert.match(k.headers.get('content-disposition'), /u-setup\.zip/);
   assert.equal((await aCall(base + 'deck/u-setup')).status, 301);
-  assert.equal(await (await aCall(base + 'deck/u-setup/')).text(), '<h1>deck</h1>');
+  const dk = await aCall(base + 'deck/u-setup/');
+  assert.equal(await dk.text(), '<h1>deck</h1>'); assert.match(dk.headers.get('content-security-policy'), /^sandbox allow-scripts/);
+  assert.match(md, /unzip -nq/);
+  const off = await call(base, { e: { ...aEnv, MEMBER_ENABLED: '0' } });
+  assert.equal(off.status, 503, '會員功能關掉連結也停');
   assert.equal((await aCall(base + 'deck/u-setup/a.png')).headers.get('content-type'), 'image/png');
   assert.equal((await aCall(base + 'deck/u-setup/../x')).status, 404);
   assert.equal((await aCall(base + 'guide/u-nope.md')).status, 403);
@@ -944,7 +948,11 @@ await t('交給 AI：AI 不帶登入讀總說明、操作說明、技能包、�
 await t('交給 AI：重產舊連結作廢、過期失效、撤銷標籤立刻讀不到', async () => {
   const ck = await mLogin('ag-life', { ak: 'ak-tag' });
   const a = await (await aCall('/member/course/agent-link', { method: 'POST', cookie: ck, body: { topic: 'line-ai' } })).json();
-  const b = await (await aCall('/member/course/agent-link', { method: 'POST', cookie: ck, body: { topic: 'line-ai' } })).json();
+  const [b, c] = await Promise.all([1, 2].map(async () => (await aCall('/member/course/agent-link', { method: 'POST', cookie: ck, body: { topic: 'line-ai' } })).json()));
+  // 同時重產兩條：只有指標指向的那條能用（Codex 12-16 審）
+  const okB = (await aCall(new URL(b.url).pathname)).status, okC = (await aCall(new URL(c.url).pathname)).status;
+  assert.deepEqual([okB, okC].sort(), [200, 410]);
+  if (okC === 200) Object.assign(b, c);
   assert.equal((await aCall(new URL(a.url).pathname)).status, 410, '舊的作廢');
   assert.equal((await aCall(new URL(b.url).pathname)).status, 200);
   const save = clock; clock += 7 * 24 * 3600 * 1000 + 1;
@@ -960,7 +968,12 @@ await t('交給 AI：買單堂的人只拿到買的那堂', async () => {
   const one = await mLogin('ag-one', {});
   const j = await (await aCall('/member/course/agent-link', { method: 'POST', cookie: one, body: { topic: 'line-ai' } })).json();
   const md = await (await aCall(new URL(j.url).pathname)).text();
-  assert.match(md, /u-ai/); assert.ok(!md.includes('u-setup'));
+  assert.match(md, /u-ai/); assert.ok(!md.includes('guide/u-setup'));
+  assert.match(md, /學員沒有這堂/, '前置課不在清單要提醒先問');
+  const b = new URL(j.url).pathname;
+  assert.equal((await aCall(b, { method: 'HEAD' })).status, 200);
+  assert.equal((await aCall(b, { method: 'POST', body: {} })).status, 405);
+  assert.equal((await aCall(b)).headers.get('referrer-policy'), 'no-referrer');
   assert.ok(ck);
 });
 
