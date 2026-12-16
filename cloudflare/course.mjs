@@ -654,7 +654,7 @@ export function agentIndex(units, base, origin, exp) {
   L.push('## 給 AI：請這樣做', '');
   L.push('1. 先把下面每一堂的「操作說明」全部讀完，再開始動手。影片你看不到，操作說明就是影片內容的文字版。');
   L.push('2. 下載每一堂的技能包（zip，裡面是 SKILL.md 與提示詞原文），解壓到你的技能資料夾：Codex 放 `~/.codex/skills/`，Claude Code 放 `~/.claude/skills/`，其他 AI 放目前的工作資料夾。');
-  L.push('3. 照課號順序做；每堂的「先完成」寫了前置課，前置課不在這份清單裡的，代表學員沒有那堂，先問學員是否已經做好。' + (units.some(u => u.id === 'line-ai-02-secretary-gemini') && units.some(u => u.id === 'line-ai-03-secretary-chatgpt') ? '02（Gemini 版）和 03（ChatGPT 版）是同一個小秘書，先問學員用哪個 AI，只做其中一個。' : ''));
+  L.push('3. 照課號順序做；每堂的「先完成」寫了前置課，前置課不在這份清單裡的，代表學員沒有那堂，先問學員是否已經做好。' + (units.filter(u => (u.skills || []).includes('secretary')).length > 1 ? '02（Gemini 版）和 03（ChatGPT 版）是同一個小秘書，先問學員用哪個 AI，只做其中一個。' : ''));
   L.push('4. 登入、輸入密碼、複製權杖或金鑰、按授權同意、付款，一律請學員本人在自己的畫面上做。你不要索取帳密，也不要把權杖寫進對話、程式碼或檔案。');
   L.push('5. 每做完一步，照操作說明的「驗收」確認成功再往下。畫面跟說明不一樣時，以學員畫面為準，請學員截圖給你看。');
   L.push('6. 你的沙盒如果擋了網路下載或寫入技能資料夾，請學員放行，或改解壓到目前的工作資料夾。');
