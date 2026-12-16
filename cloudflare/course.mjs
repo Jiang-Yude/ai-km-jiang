@@ -552,7 +552,7 @@ export async function handleCourse(context, deps = {}) {
     }
 
     // ── 交給 AI（2026-12-16 江江：「Vicky 只要登錄 Google…它的 Codex 就可以讀這一頁，然後把它的所有東西都裝好」）──
-    // 登入的學員按一下，產生 7 天有效的私人連結，貼給自己的 AI（Codex、Claude Code、Gemini）就能讀說明、下載技能包、看簡報。
+    // 登入的學員按一下，產生一年有效的私人連結（12-16 由 7 天改），貼給自己的 AI（Codex、Claude Code、Gemini）就能讀說明、下載技能包、看簡報。
     // 學員不用管鑰匙（12-09 江江否決發 agent 鑰匙）；連結只綁「這個人＋這個主題」，每次讀都重算權限（退費、撤標籤立刻失效）；
     // 重產一次舊的就作廢。Redis 只存連結的雜湊，原文不落地。影片 AI 看不到，操作說明就是影片的文字版。
     if (path === '/member/course/agent-link' && method === 'POST') {
@@ -629,7 +629,8 @@ async function streamVideo(bucket, key, request) {
 
 // ── 交給 AI 的工具 ──
 const TOPIC_RE = /^[a-z0-9][a-z0-9-]{0,40}$/;
-export const AGENT_TTL = 7 * 24 * 3600; // 秒；7 天
+// 2026-12-16 江江：「能不能更聰明一點…直接設一年就好了」。改一年；權限每次讀都重算，會員到期或撤銷照樣立刻失效
+export const AGENT_TTL = 365 * 24 * 3600; // 秒；一年
 const AGENT_TOPIC_NAME = { 'line-ai': 'LINE 接 AI 應用' };
 const text = (body, status = 200, type = 'text/plain; charset=utf-8') =>
   new Response(body, { status, headers: { ...headersBase(), 'Content-Type': type, 'Referrer-Policy': 'no-referrer' } });
