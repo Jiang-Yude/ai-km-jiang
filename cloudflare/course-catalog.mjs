@@ -17,6 +17,12 @@
 
 export const TERMS_VERSION = '2026-12-13-ondemand-7day-refund';
 
+// 更新小技巧（2026-12-17 江江：沒買課的人只看到「幾月幾號更新＋標題」，買過該主題任一堂或有 course 標籤才看全文）。
+// repo 是公開的：這裡只放日期與標題；全文與圖卡放 R2 _course/<topic>/tips/<id>.json／.png，經會員路由驗權。
+export const TIPS = [
+  { id: '2026-12-16-oa-bulk-invite', topic: 'line-ai', date: '2026-12-16', title: '官方帳號拉進大量群組的方法' },
+];
+
 const FORMAT = '影片（講清楚概念與流程）＋互動網頁簡報＋提示詞與技能包（可交給自己的 AI 照著做）';
 
 export const UNITS = [

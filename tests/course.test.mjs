@@ -106,11 +106,11 @@ const env = {
   COURSE_ENABLED: '1', COURSE_DB: D1, PORTALY_API_KEY: 'pcs_test_fake', PORTALY_CALLBACK_SECRET: SECRET,
   MEMBER_FILES: fakeBucket({ '_course/t/setup.mp4': 'ABCDEFGHIJ', 'members/x.html': 'secret', '_course/line-ai/deck/u-setup/index.html': '<h1>deck</h1>', '_course/line-ai/deck/u-setup/assets/a.jpg': 'JPG', '_course/line-ai/kit/u-setup.zip': 'ZIP' }),
 };
-const call = (path, { method = 'GET', cookie = '', body, headers = {}, e = env } = {}) => {
+const call = (path, { method = 'GET', cookie = '', body, headers = {}, e = env, catalog = CAT } = {}) => {
   const h = new Headers(headers); if (cookie) h.set('Cookie', cookie);
   if (method === 'POST' && !headers.raw) { h.set('Origin', ORIGIN); h.set('X-JY-Member', '1'); }
   const req = new Request(ORIGIN + path, { method, headers: h, body: body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body)) });
-  return handleCourse({ request: req, env: e }, { fetch: fetchImpl, now: () => clock, catalog: CAT });
+  return handleCourse({ request: req, env: e }, { fetch: fetchImpl, now: () => clock, catalog });
 };
 const signed = async (payload, { secret = SECRET, ts = new Date(clock).toISOString(), event = payload.event, sig } = {}) => {
   const s = sig ?? await signCallback(secret, ts, payload);
@@ -794,6 +794,63 @@ const mLogin = async (sub, extra = {}) => {
 const hashOf = async e => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('jy-member:' + e))))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const mCall = (path, cookie, opt = {}) => call(path, { cookie, e: mEnv, ...opt });
 const unlocked = async cookie => (await (await mCall('/member/course/catalog?topic=line-ai', cookie)).json()).units.filter(u => u.owned).map(u => u.id).sort();
+
+const { id: tipId, date: tipDate, title: tipTitle } = REAL_CATALOG.TIPS[0];
+const oldTip = { id: 'sample-old-tip', topic: 'line-ai', date: '2026-12-01', title: '測試舊技巧' };
+const tipCatalog = { ...CAT, TIPS: [oldTip, ...REAL_CATALOG.TIPS] };
+const tipsPath = '/member/course/tips?topic=line-ai';
+const detailPath = '/member/course/tip?id=' + tipId;
+const imagePath = '/member/course/tip-img?id=' + tipId;
+const tipContent = { paragraphs: ['測試段落'], youDo: ['測試項目'], prompt: '測試指令' };
+const tipEnv = { ...env, MEMBER_FILES: fakeBucket({
+  '_system/grants.json': JSON.stringify(GRANTS),
+  ['_course/line-ai/tips/' + tipId + '.json']: JSON.stringify(tipContent),
+  ['_course/line-ai/tips/' + tipId + '.png']: 'PNG fixture',
+}) };
+const tipCall = async (path, status, cookie) => {
+  const r = await call(path, { cookie, e: tipEnv, catalog: tipCatalog });
+  assert.equal(r.status, status);
+  assert.equal(r.headers.get('cache-control'), 'private, no-store');
+  return r;
+};
+
+await t('更新小技巧：訪客可看公開清單，依日期新到舊，沒有 TIPS 的目錄回空陣列', async () => {
+  assert.deepEqual(await (await call(tipsPath)).json(), { tips: [] });
+  const { tips } = await (await tipCall(tipsPath, 200)).json();
+  assert.deepEqual(tips[0], { id: tipId, date: tipDate, title: tipTitle, unlocked: false });
+  assert.equal(tips.at(-1).id, oldTip.id);
+  assert.ok(tips.every(tip => !tip.unlocked));
+  assert.deepEqual(await (await tipCall('/member/course/tips?topic=other', 200)).json(), { tips: [] });
+});
+
+await t('更新小技巧：訪客和無權益會員不能讀全文或圖卡', async () => {
+  const cookie = await mLogin('tips-no-access', { ak: 'ak-org' });
+  for (const path of [detailPath, imagePath]) {
+    await tipCall(path, 401);
+    await tipCall(path, 403, cookie);
+  }
+});
+
+await t('更新小技巧：買過單一單元或有主題標籤即可讀 R2 全文與圖卡，未知 ID 和未備檔回 404', async () => {
+  await D1.prepare("INSERT INTO entitlements (member_sub, unit_id, source, status, granted_at) VALUES (?, ?, ?, 'active', ?)")
+    .bind('tips-buyer', 'u-ai', 'order:tips-fixture', clock).run();
+  for (const cookie of [login('tips-buyer'), await mLogin('tips-tag', { ak: 'ak-tag' })]) {
+    const { tips } = await (await tipCall(tipsPath, 200, cookie)).json();
+    assert.ok(tips.length > 0 && tips.every(tip => tip.unlocked));
+    assert.deepEqual(await (await tipCall(detailPath, 200, cookie)).json(),
+      { ...tipContent, id: tipId, date: tipDate, title: tipTitle, image: imagePath });
+    const img = await tipCall(imagePath, 200, cookie);
+    assert.equal(img.headers.get('content-type'), 'image/png');
+    assert.equal(img.headers.get('x-content-type-options'), 'nosniff');
+    assert.match(img.headers.get('x-robots-tag'), /\bnoindex\b/);
+    assert.equal(await img.text(), 'PNG fixture');
+    for (const route of ['tip', 'tip-img']) {
+      await tipCall('/member/course/' + route + '?id=unknown', 404, cookie);
+      const missing = await tipCall('/member/course/' + route + '?id=' + oldTip.id, 404, cookie);
+      assert.equal((await missing.json()).error, '還在準備中');
+    }
+  }
+});
 
 await t('會員權限：有 course:line-ai 標籤，目錄全標擁有、可播放、我的課程列出且標會員、結帳擋下說明已有會員權限', async () => {
   const ck = await mLogin('mem-tag', { ak: 'ak-tag' });

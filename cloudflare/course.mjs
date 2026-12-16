@@ -4,6 +4,8 @@
 //
 // 路由（都在 /member/course/ 底下）：
 //   GET  /member/course/catalog?topic=line-ai  → 在賣的方案＋單元；有登入就標出已擁有
+//   GET  /member/course/tips?topic=line-ai     → 公開日期與標題；依主題權益標出可讀全文
+//   GET  /member/course/tip?id=<id> 或 /member/course/tip-img?id=<id> → 有主題權益才讀 R2
 //   POST /member/course/checkout {offerId, agree}  → 要登入；建待付款紀錄，向傳送門開結帳，回 checkoutUrl
 //   POST /member/course/portaly-callback        → 傳送門付款通知；驗章後寫訂單與權益
 //   GET  /member/course/status?id=<intent>      → 付款返回頁查狀態（只能查自己的）；還在等就主動向傳送門補查
@@ -331,6 +333,19 @@ export async function handleCourse(context, deps = {}) {
     const mcfg = memberConfig(env, url.hostname);
     const user = mcfg.enabled ? await currentUser(request, redisClient(mcfg, fetchImpl)) : null;
 
+    const tips = cat.TIPS || [];
+    const canReadTips = async topic => {
+      if (!user) return false;
+      const { owned } = await accessOf(env, cfg, user, cat, now);
+      return [...owned].some(id => tools.units.get(id)?.topic === topic);
+    };
+    if (path === '/member/course/tips' && method === 'GET') {
+      const topic = url.searchParams.get('topic');
+      const rows = tips.filter(tip => tip.topic === topic).sort((a, b) => b.date.localeCompare(a.date));
+      const unlocked = rows.length > 0 && await canReadTips(topic);
+      return json({ tips: rows.map(({ id, date, title }) => ({ id, date, title, unlocked })) });
+    }
+
     if (path === '/member/course/catalog' && method === 'GET') {
       // 按需購買版：列出主題下所有卡與方案（草稿也列，標 forSale:false＋價格暫定），讓學員先看懂架構；能不能買只看 sellable
       const topic = url.searchParams.get('topic') || '';
@@ -405,6 +420,21 @@ export async function handleCourse(context, deps = {}) {
     }
 
     if (!user) return json({ error: '請先登入', login: '/member/login?return=' + encodeURIComponent('/members/') }, 401);
+
+    if (method === 'GET' && (path === '/member/course/tip' || path === '/member/course/tip-img')) {
+      const tip = tips.find(tip => tip.id === url.searchParams.get('id'));
+      if (!tip) return json({ error: 'not found' }, 404);
+      if (!await canReadTips(tip.topic)) return json({ error: '還沒有這個主題的課程權益' }, 403);
+      if (!env.MEMBER_FILES) return json({ error: '檔案服務尚未設定' }, 503);
+      const { id, date, title } = tip;
+      const image = path === '/member/course/tip-img';
+      const obj = await env.MEMBER_FILES.get('_course/' + tip.topic + '/tips/' + id + (image ? '.png' : '.json'));
+      if (!obj) return json({ error: '還在準備中' }, 404);
+      if (image) return new Response(obj.body, { headers: { ...headersBase(), 'Content-Type': 'image/png' } });
+      let content;
+      try { content = JSON.parse(await obj.text()); } catch { return json({ error: '內容格式有誤，請稍後再試' }, 500); }
+      return json({ ...content, id, date, title, image: '/member/course/tip-img?id=' + id });
+    }
 
     if (path === '/member/course/my' && method === 'GET') return json({ courses: await myCourses(env, user, cat, now) });
 

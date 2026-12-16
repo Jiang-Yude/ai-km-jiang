@@ -334,6 +334,97 @@
     return box;
   }
 
+  function appendTipList(parent, title, items) {
+    if (!Array.isArray(items) || !items.length) return;
+    var section = el('div');
+    var list = el('ul');
+    items.forEach(function (item) { list.appendChild(el('li', '', item)); });
+    section.append(el('h5', '', title), list);
+    parent.appendChild(section);
+  }
+
+  function renderTip(body, tip) {
+    body.textContent = '';
+    if (Array.isArray(tip.paragraphs)) {
+      tip.paragraphs.forEach(function (paragraph) { body.appendChild(el('p', '', paragraph)); });
+    }
+    var columns = el('div', 'tip-columns');
+    appendTipList(columns, '你只做', tip.youDo);
+    appendTipList(columns, 'AI 幫你做', tip.aiDo);
+    if (columns.childElementCount) body.appendChild(columns);
+    if (typeof tip.image === 'string' && /^\/member\/course\/tip-img\?id=[a-z0-9-]+$/.test(tip.image)) {
+      var img = el('img');
+      img.alt = tip.title + '圖卡';
+      img.addEventListener('error', function () { img.replaceWith(el('p', 'tip-meta', '圖卡還在準備中')); });
+      img.src = tip.image;
+      body.appendChild(img);
+    }
+    if (typeof tip.prompt === 'string' && tip.prompt) {
+      var copy = el('button', 'btn ghost sm', '複製');
+      copy.type = 'button';
+      var status = el('span', 'tip-meta');
+      status.setAttribute('role', 'status');
+      copy.addEventListener('click', function () {
+        (navigator.clipboard ? navigator.clipboard.writeText(tip.prompt) : Promise.reject())
+          .then(function () { status.textContent = '已複製'; })
+          .catch(function () { status.textContent = '請手動選取並複製上方指令'; });
+      });
+      body.append(el('pre', '', tip.prompt), copy, status);
+    }
+    appendTipList(body, '注意事項', tip.notes);
+  }
+
+  function loadTips() {
+    var list = $('tipsList');
+    if (!list) return;
+    api('/member/course/tips?topic=' + TOPIC).then(function (data) {
+      if (data._status !== 200 || !Array.isArray(data.tips)) throw new Error('tips unavailable');
+      list.textContent = data.tips.length ? '' : '目前還沒有更新。';
+      data.tips.forEach(function (tip, index) {
+        var card = el('article', 'tip-card');
+        var date = el('time', 'tip-meta', tip.date);
+        date.dateTime = tip.date;
+        card.appendChild(date);
+        if (index === 0) card.appendChild(el('span', 'mine-badge tip-new', '新'));
+        card.append(el('h4', '', tip.title));
+        list.appendChild(card);
+        if (!tip.unlocked) {
+          card.appendChild(el('p', 'tip-meta', '買過 LINE AI 任一堂課，或有課程權限，登入就看得到完整內容'));
+          return;
+        }
+        var open = el('button', 'btn ghost sm', '看完整內容');
+        open.type = 'button';
+        open.setAttribute('aria-expanded', 'false');
+        var body = el('div', 'tip-body');
+        body.id = 'tip-content-' + index;
+        body.hidden = true;
+        open.setAttribute('aria-controls', body.id);
+        var status = el('p', 'tip-meta');
+        status.setAttribute('role', 'status');
+        card.append(open, status, body);
+        open.addEventListener('click', function () {
+          if (body.childElementCount) {
+            body.hidden = !body.hidden;
+            open.textContent = body.hidden ? '看完整內容' : '收起完整內容';
+            open.setAttribute('aria-expanded', String(!body.hidden));
+            return;
+          }
+          open.disabled = true;
+          status.textContent = '載入中…';
+          api('/member/course/tip?id=' + encodeURIComponent(tip.id)).then(function (detail) {
+            if (detail._status !== 200) { status.textContent = detail.error || '暫時載入不了，請稍後再試。'; return; }
+            renderTip(body, detail);
+            body.hidden = false;
+            open.textContent = '收起完整內容';
+            open.setAttribute('aria-expanded', 'true');
+            status.textContent = '';
+          }).catch(function () { status.textContent = '暫時載入不了，請稍後再試。'; })
+            .finally(function () { open.disabled = false; });
+        });
+      });
+    }).catch(function () { list.textContent = '暫時載入不了小技巧，請稍後再試。'; });
+  }
+
   /* ── 我的課程與看課（影片放 Cloudflare R2，經官網會員驗證後串流） ── */
   function loadMy() {
     var list = $('myList'), count = $('myCount');
@@ -453,5 +544,5 @@
     }).catch(function () { loadMy(); });
   }
 
-  handleReturn(); start();
+  handleReturn(); start(); loadTips();
 })();
