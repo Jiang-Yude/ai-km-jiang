@@ -305,7 +305,7 @@
     (CAT.future || []).forEach(function (f) { var li = el('li'); li.appendChild(el('b', '', f.title)); li.appendChild(document.createTextNode(f.outcome)); fl.appendChild(li); });
   }
 
-  /* ── 交給 AI（2026-12-16）：產生 7 天私人連結，整段複製貼給自己的 AI。連結只給這個人、這個主題，重產舊的就作廢 ── */
+  /* ── 交給 AI（2026-12-16）：產生一年有效的私人連結（12-16 由 7 天改），整段複製貼給自己的 AI。連結只給這個人、這個主題，重產舊的就作廢 ── */
   function agentBox() {
     var box = el('div', 'agent-box');
     box.appendChild(el('h3', '', '交給你的 AI 來做'));
@@ -328,7 +328,7 @@
             .catch(function () { ta.select(); msg.textContent = '請手動複製上面整段。'; });
         });
         box.insertBefore(out, msg);
-        msg.textContent = '連結到 ' + (until.getMonth() + 1) + '/' + until.getDate() + ' ' + two(until.getHours()) + ':' + two(until.getMinutes()) + ' 失效，再按一次會換新連結、舊的作廢。';
+        msg.textContent = '連結到 ' + until.getFullYear() + '/' + (until.getMonth() + 1) + '/' + until.getDate() + ' ' + two(until.getHours()) + ':' + two(until.getMinutes()) + ' 失效（課程權限到期會更早失效），再按一次會換新連結、舊的作廢。';
       }).catch(function () { gen.disabled = false; msg.textContent = '連線失敗'; });
     });
     return box;

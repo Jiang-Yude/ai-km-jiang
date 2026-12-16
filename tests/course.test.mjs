@@ -912,7 +912,7 @@ await t('交給 AI：沒登入 401、沒課 403、缺標頭 403；有標籤產�
   const j = await r.json();
   const tok = tokenOf(j.url);
   assert.ok(j.url.startsWith(ORIGIN + '/member/course/agent/jya_'));
-  assert.equal(j.expiresAt, clock + 7 * 24 * 3600 * 1000);
+  assert.equal(j.expiresAt, clock + 365 * 24 * 3600 * 1000);
   assert.ok(![...kv.keys()].some(k => k.includes(tok)), 'Redis 不能存連結原文');
   assert.ok(![...kv.values()].some(v => String(v).includes(tok)));
 });
@@ -955,7 +955,7 @@ await t('交給 AI：重產舊連結作廢、過期失效、撤銷標籤立刻�
   if (okC === 200) Object.assign(b, c);
   assert.equal((await aCall(new URL(a.url).pathname)).status, 410, '舊的作廢');
   assert.equal((await aCall(new URL(b.url).pathname)).status, 200);
-  const save = clock; clock += 7 * 24 * 3600 * 1000 + 1;
+  const save = clock; clock += 365 * 24 * 3600 * 1000 + 1;
   assert.equal((await aCall(new URL(b.url).pathname)).status, 410, '過期');
   clock = save;
   kv.set('member:user:ag-life', JSON.stringify({ sub: 'ag-life', name: 'x', ak: 'ak-rev' }));
