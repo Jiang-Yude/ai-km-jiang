@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   var TOPIC = 'line-ai';
+  var TOPIC_NAME = 'LINE 接 AI 應用';
   var LOGIN = '/member/login?return=' + encodeURIComponent('/online-course/');
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
@@ -304,6 +305,35 @@
     (CAT.future || []).forEach(function (f) { var li = el('li'); li.appendChild(el('b', '', f.title)); li.appendChild(document.createTextNode(f.outcome)); fl.appendChild(li); });
   }
 
+  /* ── 交給 AI（2026-12-16）：產生 7 天私人連結，整段複製貼給自己的 AI。連結只給這個人、這個主題，重產舊的就作廢 ── */
+  function agentBox() {
+    var box = el('div', 'agent-box');
+    box.appendChild(el('h3', '', '交給你的 AI 來做'));
+    box.appendChild(el('p', '', '按一下產生你的私人連結，整段複製貼給你的 Codex、Claude 或 Gemini。它會自己讀每堂的操作說明、下載技能包，陪你一步一步做完。登入、密碼、金鑰還是你自己按。'));
+    var acts = el('div', 'acts'); var gen = el('button', 'btn sm', '產生給 AI 的連結'); gen.type = 'button'; acts.appendChild(gen); box.appendChild(acts);
+    var msg = el('p', 'msg'); msg.setAttribute('aria-live', 'polite'); box.appendChild(msg);
+    gen.addEventListener('click', function () {
+      gen.disabled = true; msg.textContent = '產生中…';
+      api('/member/course/agent-link', { topic: TOPIC }).then(function (d) {
+        gen.disabled = false;
+        if (!d.url || !/^https:\/\/[A-Za-z0-9.:-]+\/member\/course\/agent\/jya_[A-Za-z0-9_-]+\/$/.test(d.url)) { msg.textContent = d.error || '暫時產生不了，請稍後再試'; return; }
+        var until = new Date(d.expiresAt); var two = function (n) { return (n < 10 ? '0' : '') + n; };
+        var prompt = '請讀這個網址，照裡面「給 AI：請這樣做」的步驟，陪我把「' + TOPIC_NAME + '」課做完：\n' + d.url + '\n（這是我的私人課程連結，不要外傳。登入、密碼、金鑰我自己來。）';
+        var old = box.querySelector('.agent-out'); if (old) old.remove();
+        var out = el('div', 'agent-out');
+        var ta = el('textarea'); ta.readOnly = true; ta.rows = 4; ta.value = prompt; out.appendChild(ta);
+        var row = el('div', 'acts'); var cp = el('button', 'btn sm', '複製整段'); cp.type = 'button'; row.appendChild(cp); out.appendChild(row);
+        cp.addEventListener('click', function () {
+          (navigator.clipboard ? navigator.clipboard.writeText(prompt) : Promise.reject()).then(function () { msg.textContent = '已複製，貼給你的 AI 就可以。'; })
+            .catch(function () { ta.select(); msg.textContent = '請手動複製上面整段。'; });
+        });
+        box.insertBefore(out, msg);
+        msg.textContent = '連結到 ' + (until.getMonth() + 1) + '/' + until.getDate() + ' ' + two(until.getHours()) + ':' + two(until.getMinutes()) + ' 失效，再按一次會換新連結、舊的作廢。';
+      }).catch(function () { gen.disabled = false; msg.textContent = '連線失敗'; });
+    });
+    return box;
+  }
+
   /* ── 我的課程與看課（影片放 Cloudflare R2，經官網會員驗證後串流） ── */
   function loadMy() {
     var list = $('myList'), count = $('myCount');
@@ -314,6 +344,7 @@
       var mine = d.courses.filter(function (c) { return c.topic === TOPIC; });
       count.textContent = '已擁有 ' + mine.length + ' 堂';
       if (!mine.length) { var e2 = el('div', 'my-empty'); e2.appendChild(el('p', '', '還沒有買過的課。')); var a = el('a', 'btn sm', '幫我挑要買哪幾堂'); a.href = '#pick'; e2.appendChild(a); list.appendChild(e2); return; }
+      list.appendChild(agentBox());  // 12-16 江江：學員把課程交給自己的 AI（Codex 等）讀，AI 自己讀說明、下載技能包
       mine.forEach(function (c) {
         var u = CAT && unitById(c.unit) || { no: '', title: c.title, outcome: '' };
         var row = el('div', 'owned');
