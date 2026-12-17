@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "auto-expense-concur-sap",
+    url: "articles/auto-expense-concur-sap/",
+    date: "2026-12-17",
+    updated: "2026-12-17",
+    title: "自動化報帳是怎麼做到的？｜刷卡之後，帳單自己走完流程",
+    problem: "公司說要報帳自動化，聽到 Concur、SAP、成本中心、過帳就看不懂，不知道刷卡之後到底哪些是人做、哪些是系統做。",
+    audience: "公司在談報帳自動化、想看懂流程和名詞的上班族、主管與一人公司。",
+    summary: "整理 LINE 知識管理群組裡的自動化報帳分享：刷卡之後五個步驟，員工只做刷卡和選部門專案，帳單匯入、讀收據、記進總帳由系統做；Concur 報帳系統和 SAP 總帳怎麼雙向同步；群組裡三家公司自動化程度的比較，以及 AI 在還要人手的地方能補什麼。附名詞小字典。",
+    tags: {
+      topic: ["AI應用", "AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["cognitive-debt", "at-a-glance", "knowledge-worker-automation", "agent-workflow-builds-automation", "ai-adoption-raise-not-install"],
+    cover: { wide: "images/articles/auto-expense-concur-sap-cover.jpg" }
+  },
+
+  {
     id: "knowledge-system-three-layers",
     url: "articles/knowledge-system-three-layers/",
     date: "2026-12-15",
