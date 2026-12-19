@@ -26,6 +26,11 @@ const LINKS_KEY = '_system/links.json';     // {links:{<sha256(k)>:{label,items,
 // {codes:{<slug>:{code,label,tags,until,days,revoked}}}，本機腳本 `member-access.mjs passcode` 管
 // 輸入的密語比對前去掉空白、標點、全半形與大小寫差異；密語本身不是秘密，只用來分批，真正的權限仍是標籤
 const PASSCODES_KEY = '_system/passcodes.json';
+// 舊學員購課紀錄（2026-12-19 江江：「只要他們用那個 email 進來，是不是就可以直接自動登錄好？」「這些他們買過的 email 的名單可以直接列進去」）
+// {buyers:{<ak>:{masked,courses:[{t,d}],src,from,updated}}}；ak＝HMAC(ACCESS_SECRET, 小寫 email)，跟授權表同一把鑰匙，R2 不存 email 明文
+// 本機腳本 `member-access.mjs legacy-import`（傳送門匯出整理後匯入）與 `legacy-bind`（換了 Email 的人，江江確認後補綁）管
+const LEGACY_KEY = '_system/legacy.json';
+const LINE_OA = 'https://line.me/R/ti/p/@713kczfc';
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,40}$/;
 const KINDS = ['notice', 'doc', 'recommend', 'todo'];
 const PURPOSES = ['示範頁', 'demo', '提案', '核銷', '計畫報告', '內部成員', '公開發售', '上課', '合約'];
@@ -169,6 +174,26 @@ async function loadManifest(files) {
 const own = (o, k) => o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null;
 async function findGrant(files, ak) { return own((await loadJson(files, GRANTS_KEY) || {}).grants, ak); }
 async function findLink(files, hash) { return own((await loadJson(files, LINKS_KEY) || {}).links, hash); }
+// 只收課名與日期兩個欄位，長度設上限；格式不對的整筆略過，不擋整頁
+export function validateLegacy(entry) {
+  const list = entry && Array.isArray(entry.courses) ? entry.courses : [];
+  const out = [];
+  for (const c of list.slice(0, 100)) {
+    const t = c && typeof c.t === 'string' ? c.t.trim().slice(0, 80) : '';
+    const d = c && typeof c.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.d) ? c.d : '';
+    if (t) out.push({ t, d });
+  }
+  return out.sort((a, b) => a.d.localeCompare(b.d));
+}
+// 讀不到檔、沒有 ak（ACCESS_SECRET 沒設）就當沒有紀錄
+export async function legacyCourses(files, ak) {
+  if (!ak || !files || typeof files.get !== 'function') return [];
+  return validateLegacy(own((await loadJson(files, LEGACY_KEY) || {}).buyers, ak));
+}
+async function legacyCount(files) {
+  const b = (await loadJson(files, LEGACY_KEY) || {}).buyers;
+  return b && typeof b === 'object' ? Object.keys(b).length : 0;
+}
 
 // 標籤展開：role:<org>:manager 等於擁有該組織所有標籤
 export function tagMatches(userTags, allow) {
@@ -352,6 +377,14 @@ function dashHtml(reco) {
       + fold(`按讚過 <span class="tag">${reco.likedCount} 篇</span>`, linkList(reco.liked, () => '', '還沒有按讚過的文章。'))
       + '</section>' };
 }
+// 會員專區「你上過的課」（2026-12-19）：以前在傳送門買的課，用登入 Email 自動對上；對不上就請他私訊官方 LINE 補綁定
+function legacyHtml(list) {
+  if (list === null) return '';
+  const fix = `<a href="${LINE_OA}" rel="noopener">私訊官方 LINE</a>`;
+  if (!list.length) return `<section class="sec trust"><h2 style="margin:0;font-size:19px">以前上過江江的課嗎？</h2><p style="margin:6px 0 0;font-size:16px">用當初買課的 Email 登入，上過的課就會自動列在這裡。如果登入用的 Email 跟買課時不一樣，請${fix}，告訴我「登入用的 Email」和「買課用的 Email」，我幫你補上。</p></section>`;
+  const fmt = d => d ? d.slice(0, 7).replace('-', ' 年 ').replace(/ 0?(\d+)$/, ' $1 月') : '';
+  return `<section class="sec"><h2>你上過的課</h2><p class="sub">依你當初買課的 Email 自動對上。少了哪一堂，請${fix}告訴我。</p><ul class="plist">${list.map(c => `<li><b>✅ ${esc(c.t)}</b>${c.d ? `<small>${esc(fmt(c.d))}</small>` : ''}</li>`).join('')}</ul></section>`;
+}
 const PRIVACY_BOX = `<section class="sec trust"><h2 style="margin:0;font-size:19px">你的紀錄只有你和江江看得到</h2><p style="margin:6px 0 0;font-size:16px">登入後會記錄你看過、讀到哪、讀完的文章，和你按的讚、收藏、難度，用來幫你挑文章。想清掉紀錄，到任何一篇文章底下按「清除我的紀錄」。</p></section>`;
 
 // 通關密語頁（2026-12-08）
@@ -518,10 +551,12 @@ export async function handleMembers(context, deps = {}) {
       const dash = id.user ? dashHtml(reco) : null;
       // 我的資料＋我的課程（2026-12-05）：暱稱、頭像沿用留言區那套；課程列出買過的與還沒買的
       const overview = id.user && deps.courseOverview ? await deps.courseOverview(env, id.user).catch(() => null) : null;
+      // 沒有 ak（ACCESS_SECRET 沒設）就整段不出現；讀檔失敗也不出現，不誤導成「沒上過課」
+      const legacy = id.user && id.user.ak ? await legacyCourses(cfg.files, id.user.ak).catch(() => null) : null;
       const w = who(id);
       const tagLine = w.label && (id.tags.length || id.link) ? `<p style="margin:10px 0 0"><small>${esc(w.label)}${w.masked ? ` ${esc(w.masked)}` : ''}</small></p>` : '';
       const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0 0 14px">會員專區</h1>${profileHtml(id.user)}${tagLine}${dash ? dash.tiles : ''}</section>` : '';
-      const userBody = id.user ? (dash ? dash.body : '') + coursesHtml(overview) : '';
+      const userBody = id.user ? (dash ? dash.body : '') + legacyHtml(legacy) + coursesHtml(overview) : '';
       const userTail = id.user ? (dash ? dash.folds : '') + PRIVACY_BOX : '';
       // 只用專屬連結進來的人：提示用 Google 登入就有推薦與閱讀紀錄
       const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}</section>` : '';
@@ -559,7 +594,7 @@ export async function handleMembers(context, deps = {}) {
       return page('會員專區（管理員）', `<h1>會員專區</h1><p>${esc(w.label || '江江')} <small>最高權限</small></p>
 <h2>1. 學員看到的樣子</h2><p><small>選一堂課，看那堂課的學員登入後看到什麼，可以直接示範。</small></p>${pick('course:', '課程')}
 <h2>2. 工作夥伴看到的樣子</h2><p><small>選一個夥伴，看他登入後看到什麼。</small></p>${pick('org:', '夥伴')}
-<h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p>${aggHtml}${readersHtml}
+<h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p><p><small>舊學員購課紀錄：${await legacyCount(cfg.files).catch(() => 0)} 個 Email（登入時自動對上「你上過的課」）</small></p>${aggHtml}${readersHtml}
 <h3>會員區全部項目</h3>${render(listFor(items, id))}
 <h2>你自己的會員首頁（試用）</h2>${head}${userBody}${userTail}`);
     }

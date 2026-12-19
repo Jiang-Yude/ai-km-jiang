@@ -272,4 +272,43 @@ await t('資料夾網址沒斜線：補斜線轉址', async () => {
   const r = await get('/members/partners/aibi', { cookie: aibi.cookie });
   assert.equal(r.status, 302); assert.equal(r.headers.get('Location'), '/members/partners/aibi/');
 });
+// 舊學員購課紀錄（2026-12-19）
+const buyer = await person('Buyer@Gmail.com', null);
+const legacy = { buyers: {
+  [buyer.ak]: { masked: 'b***@gmail.com', src: 'import', courses: [{ t: '隱性知識提煉基礎班（2/21 場）', d: '2026-02-21' }, { t: '<script>x</script>', d: 'bad-date' }, { d: '2026-01-01' }] },
+} };
+await t('舊學員：登入 Email 對上就列出「你上過的課」，課名跳脫、壞日期不顯示、缺課名略過', async () => {
+  files.set('_system/legacy.json', JSON.stringify(legacy));
+  const h = await (await get('/members/', { cookie: buyer.cookie })).text();
+  assert.ok(h.includes('你上過的課'));
+  assert.ok(h.includes('隱性知識提煉基礎班（2/21 場）'));
+  assert.ok(h.includes('2026 年 2 月'));
+  assert.ok(h.includes('&lt;script&gt;') && !h.includes('<script>x'));
+  assert.ok(!h.includes('bad-date'));
+});
+await t('舊學員：對不上的人看到「私訊官方 LINE 補綁定」提示，沒有別人的課', async () => {
+  const h = await (await get('/members/', { cookie: nobody.cookie })).text();
+  assert.ok(h.includes('以前上過江江的課嗎？') && h.includes('line.me/R/ti/p/@713kczfc'));
+  assert.ok(!h.includes('隱性知識提煉基礎班'));
+});
+await t('舊學員：舊 session 沒有 ak、紀錄檔壞掉，整段不出現也不出錯', async () => {
+  let h = await (await get('/members/', { cookie: oldSession.cookie })).text();
+  assert.ok(!h.includes('你上過的課') && !h.includes('以前上過江江的課嗎？'));
+  files.set('_system/legacy.json', '{壞掉');
+  const r = await get('/members/', { cookie: buyer.cookie });
+  assert.equal(r.status, 200);
+  h = await r.text();
+  assert.ok(!h.includes('你上過的課') && !h.includes('以前上過江江的課嗎？'));
+  files.set('_system/legacy.json', JSON.stringify({ buyers: { ['__proto__']: { courses: [{ t: 'x', d: '2026-01-01' }] } } }));
+  h = await (await get('/members/', { cookie: nobody.cookie })).text();
+  assert.ok(h.includes('以前上過江江的課嗎？'));
+  files.delete('_system/legacy.json');
+});
+await t('舊學員：購課紀錄不開任何私密項目（不是授權）', async () => {
+  files.set('_system/legacy.json', JSON.stringify(legacy));
+  const r = await get('/members/courses/goh/', { cookie: buyer.cookie });
+  assert.equal(r.status, (await get('/members/courses/goh/', { cookie: nobody.cookie })).status);
+  assert.notEqual(r.status, 200);
+  files.delete('_system/legacy.json');
+});
 console.log(`全部通過：${pass} 項`);
