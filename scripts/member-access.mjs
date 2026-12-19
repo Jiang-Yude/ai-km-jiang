@@ -78,7 +78,9 @@ const loadPasscodes = conf => JSON.parse(r2Get(conf, '_system/passcodes.json') |
 const AK_RE = /^[A-Za-z0-9_-]{43}$/;
 // 讀回時只留格式正確的鍵（ak 是 43 字元 base64url），用無原型物件組裝，舊檔裡的怪鍵不會污染
 function loadLegacy(conf) {
-  const raw = JSON.parse(r2Get(conf, '_system/legacy.json') || '{}');
+  const text = r2Get(conf, '_system/legacy.json');
+  if (text !== null && !String(text).trim()) die('R2 上的 legacy.json 是空的，可能讀取異常；先停下，不覆寫');
+  const raw = JSON.parse(text || '{}');
   const clean = (o, fn) => { const out = Object.create(null); if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (AK_RE.test(k) && v && typeof v === 'object') { const x = fn(v); if (x) out[k] = x; } return out; };
   return {
     buyers: clean(raw.buyers, v => Array.isArray(v.courses) && v.courses.length ? { courses: v.courses } : null),
@@ -258,9 +260,10 @@ switch (cmd) {
     if (!L.buyers[fk]) die(`${mask(from)} 沒有購課紀錄；先確認買課 Email 有沒有打對（只能綁原始買課 Email，不能接力綁）`);
     const b = L.binds[tk] || { froms: [] };
     if (b.froms.includes(fk)) die('已經綁過了');
+    if (b.froms.length >= 10) die('一個登入 Email 最多綁 10 個買課 Email（會員頁只讀前 10 個）');
     L.binds[tk] = { froms: [...b.froms, fk], masked: mask(to), updated: new Date().toISOString() };
     saveLegacy(conf, L);
-    console.log(`已讓 ${mask(to)} 看得到 ${mask(from)} 的 ${L.buyers[fk].courses.length} 堂課；對方重新整理會員專區就看得到`);
+    console.log(`已讓 ${mask(to)} 看得到 ${mask(from)} 的 ${L.buyers[fk].courses.length} 堂課；對方重新整理會員專區就看得到。綁錯了用 legacy-unbind --email 登入用 --from 買課用 解除`);
     break;
   }
   case 'legacy-unbind': {
@@ -268,6 +271,7 @@ switch (cmd) {
     const secret = readSecret(conf), L = loadLegacy(conf), tk = accessKey(secret, email);
     if (!L.binds[tk]) die('這個 Email 沒有手動綁定（本人買的課要改 CSV 重匯）');
     const from = opt('from');
+    if (argv.includes('--from') && (!from || from.startsWith('--'))) die('--from 後面要接買課 Email；要解除全部就不要帶 --from');
     if (from) {
       const fk = accessKey(secret, String(from).trim().toLowerCase());
       if (!L.binds[tk].froms.includes(fk)) die('這個登入 Email 沒有綁這個買課 Email');

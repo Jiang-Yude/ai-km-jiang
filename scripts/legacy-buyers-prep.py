@@ -48,7 +48,7 @@ def read_sheet(z):
     shared = []
     if 'xl/sharedStrings.xml' in names:
         for si in re.findall(r'<si>(.*?)</si>', z.read('xl/sharedStrings.xml').decode(), re.S):
-            shared.append(html.unescape(''.join(re.findall(r'<t[^>]*>(.*?)</t>', si, re.S))))
+            shared.append(''.join(re.findall(r'<t[^>]*>(.*?)</t>', si, re.S)))  # 跟其他儲存格一起在下面解碼一次
     rows = []
     for row_xml in re.findall(r'<row[^>]*>(.*?)</row>', z.read('xl/worksheets/sheet1.xml').decode(), re.S):
         row = {}
@@ -112,6 +112,8 @@ def main():
         sys.exit(f'停止：有 {len(unknown)} 個專案沒有對照課名（共 {sum(unknown.values())} 筆），先補 TITLES 再跑；確定照原名就加 --allow-unknown')
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.name + '.tmp')
+    if tmp.exists():
+        tmp.unlink()  # 舊暫存檔權限可能較寬，先刪掉再用 0600 新建
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
