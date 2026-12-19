@@ -275,7 +275,7 @@ await t('資料夾網址沒斜線：補斜線轉址', async () => {
 // 舊學員購課紀錄（2026-12-19）
 const buyer = await person('Buyer@Gmail.com', null);
 const legacy = { buyers: {
-  [buyer.ak]: { masked: 'b***@gmail.com', src: 'import', courses: [{ t: '隱性知識提煉基礎班（2/21 場）', d: '2026-02-21' }, { t: '<script>x</script>', d: 'bad-date' }, { d: '2026-01-01' }] },
+  [buyer.ak]: { courses: [{ t: '隱性知識提煉基礎班（2/21 場）', d: '2026-02-21' }, { t: '<script>x</script>', d: 'bad-date' }, { d: '2026-01-01' }] },
 } };
 await t('舊學員：登入 Email 對上就列出「你上過的課」，課名跳脫、壞日期不顯示、缺課名略過', async () => {
   files.set('_system/legacy.json', JSON.stringify(legacy));
@@ -302,6 +302,24 @@ await t('舊學員：舊 session 沒有 ak、紀錄檔壞掉，整段不出現�
   files.set('_system/legacy.json', JSON.stringify({ buyers: { ['__proto__']: { courses: [{ t: 'x', d: '2026-01-01' }] } } }));
   h = await (await get('/members/', { cookie: nobody.cookie })).text();
   assert.ok(h.includes('以前上過江江的課嗎？'));
+  files.delete('_system/legacy.json');
+});
+await t('舊學員：換了 Email 的人靠手動綁定看到買課 Email 的課，加上自己的課；壞的來源鍵略過', async () => {
+  const login = await person('newlogin@gmail.com', null);
+  const own2 = { courses: [{ t: 'PDF 翻譯轉檔系統', d: '2026-05-01' }] };
+  files.set('_system/legacy.json', JSON.stringify({ ...legacy, buyers: { ...legacy.buyers, [login.ak]: own2 }, binds: { [login.ak]: { froms: [buyer.ak, '__proto__', 'x'] } } }));
+  const h = await (await get('/members/', { cookie: login.cookie })).text();
+  assert.ok(h.includes('隱性知識提煉基礎班（2/21 場）') && h.includes('PDF 翻譯轉檔系統'));
+  assert.ok(h.indexOf('隱性知識提煉') < h.indexOf('PDF 翻譯'));
+  const h2 = await (await get('/members/', { cookie: buyer.cookie })).text();
+  assert.ok(!h2.includes('PDF 翻譯轉檔系統'));
+  files.delete('_system/legacy.json');
+});
+await t('舊學員：管理員後台看得到筆數，讀檔壞掉顯示讀取失敗', async () => {
+  files.set('_system/legacy.json', JSON.stringify(legacy));
+  assert.ok((await (await get('/members/', { cookie: admin.cookie })).text()).includes('1 個買課 Email、0 筆手動綁定'));
+  files.set('_system/legacy.json', '{壞掉');
+  assert.ok((await (await get('/members/', { cookie: admin.cookie })).text()).includes('讀取失敗'));
   files.delete('_system/legacy.json');
 });
 await t('舊學員：購課紀錄不開任何私密項目（不是授權）', async () => {

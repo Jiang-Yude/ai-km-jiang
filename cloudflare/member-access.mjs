@@ -27,8 +27,9 @@ const LINKS_KEY = '_system/links.json';     // {links:{<sha256(k)>:{label,items,
 // 輸入的密語比對前去掉空白、標點、全半形與大小寫差異；密語本身不是秘密，只用來分批，真正的權限仍是標籤
 const PASSCODES_KEY = '_system/passcodes.json';
 // 舊學員購課紀錄（2026-12-19 江江：「只要他們用那個 email 進來，是不是就可以直接自動登錄好？」「這些他們買過的 email 的名單可以直接列進去」）
-// {buyers:{<ak>:{masked,courses:[{t,d}],src,from,updated}}}；ak＝HMAC(ACCESS_SECRET, 小寫 email)，跟授權表同一把鑰匙，R2 不存 email 明文
-// 本機腳本 `member-access.mjs legacy-import`（傳送門匯出整理後匯入）與 `legacy-bind`（換了 Email 的人，江江確認後補綁）管
+// {buyers:{<買課 ak>:{courses:[{t,d}]}}, binds:{<登入 ak>:{froms:[<買課 ak>...]}}}；ak＝HMAC(ACCESS_SECRET, 小寫 email)，跟授權表同一把鑰匙，R2 不存 email 明文
+// buyers 只放匯入的原始購課紀錄（`member-access.mjs legacy-import` 整份換掉）；binds 只放「換了 Email 的人」的對應關係（`legacy-bind`，江江確認後補綁），兩邊分開存，
+// 重匯不動綁定、解綁不動本人的購課紀錄；顯示時才把本人＋綁定來源的課合起來（2026-12-19 氖哥、Codex 審）
 const LEGACY_KEY = '_system/legacy.json';
 const LINE_OA = 'https://line.me/R/ti/p/@713kczfc';
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,40}$/;
@@ -185,14 +186,21 @@ export function validateLegacy(entry) {
   }
   return out.sort((a, b) => a.d.localeCompare(b.d));
 }
-// 讀不到檔、沒有 ak（ACCESS_SECRET 沒設）就當沒有紀錄
+const AK_RE = /^[A-Za-z0-9_-]{43}$/;
+// 讀不到檔、沒有 ak（ACCESS_SECRET 沒設）就當沒有紀錄；讀檔或 JSON 壞掉會丟錯，由呼叫端決定整段不顯示
 export async function legacyCourses(files, ak) {
-  if (!ak || !files || typeof files.get !== 'function') return [];
-  return validateLegacy(own((await loadJson(files, LEGACY_KEY) || {}).buyers, ak));
+  if (!ak || !AK_RE.test(ak) || !files || typeof files.get !== 'function') return [];
+  const raw = await loadJson(files, LEGACY_KEY) || {};
+  const bind = own(raw.binds, ak);
+  const froms = bind && Array.isArray(bind.froms) ? bind.froms.filter(f => typeof f === 'string' && AK_RE.test(f)).slice(0, 10) : [];
+  const seen = new Map();
+  for (const k of [ak, ...froms]) for (const c of validateLegacy(own(raw.buyers, k))) if (!seen.has(c.t)) seen.set(c.t, c);
+  return [...seen.values()].sort((a, b) => a.d.localeCompare(b.d));
 }
 async function legacyCount(files) {
-  const b = (await loadJson(files, LEGACY_KEY) || {}).buyers;
-  return b && typeof b === 'object' ? Object.keys(b).length : 0;
+  const raw = await loadJson(files, LEGACY_KEY) || {};
+  const n = o => o && typeof o === 'object' ? Object.keys(o).length : 0;
+  return { buyers: n(raw.buyers), binds: n(raw.binds) };
 }
 
 // 標籤展開：role:<org>:manager 等於擁有該組織所有標籤
@@ -383,7 +391,7 @@ function legacyHtml(list) {
   const fix = `<a href="${LINE_OA}" rel="noopener">私訊官方 LINE</a>`;
   if (!list.length) return `<section class="sec trust"><h2 style="margin:0;font-size:19px">以前上過江江的課嗎？</h2><p style="margin:6px 0 0;font-size:16px">用當初買課的 Email 登入，上過的課就會自動列在這裡。如果登入用的 Email 跟買課時不一樣，請${fix}，告訴我「登入用的 Email」和「買課用的 Email」，我幫你補上。</p></section>`;
   const fmt = d => d ? d.slice(0, 7).replace('-', ' 年 ').replace(/ 0?(\d+)$/, ' $1 月') : '';
-  return `<section class="sec"><h2>你上過的課</h2><p class="sub">依你當初買課的 Email 自動對上。少了哪一堂，請${fix}告訴我。</p><ul class="plist">${list.map(c => `<li><b>✅ ${esc(c.t)}</b>${c.d ? `<small>${esc(fmt(c.d))}</small>` : ''}</li>`).join('')}</ul></section>`;
+  return `<section class="sec"><h2>你上過的課</h2><p class="sub">依你當初買課的 Email 自動對上。少了哪一堂，請${fix}告訴我。</p><ul class="plist">${list.map(c => `<li><b>✅ ${esc(c.t)}</b>${c.d ? `<small>${esc(fmt(c.d))}購買</small>` : ''}</li>`).join('')}</ul></section>`;
 }
 const PRIVACY_BOX = `<section class="sec trust"><h2 style="margin:0;font-size:19px">你的紀錄只有你和江江看得到</h2><p style="margin:6px 0 0;font-size:16px">登入後會記錄你看過、讀到哪、讀完的文章，和你按的讚、收藏、難度，用來幫你挑文章。想清掉紀錄，到任何一篇文章底下按「清除我的紀錄」。</p></section>`;
 
@@ -594,7 +602,7 @@ export async function handleMembers(context, deps = {}) {
       return page('會員專區（管理員）', `<h1>會員專區</h1><p>${esc(w.label || '江江')} <small>最高權限</small></p>
 <h2>1. 學員看到的樣子</h2><p><small>選一堂課，看那堂課的學員登入後看到什麼，可以直接示範。</small></p>${pick('course:', '課程')}
 <h2>2. 工作夥伴看到的樣子</h2><p><small>選一個夥伴，看他登入後看到什麼。</small></p>${pick('org:', '夥伴')}
-<h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p><p><small>舊學員購課紀錄：${await legacyCount(cfg.files).catch(() => 0)} 個 Email（登入時自動對上「你上過的課」）</small></p>${aggHtml}${readersHtml}
+<h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p><p><small>舊學員購課紀錄：${await legacyCount(cfg.files).then(c => `${c.buyers} 個買課 Email、${c.binds} 筆手動綁定（登入時自動對上「你上過的課」）`, () => '讀取失敗，請檢查 _system/legacy.json')}</small></p>${aggHtml}${readersHtml}
 <h3>會員區全部項目</h3>${render(listFor(items, id))}
 <h2>你自己的會員首頁（試用）</h2>${head}${userBody}${userTail}`);
     }

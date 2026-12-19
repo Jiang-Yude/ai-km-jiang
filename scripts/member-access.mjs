@@ -14,11 +14,12 @@
 //   node scripts/member-access.mjs revoke-passcode --env preview --slug wenzao
 //   node scripts/member-access.mjs legacy-import --env preview <私密資料夾>/legacy-buyers.csv [--dry-run]
 //       舊學員購課紀錄（2026-12-19）：CSV 欄位 email,course,date，由 scripts/legacy-buyers-prep.py 從傳送門匯出整理；
-//       整份換掉匯入的部分，江江確認過的手動綁定（legacy-bind）保留並跟著新資料更新。R2 只存 HMAC 與遮罩 email
+//       整份換掉 buyers（原始購課紀錄），binds（手動綁定）不動。CSV 有任何一列格式不對就整份不上傳。R2 只存 HMAC
 //   node scripts/member-access.mjs legacy-bind --env preview --from 買課用@x.com --to 登入用@gmail.com
-//       換了 Email 的學員：江江確認是同一人後，把買課 Email 的紀錄接到登入 Email
-//   node scripts/member-access.mjs legacy-unbind --env preview --email 登入用@gmail.com
-//   node scripts/member-access.mjs legacy-check --env preview --email 某人@x.com   查這個 Email 有沒有對上、幾堂課（不印課以外的資料）
+//       換了 Email 的學員：江江確認是同一人後，讓登入 Email 也看得到買課 Email 的課（可綁多個買課 Email）
+//   node scripts/member-access.mjs legacy-unbind --env preview --email 登入用@gmail.com [--from 買課用@x.com]
+//       解除綁定（不帶 --from 就解除這個登入 Email 的全部綁定）；本人自己買的課不受影響
+//   node scripts/member-access.mjs legacy-check --env preview --email 某人@x.com   查這個 Email 登入後會看到哪些課
 //   node scripts/member-access.mjs manifest-check <file.json>
 //   node scripts/member-access.mjs manifest-put --env preview <file.json>
 //   node scripts/member-access.mjs put --env preview <本機資料夾> <prefix，例 partners/aibi/>
@@ -74,20 +75,35 @@ const accessKey = (secret, email) => crypto.createHmac('sha256', secret).update(
 const mask = email => { const [u, d] = String(email).trim().toLowerCase().split('@'); return (u || '?')[0] + '***@' + (d || '?'); };
 const loadGrants = conf => JSON.parse(r2Get(conf, '_system/grants.json') || '{"grants":{}}');
 const loadPasscodes = conf => JSON.parse(r2Get(conf, '_system/passcodes.json') || '{"codes":{}}');
-const loadLegacy = conf => JSON.parse(r2Get(conf, '_system/legacy.json') || '{"buyers":{}}');
+const AK_RE = /^[A-Za-z0-9_-]{43}$/;
+// 讀回時只留格式正確的鍵（ak 是 43 字元 base64url），用無原型物件組裝，舊檔裡的怪鍵不會污染
+function loadLegacy(conf) {
+  const raw = JSON.parse(r2Get(conf, '_system/legacy.json') || '{}');
+  const clean = (o, fn) => { const out = Object.create(null); if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (AK_RE.test(k) && v && typeof v === 'object') { const x = fn(v); if (x) out[k] = x; } return out; };
+  return {
+    buyers: clean(raw.buyers, v => Array.isArray(v.courses) && v.courses.length ? { courses: v.courses } : null),
+    binds: clean(raw.binds, v => { const froms = Array.isArray(v.froms) ? [...new Set(v.froms.filter(f => AK_RE.test(f)))] : []; return froms.length ? { froms, masked: String(v.masked || ''), updated: v.updated } : null; }),
+  };
+}
+const saveLegacy = (conf, L) => r2PutJson(conf, '_system/legacy.json', { buyers: L.buyers, binds: L.binds, updated: new Date().toISOString() });
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-// 小型 CSV 讀取：支援雙引號欄位（課名裡可能有逗號）
+// 嚴格 CSV：引號只在欄位開頭生效，引號沒關、欄數不對都直接停，不猜
 function parseCsv(text) {
-  const rows = []; let row = [], cur = '', q = false;
+  const rows = []; let row = [], cur = '', q = false, quoted = false;
+  const endField = () => { row.push(cur); cur = ''; quoted = false; };
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
-    if (q) { if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
-    else if (ch === '"') q = true;
-    else if (ch === ',') { row.push(cur); cur = ''; }
-    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    if (q) {
+      if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') { q = false; const nx = text[i + 1]; if (nx !== undefined && nx !== ',' && nx !== '\n' && nx !== '\r') die(`CSV 第 ${rows.length + 1} 列引號後面還有字`); }
+      else cur += ch;
+    } else if (ch === '"' && cur === '' && !quoted) { q = true; quoted = true; }
+    else if (ch === ',') endField();
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; endField(); rows.push(row); row = []; }
     else cur += ch;
   }
-  if (cur || row.length) { row.push(cur); rows.push(row); }
+  if (q) die('CSV 有沒關上的引號');
+  if (cur || row.length) { endField(); rows.push(row); }
   return rows.filter(r => r.some(c => c.trim()));
 }
 const mergeCourses = (...lists) => {
@@ -95,6 +111,7 @@ const mergeCourses = (...lists) => {
   for (const c of lists.flat()) if (c && c.t && !m.has(c.t)) m.set(c.t, { t: c.t, d: c.d || '' });
   return [...m.values()].sort((a, b) => a.d.localeCompare(b.d));
 };
+const visibleCourses = (L, ak) => mergeCourses(L.buyers[ak] ? L.buyers[ak].courses : [], ...((L.binds[ak] || {}).froms || []).map(f => L.buyers[f] ? L.buyers[f].courses : []));
 const loadLinks = conf => JSON.parse(r2Get(conf, '_system/links.json') || '{"links":{}}');
 
 const conf = cmd === 'manifest-check' ? null : envConf();
@@ -178,7 +195,7 @@ switch (cmd) {
   case 'list': {
     const g = loadGrants(conf), l = loadLinks(conf), pc = loadPasscodes(conf);
     console.log('通關密語：'); for (const [k, v] of Object.entries(pc.codes)) console.log(`  ${v.revoked ? '（已停用）' : ''}${k}「${v.code}」${v.label} → ${v.tags.join('、')}，收到 ${String(v.until).slice(0, 10)}，效期 ${v.days} 天`);
-    console.log(`舊學員購課紀錄：${Object.keys(loadLegacy(conf).buyers || {}).length} 個 Email`);
+    { const L = loadLegacy(conf); console.log(`舊學員購課紀錄：${Object.keys(L.buyers).length} 個買課 Email、${Object.keys(L.binds).length} 筆手動綁定`); }
     console.log('授權：'); for (const v of Object.values(g.grants)) console.log(`  ${v.revoked ? '（已撤銷）' : ''}${v.label} ${v.masked} → ${v.tags.join('、')}`);
     console.log('專屬連結：'); for (const v of Object.values(l.links)) console.log(`  ${v.revoked ? '（已撤銷）' : v.exp < Date.now() ? '（已過期）' : ''}${v.label} → ${v.items.join('、')}，到 ${new Date(v.exp).toISOString().slice(0, 10)}`);
     break;
@@ -212,61 +229,60 @@ switch (cmd) {
   case 'legacy-import': {
     const file = positional[0]; if (!file || !fs.existsSync(file)) die('要給整理好的 CSV（email,course,date）');
     const rows = parseCsv(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+    if (rows.length < 2) die('CSV 沒有資料列；要清空名單請另外處理，不用空檔覆蓋');
     const head = rows.shift().map(h => h.trim().toLowerCase());
     const ix = { email: head.indexOf('email'), course: head.indexOf('course'), date: head.indexOf('date') };
-    if (ix.email < 0 || ix.course < 0) die('CSV 表頭要有 email 與 course');
+    if (ix.email < 0 || ix.course < 0 || ix.date < 0) die('CSV 表頭要有 email、course、date');
     const secret = readSecret(conf);
-    const fresh = {}; let bad = 0;
-    for (const r of rows) {
-      const email = String(r[ix.email] || '').trim().toLowerCase(), t = String(r[ix.course] || '').trim().slice(0, 80);
-      const d = ix.date >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(String(r[ix.date] || '').trim()) ? String(r[ix.date]).trim() : '';
-      if (!EMAIL_RE.test(email) || !t) { bad++; continue; }
+    const buyers = Object.create(null); const bad = [];
+    rows.forEach((r, n) => {
+      const email = String(r[ix.email] || '').trim().toLowerCase(), t = String(r[ix.course] || '').trim().slice(0, 80), d = String(r[ix.date] || '').trim();
+      if (r.length !== head.length || !EMAIL_RE.test(email) || !t || (d && !/^\d{4}-\d{2}-\d{2}$/.test(d))) { bad.push(n + 2); return; }
       const ak = accessKey(secret, email);
-      fresh[ak] = fresh[ak] || { masked: mask(email), courses: [], src: 'import' };
-      fresh[ak].courses = mergeCourses(fresh[ak].courses, [{ t, d }]);
-    }
-    const old = loadLegacy(conf).buyers || {};
-    const now = new Date().toISOString();
-    const next = {};
-    for (const [ak, v] of Object.entries(fresh)) next[ak] = { ...v, updated: now };
-    let binds = 0;
-    for (const [ak, v] of Object.entries(old)) {
-      if (!v || v.src !== 'bind') continue;
-      binds++;
-      const from = v.from && fresh[v.from] ? fresh[v.from].courses : (v.courses || []);
-      next[ak] = { masked: v.masked, from: v.from, src: 'bind', courses: mergeCourses(from, next[ak] ? next[ak].courses : []), updated: now };
-    }
-    const courses = Object.values(next).reduce((n, v) => n + v.courses.length, 0);
-    console.log(`${flag('dry-run') ? '（試跑，沒有上傳）' : ''}${Object.keys(fresh).length} 個買課 Email、${binds} 筆手動綁定，共 ${courses} 堂課；格式不對略過 ${bad} 列（原本 ${Object.keys(old).length} 筆）`);
-    if (!flag('dry-run')) { r2PutJson(conf, '_system/legacy.json', { buyers: next, updated: now }); console.log('已上傳 _system/legacy.json'); }
+      buyers[ak] = { courses: mergeCourses(buyers[ak] ? buyers[ak].courses : [], [{ t, d }]) };
+    });
+    if (bad.length) die(`CSV 第 ${bad.slice(0, 10).join('、')} 列格式不對（共 ${bad.length} 列），整份不上傳`);
+    const L = loadLegacy(conf);
+    const orphan = Object.values(L.binds).reduce((n, b) => n + b.froms.filter(f => !buyers[f]).length, 0);
+    const courses = Object.values(buyers).reduce((n, v) => n + v.courses.length, 0);
+    console.log(`${flag('dry-run') ? '（試跑，沒有上傳）' : ''}${Object.keys(buyers).length} 個買課 Email、共 ${courses} 堂課（原本 ${Object.keys(L.buyers).length} 個）；手動綁定 ${Object.keys(L.binds).length} 筆保留${orphan ? `，其中 ${orphan} 個來源這次名單裡沒有，先不顯示` : ''}`);
+    if (!flag('dry-run')) { L.buyers = buyers; saveLegacy(conf, L); console.log('已上傳 _system/legacy.json'); }
     break;
   }
   case 'legacy-bind': {
     const from = String(opt('from') || '').trim().toLowerCase(), to = String(opt('to') || '').trim().toLowerCase();
     if (!EMAIL_RE.test(from) || !EMAIL_RE.test(to)) die('--from（買課用）與 --to（登入用）都要是 Email');
     if (from === to) die('兩個 Email 一樣，不用綁，登入就會自動對上');
-    const secret = readSecret(conf), L = loadLegacy(conf); L.buyers = L.buyers || {};
-    const src = L.buyers[accessKey(secret, from)];
-    if (!src || !Array.isArray(src.courses) || !src.courses.length) die(`${mask(from)} 沒有購課紀錄；先確認買課 Email 有沒有打對`);
-    const ak = accessKey(secret, to), cur = L.buyers[ak];
-    L.buyers[ak] = { masked: mask(to), from: accessKey(secret, from), src: 'bind', courses: mergeCourses(src.courses, cur ? cur.courses : []), updated: new Date().toISOString() };
-    r2PutJson(conf, '_system/legacy.json', L);
-    console.log(`已把 ${mask(from)} 的 ${src.courses.length} 堂課接到 ${mask(to)}；對方重新整理會員專區就看得到`);
+    const secret = readSecret(conf), L = loadLegacy(conf);
+    const fk = accessKey(secret, from), tk = accessKey(secret, to);
+    if (!L.buyers[fk]) die(`${mask(from)} 沒有購課紀錄；先確認買課 Email 有沒有打對（只能綁原始買課 Email，不能接力綁）`);
+    const b = L.binds[tk] || { froms: [] };
+    if (b.froms.includes(fk)) die('已經綁過了');
+    L.binds[tk] = { froms: [...b.froms, fk], masked: mask(to), updated: new Date().toISOString() };
+    saveLegacy(conf, L);
+    console.log(`已讓 ${mask(to)} 看得到 ${mask(from)} 的 ${L.buyers[fk].courses.length} 堂課；對方重新整理會員專區就看得到`);
     break;
   }
   case 'legacy-unbind': {
     const email = String(opt('email') || '').trim().toLowerCase(); if (!EMAIL_RE.test(email)) die('要帶 --email（登入用）');
-    const L = loadLegacy(conf), ak = accessKey(readSecret(conf), email);
-    if (!L.buyers || !L.buyers[ak] || L.buyers[ak].src !== 'bind') die('這個 Email 沒有手動綁定（匯入的紀錄要改 CSV 重匯）');
-    delete L.buyers[ak]; r2PutJson(conf, '_system/legacy.json', L);
-    console.log(`已解除 ${mask(email)} 的手動綁定`);
+    const secret = readSecret(conf), L = loadLegacy(conf), tk = accessKey(secret, email);
+    if (!L.binds[tk]) die('這個 Email 沒有手動綁定（本人買的課要改 CSV 重匯）');
+    const from = opt('from');
+    if (from) {
+      const fk = accessKey(secret, String(from).trim().toLowerCase());
+      if (!L.binds[tk].froms.includes(fk)) die('這個登入 Email 沒有綁這個買課 Email');
+      L.binds[tk].froms = L.binds[tk].froms.filter(f => f !== fk);
+      if (!L.binds[tk].froms.length) delete L.binds[tk];
+    } else delete L.binds[tk];
+    saveLegacy(conf, L);
+    console.log(`已解除 ${mask(email)} 的${from ? '一筆' : '全部'}手動綁定；本人自己買的課不受影響`);
     break;
   }
   case 'legacy-check': {
     const email = String(opt('email') || '').trim().toLowerCase(); if (!EMAIL_RE.test(email)) die('要帶 --email');
-    const v = (loadLegacy(conf).buyers || {})[accessKey(readSecret(conf), email)];
-    if (!v) { console.log(`${mask(email)}：沒有對上購課紀錄`); break; }
-    console.log(`${mask(email)}（${v.src === 'bind' ? '手動綁定' : '匯入'}）：${v.courses.map(c => c.t).join('、')}`);
+    const L = loadLegacy(conf), ak = accessKey(readSecret(conf), email), list = visibleCourses(L, ak);
+    if (!list.length) { console.log(`${mask(email)}：沒有對上購課紀錄`); break; }
+    console.log(`${mask(email)}${L.binds[ak] ? `（含 ${L.binds[ak].froms.length} 個綁定來源）` : ''}：${list.map(c => c.t).join('、')}`);
     break;
   }
   default:

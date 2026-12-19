@@ -8,7 +8,7 @@
 
 用法：python3 -I scripts/legacy-buyers-prep.py <傳送門商品管理-*.xlsx> --out <私密資料夾>/legacy-buyers.csv
 """
-import csv, html, re, sys, zipfile
+import csv, html, os, re, sys, zipfile
 from pathlib import Path
 
 # 傳送門專案名 → 會員專區顯示的課名（只放課名，不含個資）
@@ -35,32 +35,65 @@ SKIP_N = {norm(k) for k in SKIP}
 EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
 
 
-def cells(row_xml):
-    out = []
-    for c in re.findall(r'<c\b[^>]*?(?:/>|>.*?</c>)', row_xml, re.S):
-        t = ''.join(re.findall(r'<t[^>]*>(.*?)</t>', c, re.S))
-        if not t:
-            v = re.findall(r'<v>(.*?)</v>', c)
-            t = v[0] if v else ''
-        out.append(html.unescape(t).strip())
-    return out
+def col_index(ref):
+    n = 0
+    for ch in re.match(r'[A-Z]+', ref).group(0):
+        n = n * 26 + ord(ch) - 64
+    return n - 1
+
+
+def read_sheet(z):
+    """依儲存格座標（r="E2"）放回正確欄位，空白格不會讓後面的欄位錯位；支援共用字串表"""
+    names = z.namelist()
+    shared = []
+    if 'xl/sharedStrings.xml' in names:
+        for si in re.findall(r'<si>(.*?)</si>', z.read('xl/sharedStrings.xml').decode(), re.S):
+            shared.append(html.unescape(''.join(re.findall(r'<t[^>]*>(.*?)</t>', si, re.S))))
+    rows = []
+    for row_xml in re.findall(r'<row[^>]*>(.*?)</row>', z.read('xl/worksheets/sheet1.xml').decode(), re.S):
+        row = {}
+        for attrs, body in re.findall(r'<c\b([^>]*?)(?:/>|>(.*?)</c>)', row_xml, re.S):
+            ref = re.search(r'\br="([A-Z]+)\d+"', attrs)
+            if not ref:
+                sys.exit('停止：儲存格沒有座標，格式跟預期不同')
+            kind = re.search(r'\bt="([^"]+)"', attrs)
+            kind = kind.group(1) if kind else ''
+            if kind == 'inlineStr':
+                val = ''.join(re.findall(r'<t[^>]*>(.*?)</t>', body or '', re.S))
+            else:
+                v = re.findall(r'<v>(.*?)</v>', body or '')
+                val = v[0] if v else ''
+                if kind == 's' and val:
+                    val = shared[int(val)]
+            row[col_index(ref.group(1))] = html.unescape(val).strip()
+        rows.append(row)
+    return rows
+
+
+def norm_date(s):
+    m = re.match(r'(\d{4})[/-](\d{1,2})[/-](\d{1,2})', s or '')
+    return f'{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}' if m else ''
 
 
 def main():
     args = sys.argv[1:]
+    allow_unknown = '--allow-unknown' in args
+    args = [a for a in args if a != '--allow-unknown']
     if len(args) != 3 or args[1] != '--out':
-        sys.exit('用法：legacy-buyers-prep.py <xlsx> --out <csv>')
-    src, out = Path(args[0]), Path(args[2])
-    if 'Mobile Documents' in str(out.resolve()) or '/Documents/' in str(out.resolve()):
-        sys.exit('停止：--out 在會同步 iCloud 的位置，請放到不同步的私密資料夾')
-    z = zipfile.ZipFile(src)
-    rows = [cells(r) for r in re.findall(r'<row[^>]*>(.*?)</row>', z.read('xl/worksheets/sheet1.xml').decode(), re.S)]
-    head = rows[0]
-    ix = {k: head.index(k) for k in ('專案', '交易時間', '交易狀態', 'E-mail')}
-    seen, kept, skipped, unknown = set(), [], 0, set()
-    statuses = {}
+        sys.exit('用法：legacy-buyers-prep.py <xlsx> --out <csv> [--allow-unknown]')
+    src, out = Path(args[0]), Path(args[2]).expanduser()
+    real = str(out.resolve())
+    home = str(Path.home())
+    if any(x in real for x in ('Mobile Documents', 'CloudStorage', 'Dropbox')) or real.startswith((home + '/Documents/', home + '/Desktop/')):
+        sys.exit('停止：--out 在可能同步到雲端的位置（文件、桌面、iCloud、雲端硬碟），請放到不同步的私密資料夾')
+    rows = read_sheet(zipfile.ZipFile(src))
+    head = {v: k for k, v in rows[0].items()}
+    missing = [k for k in ('專案', '交易時間', '交易狀態', 'E-mail') if k not in head]
+    if missing:
+        sys.exit('停止：表頭少了 ' + '、'.join(missing) + '（要用「商品管理 → 交易列表」那份匯出）')
+    seen, kept, skipped, unknown, statuses = set(), [], 0, {}, {}
     for r in rows[1:]:
-        g = lambda k: r[ix[k]] if ix[k] < len(r) else ''
+        g = lambda k: r.get(head[k], '')
         proj, st, email = re.sub(r'\s+', ' ', g('專案')).strip(), g('交易狀態'), g('E-mail').strip().lower()
         statuses[st] = statuses.get(st, 0) + 1
         if norm(proj) in SKIP_N or st not in OK_STATUS or not EMAIL_RE.match(email):
@@ -68,24 +101,28 @@ def main():
             continue
         title = TITLES_N.get(norm(proj))
         if not title:
-            unknown.add(proj)
+            unknown[proj] = unknown.get(proj, 0) + 1
             title = proj
-        date = g('交易時間')[:10].replace('/', '-')
         key = (email, title)
         if key in seen:
             continue
         seen.add(key)
-        kept.append((email, title, date))
+        kept.append((email, title, norm_date(g('交易時間'))))
+    if unknown and not allow_unknown:
+        sys.exit(f'停止：有 {len(unknown)} 個專案沒有對照課名（共 {sum(unknown.values())} 筆），先補 TITLES 再跑；確定照原名就加 --allow-unknown')
     out.parent.mkdir(parents=True, exist_ok=True)
-    with open(out, 'w', newline='', encoding='utf-8') as f:
+    tmp = out.with_name(out.name + '.tmp')
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['email', 'course', 'date'])
         w.writerows(sorted(kept, key=lambda x: (x[0], x[2])))
-    out.chmod(0o600)
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, out)
     print(f'交易狀態：{statuses}')
     print(f'寫出 {len(kept)} 筆（{len({k[0] for k in kept})} 個 Email），略過 {skipped} 筆')
     if unknown:
-        print('沒有對照課名的專案（照原名）：', '、'.join(sorted(unknown)))
+        print(f'照原名的專案：{len(unknown)} 個')
 
 
 main()
