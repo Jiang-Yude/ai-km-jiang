@@ -3,7 +3,7 @@
    會自動注入 CSS 與 HTML。聊天記錄與開合狀態存 localStorage，跨頁面延續。
    目前為純介面：回覆是示意文字，後端接上後把 fakeReply() 換成真 API 呼叫。
 
-   人設來源：github.com/Jiang-Yude/mika SKILL.md（以正本最新版為準，唯一真相）。
+   人設來源：github.com/Jiang-Yude/mika SKILL.md（本副本對齊 v1.11.0，commit 0b36bbf；以正本最新版為準，唯一真相）。
    本檔管的是「訪客看到的第一句話」（GREETING 與標題列），api/mika-chat.js 管的是
    送出訊息之後的模型回答，兩支都是同一份人設的下游副本，改一支要記得改另一支。
    2026-08-26 補這段版本標記：在那之前整支檔零標記，所以自介停在舊講法沒人發現。 */
