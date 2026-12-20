@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-organizational-context-write-down-judgment",
+    url: "articles/ai-organizational-context-write-down-judgment/",
+    date: "2026-12-20",
+    updated: "2026-12-20",
+    title: "員工用 AI 變快了，公司卻沒留下東西？｜把做事的判斷寫下來，換人換模型都帶得走",
+    problem: "員工用 AI 做事變快了，公司卻沒有因此留下什麼；做事的判斷還只在人的腦袋裡。",
+    audience: "幫員工開了 AI 帳號的老闆、常要問老鳥才知道怎麼做的主管、想讓 AI 做出像自己公司東西的人。",
+    summary: "整理哈佛商業評論〈當AI模型不再稀缺〉：每家公司都用得到同樣的模型，拉開差距的是組織脈絡。講脈絡的五個組成、通用模型為什麼會抹平差異、作者建議的脈絡層，加上台灣微軟總經理節目裡的三個觀察；再用一家設計公司的陪跑現場，看小團隊怎麼盤點現況、定唯一存放處、把資料提煉成脈絡。附三個起步步驟。",
+    tags: {
+      topic: ["知識管理", "隱性知識", "AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["team-ai-plan-hook", "ai-define-beautiful-reusable-assets"],
+    cover: { wide: "images/articles/ai-organizational-context-write-down-judgment-cover.jpg" }
+  },
+
+  {
     id: "auto-expense-concur-sap",
     url: "articles/auto-expense-concur-sap/",
     date: "2026-12-17",
