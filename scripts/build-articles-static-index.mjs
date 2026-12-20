@@ -30,7 +30,8 @@ for (const slug of fs.readdirSync(dir).sort()) {
   try { m = JSON.parse(fs.readFileSync(aj, "utf8")); } catch { console.error(`✗ articles/${slug}/article.json 解析失敗`); process.exit(2); }
   if (!m.title || !m.date) continue;
   const url = "/" + String(m.url || `articles/${slug}/`).replace(/^https:\/\/jiangyude\.com\//, "").replace(/^\/+/, "");
-  items.push({ url, title: m.title, date: m.date });
+  const paid = fs.existsSync(path.join(root, "functions", "articles", slug, "[[path]].js"));
+  items.push({ url, title: m.title, date: m.date, paid });
 }
 items.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.url.localeCompare(b.url)));
 
@@ -39,7 +40,7 @@ const block = [
   `    <details class="articles-static-index" style="margin-top:40px;">`,
   `      <summary>全部 ${items.length} 篇文章目錄（新到舊）</summary>`,
   `      <ul style="margin-top:12px;line-height:1.9;">`,
-  ...items.map((i) => `        <li><a href="${esc(i.url)}">${esc(i.title)}</a> <time datetime="${esc(i.date)}">${esc(i.date)}</time></li>`),
+  ...items.map((i) => `        <li><a href="${esc(i.url)}">${esc(i.title)}</a>${i.paid ? "（付費會員）" : ""} <time datetime="${esc(i.date)}">${esc(i.date)}</time></li>`),
   `      </ul>`,
   `    </details>`,
   `    ${END}`,

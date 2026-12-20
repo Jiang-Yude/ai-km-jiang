@@ -115,11 +115,40 @@
       "</a>";
   }
 
+  // 付費文（2026-12-20）：付費提示 .paywall-box 下面列免費文章。
+  // 順序：article.json 的 free_reads（有填就照它）→ 這篇 related 裡的免費文 → related 指向這篇的免費文。
+  var FREE_LIMIT = 4;
+  function pickFreeReads(cur, arts) {
+    var byId = {}, out = [], seen = {};
+    arts.forEach(function (a) { byId[a.id] = a; });
+    function add(a) { if (a && !a.paid && a.id !== cur.id && !seen[a.id]) { seen[a.id] = true; out.push(a); } }
+    (cur.free_reads || []).forEach(function (id) { add(byId[id]); });
+    (cur.related || []).forEach(function (id) { add(byId[id]); });
+    arts.forEach(function (a) { if ((a.related || []).indexOf(cur.id) !== -1) add(a); });
+    return out.slice(0, FREE_LIMIT);
+  }
+  function renderFreeReads(cur, arts) {
+    var box = document.querySelector(".paywall-box");
+    if (!box || !cur.paid || document.getElementById("paywall-free-reads")) return;
+    var list = pickFreeReads(cur, arts);
+    if (!list.length) return;
+    var div = document.createElement("div");
+    div.id = "paywall-free-reads";
+    div.style.cssText = "margin:18px 0 0;padding:20px 22px;border:1px solid #d8cdb8;border-radius:14px;background:#fff;text-align:left";
+    div.innerHTML = '<p style="margin:0 0 10px;font-weight:700">還不確定需不需要，可以先看這幾篇免費文章：</p>' +
+      '<ul style="margin:0;padding-left:20px;line-height:1.8">' +
+      list.map(function (a) {
+        return '<li><a href="/' + esc(String(a.url).replace(/^\/+/, "")) + '">' + esc(String(a.title).split("｜")[0]) + "</a></li>";
+      }).join("") + "</ul>";
+    box.parentNode.insertBefore(div, box.nextSibling);
+  }
+
   function render() {
     var arts = window.ARTICLES;
     if (!arts || !arts.length) return;
     var cur = findCurrent(arts);
     if (!cur) return;
+    renderFreeReads(cur, arts);
     var rel = pickRelated(cur, arts);
     if (!rel.length) return;
 

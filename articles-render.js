@@ -106,7 +106,10 @@
 
   function entryHit(a) { return entry ? (entry._set[a.id] || 0) : 0; }
   function matchesEntry(a) { return entry ? !!entry._set[a.id] : true; }
-  function visible(a) { return matchesTags(a) && matchesQuery(a) && matchesEntry(a); }
+  // 全部／免費／付費會員（2026-12-20）：paid 由 build-articles-data 依付費閘門自動標
+  var access = "all";
+  function matchesAccess(a) { return access === "all" || (access === "paid") === !!a.paid; }
+  function visible(a) { return matchesTags(a) && matchesQuery(a) && matchesEntry(a) && matchesAccess(a); }
   var LEVEL_ORDER = { "零基礎入門": 0, "基礎": 1, "進階": 2, "專業": 3 };
   // 選了入口後的排序：先推的幾篇在最前（照指定順序），再來主入口、副入口，同級先零基礎再新文
   function entryRank(a, b) {
@@ -124,7 +127,7 @@
   function countWith(dim, tag) {
     return articles.filter(function (a) {
       if (articleTags(a, dim).indexOf(tag) === -1) return false;
-      if (!matchesQuery(a) || !matchesEntry(a)) return false;
+      if (!matchesQuery(a) || !matchesEntry(a) || !matchesAccess(a)) return false;
       var ok = true;
       selected.forEach(function (key) {
         if (!ok || key === tagKey(dim, tag)) return;
@@ -183,14 +186,15 @@
   }
 
   function renderSelected() {
-    if (selected.size === 0 && !entry) {
+    if (selected.size === 0 && !entry && access === "all") {
       elSelected.innerHTML = '<span class="sel-hint">' + (query ? "下面是搜尋結果。" : "還沒選，下面是全部文章，最新的在前面。") + "</span>";
       elClear.style.display = query ? "" : "none";
       return;
     }
     elClear.style.display = "";
-    var html = '<span class="sel-hint">' + (selected.size + (entry ? 1 : 0) > 1 ? "已選（要同時符合）：" : "已選：") + "</span>";
+    var html = '<span class="sel-hint">' + (selected.size + (entry ? 1 : 0) + (access !== "all" ? 1 : 0) > 1 ? "已選（要同時符合）：" : "已選：") + "</span>";
     if (entry) html += '<button type="button" class="sel-tag" data-entry="1">' + esc(entry.label) + " ×</button>";
+    if (access !== "all") html += '<button type="button" class="sel-tag" data-access="1">' + (access === "paid" ? "付費會員" : "免費") + " ×</button>";
     selected.forEach(function (key) {
       var tag = key.slice(key.indexOf("::") + 2);
       html += '<button type="button" class="sel-tag" data-key="' + esc(key) + '">' + esc(tag) + ' ×</button>';
@@ -198,7 +202,8 @@
     elSelected.innerHTML = html;
     elSelected.querySelectorAll(".sel-tag").forEach(function (b) {
       b.addEventListener("click", function () {
-        if (b.getAttribute("data-entry")) { entry = null; renderEntries(); refresh(); }
+        if (b.getAttribute("data-access")) { access = "all"; refresh(); }
+        else if (b.getAttribute("data-entry")) { entry = null; renderEntries(); refresh(); }
         else toggle(b.getAttribute("data-key"));
       });
     });
@@ -217,12 +222,30 @@
     });
     renderPicks(n);
     elCount.innerHTML = "符合 <b>" + n + "</b> 篇" +
-      ((selected.size || query || entry) ? "（共 " + articles.length + " 篇）" : "");
+      ((selected.size || query || entry || access !== "all") ? "（共 " + articles.length + " 篇）" : "");
     elEmpty.classList.toggle("show", n === 0);
     queueQueryLog(n);
   }
 
-  function refresh() { renderFilter(); renderSelected(); renderCards(); }
+  function renderAccess() {
+    var box = document.getElementById("access-filter");
+    if (!box) return;
+    if (!articles.some(function (a) { return a.paid; })) { box.hidden = true; return; }
+    box.hidden = false;
+    var opts = [["all", "全部"], ["free", "免費"], ["paid", "付費會員"]];
+    box.innerHTML = opts.map(function (o) {
+      var n = articles.filter(function (a) {
+        return (o[0] === "all" || (o[0] === "paid") === !!a.paid) && matchesTags(a) && matchesQuery(a) && matchesEntry(a);
+      }).length;
+      return '<button type="button" class="achip' + (access === o[0] ? " on" : "") + '" data-access="' + o[0] + '" aria-pressed="' + (access === o[0]) + '">' +
+        esc(o[1]) + ' <span class="c">' + n + "</span></button>";
+    }).join("");
+    box.querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () { access = b.getAttribute("data-access"); refresh(); });
+    });
+  }
+
+  function refresh() { renderAccess(); renderFilter(); renderSelected(); renderCards(); }
 
   // 入口區：沒選時推「第一次來先看」（ENTRIES 裡 starter: true 那個入口的 picks）；選了就推該入口的 picks
   function pickHTML(a) {
@@ -295,6 +318,7 @@
 
   function clearAll() {
     selected.clear();
+    access = "all";
     entry = null; renderEntries();
     query = "";
     if (elSearch) elSearch.value = "";
@@ -333,6 +357,7 @@
         '<div class="card-meta">' +
           '<span class="card-date">' + (a.updated && a.updated !== a.date ? '更新 ' + esc(a.updated) : esc(a.date)) + '</span>' +
           '<span class="badge ' + badge + '">' + esc(type) + '</span>' +
+          (a.paid ? '<span class="badge member-only">付費會員文章</span>' : '') +
         '</div>' +
         '<h3><a href="' + esc(a.url) + '">' + esc(a.title) + '</a></h3>' +
         line +

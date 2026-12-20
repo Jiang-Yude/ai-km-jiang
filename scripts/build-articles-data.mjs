@@ -51,7 +51,10 @@ const TAGS_FILE = path.join(ROOT, "articles-tags.json");
 const SOURCE_ROOTS = ["articles", "ai-trends"];
 const SOURCE_NAME = "article.json";
 const TAG_DIMS = ["topic", "level", "content_type"];
-const KEY_ORDER = ["id", "url", "date", "updated", "featured", "title", "problem", "audience", "summary", "tags", "external", "related", "cover"];
+const KEY_ORDER = ["id", "url", "date", "updated", "featured", "title", "problem", "audience", "summary", "tags", "external", "related", "free_reads", "cover", "paid"];
+// paid（2026-12-20）：不手寫。functions/articles/<id>/[[path]].js（付費閘門）存在就自動標 paid: true，閘門在＝付費，單一真相。
+// free_reads（選填）：付費文的付費提示下「可以先看這幾篇免費文章」的順序覆寫，只能放免費文章的 id。
+const gateFile = (root, id) => path.join(ROOT, "functions", root, id, "[[path]].js");
 // cover（2026-09-15 江江拍板）：文章封面，wide＝橫式、tall＝直式（常是輪播卡），有幾個存幾個，至少一個。
 // 列表怎麼排版之後再決定，這裡只負責把封面存進資料源。路徑相對 repo 根目錄，檔案必須存在。
 const COVER_KEYS = ["wide", "tall"];
@@ -124,7 +127,9 @@ function loadSources(tags) {
         continue;
       }
       const errs = validateEntry(obj, root, d.name, tags);
+      if (obj && typeof obj === "object" && "paid" in obj) errs.push(`paid 不要手寫：有付費閘門 functions/${root}/${d.name}/[[path]].js 就會自動標成付費`);
       for (const x of errs) errors.push(`${rel(file)}：${x}`);
+      if (obj && typeof obj === "object" && fs.existsSync(gateFile(root, d.name))) obj.paid = true;
       entries.push({ obj, file, root, dir: d.name });
     }
   }
@@ -151,9 +156,14 @@ function loadSources(tags) {
     if (ids.has(e.obj.id)) errors.push(`${rel(e.file)}：id「${e.obj.id}」與 ${rel(ids.get(e.obj.id))} 重複`);
     else ids.set(e.obj.id, e.file);
   }
+  const paidIds = new Set(entries.filter((e) => e.obj.paid).map((e) => e.obj.id));
   for (const e of entries) {
     for (const r of e.obj.related || []) {
       if (!ids.has(r)) errors.push(`${rel(e.file)}：related 指向不存在的 id「${r}」`);
+    }
+    for (const r of Array.isArray(e.obj.free_reads) ? e.obj.free_reads : []) {
+      if (!ids.has(r)) errors.push(`${rel(e.file)}：free_reads 指向不存在的 id「${r}」`);
+      else if (paidIds.has(r)) errors.push(`${rel(e.file)}：free_reads 的「${r}」是付費文章，這裡只能放免費文章`);
     }
   }
   return { entries, errors };
@@ -204,6 +214,7 @@ function validateEntry(o, root, dirName, tags) {
     }
   }
   if (!Array.isArray(o.related) || o.related.some((x) => typeof x !== "string")) errs.push(`related 必須是字串陣列（可為空）`);
+  if ("free_reads" in o && (!Array.isArray(o.free_reads) || o.free_reads.some((x) => typeof x !== "string"))) errs.push(`free_reads 必須是字串陣列`);
   if ("cover" in o) {
     const c = o.cover;
     if (!c || typeof c !== "object" || Array.isArray(c)) errs.push(`cover 必須是物件（例：{"wide": "images/articles/x-cover.jpg"}）`);
@@ -314,11 +325,12 @@ function writeJson(file, obj) {
 function adopt(driftList, tagsDrift) {
   let n = 0;
   for (const d of driftList) {
-    const e = d.entry;
+    let e = d.entry;
     // Codex 2026-09-06 跨家審條件：回寫前完整驗證，url 必須就是 <root>/<id>/，否則會把別篇的 article.json 蓋掉。
     const m = typeof e.url === "string" ? e.url.match(/^(articles|ai-trends)\/([^/]+)\/$/) : null;
     if (!m) fail(`--adopt：「${d.id}」的 url「${e.url}」不是 articles/<id>/ 或 ai-trends/<id>/ 的形式，拒絕回寫`);
     if (m[2] !== e.id) fail(`--adopt：「${d.id}」的 url「${e.url}」資料夾名與 id 不符，拒絕回寫（避免蓋到別篇）`);
+    e = Object.assign({}, e); delete e.paid;
     const errs = validateEntry(e, m[1], m[2], null);
     if (errs.length) fail(`--adopt：「${d.id}」內容未過驗證，拒絕回寫：${errs.join("；")}`);
     const dir = path.join(ROOT, e.url);
@@ -371,8 +383,8 @@ function serializeEntry(o) {
     } else if (k === "external") {
       const parts = Object.keys(v).map((kk) => `${kk}: ${js(v[kk])}`);
       lines.push(`    external: { ${parts.join(", ")} },`);
-    } else if (k === "related") {
-      lines.push(`    related: ${arr(v)},`);
+    } else if (k === "related" || k === "free_reads") {
+      lines.push(`    ${k}: ${arr(v)},`);
     } else if (k === "cover") {
       const parts = COVER_KEYS.filter((kk) => kk in v).map((kk) => `${kk}: ${js(v[kk])}`);
       lines.push(`    cover: { ${parts.join(", ")} },`);
