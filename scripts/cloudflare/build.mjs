@@ -123,6 +123,14 @@ if(fs.existsSync(gatedDir))for(const slug of fs.readdirSync(gatedDir)){
   if(!fs.existsSync(path.join(gatedDir,slug,'[[path]].js')))continue;
   gatedRoutes.push('/courses/'+slug,'/courses/'+slug+'/*');
 }
+// 付費會員文章（2026-12-20）：functions/articles/<slug>/[[path]].js 有閘門的文章，整個資料夾經 Functions；只看子資料夾，旁邊的延後公開 [[path]].js 不算
+const gatedArticleDir=path.join(root,'functions','articles');
+if(fs.existsSync(gatedArticleDir))for(const slug of fs.readdirSync(gatedArticleDir)){
+  if(!fs.statSync(path.join(gatedArticleDir,slug)).isDirectory())continue;
+  if(!/^[a-z0-9][a-z0-9-]*$/.test(slug))throw new Error('付費文章資料夾名格式錯：'+slug);
+  if(!fs.existsSync(path.join(gatedArticleDir,slug,'[[path]].js')))continue;
+  gatedRoutes.push('/articles/'+slug,'/articles/'+slug+'/*');
+}
 fs.writeFileSync(path.join(out,'_routes.json'),JSON.stringify({version:1,include:['/api/*','/member/*','/members','/members/*','/admin/members/*',...gatedRoutes,...embargoRoutes],exclude:[]}));
 // --outfile produces a multipart upload envelope, not executable JS. Pages advanced mode accepts an ES module directory.
 execFileSync('wrangler',['pages','functions','build',path.join(root,'functions'),'--outdir='+path.join(out,'_worker.js'),'--compatibility-date=2026-09-04','--compatibility-flags=nodejs_compat','--minify'],{cwd:root,stdio:'inherit'});

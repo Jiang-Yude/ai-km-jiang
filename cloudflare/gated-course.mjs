@@ -72,7 +72,8 @@ async function serveR2(files, key, request) {
 
 const isPage = rel => rel === '' || rel.endsWith('/') || rel.endsWith('.html') || !/\.[a-z0-9]{1,5}$/i.test(rel.split('/').pop());
 
-export function gatedCourse({ prefix, r2Prefix, allow, joinSlug }) {
+// 2026-12-20 付費會員文章沿用：publicRobots＝公開段讓搜尋引擎收錄（不加 noindex，仍 no-store＋Vary: Cookie）；joinUrl＝沒權限進子路徑時轉去哪（不給就用 /members/join/?c=<joinSlug>）
+export function gatedCourse({ prefix, r2Prefix, allow, joinSlug, joinUrl, publicRobots = false }) {
   return async function onRequest(context, deps = {}) {
     const { request, env } = context;
     const fetchImpl = deps.fetch || fetch;
@@ -87,10 +88,11 @@ export function gatedCourse({ prefix, r2Prefix, allow, joinSlug }) {
       // 公開課綱：repo 裡的 index.html；同一個網址會因人而異，所以不准任何快取
       const r = await context.next();
       const h = new Headers(r.headers);
-      for (const [k, v] of Object.entries(PRIVATE)) h.set(k, v);
+      for (const [k, v] of Object.entries(PRIVATE)) if (!(publicRobots && k === 'X-Robots-Tag')) h.set(k, v);
+      if (publicRobots) h.delete('X-Robots-Tag');
       return new Response(r.body, { status: r.status, headers: h });
     };
-    const join = () => new Response(null, { status: 302, headers: secureHeaders({ ...PRIVATE, Location: '/members/join/?c=' + joinSlug }) });
+    const join = () => new Response(null, { status: 302, headers: secureHeaders({ ...PRIVATE, Location: joinUrl || '/members/join/?c=' + joinSlug }) });
     const cfg = areaConfig(env, url.hostname);
     if (!cfg.enabled) return index ? pub() : new Response('會員專區暫停中', { status: 503, headers: secureHeaders({ ...PRIVATE, 'Content-Type': 'text/plain; charset=utf-8' }) });
     let ok = false;
