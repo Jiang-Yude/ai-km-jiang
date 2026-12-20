@@ -358,4 +358,10 @@ await t('正在進行：管理員模擬某個陪跑客戶時，也看得到他�
   assert.ok(h.includes('你正在進行的') && h.includes('進入我的陪跑網站'));
   files.set('_system/manifest.json', JSON.stringify(manifest));
 });
+await t('為什麼要加入會員：沒登入的介紹頁與登入後首頁都看得到免費更新、向下兼容', async () => {
+  const pub = await (await get('/members/')).text();
+  assert.ok(pub.includes('為什麼要加入會員') && pub.includes('向下兼容') && pub.includes('免費更新'));
+  const h = await (await get('/members/', { cookie: tang.cookie })).text();
+  assert.ok(h.includes('為什麼要加入會員') && h.includes('Muse AI'));
+});
 console.log(`全部通過：${pass} 項`);

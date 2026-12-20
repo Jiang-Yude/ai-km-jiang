@@ -105,6 +105,14 @@ const PRIVACY_LI = `<li>用 Google 帳號登入，不用另外註冊或設密碼
 const progItem = (href, title, pos, note = '') => `<li><a href="${esc(href)}">${esc(title)}</a><small>讀到 ${Number(pos) || 0}%${note}</small><div class="bar"><i style="width:${Math.max(0, Math.min(100, Number(pos) || 0))}%"></i></div></li>`;
 // 沒登入的 /members/：公開預覽（2026-12-05 江江：「會員區做得很差，直接給大家預覽就好，不用再藏了」）
 // 示意畫面的數字與文章都是假的，框上固定標「示意」；只寫真的有的功能，規劃中的只在小字提一次
+// 為什麼要加入會員（2026-12-20 江江：「你要寫清楚為什麼要加入會員，比如有免費更新，還有向下兼容」）
+const WHY_LI = [
+  ['付費會員專屬文章與技能包', '有些文章和技能包只開給付費會員，登入之後才看得到。'],
+  ['免費更新', '買過的課，教材和模板更新時，登入就拿得到新版，不用再買一次。'],
+  ['向下兼容', '買比較完整的版本，簡易版直接一起用。例如「打造你的 AI 剪輯台」NT$3,000 版預設用 Claude Code；之後會有簡易版，用 Muse AI，NT$1,200。買了 3,000 版的人，Muse 版可以直接套用，線上資源直接看。'],
+  ['登入就看到自己的進度', '正在進行的陪跑和課程排在會員首頁第一區，點進去就接著做；以前上過的課，用買課的 Email 登入會自動列出來。'],
+].map(([h, x]) => `<li><b>${h}</b><br>${x}</li>`).join('');
+const WHY_JOIN = `<section class="sec" id="why"><h2>為什麼要加入會員</h2><ul class="plist">${WHY_LI}</ul></section>`;
 function showcasePage() {
   const demo = `<div class="demo" aria-label="會員首頁示意畫面"><span class="demo-tag">示意畫面｜數字與文章都是示意</span>
 <div class="me"><span style="${AV_CSS};margin-right:0;width:44px;height:44px;font-size:22px" aria-hidden="true">🦊</span><div class="who"><b>你的暱稱</b><small>暱稱、頭像可以自己換</small></div></div>
@@ -123,6 +131,7 @@ function showcasePage() {
 <h1>下次回來，從上次讀到的地方接著讀</h1>
 <p class="lead">用 Google 帳號免費登入。官網會記住你看過哪些文章、讀到哪裡、讀完幾篇，再依你的按讚、收藏和難度回饋，推薦下一篇。</p>
 <div class="cta">${gBtn('/members/')}<small>免費・不用另設密碼・不公開 email</small></div></div>${demo}</section>
+${WHY_JOIN}
 <section class="sec" id="features"><h2>登入之後，你會多這些</h2><p class="sub">都在文章頁和會員首頁裡，登入就能用。</p><div class="grid">${cards}</div></section>
 <section class="sec trust"><h2 style="margin:0">你的紀錄只有你和江江看得到</h2><ul>${PRIVACY_LI}</ul>
 <p style="margin:10px 0 0"><small>線上課準備中，還沒開賣；電子報規劃中。拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p></section>
@@ -615,7 +624,7 @@ export async function handleMembers(context, deps = {}) {
       const recoInner = id.user ? (dash ? dash.body : '') + crs.more : '';
       const recoSec = recoInner ? `<section class="sec"><h2>為你推薦</h2>${recoInner}</section>` : '';
       const userBody = doneSec + recoSec;
-      const userTail = id.user ? (dash ? dash.folds : '') + PRIVACY_BOX : '';
+      const userTail = id.user ? (dash ? dash.folds : '') + `<section class="sec">${fold('為什麼要加入會員：免費更新、向下兼容', `<ul class="plist">${WHY_LI}</ul>`)}</section>` + PRIVACY_BOX : '';
       // 只用專屬連結進來的人：提示用 Google 登入就有推薦與閱讀紀錄
       const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}</section>` : '';
       if (!hasIdentity(id)) {
