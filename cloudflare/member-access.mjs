@@ -607,7 +607,7 @@ export async function handleMembers(context, deps = {}) {
       const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0 0 14px">會員專區</h1>${nowSec}${profileHtml(id.user)}${tagLine}${dash ? dash.tiles : ''}</section>` : '';
       // 2026-12-20 江江定順序：①你正在進行的（在 hero 裡）②已經完成的課程、服務 ③為你推薦；長清單先顯示前幾筆、其餘展開
       const crs = coursesHtml(overview);
-      const svc = hasIdentity(id) ? listFor(items.filter(it => !isNow(it)), id) : null;
+      const svc = !id.admin && hasIdentity(id) ? listFor(items.filter(it => !isNow(it)), id) : null;
       const svcLis = svc ? Object.values(svc).flat().map(x => `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? `<small>${esc(x.status)}</small>` : ''}</li>`) : [];
       const svcHtml = svc ? `<h3 class="h3s">給你的資料與服務</h3>${svcLis.length ? cap(svcLis, 5) : '<p class="empty">目前沒有項目。</p>'}` : '';
       const doneInner = (id.user ? legacyHtml(legacy) + crs.done : '') + svcHtml;
@@ -631,7 +631,7 @@ export async function handleMembers(context, deps = {}) {
       const as = url.searchParams.get('as') || '';
       const sim = TAG_RE.test(as) ? as : '';
       const simId = { admin: false, tags: [sim], link: null };
-      const simList = sim ? nowHtml(items.filter(it => canSee(it, simId)), null) + render(listFor(items, simId)) : '';
+      const simList = sim ? nowHtml(items.filter(it => canSee(it, simId)), null) + render(listFor(items.filter(it => !isNow(it)), simId)) : '';
       const pick = (prefix, label) => {
         const tags = tagsIn(prefix);
         if (!tags.length) return `<p><small>還沒有登記${label}。</small></p>`;
