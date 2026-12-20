@@ -2,7 +2,9 @@
 // 用法：node tests/gated-course.test.mjs
 import assert from 'node:assert/strict';
 import { gatedCourse, relPath } from '../cloudflare/gated-course.mjs';
-import { onRequest as wenzao } from '../functions/courses/2026-11-25-wenzao-german-teacher-workshop/[[path]].js';
+import { onRequest as paidArticle } from '../functions/articles/orca-learn-mechanism-not-install/[[path]].js';
+// 文藻課 12-09 改回公開後函式檔已移除，這裡用同一組參數重建，確保課程預設行為不變
+const wenzao = gatedCourse({ prefix: '/courses/2026-11-25-wenzao-german-teacher-workshop/', r2Prefix: 'courses/wenzao-1209/', allow: ['course:wenzao-agent-1209'], joinSlug: 'wenzao' });
 
 const ORIGIN = 'https://jiangyude.com';
 const PREFIX = '/courses/2026-11-25-wenzao-german-teacher-workshop/';
@@ -133,5 +135,43 @@ await t('會員系統壞掉：首頁照樣給公開課綱，簡報不外流', as
 await t('HEAD 只回長度不給內容；Range 碰到檔案剛換版回 503', async () => {
   const h = await call(PREFIX + 'day2/video/img/a.mp4', teacher, { method: 'HEAD', headers: { Range: 'bytes=0-1' } });
   assert.equal(h.status, 200); assert.equal(h.headers.get('Content-Length'), '10'); assert.equal(await h.text(), '');
+});
+// ---- 付費會員文章（2026-12-20）：公開段可收錄、子路徑轉 /members/、只認 role:member:p3000 ----
+const AP = '/articles/orca-learn-mechanism-not-install/';
+files.set('members/articles/orca-learn-mechanism-not-install/index.html', bytes('<h1>完整教學 SKILL.md</h1>'));
+const callA = async (path, cookie, { method = 'GET' } = {}) => {
+  const h = {};
+  if (cookie) h.Cookie = cookie.replace(/^Cookie: /, '');
+  const request = new Request(ORIGIN + path, { method, headers: h });
+  const next = async () => new Response('<h1>公開導讀</h1>', { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=600' } });
+  return paidArticle({ request, env, next }, { fetch: fetchImpl, now: () => T0 });
+};
+const paid = await person('paid', { ptags: [{ t: 'role:member:p3000', exp: T0 + 365 * 86400000 }] });
+await t('付費文：沒登入只拿到公開導讀，可被收錄但不准快取', async () => {
+  const r = await callA(AP);
+  assert.equal(r.status, 200); const body = await r.text();
+  assert.match(body, /公開導讀/); assert.doesNotMatch(body, /SKILL/);
+  assert.equal(r.headers.get('X-Robots-Tag'), null);
+  assert.match(r.headers.get('Cache-Control'), /no-store/); assert.equal(r.headers.get('Vary'), 'Cookie');
+  assert.match(await (await callA(AP + 'index.html')).text(), /公開導讀/);
+});
+await t('付費文：已登入但沒付費標籤、只有別的課程標籤，都只拿到公開導讀', async () => {
+  assert.match(await (await callA(AP, reader)).text(), /公開導讀/);
+  assert.match(await (await callA(AP, teacher)).text(), /公開導讀/);
+});
+await t('付費文：子路徑沒權限轉 /members/，不組出空代號', async () => {
+  const r = await callA(AP + 'full/');
+  assert.equal(r.status, 302); assert.equal(r.headers.get('Location'), '/members/');
+});
+await t('付費文：p3000 會員與管理員看得到完整教學，回應不給收錄', async () => {
+  for (const c of [paid, boss]) {
+    const r = await callA(AP, c);
+    assert.equal(r.status, 200); assert.match(await r.text(), /完整教學/);
+    assert.match(r.headers.get('X-Robots-Tag'), /noindex/);
+  }
+});
+await t('付費文：沒尾斜線補斜線；POST 擋', async () => {
+  assert.equal((await callA(AP.slice(0, -1))).status, 301);
+  assert.equal((await callA(AP, paid, { method: 'POST' })).status, 405);
 });
 console.log(`全部通過：${pass} 項`);

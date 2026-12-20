@@ -56,8 +56,27 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-employee-tests-new-tools", "learn-obsidian-mechanism", "my-2026-ai-tools-one-agent"],
+    related: ["ai-employee-tests-new-tools", "learn-obsidian-mechanism", "my-2026-ai-tools-one-agent", "orca-learn-mechanism-not-install"],
     cover: { wide: "images/articles/learn-mechanism-not-tools-cover.jpg" }
+  },
+
+  {
+    id: "orca-learn-mechanism-not-install",
+    url: "articles/orca-learn-mechanism-not-install/",
+    date: "2026-12-20",
+    updated: "2026-12-20",
+    title: "好幾家 AI 一起做事，交件怎麼不打架？｜一張看板、三條規則、五步交件流程，附貼給 AI 就能用的設定",
+    problem: "同時叫好幾家 AI 做事，成果散在各家對話、LINE、雲端硬碟，要自己搬回來，兩台電腦還可能互相蓋掉檔案。",
+    audience: "手上有兩三家以上的 AI 在幫忙做事、問進度要一家一家翻、怕檔案互相蓋掉的人。",
+    summary: "付費會員限定。不用裝新工具，用一張看板加三條規則與五步交件流程，讓好幾家 AI 照同一套規矩接工作、交成果；附卡片範本、機密交件做法、常見卡關，每段都有可以複製給 AI 的設定，文末附一份完整技能 Skills 檔（SKILL.md）。",
+    tags: {
+      topic: ["AI工作流", "AIAgent"],
+      level: ["進階"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["learn-mechanism-not-tools", "my-2026-ai-tools-one-agent"],
+    cover: { wide: "images/articles/orca-learn-mechanism-not-install-cover.jpg" }
   },
 
   {
