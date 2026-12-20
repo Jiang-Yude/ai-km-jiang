@@ -329,4 +329,33 @@ await t('舊學員：購課紀錄不開任何私密項目（不是授權）', as
   assert.notEqual(r.status, 200);
   files.delete('_system/legacy.json');
 });
+await t('正在進行：陪跑中的陪跑網站排在會員首頁第一區塊，進度與下一步照 manifest 顯示', async () => {
+  const m2 = { items: manifest.items.map(it => it.id === 'tang-journey' ? { ...it, status: '陪跑中', progress: { done: 3, total: 8, next: '12/23 第 4 次會議' } } : it) };
+  files.set('_system/manifest.json', JSON.stringify(m2));
+  const h = await (await get('/members/', { cookie: tang.cookie })).text();
+  assert.ok(h.includes('你正在進行的') && h.includes('進入我的陪跑網站') && h.includes('第 3 次，共 8 次') && h.includes('12/23 第 4 次會議'));
+  assert.ok(h.indexOf('你正在進行的') < h.indexOf('給你的資料'));
+  assert.ok(h.indexOf('你正在進行的') < h.indexOf('我的資料'));
+  assert.ok(h.indexOf('已經完成的課程與服務') > h.indexOf('你正在進行的') && !h.split('已經完成的課程與服務')[1].includes('進入我的陪跑網站'));
+  const other = await (await get('/members/', { cookie: aibi.cookie })).text();
+  assert.ok(!other.includes('湯老師陪跑') && !other.includes('你正在進行的'));
+  files.set('_system/manifest.json', JSON.stringify(manifest));
+});
+await t('正在進行：進度格式錯就不顯示數字，項目本身照留；沒標進行中不上第一區塊', async () => {
+  const { items, errors } = validateManifest({ items: [
+    { id: 'p1', kind: 'doc', title: 'A', prefix: 'companion/a/', allow: ['org:alpha'], status: '陪跑中', progress: { done: 9, total: 3 } },
+    { id: 'p2', kind: 'doc', title: 'B', prefix: 'companion/b/', allow: ['org:beta'], progress: { done: '1', total: 2, next: 5 } },
+  ] });
+  assert.equal(errors.length, 0); assert.equal(items.length, 2);
+  assert.equal(items[0].progress, null); assert.equal(items[1].progress, null);
+  const h = await (await get('/members/', { cookie: tang.cookie })).text();
+  assert.ok(!h.includes('你正在進行的'));
+});
+await t('正在進行：管理員模擬某個陪跑客戶時，也看得到他的第一區塊', async () => {
+  const m2 = { items: manifest.items.map(it => it.id === 'tang-journey' ? { ...it, status: '陪跑中' } : it) };
+  files.set('_system/manifest.json', JSON.stringify(m2));
+  const h = await (await get('/members/?as=org%3Atang', { cookie: admin.cookie })).text();
+  assert.ok(h.includes('你正在進行的') && h.includes('進入我的陪跑網站'));
+  files.set('_system/manifest.json', JSON.stringify(manifest));
+});
 console.log(`全部通過：${pass} 項`);

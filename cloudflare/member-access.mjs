@@ -88,7 +88,8 @@ const DASH_CSS = `*{box-sizing:border-box}h1,h2,h3{letter-spacing:.01em}.hero{ba
 .me{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.me .who{min-width:0}.me .who b{font-size:20px}.me .who small{display:block}
 details.fold{background:#fff;border:1px solid #e8dfc9;border-radius:16px;padding:0 18px;margin-top:12px}details.fold>summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:18px;list-style-position:inside}details.fold[open]>summary{border-bottom:1px solid #e8dfc9;margin-bottom:12px}details.fold>*:last-child{margin-bottom:14px}details.fold ul:not(.plist){padding-left:20px}
 .empty{color:#6a635a;font-size:16px;margin:0}.tag{display:inline-block;font-size:13px;font-weight:700;color:#a08144;border:1px solid #e8dfc9;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:2px}
-@media(min-width:900px){.hero{grid-template-columns:1.05fr 1fr;align-items:center;padding:40px 36px}}`;
+.h3s{margin:18px 0 4px}.sub3{margin:0 0 10px;color:#6a635a;font-size:16px}.now{margin:0 0 22px}.now>h2{margin:0 0 4px;font-size:clamp(22px,5vw,28px)}.now>p.sub{margin:0 0 12px;color:#6a635a;font-size:16px}.nowgrid{display:grid;gap:14px}.nowcard{display:block;background:#fff;border:2px solid #e85a4f;border-radius:20px;padding:20px 22px;text-decoration:none;color:#1a1612;box-shadow:0 4px 14px rgba(26,22,18,.08);min-width:0}.nowcard:hover{background:#fffaf3}.nowcard b{display:block;font-size:clamp(22px,4.6vw,28px);line-height:1.3;margin:4px 0 6px;overflow-wrap:anywhere}.nowcard .st{display:inline-block;background:#fdeceb;color:#c2453b;border-radius:99px;padding:2px 12px;font-size:15px;font-weight:700}.nowcard .pg{display:block;margin-top:10px;font-weight:700}.nowcard .bar{height:10px}.nowcard small{display:block;margin-top:6px;font-size:16px}.nowcard .go{display:table;margin-top:14px;background:#e85a4f;color:#fff;padding:10px 22px;border-radius:12px;font-weight:700}
+@media(min-width:900px){.hero{grid-template-columns:1.05fr 1fr;align-items:center;padding:40px 36px}.nowgrid{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}}`;
 function page(title, body, status = 200, extra = {}) {
   const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light"><title>${esc(title)}</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:1040px;margin:0 auto;padding:32px 16px 56px}h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin-top:28px}a{color:#5689b8}.btn{display:inline-block;background:#e85a4f;color:#fff;padding:10px 18px;border-radius:12px;text-decoration:none}li{margin:6px 0}.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;box-sizing:border-box;background:#fff;color:#1a1612;border:1px solid #d9cfbb;border-radius:999px;padding:10px 26px;font-weight:700;text-decoration:none;box-shadow:0 2px 6px rgba(26,22,18,.08)}.gbtn:hover{background:#faf5ec}small{color:#6a635a}${DASH_CSS}${NAV_CSS}</style></head><body>${SITE_NAV}<main>${body}</main></body></html>`;
   return new Response(html, { status, headers: secureHeaders({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': HTML_CSP, ...extra }) });
@@ -140,6 +141,16 @@ export function areaConfig(env, host) {
   return { ...base, enabled, files };
 }
 
+// 「你正在進行的」進度（2026-12-20 江江：登入後第一區塊就是我現在正在進行的）：manifest 選填 progress {done,total,next}
+// 格式不對就當沒填（不丟掉整筆），不猜數字
+function parseProgress(p) {
+  if (!p || typeof p !== 'object') return null;
+  const ok = n => Number.isInteger(n) && n >= 0 && n <= 999;
+  const out = {};
+  if (ok(p.done) && ok(p.total) && p.total > 0 && p.done <= p.total) { out.done = p.done; out.total = p.total; }
+  if (typeof p.next === 'string' && p.next.trim()) out.next = p.next.trim().slice(0, 60);
+  return Object.keys(out).length ? out : null;
+}
 // manifest 載入時就驗證：任何一筆格式不對就丟掉那一筆（預設拒絕），不猜
 export function validateManifest(raw) {
   const out = [], errors = [], seen = new Set();
@@ -159,7 +170,7 @@ export function validateManifest(raw) {
     seen.add(it.id);
     out.push({ id: it.id, kind: it.kind, title: String(it.title || it.id).slice(0, 120), allow: [...it.allow],
       prefix: hasPrefix ? it.prefix : null, href: hasHref ? it.href : null, purpose, status: String(it.status || '').slice(0, 40),
-      loginOnly: it.loginOnly === true, scripts: it.scripts === true });
+      loginOnly: it.loginOnly === true, scripts: it.scripts === true, current: it.current === true, progress: parseProgress(it.progress) });
   }
   return { items: out, errors };
 }
@@ -320,18 +331,42 @@ function profileHtml(u) {
   return `<div class="me">${face}<div class="who"><span class="eyebrow">我的資料</span><br><b>${esc(d.name)}</b>${u.nick ? '' : '<small>還沒取暱稱，先用 Google 名稱</small>'}</div>`
     + '<a class="gbtn" style="min-height:40px;padding:6px 18px;margin-left:auto" href="/members/profile/">改暱稱與頭像</a></div><p style="margin:8px 0 0"><small>你留言時大家看到的樣子，不會顯示 email。上課拿到通關密語？<a href="/members/join/">在這裡輸入</a></small></p>';
 }
+// 會員專區第一區塊「你正在進行的」（2026-12-20）：status 寫「陪跑中／進行中」或 current:true 的項目做成大卡，
+// 再加買過的線上課；都沒有就整段不出現。進度只顯示 manifest 有填的，沒填不編數字
+const isNow = it => it.current || /陪跑中|進行中/.test(it.status || '');
+export function nowHtml(seen, overview) {
+  const kindOf = it => it.prefix && it.prefix.startsWith('companion/') ? ['陪跑網站', '進入我的陪跑網站 →']
+    : it.href === '/online-course/' ? ['線上課程', '繼續上課 →']
+    : it.allow.some(a => a.startsWith('course:')) ? ['課程教材', '打開課程教材 →'] : ['合作專案', '打開 →'];
+  const cards = seen.filter(isNow).map(it => {
+    const [label, go] = kindOf(it), pg = it.progress;
+    const pct = pg && pg.total ? Math.round(pg.done / pg.total * 100) : null;
+    return `<a class="nowcard" href="${esc(it.prefix ? '/members/' + it.prefix : it.href)}"><span class="eyebrow">${label}</span><b>${esc(it.title)}</b>`
+      + (it.status ? `<span class="st">${esc(it.status)}</span>` : '')
+      + (pct !== null ? `<span class="pg">進度：第 ${pg.done} 次，共 ${pg.total} 次</span><div class="bar"><i style="width:${pct}%"></i></div>` : '')
+      + (pg && pg.next ? `<small>下一步：${esc(pg.next)}</small>` : '')
+      + `<span class="go">${go}</span></a>`;
+  });
+  const owned = overview && overview.owned ? overview.owned : [];
+  if (owned.length && !seen.some(it => isNow(it) && it.href === '/online-course/')) {
+    const min = Math.round(owned.reduce((s, c) => s + (Number(c && c.minutes) || 0), 0));
+    cards.push(`<a class="nowcard" href="/online-course/"><span class="eyebrow">線上課程</span><b>你的線上課</b><span class="st">可以看 ${owned.length} 堂${min ? `，共 ${min} 分鐘` : ''}</span><span class="go">繼續上課 →</span></a>`);
+  }
+  if (!cards.length) return '';
+  return `<section class="now"><h2>你正在進行的</h2><p class="sub">你現在的陪跑、課程和進度，點進去就接著做。</p><div class="nowgrid">${cards.join('')}</div></section>`;
+}
 // 會員專區「我的課程」：買過的、還沒買的都列；課程功能沒開就整段不出現
 function coursesHtml(o) {
-  if (!o) return '';
+  if (!o) return { done: '', more: '' };
   const owned = o.owned.length
-    ? `<ul class="plist">${o.owned.map(c => `<li><a href="/online-course/">✅ ${esc(c.title)}</a>${c.source === 'member' ? '<span class="tag">會員權限</span>' : ''}<small>${c.minutes ? `${c.minutes} 分鐘` : ''}${c.playable ? '' : `${c.minutes ? '・' : ''}影片準備中`}</small></li>`).join('')}</ul>`
+    ? cap(o.owned.map(c => `<li><a href="/online-course/">✅ ${esc(c.title)}</a>${c.source === 'member' ? '<span class="tag">會員權限</span>' : ''}<small>${c.minutes ? `${c.minutes} 分鐘` : ''}${c.playable ? '' : `${c.minutes ? '・' : ''}影片準備中`}</small></li>`), 5)
     : '<p class="empty">還沒有買過的課。</p>';
   const not = o.notOwned.length
-    ? `<h3 style="margin:16px 0 8px">還沒買的</h3><ul class="plist">${o.notOwned.map(c => `<li><a href="/online-course/">${esc(c.title)}</a><small>${c.offers.length ? c.offers.map(f => `${esc(f.title)} NT$${f.price}`).join('、') : '尚未開賣'}</small></li>`).join('')}</ul>`
+    ? fold(`還沒買的線上課 <span class="tag">${o.notOwned.length} 堂</span>`, `<ul class="plist">${o.notOwned.map(c => `<li><a href="/online-course/">${esc(c.title)}</a><small>${c.offers.length ? c.offers.map(f => `${esc(f.title)} NT$${f.price}`).join('、') : '尚未開賣'}</small></li>`).join('')}</ul>`)
     : '';
   // 2026-12-09：有會員權限解鎖的課，標題改「可以看的」（不是每一堂都是買的）
   const head = o.owned.some(c => c.source === 'member') ? '可以看的' : '買過的';
-  return `<section class="sec"><h2>我的課程</h2><h3 style="margin:8px 0">${head}</h3>${owned}${not}</section>`;
+  return { done: `<h3 class="h3s">我的課程：${head}</h3>${owned}`, more: not };
 }
 export async function handleMy(context, deps = {}) {
   const { request, env } = context;
@@ -371,13 +406,18 @@ const linkList = (list, note, empty) => list && list.length
   ? `<ul class="plist">${list.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a>${note(a) ? `<small>${esc(note(a))}</small>` : ''}</li>`).join('')}</ul>`
   : `<p class="empty">${empty}</p>`;
 const fold = (title, inner, open = false) => `<details class="fold"${open ? ' open' : ''}><summary>${title}</summary>${inner}</details>`;
+// 清單太長就收起來（2026-12-20 江江：「如果太多都是在展開，不要拖太長」）：先顯示前 n 筆，其餘放「展開」
+const cap = (lis, n = 5) => `<ul class="plist">${lis.slice(0, n).join('')}</ul>`
+  + (lis.length > n ? fold(`展開其餘 ${lis.length - n} 筆`, `<ul class="plist">${lis.slice(n).join('')}</ul>`) : '');
 function dashHtml(reco) {
   if (!reco) return '';
   const tiles = `<div class="tiles"><div class="tile t-mint"><b>${reco.doneCount}</b><span>讀完</span></div><div class="tile t-coral"><b>${reco.half.length}</b><span>讀到一半</span></div><div class="tile t-peach"><b>${reco.savedCount}</b><span>收藏</span></div></div>`;
-  const half = reco.half.length ? `<ul class="plist">${reco.half.map(a => progItem(a.page, a.title, a.pos)).join('')}</ul>`
+  const half = reco.half.length ? cap(reco.half.map(a => progItem(a.page, a.title, a.pos)), 3)
     : '<p class="empty">還沒有讀到一半的文章。從<a href="/articles.html">文章</a>開始讀，讀過一半就會出現在這裡。</p>';
-  return { tiles, body: `<section class="sec"><h2>繼續閱讀</h2><p class="sub">最近讀過一半、還沒讀完的 10 篇。</p>${half}</section>`
-    + `<section class="sec"><h2>推薦你看的文章</h2><p class="sub">照你按的讚、收藏、難度挑的，每篇都寫了原因。</p>${linkList(reco.recs, a => a.reason, '按過讚、收藏或選過難度之後，這裡會照你的喜好推薦。')}</section>`,
+  const recs = reco.recs && reco.recs.length ? cap(reco.recs.map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a>${a.reason ? `<small>${esc(a.reason)}</small>` : ''}</li>`), 5)
+    : '<p class="empty">按過讚、收藏或選過難度之後，這裡會照你的喜好推薦。</p>';
+  return { tiles, body: `<h3 class="h3s">推薦你看的文章</h3><p class="sub3">照你按的讚、收藏、難度挑的，每篇都寫了原因。</p>${recs}`
+    + `<h3 class="h3s">繼續閱讀</h3><p class="sub3">讀過一半、還沒讀完的文章。</p>${half}`,
     folds: '<section class="sec"><h2>我的紀錄</h2>'
       + fold(`我的收藏 <span class="tag">${reco.savedCount} 篇</span>`, linkList(reco.saved, () => '', '還沒有收藏。在文章底下按「⭐ 收藏」就會出現在這裡。'), true)
       + fold('上次看過', linkList(reco.lastSeen, a => a.t ? fmtDay(a.t) : '', '還沒有看過的紀錄。'))
@@ -391,7 +431,7 @@ function legacyHtml(list) {
   const fix = `<a href="${LINE_OA}" rel="noopener">私訊官方 LINE</a>`;
   if (!list.length) return `<section class="sec trust"><h2 style="margin:0;font-size:19px">以前上過江江的課嗎？</h2><p style="margin:6px 0 0;font-size:16px">用當初買課的 Email 登入，上過的課就會自動列在這裡。如果登入用的 Email 跟買課時不一樣，請${fix}，告訴我「登入用的 Email」和「買課用的 Email」，我幫你補上。</p></section>`;
   const fmt = d => d ? d.slice(0, 7).replace('-', ' 年 ').replace(/ 0?(\d+)$/, ' $1 月') : '';
-  return `<section class="sec"><h2>你上過的課</h2><p class="sub">依你當初買課的 Email 自動對上。少了哪一堂，請${fix}告訴我。</p><ul class="plist">${list.map(c => `<li><b>✅ ${esc(c.t)}</b>${c.d ? `<small>${esc(fmt(c.d))}購買</small>` : ''}</li>`).join('')}</ul></section>`;
+  return `<h3 class="h3s">你上過的課 <span class="tag">${list.length} 堂</span></h3><p class="sub3">依你當初買課的 Email 自動對上。少了哪一堂，請${fix}告訴我。</p>${cap(list.map(c => `<li><b>✅ ${esc(c.t)}</b>${c.d ? `<small>${esc(fmt(c.d))}購買</small>` : ''}</li>`), 5)}`;
 }
 const PRIVACY_BOX = `<section class="sec trust"><h2 style="margin:0;font-size:19px">你的紀錄只有你和江江看得到</h2><p style="margin:6px 0 0;font-size:16px">登入後會記錄你看過、讀到哪、讀完的文章，和你按的讚、收藏、難度，用來幫你挑文章。想清掉紀錄，到任何一篇文章底下按「清除我的紀錄」。</p></section>`;
 
@@ -563,8 +603,18 @@ export async function handleMembers(context, deps = {}) {
       const legacy = id.user && id.user.ak ? await legacyCourses(cfg.files, id.user.ak).catch(() => null) : null;
       const w = who(id);
       const tagLine = w.label && (id.tags.length || id.link) ? `<p style="margin:10px 0 0"><small>${esc(w.label)}${w.masked ? ` ${esc(w.masked)}` : ''}</small></p>` : '';
-      const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0 0 14px">會員專區</h1>${profileHtml(id.user)}${tagLine}${dash ? dash.tiles : ''}</section>` : '';
-      const userBody = id.user ? (dash ? dash.body : '') + legacyHtml(legacy) + coursesHtml(overview) : '';
+      const nowSec = id.admin ? '' : nowHtml(items.filter(it => canSee(it, id)), overview);
+      const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0 0 14px">會員專區</h1>${nowSec}${profileHtml(id.user)}${tagLine}${dash ? dash.tiles : ''}</section>` : '';
+      // 2026-12-20 江江定順序：①你正在進行的（在 hero 裡）②已經完成的課程、服務 ③為你推薦；長清單先顯示前幾筆、其餘展開
+      const crs = coursesHtml(overview);
+      const svc = hasIdentity(id) ? listFor(items.filter(it => !isNow(it)), id) : null;
+      const svcLis = svc ? Object.values(svc).flat().map(x => `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? `<small>${esc(x.status)}</small>` : ''}</li>`) : [];
+      const svcHtml = svc ? `<h3 class="h3s">給你的資料與服務</h3>${svcLis.length ? cap(svcLis, 5) : '<p class="empty">目前沒有項目。</p>'}` : '';
+      const doneInner = (id.user ? legacyHtml(legacy) + crs.done : '') + svcHtml;
+      const doneSec = doneInner ? `<section class="sec"><h2>已經完成的課程與服務</h2>${doneInner}</section>` : '';
+      const recoInner = id.user ? (dash ? dash.body : '') + crs.more : '';
+      const recoSec = recoInner ? `<section class="sec"><h2>為你推薦</h2>${recoInner}</section>` : '';
+      const userBody = doneSec + recoSec;
       const userTail = id.user ? (dash ? dash.folds : '') + PRIVACY_BOX : '';
       // 只用專屬連結進來的人：提示用 Google 登入就有推薦與閱讀紀錄
       const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}</section>` : '';
@@ -575,13 +625,13 @@ export async function handleMembers(context, deps = {}) {
       const names = { notice: '該你注意的', doc: '該你看的', recommend: '推薦你看的', todo: '你要做的' };
       const render = list => Object.entries(list).filter(([, v]) => v.length).map(([k2, v]) => `<h3>${names[k2]}</h3><ul>${v.map(x =>
         `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? ` <small>${esc(x.status)}</small>` : ''}${x.purpose.length ? ` <small>可拿去：${esc(x.purpose.join('、'))}</small>` : ''}</li>`).join('')}</ul>`).join('') || '<p>目前沒有項目。</p>';
-      const itemsSec = `<section class="sec"><h2>給你的資料</h2><p class="sub">依開通的權限列出，只有被開通的人看得到。</p>${render(listFor(items, id))}</section>`;
-      if (!id.admin) return page('會員專區', (head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p></section>`) + userBody + itemsSec + userTail + linkLogin);
+      if (!id.admin) return page('會員專區', (head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${nowSec}</section>`) + userBody + userTail + linkLogin);
       // 管理員（江江 2026-12-02）：三大區＝①學員看到的樣子 ②工作夥伴看到的樣子 ③江江後台；?as=標籤 只給管理員用，模擬那個標籤的人看到的清單
       const tagsIn = prefix => [...new Set(items.flatMap(i => i.allow).filter(t => t.startsWith(prefix)))].sort();
       const as = url.searchParams.get('as') || '';
       const sim = TAG_RE.test(as) ? as : '';
-      const simList = sim ? render(listFor(items, { admin: false, tags: [sim], link: null })) : '';
+      const simId = { admin: false, tags: [sim], link: null };
+      const simList = sim ? nowHtml(items.filter(it => canSee(it, simId)), null) + render(listFor(items, simId)) : '';
       const pick = (prefix, label) => {
         const tags = tagsIn(prefix);
         if (!tags.length) return `<p><small>還沒有登記${label}。</small></p>`;
