@@ -50,6 +50,27 @@
 
 window.COURSES = [
   {
+    id: "2026-12-20-membership-2027",
+    date: "2026-12-20",
+    time: "20:00",
+    duration_min: 90,
+    title: "2027 會員制度說明會",
+    type_label: "免費線上講座",
+    image: "images/courses/2026-12-20-membership-2027.jpg",
+    venue_mode: "online",
+    venue_label: "線上",
+    host: "江江教練",
+    tags: ["會員制度", "知識官網", "AI架站", "資訊安全", "介面設計"],
+    summary: "江江把之前 180 位學員、277 堂課的購課紀錄統整好，先講 2027 會員制度和大家的權益：課程一年保固，用買課的 Email 登入官網就看得到自己上過的課。再分享怎麼用 AI 架會員網站、安全怎麼取捨、介面怎麼依每個人的進度自動調整。現場試用，當場收反饋調整。",
+    registration: {
+      status: "open",
+      url: "https://meet.google.com/uts-nhaf-qfb",
+      label: "Google Meet 參加 ↗",
+      note: "免費，不用報名。今晚 8 點直接點連結進來"
+    },
+    materials: []
+  },
+  {
     id: "2026-12-27-ai-editing-desk",
     date: "2026-12-27",
     date_label: "12/27（日）下午",
