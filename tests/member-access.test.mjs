@@ -272,4 +272,96 @@ await t('資料夾網址沒斜線：補斜線轉址', async () => {
   const r = await get('/members/partners/aibi', { cookie: aibi.cookie });
   assert.equal(r.status, 302); assert.equal(r.headers.get('Location'), '/members/partners/aibi/');
 });
+// 舊學員購課紀錄（2026-12-19）
+const buyer = await person('Buyer@Gmail.com', null);
+const legacy = { buyers: {
+  [buyer.ak]: { courses: [{ t: '隱性知識提煉基礎班（2/21 場）', d: '2026-02-21' }, { t: '<script>x</script>', d: 'bad-date' }, { d: '2026-01-01' }] },
+} };
+await t('舊學員：登入 Email 對上就列出「你上過的課」，課名跳脫、壞日期不顯示、缺課名略過', async () => {
+  files.set('_system/legacy.json', JSON.stringify(legacy));
+  const h = await (await get('/members/', { cookie: buyer.cookie })).text();
+  assert.ok(h.includes('你上過的課'));
+  assert.ok(h.includes('隱性知識提煉基礎班（2/21 場）'));
+  assert.ok(h.includes('2026 年 2 月'));
+  assert.ok(h.includes('&lt;script&gt;') && !h.includes('<script>x'));
+  assert.ok(!h.includes('bad-date'));
+});
+await t('舊學員：對不上的人看到「私訊官方 LINE 補綁定」提示，沒有別人的課', async () => {
+  const h = await (await get('/members/', { cookie: nobody.cookie })).text();
+  assert.ok(h.includes('以前上過江江的課嗎？') && h.includes('line.me/R/ti/p/@713kczfc'));
+  assert.ok(!h.includes('隱性知識提煉基礎班'));
+});
+await t('舊學員：舊 session 沒有 ak、紀錄檔壞掉，整段不出現也不出錯', async () => {
+  let h = await (await get('/members/', { cookie: oldSession.cookie })).text();
+  assert.ok(!h.includes('你上過的課') && !h.includes('以前上過江江的課嗎？'));
+  files.set('_system/legacy.json', '{壞掉');
+  const r = await get('/members/', { cookie: buyer.cookie });
+  assert.equal(r.status, 200);
+  h = await r.text();
+  assert.ok(!h.includes('你上過的課') && !h.includes('以前上過江江的課嗎？'));
+  files.set('_system/legacy.json', JSON.stringify({ buyers: { ['__proto__']: { courses: [{ t: 'x', d: '2026-01-01' }] } } }));
+  h = await (await get('/members/', { cookie: nobody.cookie })).text();
+  assert.ok(h.includes('以前上過江江的課嗎？'));
+  files.delete('_system/legacy.json');
+});
+await t('舊學員：換了 Email 的人靠手動綁定看到買課 Email 的課，加上自己的課；壞的來源鍵略過', async () => {
+  const login = await person('newlogin@gmail.com', null);
+  const own2 = { courses: [{ t: 'PDF 翻譯轉檔系統', d: '2026-05-01' }] };
+  files.set('_system/legacy.json', JSON.stringify({ ...legacy, buyers: { ...legacy.buyers, [login.ak]: own2 }, binds: { [login.ak]: { froms: [buyer.ak, '__proto__', 'x'] } } }));
+  const h = await (await get('/members/', { cookie: login.cookie })).text();
+  assert.ok(h.includes('隱性知識提煉基礎班（2/21 場）') && h.includes('PDF 翻譯轉檔系統'));
+  assert.ok(h.indexOf('隱性知識提煉') < h.indexOf('PDF 翻譯'));
+  const h2 = await (await get('/members/', { cookie: buyer.cookie })).text();
+  assert.ok(!h2.includes('PDF 翻譯轉檔系統'));
+  files.delete('_system/legacy.json');
+});
+await t('舊學員：管理員後台看得到筆數，讀檔壞掉顯示讀取失敗', async () => {
+  files.set('_system/legacy.json', JSON.stringify(legacy));
+  assert.ok((await (await get('/members/', { cookie: admin.cookie })).text()).includes('1 個買課 Email、0 筆手動綁定'));
+  files.set('_system/legacy.json', '{壞掉');
+  assert.ok((await (await get('/members/', { cookie: admin.cookie })).text()).includes('讀取失敗'));
+  files.delete('_system/legacy.json');
+});
+await t('舊學員：購課紀錄不開任何私密項目（不是授權）', async () => {
+  files.set('_system/legacy.json', JSON.stringify(legacy));
+  const r = await get('/members/courses/goh/', { cookie: buyer.cookie });
+  assert.equal(r.status, (await get('/members/courses/goh/', { cookie: nobody.cookie })).status);
+  assert.notEqual(r.status, 200);
+  files.delete('_system/legacy.json');
+});
+await t('正在進行：陪跑中的陪跑網站排在會員首頁第一區塊，進度與下一步照 manifest 顯示', async () => {
+  const m2 = { items: manifest.items.map(it => it.id === 'tang-journey' ? { ...it, status: '陪跑中', progress: { done: 3, total: 8, next: '12/23 第 4 次會議' } } : it) };
+  files.set('_system/manifest.json', JSON.stringify(m2));
+  const h = await (await get('/members/', { cookie: tang.cookie })).text();
+  assert.ok(h.includes('你正在進行的') && h.includes('進入我的陪跑網站') && h.includes('第 3 次，共 8 次') && h.includes('12/23 第 4 次會議'));
+  assert.ok(h.indexOf('你正在進行的') < h.indexOf('給你的資料'));
+  assert.ok(h.indexOf('你正在進行的') < h.indexOf('我的資料'));
+  assert.ok(h.indexOf('已經完成的課程與服務') > h.indexOf('你正在進行的') && !h.split('已經完成的課程與服務')[1].includes('進入我的陪跑網站'));
+  const other = await (await get('/members/', { cookie: aibi.cookie })).text();
+  assert.ok(!other.includes('湯老師陪跑') && !other.includes('你正在進行的'));
+  files.set('_system/manifest.json', JSON.stringify(manifest));
+});
+await t('正在進行：進度格式錯就不顯示數字，項目本身照留；沒標進行中不上第一區塊', async () => {
+  const { items, errors } = validateManifest({ items: [
+    { id: 'p1', kind: 'doc', title: 'A', prefix: 'companion/a/', allow: ['org:alpha'], status: '陪跑中', progress: { done: 9, total: 3 } },
+    { id: 'p2', kind: 'doc', title: 'B', prefix: 'companion/b/', allow: ['org:beta'], progress: { done: '1', total: 2, next: 5 } },
+  ] });
+  assert.equal(errors.length, 0); assert.equal(items.length, 2);
+  assert.equal(items[0].progress, null); assert.equal(items[1].progress, null);
+  const h = await (await get('/members/', { cookie: tang.cookie })).text();
+  assert.ok(!h.includes('你正在進行的'));
+});
+await t('正在進行：管理員模擬某個陪跑客戶時，也看得到他的第一區塊', async () => {
+  const m2 = { items: manifest.items.map(it => it.id === 'tang-journey' ? { ...it, status: '陪跑中' } : it) };
+  files.set('_system/manifest.json', JSON.stringify(m2));
+  const h = await (await get('/members/?as=org%3Atang', { cookie: admin.cookie })).text();
+  assert.ok(h.includes('你正在進行的') && h.includes('進入我的陪跑網站'));
+  files.set('_system/manifest.json', JSON.stringify(manifest));
+});
+await t('為什麼要加入會員：沒登入的介紹頁與登入後首頁都看得到免費更新、向下兼容', async () => {
+  const pub = await (await get('/members/')).text();
+  assert.ok(pub.includes('為什麼要加入會員') && pub.includes('向下兼容') && pub.includes('免費更新'));
+  const h = await (await get('/members/', { cookie: tang.cookie })).text();
+  assert.ok(h.includes('為什麼要加入會員') && h.includes('Muse AI'));
+});
 console.log(`全部通過：${pass} 項`);
