@@ -10,7 +10,7 @@ import { redisClient } from './member.mjs';
 const TYPES = {
   html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json; charset=utf-8',
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', pdf: 'application/pdf',
-  mp4: 'video/mp4', mp3: 'audio/mpeg', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8',
+  mp4: 'video/mp4', mp3: 'audio/mpeg', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', zip: 'application/zip',
 };
 const PRIVATE = { 'Cache-Control': 'private, no-store', Vary: 'Cookie', 'X-Robots-Tag': 'noindex, nofollow, noarchive' };
 
