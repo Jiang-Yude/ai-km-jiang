@@ -384,6 +384,8 @@ await t('會員機制介紹：免費會員排在自己的紀錄前面；有身�
     assert.equal(last.length, 8);
     assert.ok(last.every(c => c.includes('✅')) && last[7] === '✅ 陪跑頁', last.join('|'));
     assert.ok(!h.includes('<span class="no">') && h.includes('<span class="sr">沒有</span>') && h.split('有打勾就是有').length === 3);
+    assert.equal(h.split('左右滑可以看其他身分').length, 2);
+    assert.ok(h.includes('有付費會員身分才看得到全文') && !h.includes('登入之後才看得到'));
   }
 });
 await t('會員機制介紹：只有購課紀錄、沒有標籤的人先看到自己的課；密語開通的付費會員也算付費會員', async () => {

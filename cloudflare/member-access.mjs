@@ -77,7 +77,7 @@ const SITE_NAV = `<nav class="top"><div class="wrap"><a class="brand" href="/"><
 const NAV_CSS = `nav.top{position:sticky;top:0;z-index:100;background:rgba(254,252,248,.94);border-bottom:1px solid #e8e1d6}nav.top .wrap{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:24px}nav.top .brand img{height:34px;width:auto;display:block}nav.top ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;align-items:center;gap:22px;overflow-x:auto;white-space:nowrap}nav.top li{margin:0}nav.top ul a{color:#6a635a;text-decoration:none;font-size:16px}nav.top ul a:hover{color:#1a1612}nav.top ul a.nav-member{display:inline-flex;align-items:center;gap:6px;background:transparent;color:#3a342d;border:1px solid #e0d6c3;padding:5px 14px 5px 10px;border-radius:999px;font-weight:600}nav.top ul a.nav-member:hover{color:#1a1612;border-color:#a08144}nav.top .g{display:inline-flex;flex:none}@media(max-width:760px){nav.top .wrap{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 16px}nav.top ul{margin:0;width:100%;gap:18px;padding-bottom:4px}}`;
 // 會員區版面（2026-12-05 江江：「會員區做得很差…讓大家覺得喔登入會員感覺很厲害又實用」；Fable、Codex 各出一版設計後合併）
 // 只用 CSS（頁面不跑 JS）；配色照官網色票，固定亮色
-const DASH_CSS = `.gt{overflow-x:auto;border:1px solid #e8dfc9;border-radius:16px;background:#fff}.gt table{border-collapse:collapse;width:100%;font-size:16px}.gt .wide{min-width:760px}.gt .wide td,.gt .wide thead th{white-space:nowrap}.gt th,.gt td{padding:10px 14px;text-align:left;border-top:1px solid #efe7d8;vertical-align:top}.gt thead th{border-top:0;background:#faf5ec}.gt tbody th{font-weight:500}.gt .yes{white-space:nowrap}.gt td{position:relative}.gt .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}*{box-sizing:border-box}h1,h2,h3{letter-spacing:.01em}.hero{background:#faf5ec;border:1px solid #e8dfc9;border-radius:24px;padding:28px 20px;display:grid;gap:24px}.hero h1{font-size:clamp(28px,6vw,42px);margin:6px 0 12px}.eyebrow{display:inline-block;font-size:14px;font-weight:700;color:#a08144;letter-spacing:.06em}.lead{color:#3a342d;margin:0 0 18px}.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+const DASH_CSS = `.gt{overflow-x:auto;border:1px solid #e8dfc9;border-radius:16px;background:#fff}.gt table{border-collapse:collapse;width:100%;font-size:16px}.gt .wide{min-width:760px}.gt .wide td,.gt .wide thead th{white-space:nowrap}.gt th,.gt td{padding:10px 14px;text-align:left;border-top:1px solid #efe7d8;vertical-align:top}.gt thead th{border-top:0;background:#faf5ec}.gt tbody th{font-weight:500}.gt .yes{white-space:nowrap}.gt .wide th:first-child{position:sticky;left:0;z-index:1;background:#fff}.gt .wide thead th:first-child{background:#faf5ec}.swipe{display:none}@media(max-width:860px){.swipe{display:inline}}.gt td{position:relative}.gt .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}*{box-sizing:border-box}h1,h2,h3{letter-spacing:.01em}.hero{background:#faf5ec;border:1px solid #e8dfc9;border-radius:24px;padding:28px 20px;display:grid;gap:24px}.hero h1{font-size:clamp(28px,6vw,42px);margin:6px 0 12px}.eyebrow{display:inline-block;font-size:14px;font-weight:700;color:#a08144;letter-spacing:.06em}.lead{color:#3a342d;margin:0 0 18px}.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .demo{position:relative;background:#fefcf8;border:2px dashed #a08144;border-radius:20px;padding:34px 16px 16px;min-width:0}.demo-tag{position:absolute;top:10px;left:14px;font-size:13px;font-weight:700;color:#a08144}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.tile{background:#fff;border:1px solid #e8dfc9;border-radius:14px;padding:12px 10px;text-align:center;min-width:0}.tile b{display:block;font-size:clamp(22px,5vw,30px);line-height:1.2}.tile span{font-size:14px;color:#6a635a}.t-mint b{color:#4d9c7d}.t-coral b{color:#e85a4f}.t-peach b{color:#e8884b}
 .sec{margin-top:36px}.sec>h2{margin:0 0 6px}.sec>p.sub{margin:0 0 14px;color:#6a635a;font-size:16px}
@@ -107,8 +107,8 @@ const progItem = (href, title, pos, note = '') => `<li><a href="${esc(href)}">${
 // 示意畫面的數字與文章都是假的，框上固定標「示意」；只寫真的有的功能，規劃中的只在小字提一次
 // 為什麼要加入會員（2026-12-20 江江：「你要寫清楚為什麼要加入會員，比如有免費更新，還有向下兼容」）
 const WHY_LI = [
-  ['付費會員專屬文章與技能包', '有些文章和技能包只開給付費會員，登入之後才看得到。'],
-  ['免費更新', '買了以後一年內，這個系列有更新就自動給你，登入就拿得到新版，不用再買一次。'],
+  ['付費會員專屬文章與技能包', '有些文章和技能包，有付費會員身分才看得到全文。部分文章也開給相關課程的學員，例如剪輯課。'],
+  ['免費更新', '單買課程後一年內，這個系列有更新就自動給你，登入就拿得到新版，不用再買一次。'],
   ['向下兼容', '買比較完整的版本，簡易版直接一起用。例如「打造你的 AI 剪輯台」NT$3,000 版預設用 Claude Code；之後會有簡易版，用 Muse AI，NT$1,200。買了 3,000 版的人，Muse 版可以直接套用，線上資源直接看。'],
   ['登入就看到自己的進度', '正在進行的陪跑和課程排在會員首頁第一區，點進去就接著做；以前上過的課，用買課的 Email 登入會自動列出來。'],
 ].map(([h, x]) => `<li><b>${h}</b><br>${x}</li>`).join('');
@@ -118,9 +118,9 @@ const fold = (title, inner, open = false) => `<details class="fold"${open ? ' op
 // 會員機制介紹（2026-12-21 江江：「免费会员进去会先看这一个。那当然付费会员他点进去会是先看到跟自己有关的，但是其他的会员机制介绍，他可以在下面查询」）
 // 內容取自 12/20 會員制度說明會簡報與對外說法正本（月費 250 元、每月自動續訂）；還沒定的寫「還沒定」，不先承諾
 const GUIDE_KINDS = [
-  ['l-mint', '免費會員', '登入就是', '看官網文章、用公開技能包、參加免費講座直播。留言、收藏、閱讀紀錄都能用。'],
+  ['l-mint', '免費會員', '登入就是', '看官網文章、用公開技能包、參加免費講座直播、加入免費 LINE 群。留言、收藏、閱讀紀錄都能用。'],
   ['l-coral', '付費會員', '每月 250 元，自動續訂（還沒開放付款）', '免費會員有的都有，再加上持續更新的內容：最新技能包、AI 趨勢電子報、進階文章、每月讀書交流會、會員期間的免費講座回放。'],
-  ['l-sky', '單買課程', '價格看課程', '買一個系列，拿一個系列。買了以後一年內，這個系列有更新就自動給你。'],
+  ['l-sky', '單買課程', '價格看課程', '免費會員有的都有，再加上你買的那個系列。買了以後一年內，這個系列有更新就自動給你。'],
   ['l-lav', '合作夥伴', '依專案開通', '免費會員有的都有，再加上免費講座回放，和跟自己有關的專案簡報、會議報告。'],
   ['l-peach', '陪跑客戶', '全部都有，送一年', '付費會員的內容、系列課程、自己的陪跑頁和陪跑專屬技能包，都包含在內。'],
 ].map(([c, h, tag, t]) => `<div class="card ${c}"><h3>${h}</h3><p><b>${tag}</b></p><p>${t}</p></div>`).join('');
@@ -132,7 +132,7 @@ const GUIDE_ROWS = [
 const guideTable = cols => {
   const names = ['免費會員', '付費會員 250 元／月', '單買課程', '合作夥伴', '陪跑客戶'];
   const v = x => x === 1 ? '<span class="yes">✅ 有</span>' : x === 0 ? '<span class="sr">沒有</span>' : x;
-  return `<p class="sub3">有打勾就是有。</p><div class="gt" tabindex="0" role="region" aria-label="會員對照表"><table${cols.length > 2 ? ' class="wide"' : ''}><thead><tr><th scope="col">內容</th>${cols.map(i => `<th scope="col">${names[i]}</th>`).join('')}</tr></thead><tbody>${GUIDE_ROWS
+  return `<p class="sub3">有打勾就是有。${cols.length > 2 ? '<span class="swipe">左右滑可以看其他身分。</span>' : ''}</p><div class="gt" tabindex="0" role="region" aria-label="會員對照表"><table${cols.length > 2 ? ' class="wide"' : ''}><thead><tr><th scope="col">內容</th>${cols.map(i => `<th scope="col">${names[i]}</th>`).join('')}</tr></thead><tbody>${GUIDE_ROWS
     .filter(row => cols.some(i => row[i + 1] !== 0)).map(row => `<tr><th scope="row">${row[0]}</th>${cols.map(i => `<td>${v(row[i + 1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 };
 const GUIDE_FAQ = [
