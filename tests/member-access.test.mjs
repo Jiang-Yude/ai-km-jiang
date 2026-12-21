@@ -116,7 +116,13 @@ await t('沒登入：首頁給公開預覽（示意畫面＋Google 登入）、�
   const r = await get('/members/'); assert.equal(r.status, 200);
   const pub = await r.text();
   assert.match(pub, /使用 Google 登入/); assert.match(pub, /示意畫面｜數字與文章都是示意/); assert.match(pub, /class="nav-member"[^>]*><span class="g"><svg/);
-  assert.ok(!pub.includes('<script'), '會員頁不跑 JS');
+  // 會員頁只准跑「複製私訊範本」那一段：CSP 用雜湊放行，內容跟雜湊要對得上，仍不准連線
+  const { COPY_JS, COPY_HASH } = await import('../cloudflare/member-access.mjs');
+  const { createHash } = await import('node:crypto');
+  assert.equal('sha256-' + createHash('sha256').update(COPY_JS).digest('base64'), COPY_HASH);
+  assert.equal(pub.split('<script').length, 2); assert.ok(pub.includes(`<script>${COPY_JS}</script>`));
+  const csp = r.headers.get('Content-Security-Policy');
+  assert.ok(csp.includes(`script-src '${COPY_HASH}';`) && csp.includes("connect-src 'none'") && !/script-src[^;]*(unsafe|self|http)/.test(csp), csp);
   assert.ok(!/艾筆|勵馨|meihua|aibi/.test(pub), '公開預覽不露任何私密項目');
   const sub = await get('/members/partners/aibi/'); assert.match(await sub.text(), /這頁要先登入/);
   assert.equal((await get('/members/partners/aibi/')).status, 401);
@@ -395,9 +401,15 @@ await t('會員機制介紹：免費會員排在自己的紀錄前面；有身�
     assert.ok(order[0] > 0 && order.every((v, k) => k === 0 || v > order[k - 1]), order.join());
     assert.equal(h.split('以前上過江江的課，都算數').length, 2);
     const faq = h.slice(order[3], h.indexOf('</section>', order[3]));
-    assert.equal(faq.split('<details class="fold">').length, 14); // 13 題
+    assert.equal(faq.split('<details class="fold"').length, 16); // 15 題
+    assert.equal(faq.split('<details class="fold" open>').length, 5); // 第一組 4 題預設展開
+    assert.equal(faq.split('>答案</b>').length, 16);
+    assert.equal(faq.split('>怎麼做</b>').length, 12); // 11 題有怎麼做
+    assert.ok(faq.includes('>舉例</b>'))
     assert.equal(faq.split('<h4 class="h4s">').length, 5); // 四組
-    assert.ok(h.includes('在傳送門買過的課會自動列出來，其他的可以請我補上') && h.includes('以前在傳送門買課的紀錄，已經放進官網。') && h.includes('用其他方式報名、買課的 Email'));
+    assert.ok(h.includes('官網是<b>認 Email</b> 的') && h.includes('href="https://link.jiangyude.com"') && h.includes('href="/members/">會員專區</a>'));
+    assert.ok(/class="gbtn linebtn" href="https:\/\/line\.me\/R\/ti\/p\/@713kczfc"[^>]*>私訊江江官方 LINE（@713kczfc）/.test(h));
+    assert.equal(h.split('data-copy hidden').length, 2); assert.ok(h.includes('當初買課的 Email：＿＿＿'));
     assert.ok(h.includes('只拿 Email、名字和 Google 頭像') && h.includes('你在哪個課程群組'));
     assert.ok(h.includes('有付費會員身分才看得到全文') && !h.includes('登入之後才看得到'));
   }
@@ -408,7 +420,7 @@ await t('會員機制介紹：只有購課紀錄、沒有標籤的人先看到�
   const h = await (await get('/members/', { cookie: b.cookie })).text();
   assert.ok(h.indexOf('介紹順序測試課') > 0 && h.indexOf('介紹順序測試課') < h.indexOf('會員機制介紹</h2>'));
   assert.ok(!h.includes('先看這裡：會員怎麼分') && !h.includes('付費會員的內容</h2>'));
-  assert.ok(h.includes('你上過的課都在上面') && !h.includes('以前在傳送門買課的紀錄，已經放進官網。') && h.split('以前上過江江的課，都算數').length === 2);
+  assert.ok(h.includes('你上過的課都在上面') && h.includes('data-copy hidden') && !h.includes('紀錄已經放進官網') && h.split('以前上過江江的課，都算數').length === 2);
   files.delete('_system/legacy.json');
   const p = await person('guide-pass@example.com', null, { ptags: [{ t: 'role:member:p3000', exp: Date.now() + 86400000 }] });
   const ph = await (await get('/members/', { cookie: p.cookie })).text();
