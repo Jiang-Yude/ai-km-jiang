@@ -32,7 +32,7 @@ const TEAM = () => `<div class="team">${PEOPLE.map(([f, n, role, job, st]) => `<
 const paidBlocks = sec('技能包更新', list([li('示範技能包：會議記錄整理', '示範更新：2027 年 3 月 5 日，多了待辦清單')]), `有更新就放上來。${SOON}`);
 const paidAfter = sec('會員專屬影片', list([li('示範影片：AI 員工怎麼開始', '只有會員看得到')]), `有更新就放上來。${SOON}`)
   + sec('這個月的線上讀書會', list([li('示範主題：AI 員工怎麼分工', '示範時間：2027 年 3 月 18 日（四）晚上 8 點，線上')]), `每月一場，可以帶問題來問。${SOON}`)
-  + sec('付費會員群', `<h3 class="h3s">示範：這次的更新</h3>` + list([li('新內容', '技能包「會議記錄整理」更新了'), li('讀書會公告', '示範時間：3 月 18 日（四）晚上 8 點'), `<li>${link('secretary')}<small>這次挑選的文章</small></li>`]), `可以在群裡聊天，每兩週更新一次。${SOON}`);
+  + sec('付費會員群', `<h3 class="h3s">示範：3 月 15 日，江江挑的內容</h3>` + list([li('技能包「會議記錄整理」更新了'), li('3 月 18 日（四）晚上 8 點，線上讀書會'), `<li>${link('secretary')}</li>`]), `可以在群裡聊天，每月 1 號和 15 號更新。${SOON}`);
 
 export const DEMOS = {
   free: { name: '免費會員', user: { name: '林小晴', nick: '小晴', picture: '/images/members-demo/qing.jpg' }, who: '在公司做行政，剛開始學 AI。沒有買過課。',
