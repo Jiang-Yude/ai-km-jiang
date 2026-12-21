@@ -121,16 +121,16 @@ const GUIDE_KINDS = [
   ['l-mint', '免費會員', '登入就是', '看官網文章、用公開技能包、參加免費講座直播。留言、收藏、閱讀紀錄都能用。'],
   ['l-coral', '付費會員', '每月 250 元，自動續訂（還沒開放付款）', '免費會員有的都有，再加上持續更新的內容：最新技能包、AI 趨勢電子報、進階文章、每月讀書交流會、會員期間的免費講座回放。'],
   ['l-sky', '單買課程', '價格看課程', '買一個系列，拿一個系列。買了以後一年內，這個系列有更新就自動給你。'],
+  ['l-lav', '合作夥伴', '依專案開通', '免費會員有的都有，再加上免費講座回放，和跟自己有關的專案簡報、會議報告。'],
   ['l-peach', '陪跑客戶', '送一年付費會員', '付費會員有的都有，再加上自己的陪跑頁和陪跑專屬技能包。'],
-  ['l-lav', '合作夥伴', '依專案開通', '免費會員有的都有，再加上跟自己有關的專案簡報和會議報告。'],
 ].map(([c, h, tag, t]) => `<div class="card ${c}"><h3>${h}</h3><p><b>${tag}</b></p><p>${t}</p></div>`).join('');
 const GUIDE_ROWS = [
   ['官網文章、公開技能包', 1, 1, 1, 1, 1], ['留言、收藏、閱讀紀錄', 1, 1, 1, 1, 1], ['免費講座直播、免費 LINE 群', 1, 1, 1, 1, 1],
-  ['會員期間的免費講座回放', 0, 1, 0, 1, 0], ['最新技能包、電子報、進階文章、讀書交流會', 0, 1, 0, 1, 0],
-  ['系列課程', '另購', '另購', '買的那個系列', '另購', '另購'], ['陪跑專屬技能包', 0, 0, 0, 1, 0], ['自己的專案頁', 0, 0, 0, '陪跑頁', '夥伴頁'],
+  ['免費講座回放', 0, 1, 0, 1, 1], ['最新技能包、電子報、進階文章、讀書交流會', 0, 1, 0, 0, 1],
+  ['系列課程', '另購', '另購', '買的那個系列', '另購', '另購'], ['陪跑專屬技能包', 0, 0, 0, 0, 1], ['自己的專案頁', 0, 0, 0, '夥伴頁', '陪跑頁'],
 ];
 const guideTable = cols => {
-  const names = ['免費會員', '付費會員 250 元／月', '單買課程', '陪跑客戶', '合作夥伴'];
+  const names = ['免費會員', '付費會員 250 元／月', '單買課程', '合作夥伴', '陪跑客戶'];
   const v = x => x === 1 ? '<span class="yes">✅ 有</span>' : x === 0 ? '<span class="no">沒有</span>' : x;
   return `<div class="gt" tabindex="0" role="region" aria-label="會員對照表"><table${cols.length > 2 ? ' class="wide"' : ''}><thead><tr><th scope="col">內容</th>${cols.map(i => `<th scope="col">${names[i]}</th>`).join('')}</tr></thead><tbody>${GUIDE_ROWS
     .filter(row => cols.some(i => row[i + 1] !== 0)).map(row => `<tr><th scope="row">${row[0]}</th>${cols.map(i => `<td>${v(row[i + 1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -146,7 +146,7 @@ const GUIDE_FAQ = [
 const guideBody = `<p class="sub">一個網站，登入一次，看到你該看的。登入的人都是免費會員，其他身分是往上加的。</p>
 <div class="grid guide">${GUIDE_KINDS}</div>
 <h3 class="h3s">免費會員和付費會員差在哪</h3>${guideTable([0, 1])}<p class="sub3" style="margin-top:8px">付費會員還沒開放付款。電子報多久一次、讀書交流會的時間還在規劃。</p>
-${fold('五種身分的完整對照表', guideTable([0, 1, 2, 3, 4]))}
+${fold('五種身分的完整對照表', guideTable([0, 1, 2, 3, 4]) + '<p class="sub3" style="margin-top:8px">部分課程會附相關的進階文章，例如剪輯課。</p>')}
 <h3 class="h3s">常見問題</h3>${GUIDE_FAQ}`;
 const guideHtml = title => `<section class="sec" id="guide"><h2>${title}</h2>${guideBody}</section>`;
 // 付費會員標籤（標籤名沿用舊的 p3000，已有人在用，不改）

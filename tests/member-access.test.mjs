@@ -371,6 +371,15 @@ await t('會員機制介紹：免費會員排在自己的紀錄前面；有身�
   const guest = await (await get('/members/')).text();
   assert.ok(guest.includes('會員怎麼分，各拿到什麼') && guest.includes('每月 250 元'));
   for (const h of [free, paid, guest]) assert.equal(h.split('id="guide"').length, 2);
+  for (const h of [free, paid, guest]) {
+    const at = ['免費會員', '付費會員', '單買課程', '合作夥伴', '陪跑客戶'].map(k => h.indexOf(`<h3>${k}</h3>`));
+    assert.ok(at[0] > 0 && at.every((v, k) => k === 0 || v > at[k - 1]));
+    const wide = h.slice(h.indexOf('<table class="wide">'));
+    assert.deepEqual([...wide.slice(0, wide.indexOf('</thead>')).matchAll(/<th scope="col">([^<]*)/g)].map(m => m[1].slice(0, 4)), ['內容', '免費會員', '付費會員', '單買課程', '合作夥伴', '陪跑客戶']);
+    const row = wide.slice(wide.indexOf('<th scope="row">免費講座回放')); // 只有免費與單買課程沒有
+    assert.deepEqual([...row.slice(0, row.indexOf('</tr>')).matchAll(/<td>(.*?)<\/td>/g)].map(m => m[1].includes('有</span>') && !m[1].includes('沒有')), [false, true, false, true, true]);
+    assert.ok(h.includes('部分課程會附相關的進階文章，例如剪輯課。'));
+  }
 });
 await t('會員機制介紹：只有購課紀錄、沒有標籤的人先看到自己的課；密語開通的付費會員也算付費會員', async () => {
   const b = await person('guide-buyer@example.com');
