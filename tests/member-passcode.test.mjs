@@ -10,10 +10,13 @@ const run = ([cmd, key, ...a]) => {
   switch (cmd.toUpperCase()) {
     case 'SET': if (a[1] === 'NX' && kv.has(key)) return null; kv.set(key, a[0]); return 'OK';
     case 'GET': return kv.has(key) ? kv.get(key) : null;
+    case 'DEL': return kv.delete(key) ? 1 : 0;
+    case 'ZREM': return zs.get(key)?.delete(a[0]) ? 1 : 0;
     case 'EXPIRE': return 1;
     case 'INCR': { const v = Number(kv.get(key) || 0) + 1; kv.set(key, String(v)); return v; }
     case 'ZADD': { const m = zs.get(key) || new Map(); m.set(a[1], Number(a[0])); zs.set(key, m); return 1; }
-    case 'ZRANGE': { const m = [...(zs.get(key) || new Map())].sort((x, y) => x[1] - y[1]); return m.flatMap(([s, t]) => [s, String(t)]); }
+    case 'ZRANGE': if (a[2] === 'REV' && !a.includes('WITHSCORES')) return [...(zs.get(key) || new Map())].sort((x, y) => y[1] - x[1]).map(x => x[0]);
+    { const m = [...(zs.get(key) || new Map())].sort((x, y) => x[1] - y[1]); return m.flatMap(([s, t]) => [s, String(t)]); }
     default: throw new Error('unsupported ' + cmd);
   }
 };
@@ -193,5 +196,49 @@ await t('送超大資料擋掉（有沒有帶長度標頭都擋）', async () =>
   const r = await handleMembers({ request: new Request(ORIGIN + '/members/join/', { method: 'POST', body: stream, duplex: 'half',
     headers: { Cookie: e.cookie, Origin: ORIGIN, 'Content-Type': 'application/x-www-form-urlencoded' } }), env }, { fetch: fetchImpl, now: () => T0 });
   assert.equal(r.status, 403);
+});
+const TOPIC = '/members/join/?topic=' + encodeURIComponent('數位商會');
+await t('從數位商會頁進來沒登入：說明主題會先填好，登入後回到同一頁', async () => {
+  const h = await (await call(TOPIC)).text();
+  assert.match(h, /加入江江教練會員/); assert.match(h, /「數位商會」會先填在/);
+  assert.ok(h.includes('/member/login?return=' + encodeURIComponent(TOPIC)));
+});
+const f = await person('Fay');
+await t('登入後主題只預填、還沒存', async () => {
+  const h = await (await call(TOPIC, { cookie: f.cookie })).text();
+  assert.match(h, /name="topics"[^>]*value="數位商會"/); assert.equal(kv.has('member:interest:' + f.sub), false);
+});
+await t('不填密語只存主題，會員首頁看得到主題與消息', async () => {
+  const r = await post(f, { code: '', nick: '', topics: '數位商會、AI 剪輯，數位 商會' });
+  assert.equal(r.status, 303);
+  assert.deepEqual(JSON.parse(kv.get('member:interest:' + f.sub)).t, ['數位商會', 'AI 剪輯']);
+  const h = await (await call('/members/', { cookie: f.cookie })).text();
+  assert.match(h, /我有興趣的主題/); assert.match(h, /href="\/cases\/digital-chamber-v3"/);
+  assert.equal(user(f.sub).ptags, undefined);
+});
+await t('再從別的主題連結進來：舊的保留、新的加上', async () => {
+  const h = await (await call('/members/join/?topic=OPC', { cookie: f.cookie })).text();
+  assert.match(h, /value="數位商會、AI 剪輯、OPC"/);
+});
+await t('舊表單沒有主題欄位：不動已存的主題', async () => {
+  await post(f, { code: '', nick: '' }); assert.ok(kv.has('member:interest:' + f.sub));
+});
+await t('主題太長、太多擋下並保留輸入；特殊字元不會變成標籤', async () => {
+  const g = await person('Gus');
+  assert.equal((await post(g, { topics: '字'.repeat(21) })).status, 400);
+  const r = await post(g, { topics: Array.from({ length: 11 }, (_, i) => 'k' + i).join('、') });
+  assert.equal(r.status, 400); assert.match(await r.text(), /k0、k1/);
+  assert.equal(kv.has('member:interest:' + g.sub), false);
+  assert.doesNotMatch(await (await call('/members/join/?topic=' + encodeURIComponent('<b>"x'), { cookie: g.cookie })).text(), /value="[^"]*<b>/);
+  assert.equal((await post(g, { topics: Array.from({ length: 10 }, (_, i) => '字'.repeat(19) + i).join('、'), code: '文藻 agent', nick: '暱'.repeat(20) })).status, 200);
+});
+await t('主題彙整只有管理員看得到', async () => {
+  const boss = await person('Boss2', { email: 'boss@example.com' });
+  assert.match(await (await call('/members/', { cookie: boss.cookie })).text(), /<b>數位商會<\/b> <small>1 人：Fay/);
+  assert.doesNotMatch(await (await call('/members/', { cookie: f.cookie })).text(), /會員有興趣的主題/);
+});
+await t('清空再送出就刪除', async () => {
+  assert.equal((await post(f, { topics: '' })).status, 303);
+  assert.equal(kv.has('member:interest:' + f.sub), false); assert.equal(zs.get('member:interest-index').has(f.sub), false);
 });
 console.log(`全部通過：${pass} 項`);
