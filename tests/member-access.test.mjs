@@ -375,13 +375,14 @@ await t('會員機制介紹：免費會員排在自己的紀錄前面；有身�
     const at = ['免費會員', '付費會員', '單買課程', '合作夥伴', '陪跑客戶'].map(k => h.indexOf(`<h3>${k}</h3>`));
     assert.ok(at[0] > 0 && at.every((v, k) => k === 0 || v > at[k - 1]));
     const wide = h.slice(h.indexOf('<table class="wide">'));
-    assert.deepEqual([...wide.slice(0, wide.indexOf('</thead>')).matchAll(/<th scope="col">([^<]*)/g)].map(m => m[1].slice(0, 4)), ['內容', '免費會員', '付費會員', '單買課程', '合作夥伴', '陪跑客戶']);
+    assert.deepEqual([...wide.slice(0, wide.indexOf('</thead>')).matchAll(/<th scope="col">(.*?)<\/th>/g)].map(m => m[1].replace('<wbr>', '')), ['內容', '免費會員', '付費會員', '單買課程', '合作夥伴', '陪跑客戶']);
     const row = wide.slice(wide.indexOf('<th scope="row">免費講座回放')); // 只有免費與單買課程沒有
     assert.deepEqual([...row.slice(0, row.indexOf('</tr>')).matchAll(/<td>(.*?)<\/td>/g)].map(m => m[1].includes('✅')), [false, true, false, true, true]);
     assert.ok(h.includes('部分課程會附相關的進階文章，例如剪輯課。'));
     // 陪跑客戶（最後一欄）每一列都有，專案頁那列寫陪跑頁
     const last = [...wide.slice(wide.indexOf('<tbody>'), wide.indexOf('</tbody>')).matchAll(/<td>((?:(?!<td>).)*)<\/td><\/tr>/g)].map(m => m[1]);
     assert.equal(last.length, 8);
+    assert.ok(/<details class="fold" open><summary>五種身分的完整對照表/.test(h) && !h.includes('✅ 買的那個系列'));
     assert.ok(last.every(c => c.includes('✅')) && last[7] === '✅ 陪跑頁', last.join('|'));
     assert.ok(!h.includes('<span class="no">') && h.includes('<span class="sr">沒有</span>') && h.split('有打勾就是有').length === 3);
     assert.equal(h.split('左右滑可以看其他身分').length, 2);
