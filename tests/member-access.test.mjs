@@ -102,23 +102,16 @@ await t('路徑：編碼過的點斜線、雙斜線、底線開頭、點開頭�
   assert.deepEqual(parseMemberPath('/members/companion/tang/' + encodeURIComponent('合作·湯老師：頁｜a.html')), { rel: 'companion/tang/合作·湯老師：頁｜a.html' });
   assert.ok(parseMemberPath('/members/a/%E0%A4%A').bad);
 });
-await t('五分鐘說明：不用登入就能看，CSP 只放行頁內那一段，會員頁登入前後都有入口', async () => {
-  const { GUIDE_HASH } = await import('../cloudflare/member-guide.mjs');
-  const { createHash } = await import('node:crypto');
-  { const g = await get('/members/plus'); assert.equal(g.status, 301); assert.equal(g.headers.get('Location'), '/members/plus/');
-    const r = await get('/members/plus/'); assert.equal(r.status, 200); const h = await r.text();
-    assert.ok(h.includes('還在規劃中，現在還不能加入，也還沒有付款的地方') && !/\d+ 元|年繳|月繳/.test(h)); }
-  const go = await get('/members/guide'); assert.equal(go.status, 301); assert.equal(go.headers.get('Location'), '/members/guide/');
-  const r = await get('/members/guide/'); assert.equal(r.status, 200);
-  const h = await r.text(), js = [...h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
-  assert.equal(js.length, 1); assert.equal('sha256-' + createHash('sha256').update(js[0][1]).digest('base64'), GUIDE_HASH);
-  const csp = r.headers.get('Content-Security-Policy');
-  assert.ok(csp.includes(`script-src '${GUIDE_HASH}';`) && csp.includes("connect-src 'none'") && !/script-src[^;]*(unsafe|self|http)/.test(csp), csp);
-  assert.ok(h.includes('href="/members/#guide"') && !/claude\.ai|data-site/.test(h));
+await t('為什麼做會員制度放最前面；五分鐘說明網頁下架，舊網址轉過來；付費會員區佔位', async () => {
+  const g = await get('/members/plus'); assert.equal(g.status, 301); assert.equal(g.headers.get('Location'), '/members/plus/');
+  const r = await get('/members/plus/'); assert.equal(r.status, 200); const h = await r.text();
+  assert.ok(h.includes('還在規劃中，現在還不能加入，也還沒有付款的地方') && !/\d+ 元|年繳|月繳/.test(h));
+  for (const u of ['/members/guide', '/members/guide/']) { const o = await get(u); assert.equal(o.status, 302); assert.equal(o.headers.get('Location'), '/members/#why-system'); }
   for (const cookie of ['', nobody.cookie, aibi.cookie, admin.cookie]) {
     const m = await (await get('/members/', { cookie })).text();
-    assert.equal(m.split('href="/members/guide/"').length, 2); assert.ok(m.includes('五分鐘看懂 2027 會員制度') && m.includes('選你的身分，看走進來有什麼'));
-    const k = m.indexOf('id="old-courses"'); if (k > 0) assert.ok(m.indexOf('href="/members/guide/"') < k);
+    assert.ok(!m.includes('/members/guide') && !m.includes('五分鐘看懂'));
+    const w = m.indexOf('id="why-system"');
+    if (cookie === '' || cookie === nobody.cookie) assert.ok(w > 0 && w < m.indexOf('id="old-courses"') && w < m.indexOf('id="guide"') && m.includes('客製化的會員是什麼意思？') && m.includes('href="/articles/your-own-ai-learning-map/"'));
   }
 });
 await t('前綴比對以資料夾為界：aibi 不會吃到 aibi-boss', async () => {
