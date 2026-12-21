@@ -1,7 +1,7 @@
 // 會員區權限層測試：假 Upstash（記憶體）＋假 R2＋直接塞 session（登入流程本身由 member.test.mjs 驗）
 // 用法：node tests/member-access.test.mjs
 import assert from 'node:assert/strict';
-import { handleMembers, handleMy, validateManifest, parseMemberPath, findItem, tagMatches, sha256 } from '../cloudflare/member-access.mjs';
+import { PAID_ARTICLES, handleMembers, handleMy, validateManifest, parseMemberPath, findItem, tagMatches, sha256 } from '../cloudflare/member-access.mjs';
 import { accessKey } from '../cloudflare/member.mjs';
 
 const ORIGIN = 'https://jiangyude.com';
@@ -357,6 +357,38 @@ await t('正在進行：管理員模擬某個陪跑客戶時，也看得到他�
   const h = await (await get('/members/?as=org%3Atang', { cookie: admin.cookie })).text();
   assert.ok(h.includes('你正在進行的') && h.includes('進入我的陪跑網站'));
   files.set('_system/manifest.json', JSON.stringify(manifest));
+});
+await t('會員機制介紹：免費會員排在自己的紀錄前面；有身分或上過課的人先看自己的，介紹收在下面', async () => {
+  const { cookie: freeC } = await person('guide-free@example.com');
+  const free = await (await get('/members/', { cookie: freeC })).text();
+  assert.ok(free.includes('你現在是免費會員'));
+  assert.ok(free.indexOf('先看這裡：會員怎麼分') > 0 && free.indexOf('先看這裡：會員怎麼分') < free.indexOf('以前上過江江的課嗎'));
+  const { cookie: paidC } = await person('guide-paid@example.com', ['role:member:p3000']);
+  const paid = await (await get('/members/', { cookie: paidC })).text();
+  assert.ok(paid.includes('你是付費會員') && !paid.includes('先看這裡：會員怎麼分'));
+  assert.ok(paid.indexOf('付費會員的內容') > 0 && paid.indexOf('付費會員的內容') < paid.indexOf('會員機制介紹</h2>'));
+  assert.ok(!free.includes('付費會員的內容</h2>'));
+  const guest = await (await get('/members/')).text();
+  assert.ok(guest.includes('會員怎麼分，各拿到什麼') && guest.includes('每月 250 元'));
+  for (const h of [free, paid, guest]) assert.equal(h.split('id="guide"').length, 2);
+});
+await t('會員機制介紹：只有購課紀錄、沒有標籤的人先看到自己的課；密語開通的付費會員也算付費會員', async () => {
+  const b = await person('guide-buyer@example.com');
+  files.set('_system/legacy.json', JSON.stringify({ buyers: { [b.ak]: { courses: [{ t: '介紹順序測試課', d: '2026-02-21' }] } } }));
+  const h = await (await get('/members/', { cookie: b.cookie })).text();
+  assert.ok(h.indexOf('介紹順序測試課') > 0 && h.indexOf('介紹順序測試課') < h.indexOf('會員機制介紹</h2>'));
+  assert.ok(!h.includes('先看這裡：會員怎麼分') && !h.includes('付費會員的內容</h2>'));
+  files.delete('_system/legacy.json');
+  const p = await person('guide-pass@example.com', null, { ptags: [{ t: 'role:member:p3000', exp: Date.now() + 86400000 }] });
+  const ph = await (await get('/members/', { cookie: p.cookie })).text();
+  assert.ok(ph.includes('你是付費會員') && ph.includes('付費會員的內容</h2>'));
+});
+await t('付費文章清單：跟 functions/articles 的付費閘門一致', async () => {
+  const { readdirSync, readFileSync, existsSync } = await import('node:fs');
+  const root = new URL('../functions/articles/', import.meta.url);
+  const gated = readdirSync(root, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name)
+    .filter(d => existsSync(new URL(d + '/[[path]].js', root)) && readFileSync(new URL(d + '/[[path]].js', root), 'utf8').includes('role:member:p3000')).map(d => `/articles/${d}/`).sort();
+  assert.deepEqual(PAID_ARTICLES.map(a => a[0]).sort(), gated);
 });
 await t('為什麼要加入會員：沒登入的介紹頁與登入後首頁都看得到免費更新、向下兼容', async () => {
   const pub = await (await get('/members/')).text();
