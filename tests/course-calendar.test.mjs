@@ -26,10 +26,12 @@ await t('當場上課中還算，下課後少一場；全部上完按鈕消失',
   assert.equal(A.fromCourse(club, Date.parse('2026-12-24T21:00:00+08:00')).sessions.length, 5);
   assert.equal(A.fromCourse(club, Date.parse('2027-01-28T21:00:00+08:00')), null);
 });
-await t('12/27 與 12/23 專場沒有按鈕', () => {
-  for (const id of ['2026-12-27-ai-editing-desk', '2026-11-25-wenzao-german-teacher-workshop']) assert.equal(A.fromCourse(win.COURSES.find(c => c.id === id), NOW), null, id);
-});
 const one = { id: '2027-01-10-demo', date: '2027-01-10', time: '20:00', duration_min: 90, title: '測試,課;程', type_label: '付費工作坊', registration: { status: 'open' }, summary: '簡介' };
+await t('12/27 已取消不在課程資料、12/23 專場沒有按鈕、標 off 的課沒有按鈕', () => {
+  assert.equal(win.COURSES.some(c => c.id === '2026-12-27-ai-editing-desk'), false);
+  assert.equal(A.fromCourse(win.COURSES.find(c => c.id === '2026-11-25-wenzao-german-teacher-workshop'), NOW), null);
+  assert.equal(A.fromCourse({ ...one, calendar: { off: '停開' } }, NOW), null);
+});
 await t('以後的單場課：只填日期時間就自動有', () => {
   const ev = A.fromCourse(one, NOW), p = q(A.googleUrl(ev));
   assert.equal(p.get('dates'), '20270110T200000/20270110T213000'); assert.equal(p.get('recur'), null);
