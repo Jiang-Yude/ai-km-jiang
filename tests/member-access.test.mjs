@@ -450,12 +450,12 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.deepEqual([...wide.matchAll(/<th scope="row">([^<]+)/g)].map(m => m[1]), ['官網文章、公開技能包', '留言、收藏、閱讀紀錄', '免費講座直播、免費 LINE 群', '免費講座整理文章', '進階文章', '線上讀書會', '專屬討論群', '技能包更新', '會員 Slack 群組', '系列課程', '陪跑專屬技能包', '自己的陪跑頁']);
     // 陪跑客戶（最後一欄）每一列都有，專案頁那列寫陪跑頁
     const last = [...wide.slice(wide.indexOf('<tbody>'), wide.indexOf('</tbody>')).matchAll(/<td>((?:(?!<td>).)*)<\/td><\/tr>/g)].map(m => m[1]);
-    assert.ok(last.length === 12 && last.every(c => c.includes('✅')) && last[11] === '✅ 陪跑頁', last.join('|'));
+    assert.ok(last.length === 12 && last.every((c, i) => c.includes('✅') === (i !== 6)) && last[11] === '✅ 陪跑頁', last.join('|'));
     assert.equal(h.split('<table').length, 2); // 總表只有一張，不收合
     for (const [k0, single] of [['進階文章（每月 4 篇）', false], ['線上讀書會（每月 1 場）', false], ['技能包更新（skill）', true], ['會員 Slack 群組（準備中）', false], ['專屬討論群（準備中）', true]]) {
       const k = k0.replace(/（(.+?)）/, '<small style="display:block;white-space:nowrap;font-weight:400">$1</small>');
       const rw = wide.slice(wide.indexOf(`<th scope="row">${k}</th>`)); assert.ok(wide.includes(`<th scope="row">${k}</th>`), k);
-      assert.deepEqual([...rw.slice(0, rw.indexOf('</tr>')).matchAll(/<td>(.*?)<\/td>/g)].map(m => m[1].includes('✅')), [false, k0 !== '專屬討論群（準備中）', single, true], k);
+      assert.deepEqual([...rw.slice(0, rw.indexOf('</tr>')).matchAll(/<td>(.*?)<\/td>/g)].map(m => m[1].includes('✅')), [false, k0 !== '專屬討論群（準備中）', single, k0 !== '專屬討論群（準備中）'], k);
     }
     assert.ok(plain.includes('<td>✅ 該系列</td>') && plain.includes('<td>✅ 該課程</td>') && plain.includes('<span class="sr">沒有</span>'));
     // 順序：Hero → 找回舊課 → 總表 → 常見問題 → 其他區塊
@@ -465,7 +465,7 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.ok(!h.includes('id="notes"') && !h.includes('href="#notes"') && !h.includes('id="guide-kinds"') && !h.includes('註記') && !h.includes('對照表怎麼看')); // 江江 2026-12-21：都整合到總表，滑鼠移上去就有
     const sec = k => h.slice(order[k], h.indexOf('</section>', order[k]));
     const heads = [...table.slice(0, table.indexOf('</thead>')).matchAll(/<th scope="col"><span class="tip"[^>]*>(.*?)<span class="tb big"><i><b>(.*?)<\/b>/g)].map(m => [m[1].replace('<wbr>', ''), m[2]]);
-    assert.deepEqual(heads, [['免費會員', '登入就是，不用付錢。'], ['付費會員', '還在規劃中，現在還不能加入。'], ['單買課程', '買哪個系列，就拿哪個系列。'], ['陪跑客戶', '陪跑期間全部都有。']]);
+    assert.deepEqual(heads, [['免費會員', '登入就是，不用付錢。'], ['付費會員', '還在規劃中，現在還不能加入。'], ['單買課程', '買哪個系列，就拿哪個系列。'], ['陪跑客戶', '陪跑期間，付費會員的內容和系列課程都看得到。']]);
     const faq = sec(3), notes = table + faq;
     assert.ok(faq.includes('2027 年起買的課，隔年還看得到嗎？') && !sec(2).includes('class="pick"')); // 江江 2026-12-21：這句放總表上面很怪，移到常見問題
     assert.equal(faq.split('<details class="fold"').length, 10); // 9 題
