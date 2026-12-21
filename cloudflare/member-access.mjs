@@ -78,7 +78,7 @@ const SITE_NAV = `<nav class="top"><div class="wrap"><a class="brand" href="/"><
 const NAV_CSS = `nav.top{position:sticky;top:0;z-index:100;background:rgba(254,252,248,.94);border-bottom:1px solid #e8e1d6}nav.top .wrap{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:24px}nav.top .brand img{height:34px;width:auto;display:block}nav.top ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;align-items:center;gap:22px;overflow-x:auto;white-space:nowrap}nav.top li{margin:0}nav.top ul a{color:#6a635a;text-decoration:none;font-size:16px}nav.top ul a:hover{color:#1a1612}nav.top ul a.nav-member{display:inline-flex;align-items:center;gap:6px;background:transparent;color:#3a342d;border:1px solid #e0d6c3;padding:5px 14px 5px 10px;border-radius:999px;font-weight:600}nav.top ul a.nav-member:hover{color:#1a1612;border-color:#a08144}nav.top .g{display:inline-flex;flex:none}@media(max-width:760px){nav.top .wrap{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 16px}nav.top ul{margin:0;width:100%;gap:18px;padding-bottom:4px}}`;
 // 會員區版面（2026-12-05 江江：「會員區做得很差…讓大家覺得喔登入會員感覺很厲害又實用」；Fable、Codex 各出一版設計後合併）
 // 只用 CSS（頁面不跑 JS）；配色照官網色票，固定亮色
-const DASH_CSS = `.tip{cursor:help;text-decoration:underline dotted #a08144;text-decoration-thickness:2px;text-underline-offset:5px}.tip:focus-visible{outline:3px solid #2f6a9e;outline-offset:3px;border-radius:4px}.tb{display:none;position:fixed;z-index:150;width:340px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto;padding:14px 18px;background:#fff;color:#1a1612;border:2px solid #a08144;border-radius:14px;box-shadow:0 10px 30px rgba(26,22,18,.22);font-size:16px;line-height:1.65;font-weight:400;text-align:left;white-space:normal;word-break:normal;cursor:auto}.tb.big{width:460px}.tb b{font-weight:700}.tb i{display:block;font-style:normal;margin-top:8px}.tb i:first-child{margin-top:0}.tx{display:none}.gt th:has(.tip[aria-expanded=true]),.gt td:has(.tip[aria-expanded=true]){z-index:160!important}@media(max-width:700px){.tb,.tb.big{left:12px;right:12px;bottom:12px;top:auto;width:auto;max-width:none;max-height:70vh}.tx{display:block;width:100%;min-height:44px;margin-top:12px;border:1px solid #d9cfbb;border-radius:999px;background:#faf5ec;color:#1a1612;font:inherit;font-weight:700;cursor:pointer}}.how{margin:0 0 10px;font-size:17px}.pick{margin:0 0 10px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}.card p+p{margin-top:8px}.lk{font-weight:700;text-decoration:underline;text-underline-offset:3px}.gbtn.linebtn{background:#067a3a;border-color:#067a3a;color:#fff}.copy{margin-top:14px;background:#fff;border:1px solid #e8dfc9;border-radius:14px;padding:12px 16px}.copy pre{margin:8px 0 12px;font:inherit;font-size:16px;white-space:pre-wrap;user-select:all;-webkit-user-select:all}.copy button{cursor:pointer;font:inherit;font-weight:700}.copy button[hidden]{display:none}.ans{display:inline-block;margin-right:8px;color:#8a6d2f}details.fold ol{margin:4px 0 8px;padding-left:24px}.olds{margin-top:10px}.olds p{margin:6px 0 0;font-size:17px}.olds ol{margin:6px 0 0;padding-left:24px;font-size:17px}.gt{overflow-x:auto;border:1px solid #e8dfc9;border-radius:16px;background:#fff}.gt table{border-collapse:collapse;width:100%;font-size:16px}.gt .wide td,.gt .wide thead th{word-break:keep-all}.gt th,.gt td{padding:10px 14px;text-align:left;border-top:1px solid #efe7d8;vertical-align:top}.gt thead th{border-top:0;background:#faf5ec}.gt tbody th{font-weight:500}.gt .yes{white-space:nowrap}.gt .wide th:first-child{position:sticky;left:0;z-index:1;background:#fff}.gt .wide thead th:first-child{background:#faf5ec}.sub3.swipe{display:none}@media(max-width:600px){.gt .wide{font-size:15px}.gt .wide th,.gt .wide td{padding:10px 4px}.gt .wide th:first-child{min-width:88px;padding-left:8px}}@media(max-width:389px){.sub3.swipe{display:block}}.gt td{position:relative}.gt .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}*{box-sizing:border-box}h1,h2,h3{letter-spacing:.01em}.hero{background:#faf5ec;border:1px solid #e8dfc9;border-radius:24px;padding:28px 20px;display:grid;gap:24px}.hero h1{font-size:clamp(28px,6vw,42px);margin:6px 0 12px}.eyebrow{display:inline-block;font-size:14px;font-weight:700;color:#a08144;letter-spacing:.06em}.lead{color:#3a342d;margin:0 0 18px}.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+const DASH_CSS = `.pick5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}.pick5 a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:150px;padding:16px 8px;background:#fff;border:2px solid #e85a4f;border-radius:20px;color:#1a1612;text-decoration:none;text-align:center;min-width:0}.pick5 a:hover{background:#fdeceb}.pick5 a:focus-visible{outline:3px solid #2f6a9e;outline-offset:3px}.pick5 img{width:72px;height:72px;border-radius:50%;object-fit:cover}.pick5 b{font-size:18px;line-height:1.3}@media(max-width:800px){.pick5{grid-template-columns:repeat(6,1fr);gap:8px}.pick5 a{grid-column:span 2;min-height:124px;padding:12px 4px}.pick5 a:nth-child(n+4){grid-column:span 3}.pick5 img{width:56px;height:56px}.pick5 b{font-size:16px}}.tiers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;max-width:520px}.tiers>*{display:block;background:#fff;border:1px solid #e8dfc9;border-radius:14px;padding:12px 16px;color:#1a1612;text-decoration:none;min-width:0}.tiers>a{border:2px solid #e85a4f}.tiers>a:hover{background:#fffaf3}.tiers>a:focus-visible{outline:3px solid #2f6a9e;outline-offset:3px}.tiers b{display:block;font-size:18px}.tiers>a b{text-decoration:underline;text-decoration-color:#e85a4f;text-underline-offset:5px}.tiers span{font-size:16px;color:#5d564d}.wl{margin:8px 0 0;font-size:19px;line-height:1.8}.sec>h2.wh2{margin-top:28px}.sq{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}.sq>div{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;border-radius:20px;min-width:0}.sq b{font-size:20px;margin:12px 0 4px;line-height:1.35}.sq span{font-size:16px;line-height:1.5;color:#3a342d}.sq .s-mint{background:#e6f2ec}.sq .s-sky{background:#e6eff7}.sq .s-peach{background:#fcebe0}.sq .s-lav{background:#eeeaf6}.sq .s-mint svg{color:#2f7359}.sq .s-sky svg{color:#2f6a9e}.sq .s-peach svg{color:#b4551f}.sq .s-lav svg{color:#6a5799}@media(max-width:800px){.sq{grid-template-columns:1fr 1fr;gap:10px}.sq>div{padding:10px}.sq b{font-size:18px;margin-top:8px}}.more{margin:14px 0 0}@media(max-width:480px){.tiers b{font-size:17px}.tiers>*{padding:12px}}.tip{cursor:help;text-decoration:underline dotted #a08144;text-decoration-thickness:2px;text-underline-offset:5px}.tip:focus-visible{outline:3px solid #2f6a9e;outline-offset:3px;border-radius:4px}.tb{display:none;position:fixed;z-index:150;width:340px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto;padding:14px 18px;background:#fff;color:#1a1612;border:2px solid #a08144;border-radius:14px;box-shadow:0 10px 30px rgba(26,22,18,.22);font-size:16px;line-height:1.65;font-weight:400;text-align:left;white-space:normal;word-break:normal;cursor:auto}.tb.big{width:460px}.tb b{font-weight:700}.tb i{display:block;font-style:normal;margin-top:8px}.tb i:first-child{margin-top:0}.tx{display:none}.gt th:has(.tip[aria-expanded=true]),.gt td:has(.tip[aria-expanded=true]){z-index:160!important}@media(max-width:700px){.tb,.tb.big{left:12px;right:12px;bottom:12px;top:auto;width:auto;max-width:none;max-height:70vh}.tx{display:block;width:100%;min-height:44px;margin-top:12px;border:1px solid #d9cfbb;border-radius:999px;background:#faf5ec;color:#1a1612;font:inherit;font-weight:700;cursor:pointer}}.how{margin:0 0 10px;font-size:17px}.pick{margin:0 0 10px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}.card p+p{margin-top:8px}.lk{font-weight:700;text-decoration:underline;text-underline-offset:3px}.gbtn.linebtn{background:#067a3a;border-color:#067a3a;color:#fff}.copy{margin-top:14px;background:#fff;border:1px solid #e8dfc9;border-radius:14px;padding:12px 16px}.copy pre{margin:8px 0 12px;font:inherit;font-size:16px;white-space:pre-wrap;user-select:all;-webkit-user-select:all}.copy button{cursor:pointer;font:inherit;font-weight:700}.copy button[hidden]{display:none}.ans{display:inline-block;margin-right:8px;color:#8a6d2f}details.fold ol{margin:4px 0 8px;padding-left:24px}.olds{margin-top:10px}.olds p{margin:6px 0 0;font-size:17px}.olds ol{margin:6px 0 0;padding-left:24px;font-size:17px}.gt{overflow-x:auto;border:1px solid #e8dfc9;border-radius:16px;background:#fff}.gt table{border-collapse:collapse;width:100%;font-size:16px}.gt .wide td,.gt .wide thead th{word-break:keep-all}.gt th,.gt td{padding:10px 14px;text-align:left;border-top:1px solid #efe7d8;vertical-align:top}.gt thead th{border-top:0;background:#faf5ec}.gt tbody th{font-weight:500}.gt .yes{white-space:nowrap}.gt .wide th:first-child{position:sticky;left:0;z-index:1;background:#fff}.gt .wide thead th:first-child{background:#faf5ec}.sub3.swipe{display:none}@media(max-width:600px){.gt .wide{font-size:15px}.gt .wide th,.gt .wide td{padding:10px 4px}.gt .wide th:first-child{min-width:88px;padding-left:8px}}@media(max-width:389px){.sub3.swipe{display:block}}.gt td{position:relative}.gt .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}*{box-sizing:border-box}h1,h2,h3{letter-spacing:.01em}.hero{background:#faf5ec;border:1px solid #e8dfc9;border-radius:24px;padding:28px 20px;display:grid;gap:24px}.hero h1{font-size:clamp(28px,6vw,42px);margin:6px 0 12px}.eyebrow{display:inline-block;font-size:14px;font-weight:700;color:#a08144;letter-spacing:.06em}.lead{color:#3a342d;margin:0 0 18px}.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .demo{position:relative;background:#fefcf8;border:2px dashed #a08144;border-radius:20px;padding:34px 16px 16px;min-width:0}.demo-tag{position:absolute;top:10px;left:14px;font-size:13px;font-weight:700;color:#a08144}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.tile{background:#fff;border:1px solid #e8dfc9;border-radius:14px;padding:12px 10px;text-align:center;min-width:0}.tile b{display:block;font-size:clamp(22px,5vw,30px);line-height:1.2}.tile span{font-size:14px;color:#6a635a}.t-mint b{color:#4d9c7d}.t-coral b{color:#e85a4f}.t-peach b{color:#e8884b}
 .sec{margin-top:36px}.sec>h2{margin:0 0 6px;word-break:keep-all;overflow-wrap:anywhere}.sec>p.sub{margin:0 0 14px;color:#6a635a;font-size:16px}
@@ -87,7 +87,7 @@ const DASH_CSS = `.tip{cursor:help;text-decoration:underline dotted #a08144;text
 .resume{display:inline-flex;align-items:center;gap:10px;background:#1a1612;color:#fefcf8;border-radius:999px;padding:6px 8px 6px 16px;font-size:15px;white-space:nowrap}.resume b{background:#fefcf8;color:#1a1612;border-radius:999px;padding:2px 12px;font-weight:600}
 .trust{background:#faf5ec;border:1px solid #e8dfc9;border-radius:18px;padding:18px 20px}.trust ul{margin:8px 0 0;padding-left:20px}
 .sec[id]{scroll-margin-top:120px}.grid.guide{gap:8px}.guide .card{padding:12px 16px}.guide .card h3{margin:0 0 2px}.g5{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:16px 0 0;padding:14px 18px;min-height:44px;background:#fff;border:2px solid #e85a4f;border-radius:16px;color:#1a1612;text-decoration:none}.g5:hover{background:#fffaf3}.g5:focus-visible{outline:3px solid #2f6a9e;outline-offset:3px}.g5 b{font-size:20px;line-height:1.4;word-break:keep-all;text-decoration:underline;text-decoration-color:#e85a4f;text-underline-offset:5px}.g5 span{color:#5d564d;font-size:16px}
-.pv{background:#2b2621;color:#fff;border-radius:18px;padding:18px 20px;margin:0 0 24px;scroll-margin-top:120px}.pv h1{margin:0 0 6px;font-size:24px}.pv p{margin:0 0 12px}.pv nav{display:flex;flex-wrap:wrap;gap:8px}.pv nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #8b8378;border-radius:999px;color:#fff;text-decoration:none}.pv nav a[aria-current]{background:#fff;color:#2b2621;font-weight:700}.pv p:last-child{margin:12px 0 0}.pv .bk{color:#fff}.pv a:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.pv{background:#2b2621;color:#fff;border-radius:18px;padding:18px 20px;margin:0 0 24px;scroll-margin-top:120px}.pv h1{margin:0 0 6px;font-size:24px}.pv p{margin:0 0 12px}.pv p:last-child{margin:12px 0 0}.pv .bk{color:#fff}.pv a:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
 .me{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.me .who{min-width:0}.me .who b{font-size:20px}.me .who small{display:block}
 details.fold{background:#fff;border:1px solid #e8dfc9;border-radius:16px;padding:0 18px;margin-top:12px}details.fold>summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:18px;list-style-position:inside}details.fold[open]>summary{border-bottom:1px solid #e8dfc9;margin-bottom:12px}details.fold>*:last-child{margin-bottom:14px}details.fold ul:not(.plist){padding-left:20px}
 .empty{color:#6a635a;font-size:16px;margin:0}.tag{display:inline-block;font-size:13px;font-weight:700;color:#a08144;border:1px solid #e8dfc9;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:2px}
@@ -118,7 +118,8 @@ const fold = (title, inner, open = false) => `<details class="fold"${open ? ' op
 // 會員機制介紹（2026-12-21 江江：「免费会员进去会先看这一个。那当然付费会员他点进去会是先看到跟自己有关的，但是其他的会员机制介绍，他可以在下面查询」）
 // 內容取自 12/20 會員制度說明會簡報與對外說法正本；江江 2026-12-21 定：付費會員還在規劃，頁面先不寫任何價格與扣款規則，只留 /members/plus/ 佔位。還沒定的寫「還沒定」，不先承諾
 // 付費會員拿到什麼（江江 2026-12-21 14:11 定數量）：只寫在總表「付費會員」的浮層；開始日期沒定，不要自己補
-const PAID_WHAT = '進階文章每月 4 篇、線上讀書會每月 1 場（分享這個月 AI 的機制與概念，也可以帶問題來問）。技能包更新和會員期間的免費講座回放，有更新就放。每週為你挑三篇官網文章，登入會員專區就看得到（準備中）。先從這些開始，之後慢慢追加。';
+// 2026-12-21 傍晚江江：不寫講座回放、也不寫講座整理文章（「太難懂了」），定案叫「會員專屬影片」（「會員有專屬影片，這樣就好了」）；不做電子報，改用付費會員群
+const PAID_WHAT = '技能包和會員專屬影片，有更新就放。進階文章每月 4 篇、線上讀書會每月 1 場（分享這個月 AI 的機制與概念，也可以帶問題來問）。另外有付費會員群，可以在裡面聊天，每兩週更新一次（準備中）。先從這些開始，之後慢慢追加。';
 // 說明浮層：滑鼠移上去或點一下才出現（2026-12-21 江江：「我直接滑鼠一过去就有详细的说明」）。浮層內只用行內標籤，段落用 <i>
 const tip = (x, note, big = false) => `<span class="tip" role="button" tabindex="0" aria-expanded="false">${x}<span class="tb${big ? ' big' : ''}">${note}</span></span>`;
 const ps = (...a) => a.map(x => `<i>${x}</i>`).join('');
@@ -126,24 +127,26 @@ const ps = (...a) => a.map(x => `<i>${x}</i>`).join('');
 const guideWho = () => [
   ['免費<wbr>會員', ps('<b>登入就是，不用付錢。</b>', '可以看官網公開文章、用公開技能包、參加免費講座直播、加入免費 LINE 群。留言、收藏、閱讀紀錄都能用。', '登入的人都是免費會員，其他身分是往上加的。')],
   ['付費<wbr>會員', ps('<b>還在規劃中，現在還不能加入。</b>', `免費會員有的都有，再加上${PAID_WHAT}`, '不含系列課程，課程要另外買。', `開放前不收錢。費用和加入方式定了，會寫在${PLUS_LINK}。`)],
-  ['單買<wbr>課程', ps('<b>買哪個系列，就拿哪個系列。</b>', '免費會員有的都有，再加上你買的那個系列、這個系列的技能包更新，還有這堂課的專屬討論群（準備中）。部分課程會附相關的進階文章，例如剪輯課。', '買了課程，不等於加入付費會員。課程是一個主題的完整教學，付費會員是每個月的新內容。', '<b>買進階版，簡易版也能用</b>：例如「打造你的 AI 剪輯台」NT$3,000 版預設用 Claude Code；之後會有簡易版，用 Muse AI，NT$1,200。買了 3,000 版的人，Muse 版可以直接套用，線上資源直接看。', `課程開賣時，會在${SHOP_FAQ}上架，價格也寫在那裡。`)],
+  ['單買<wbr>課程', ps('<b>買哪個系列，就拿哪個系列。</b>', '免費會員有的都有，再加上你買的那個系列、這個系列的技能包更新，還有這堂課的專案討論群（準備中）。部分課程會附相關的進階文章，例如剪輯課。', '買了課程，不等於加入付費會員。課程是一個主題的完整教學，付費會員是每個月的新內容。', '<b>買進階版，簡易版也能用</b>：例如「打造你的 AI 剪輯台」NT$3,000 版預設用 Claude Code；之後會有簡易版，用 Muse AI，NT$1,200。買了 3,000 版的人，Muse 版可以直接套用，線上資源直接看。', `課程開賣時，會在${SHOP_FAQ}上架，價格也寫在那裡。`)],
   ['合作<wbr>夥伴', ps('<b>看得到跟自己有關的專案。</b>', '免費會員有的都有，再加上跟自己有關的專案簡報、會議報告。', '江江幫你開通，不用申請。登入會員專區就看得到：進行中的在最上面「你正在進行的」，已經結束的在「給你的資料與服務」。', `登入後找不到，就${LINE_LINK}。`)],
-  ['陪跑<wbr>客戶', ps('<b>陪跑期間全部都有。</b>', '不用另外付月費，包含付費會員的內容、系列課程、自己的陪跑頁和陪跑專屬技能包。總表打勾的，是陪跑期間的權限。', '含一年付費會員，從正式開課第一天起算，陪跑期間也算在內。到期前會提醒你，不會自動扣款。', '<b>舉例</b>：2027 年 1 月 1 日開課、陪跑一個月。1 月全部都有；2 月到 12 月 31 日，保留付費會員的內容，不含系列課程。', `<b>2026 年的陪跑客戶</b>：送你 2027 年一整年的付費會員，不含系列課程。到${MEMBERS_LINK}，用平常的 Email 登入；沒看到你的陪跑紀錄，就${LINE_LINK}。`)],
+  ['陪跑<wbr>客戶', ps('<b>陪跑期間，付費會員的內容和系列課程都看得到。</b>', '不用另外付月費，另外還有自己的陪跑頁、客製化工作流，和你們自己的陪跑群組。總表打勾的，是陪跑期間的權限。', '含一年付費會員，從正式開課第一天起算，陪跑期間也算在內。到期前會提醒你，不會自動扣款。', '<b>舉例</b>：2027 年 1 月 1 日開課、陪跑一個月。1 月看得到付費會員的內容和系列課程；2 月到 12 月 31 日，保留付費會員的內容，不含系列課程。', `<b>2026 年的陪跑客戶</b>：送你 2027 年一整年的付費會員，不含系列課程。到${MEMBERS_LINK}，用平常的 Email 登入；沒看到你的陪跑紀錄，就${LINE_LINK}。`)],
 ];
 const BUY = '系列課程要另外買，價格看課程。';
 // [項目, 項目說明, 五欄（1 有、0 沒有、字串、或 [字串或 1, 這一格的說明]）]
 const GUIDE_ROWS = [
+  // 順序（江江 2026-12-21：「同樣的概念，幫我把它補在一起」、技能包更新放第四個）：大家都有的 → 付費會員的 → 課程的 → 陪跑的
   ['官網文章、公開技能包', '江江公開的文章，都能看全文。公開技能包是整理好的做法，交給你的 AI 照著做。', 1, 1, 1, 1, 1],
   ['留言、收藏、閱讀紀錄', '在文章底下留言提問，收藏想再看的文章。官網會記住你讀到哪裡，下次接著讀。', 1, 1, 1, 1, 1],
   ['免費講座直播、免費 LINE 群', '江江辦免費講座時，可以線上看直播。也可以加入免費的 LINE 群。', 1, 1, 1, 1, 1],
-  ['免費講座回放', '錯過直播，之後可以回來看錄影。有更新就放上來。', 0, 1, 0, 0, 1],
-  ['進階文章（每月 4 篇）', '付費會員才看得到全文的官網文章。其他人看得到前面的摘要。', 0, 1, ['部分<wbr>課程', '看課程而定。有附的課，會給你跟那堂課相關的幾篇。'], 0, 1],
-  ['線上讀書會（每月 1 場）', '江江在線上分享這個月 AI 的機制與概念，你可以帶問題來問。', 0, 1, 0, 0, 1],
-  ['專屬討論群（準備中）', '買同一堂課的人在同一個群，只討論那堂課。跟線上讀書會是分開的。', 0, 0, ['✅ 該課程', '你買哪堂課，就進哪堂課的群。'], 0, 1],
   ['技能包更新（skill）', ps('技能包也叫 skill，是一份寫給 AI 看的做事步驟。你把它交給自己的 AI，AI 就照著做。', '<b>舉例</b>：「問題拆解」這個技能包，會讓 AI 一步一步問你，把模糊的問題問清楚。', '<b>更新</b>，就是江江把步驟改得更好，或是做了新的技能包，你可以拿到新的那一份。'), 0, ['✅ 工作<wbr>通用', ps('你拿到的是<b>平常工作用得到的技能包</b>，不用買課就有。', '課程專用的技能包不在裡面。例如剪輯課附的剪影片技能包，要買剪輯課才有。', '第一批開放哪幾個，定了會列在這裡。')], ['✅ 該系列', ps('只有<b>你買的那個系列</b>用的技能包。', '<b>舉例</b>：買了剪輯課，一年內剪輯課的技能包出了新版，會自動給你、通知你。')], 0, [1, '陪跑期間，付費會員的和系列課程的 技能包更新都有。']],
-  ['每週為你挑三篇（準備中）', '江江更新的東西很多，不用一篇一篇找。每週照你的喜好挑三篇官網文章，登入會員專區就看得到，不會寄信給你。', 0, 1, 0, 0, 1],
+  ['進階文章（每月 4 篇）', '付費會員才看得到全文的官網文章。其他人看得到前面的摘要。', 0, 1, ['部分<wbr>課程', '看課程而定。有附的課，會給你跟那堂課相關的幾篇。'], 0, 1],
+  ['會員專屬影片', '只給付費會員看的影片，有更新就放上來。', 0, 1, 0, 0, 1],
+  ['線上讀書會（每月 1 場）', '江江在線上分享這個月 AI 的機制與概念，你可以帶問題來問。', 0, 1, 0, 0, 1],
+  ['付費會員群（準備中）', '付費會員可以在群裡聊天。每兩週更新一次：新內容提醒、讀書會公告，還有挑選的文章。', 0, 1, 0, 0, 1],
   ['系列課程', '一個主題從頭到尾的完整教學，例如 AI 剪輯課。', ['另購', BUY], ['另購', BUY], [1, '你買的那個系列。'], ['另購', BUY], [1, '陪跑期間包含系列課程，陪跑結束後不含。']],
-  ['陪跑專屬技能包', '陪跑時交付給你的技能包。', 0, 0, 0, 0, 1],
+  // 江江 2026-12-21：陪跑客戶不進課程的群，但有自己的群（「陪跑客戶也有專案討論群啊」）
+  ['專案討論群（準備中）', '買同一堂課的人在同一個群，只討論那堂課。陪跑客戶有自己的陪跑群。跟線上讀書會是分開的。', 0, 0, ['✅ 該課程', '你買哪堂課，就進哪堂課的群。'], 0, ['✅ 陪跑群', '你們自己的群，陪跑開始就有，不會進到課程的群。']],
+  ['客製化工作流', '陪跑時，照你的工作做好、交給你用的 AI 工作流程。', 0, 0, 0, 0, 1],
   ['自己的專案頁', '只放跟你有關的資料，別人看不到。', 0, 0, 0, ['✅ 專案頁', '你和江江合作的專案簡報、會議報告。'], ['✅ 陪跑頁', '你的陪跑歷程和提案。']],
 ];
 // 合作夥伴這欄不放介紹頁（2026-12-21 江江：「合作夥伴加進去會讓大家感到困惑」），只在「不同身分預覽 → 合作夥伴」裡列
@@ -170,19 +173,24 @@ export const COPY_HASH = 'sha256-JE10flCf75ojM1S8UOyuhRHwvrtS115ATzNZ+UdVhvQ=';
 // 為什麼做會員制度＋客製化會員是什麼意思，放最前面（2026-12-21 江江：「这边可以讲说为什么要这样子的会员制度，可以写在前面」）。
 // 文字取自江江原話（以學員的節奏為主、像 FB 和 Threads、只看到需要的東西）。五分鐘說明改做影片，網頁版下架，舊網址轉到這一段
 const MAP_ARTICLE = '/articles/your-own-ai-learning-map/';
+// 排版（2026-12-21 江江：「一坨字很難閱讀」「弄幾個簡單的正方形的區塊…四個區塊」）：開頭兩句話，中間一句放大，下面四個方塊
+const ic = d => `<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const SQUARES = [
+  ['s-mint', ic('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>'), '上過課的人', '看到自己上過的課'],
+  ['s-sky', ic('<path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2z"/><path d="M12 6v14"/>'), '常看文章的人', '依你的喜好，推薦下一篇'],
+  ['s-peach', ic('<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 19c0-3.3 2.4-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><path d="M15.5 14c3.4-.5 6 1.500 6 4.500"/>'), '陪跑客戶', '看到自己的陪跑頁'],
+  ['s-lav', ic('<path d="M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100-5.400-3-5.400 3 1.100-6.100L3.200 9.400l6.100-.8z"/>'), '付費會員', '看到進階文章（規劃中）'],
+];
 const WHY_SYSTEM = `<section class="sec" id="why-system"><h2>為什麼要做這樣的會員制度</h2>
-<p>都 AI 時代了，學習應該以學員的節奏為主。用自己習慣的節奏和方式學，最順。</p>
-<p>我的官網一直在更新，文章量很多，每一篇都看太花時間。所以我希望你登入以後，<b>只看到你需要的東西</b>。</p>
-<h3 class="h3s">客製化的會員是什麼意思？</h3>
-<p>大家用的都是同一個 Threads，追蹤的東西不一樣，登入看到的就不一樣。我的官網也往這個方向做：<b>同一個網址，每個人登入看到的不一樣。</b></p>
-<ul class="plist"><li><b>上過課的人</b><br>看到自己上過的課。</li>
-<li><b>常看文章的人</b><br>依你按的讚、收藏和難度，推薦下一篇。</li>
-<li><b>陪跑客戶</b><br>看到自己的陪跑頁。</li>
-<li><b>付費會員（還在規劃中）</b><br>預計每週為你挑三篇文章，登入就看得到。</li></ul>
-<a class="g5" href="${MAP_ARTICLE}"><b>延伸閱讀：學 AI，每個人的地圖都不一樣</b><span>以後登入官網，會看到自己的學習地圖</span></a></section>`;
+<p class="wl">照自己的節奏學，最順。<br>官網文章很多，登入以後，<b>只看到你需要的東西</b>。</p>
+<h2 class="wh2">客製化的會員是什麼意思？</h2>
+<p class="wl">同一個網址，<wbr><b>每個人登入看到的不一樣</b>。</p>
+<div class="sq">${SQUARES.map(([c, i, h, x]) => `<div class="${c}">${i}<b>${h}</b><span>${x}</span></div>`).join('')}</div>
+<p class="more">延伸閱讀：<a class="lk" href="${MAP_ARTICLE}">學 AI，每個人的地圖都不一樣</a></p></section>`;
 // 付費會員區先佔位（2026-12-21 江江：「付费区就是连接连出去，然后先占这个」「先不要打数字，因为现在还在讨论中」）；定案後付款入口放這頁
 const PLUS_LINK = '<a class="lk" href="/members/plus/">付費會員區</a>';
-const PLUS_ENTRY = '<a class="g5" href="/members/plus/"><b>付費會員區</b><span>還在規劃中，先看目前進度</span></a>';
+// 登入鈕下面的兩種會員（2026-12-21 江江：「付費會員區要直接弄在 Google 登入底下…只要弄一個…目前就是免費會員，然後付費會員區規劃中」）；整頁只有這一個入口框
+const TIERS = '<div class="tiers"><div><b>免費會員</b><span>現在開放，登入就是</span></div><a href="/members/plus/"><b>付費會員區</b><span>規劃中</span></a></div>';
 const plusPage = () => membersPage(`<section class="hero" style="display:block"><h1 style="margin:0">付費會員區</h1><p class="lead"><b>還在規劃中，現在還不能加入，也還沒有付款的地方。</b></p>
 <p>費用和加入方式定了，會直接放在這一頁。</p>
 <p>現在可以先登入，成為免費會員，不用付錢。預計會有哪些內容，看<a class="lk" href="/members/about/#guide">四種會員差在哪</a>。</p>
@@ -216,7 +224,7 @@ const oldStudent = (old, own) => `<section class="sec" id="old-courses"><h2>${ow
   ? '<p>上面少了哪一堂，私訊我，我幫你接起來。</p>'
   : '<p><b>Email 跟買課時一樣</b>：登入後，上過的課會自動出現。</p><p><b>Email 不一樣，或忘記了</b>：私訊我，我幫你接起來。</p>'}${LINE_BTN}${fold('官網怎麼認 Email、私訊要寫什麼', `${old === 'none' ? '' : old === 'has' ? `<p>官網是<b>認 Email</b> 的，用別的 Email 買的課不會自動列出來。${SEE_OLD}</p>` : `<p>官網是<b>認 Email</b> 的。以前在${SHOP_LINK}買過的課，紀錄已經放進官網，不會因為改成會員制就不見。${SEE_OLD}</p>`}${COPY_BOX}`)}</div></section>`;
 const guideHtml = (old = '', own = false) => `${oldStudent(old, own)}
-<section class="sec" id="guide"><h2>2027 年新的會員制度：四種會員差在哪</h2>${guideTable()}${PLUS_ENTRY}</section>
+<section class="sec" id="guide"><h2>2027 年新的會員制度：四種會員差在哪</h2>${guideTable()}</section>
 <section class="sec" id="guide-faq"><h2>常見問題</h2>${GUIDE_FAQ}</section>`;
 // 付費會員標籤（標籤名沿用舊的 p3000，已有人在用，不改）
 const PAID_TAG = 'role:member:p3000';
@@ -230,24 +238,15 @@ function showcasePage(show) {
   const demo = `<div class="demo" aria-label="會員首頁示意畫面"><span class="demo-tag">示意畫面｜數字與文章都是示意</span>
 <div class="me"><span style="${AV_CSS};margin-right:0;width:44px;height:44px;font-size:22px" aria-hidden="true">🦊</span><div class="who"><b>你的暱稱</b><small>暱稱、頭像可以自己換</small></div></div>
 <div class="tiles"><div class="tile t-mint"><b>4</b><span>讀完</span></div><div class="tile t-coral"><b>2</b><span>讀到一半</span></div><div class="tile t-peach"><b>6</b><span>收藏</span></div></div>
-<ul class="plist">${progItem('#features', '示意文章：用 AI 整理會議紀錄', 62)}<li><a href="#features">示意文章：一人公司的 AI 工作流</a><small>推薦給你：因為你收藏過「AIAgent」的文章</small></li></ul>
+<ul class="plist">${progItem('#why-system', '示意文章：用 AI 整理會議紀錄', 62)}<li><a href="#why-system">示意文章：一人公司的 AI 工作流</a><small>推薦給你：因為你收藏過「AIAgent」的文章</small></li></ul>
 <p style="margin:12px 0 0;font-size:15px;color:#6a635a">回到文章時：<span class="resume">上次讀到 62% <b>接著讀</b></span></p></div>`;
-  const cards = [
-    ['l-coral', '繼續閱讀', '讀過一半的文章會記住進度，最近 10 篇排在會員首頁；回到文章會跳出「上次讀到 62%，接著讀」。'],
-    ['l-mint', '讀完紀錄', '真的有在讀、捲到文末，系統會記下讀完；也可以自己按「我讀完了」。會員首頁看得到總共讀完幾篇。'],
-    ['l-sky', '推薦你看', '依你按的讚、收藏和難度（太難、剛好、太簡單）推薦下一篇，每篇都寫推薦原因。'],
-    ['l-peach', '收藏與按讚', '在文章底下按收藏，之後在會員首頁一次找到；按讚過的也列在一起。'],
-    ['l-lav', '留言提問', '取暱稱、換頭像，在每篇文章底下留言問問題。'],
-    ['l-sage', '學員與陪跑客戶', '上過江江的課或正在陪跑的人，依開通的權限看到自己的課程資料、陪跑頁與待辦。'],
-  ].map(([c, h, t]) => `<div class="card ${c}"><h3>${h}</h3><p>${t}</p></div>`).join('');
   return show(`<section class="hero"><div><span class="eyebrow">會員專區｜江江教練官網會員・免費</span>
 <h1>下次回來，從上次讀到的地方接著讀</h1>
 <p class="lead">用 Google 帳號免費登入。官網會記住你看過哪些文章、讀到哪裡、讀完幾篇，再依你的按讚、收藏和難度回饋，推薦下一篇。</p>
-<div class="cta">${gBtn('/members/')}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div></div>${demo}</section>
+<div class="cta">${gBtn('/members/')}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div>${TIERS}</div>${demo}</section>
 ${WHY_SYSTEM}
 ${guideHtml()}
 ${WHY_JOIN}
-<section class="sec" id="features"><h2>登入之後，你會多這些</h2><p class="sub">都在文章頁和會員首頁裡，登入就能用。</p><div class="grid">${cards}</div></section>
 <section class="sec"><p style="margin:0"><a class="lk" href="/privacy/">隱私說明</a></p>
 <p style="margin:10px 0 0"><small>線上課準備中，還沒開賣。拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p></section>
 <section class="sec" style="text-align:center"><h2>把下一次閱讀，接回這一次</h2><p>${gBtn('/members/')}</p></section>`);
@@ -674,19 +673,32 @@ ${links ? `<p class="lead">現在看得到這些資料：</p><ul class="plist">$
   return joinForm(id.user, { code: pc ? pc.code : '', nick: id.user.nick || '', joined });
 }
 
-// 不同身分預覽 /members/preview/?as=（2026-12-21 江江）：用會員首頁同一段程式畫，首頁改了這裡就跟著改。
-// 模擬人物、陪跑頁、合作專案頁都在 member-demo.mjs，全是虛構；這條路不查登入、不讀任何真的會員或專案資料
-const demoBar = (key, site = '') => { const d = DEMOS[key]; return `<section class="pv" id="demo-note"><h1>會員區：不同身分預覽</h1>
-<nav aria-label="切換身分">${Object.entries(DEMOS).map(([k, x]) => `<a href="/members/preview/?as=${k}"${k === key ? ' aria-current="page"' : ''}>${x.name}</a>`).join('')}</nav>
-<div class="pvp"><img src="${d.user.picture}" alt=""><div><p class="wh">${d.user.name}<span class="pvb">${d.real ? '真實合作夥伴' : '模擬角色'}</span></p><p>${d.who}</p></div></div>
-<p style="margin-top:12px"><small style="color:#e8dfc9">${d.real ? '' : '模擬角色，人名、公司、日期和內容都不是真的。'}${d.note || ''}</small></p>
-<p>${site ? `<a class="bk" href="/members/preview/?as=${key}">← 回${d.user.name}的會員首頁</a>` : '<a class="bk" href="/members/">回會員專區</a>'}</p></section>`; };
-const DEMO_LINKS = [['companion/demo/', '/members/preview/coach-site/'], ['partners/demo/', '/members/preview/partner-site/'], ['courses/demo/', '#demo-course'], ['profile/', '#demo-note'], ['join/', '#demo-note']];
-const demoPage = key => body => membersPage(`<style>${DEMO_CSS}</style>` + demoBar(key) + DEMO_LINKS.reduce((b, [a, z]) => b.replaceAll(`href="/members/${a}"`, `href="${z}"`), body), '會員區：不同身分預覽');
-const PREVIEW_ENTRY = '<section class="sec" id="preview"><h2>延伸閱讀</h2><a class="g5" href="/members/preview/"><b>會員區：不同身分預覽</b><span>看每一種會員登入後會看到什麼</span></a></section>';
+// 預覽區（2026-12-21 江江：「不要再做分頁了，太複雜…我點上面不同的頭像，就可以展開來他登入後的樣子…下面那一區全都是預覽區」）：
+// 只在會員頁最底下，五個頭像點了原地展開，陪跑站、合作專案也在裡面展開。展開靠網址的 #pv-身分（CSS :target），不用 JS。
+// 內容用會員首頁同一段程式畫（deps.demoKey），首頁改了這裡就跟著改；資料全在 member-demo.mjs，不讀任何真的會員或專案資料
+const demoCard = key => { const d = DEMOS[key]; return `<div class="pv"><div class="pvp"><img src="${d.user.picture}" alt="" loading="lazy"><div><p class="wh">${d.user.name}<span class="pvb">${d.real ? '真實合作夥伴' : '模擬角色'}</span></p><p>${d.who}</p></div></div><p><small style="color:#e8dfc9">${d.real ? '' : '模擬角色，人名、公司、日期和內容都不是真的。'}${d.note || ''}</small></p></div>`; };
+const demoSite = key => { const e = Object.entries(DEMO_SITES).find(([, s]) => s.back === key); return e ? `<div class="pvs" id="${e[0]}">${e[1].body}<p><a class="btn" href="#top">收起來</a></p></div>` : ''; };
+const demoPanel = (key, body) => {
+  const links = { 'companion/demo/': '#coach-site', 'partners/demo/': '#partner-site', 'courses/demo/': '#demo-course', 'profile/': '#top', 'join/': '#top' };
+  let h = body; for (const [a, z] of Object.entries(links)) h = h.replaceAll(`href="/members/${a}"`, `href="${z}"`);
+  // 五個人放在同一頁，id 加上身分才不會重複；大標題降一級
+  h = h.replace(/\bid="([^"]+)"/g, (m, x) => `id="pv-${/-site$/.test(x) ? '' : key + '-'}${x}"`).replace(/href="#([^"]+)"/g, (m, x) => `href="#pv-${x === 'top' ? key : (/-site$/.test(x) ? '' : key + '-') + x}"`).replace(/<h1/g, '<h2 class="dh"').replace(/<\/h1>/g, '</h2>');
+  return `<div class="pvx" id="pv-${key}">${demoCard(key)}${h}<p style="text-align:center;margin:24px 0 0"><a class="btn" href="#preview">收起來</a></p></div>`;
+};
+const PICKER = `<nav class="pick5" aria-label="選一種身分">${Object.entries(DEMOS).map(([k, x]) => `<a href="#pv-${k}"><img src="${x.user.picture}" alt="" width="72" height="72"><b>${x.name}</b></a>`).join('')}</nav>`;
+const PICK_CSS = Object.keys(DEMOS).map(k => `#preview:has(#pv-${k}:target) .pick5 a[href="#pv-${k}"],#preview:has(#pv-${k} :target) .pick5 a[href="#pv-${k}"]`).join(',') + '{background:#f2b705;border-color:#f2b705}';
+let previewCache = '';
+async function previewHtml(context, deps) {
+  if (!previewCache) {
+    const url = new URL('/members/', context.request.url), panels = [];
+    for (const key of Object.keys(DEMOS)) panels.push(demoPanel(key, await handleMembers({ request: new Request(url), env: context.env }, { ...deps, demoKey: key })));
+    previewCache = `<section class="sec" id="preview"><style>${DEMO_CSS}${PICK_CSS}</style><h2>登入之後，你會看到什麼？</h2><p class="wl">點一個頭像，下面就會展開他登入後的樣子。</p>${PICKER}${panels.join('')}</section>`;
+  }
+  return previewCache;
+}
 // 登入後不放整段介紹（2026-12-21 江江：「登入之後…他就不會有底下那個介紹頁了」），只留一個連結；介紹單獨一頁，不用登入也能看
 const ABOUT_ENTRY = '<section class="sec"><a class="g5" href="/members/about/"><b>會員制度說明</b><span>四種會員差在哪、常見問題</span></a></section>';
-const aboutPage = () => membersPage(`<h1>會員制度說明</h1>${WHY_SYSTEM}${guideHtml()}${WHY_JOIN}${PREVIEW_ENTRY}<p style="margin-top:28px"><a class="gbtn" href="/members/">回會員專區</a></p>`, '會員制度說明');
+const aboutPage = () => membersPage(`<h1>會員制度說明</h1>${TIERS}${WHY_SYSTEM}${guideHtml()}${WHY_JOIN}<p style="margin-top:28px"><a class="gbtn" href="/members/">回會員專區</a></p>`, '會員制度說明');
 export async function handleMembers(context, deps = {}) {
   const { request, env } = context;
   const fetchImpl = deps.fetch || fetch;
@@ -724,15 +736,17 @@ export async function handleMembers(context, deps = {}) {
     if (parsed.rel === 'guide' || parsed.rel === 'guide/') return new Response(null, { status: 302, headers: secureHeaders({ Location: '/members/about/#why-system' }) });
     if (parsed.rel === 'plus') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/plus/' }) });
     if (parsed.rel === 'plus/') return plusPage();
-    if (parsed.rel === 'preview') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/preview/' }) });
+    // 預覽分頁已收回會員頁最底下，舊網址轉到同一個人展開的位置
+    if (/^preview(\/|$)/.test(parsed.rel)) {
+      const want = parsed.rel.slice(8).replace(/\/$/, '') || url.searchParams.get('as') || '';
+      return new Response(null, { status: 302, headers: secureHeaders({ Location: '/members/#' + (Object.hasOwn(DEMOS, want) || Object.hasOwn(DEMO_SITES, want) ? 'pv-' + want : 'preview') }) });
+    }
     if (parsed.rel === 'about') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/about/' }) });
     if (parsed.rel === 'about/') return aboutPage();
-    const site = parsed.rel.startsWith('preview/') ? parsed.rel.slice(8).replace(/\/$/, '') : '';
-    if (Object.hasOwn(DEMO_SITES, site)) { const s = DEMO_SITES[site]; return membersPage(`<style>${DEMO_CSS}</style>${demoBar(s.back, site)}${s.body}`, s.title); }
-    const as0 = url.searchParams.get('as') || '';
-    const demoKey = parsed.rel === 'preview/' ? (Object.hasOwn(DEMOS, as0) ? as0 : 'free') : '';
+    const demoKey = deps.demoKey || ''; // 只有 previewHtml 會傳，網址帶不進來
     const demo = demoKey ? DEMOS[demoKey] : null;
-    const show = demo ? demoPage(demoKey) : body => membersPage(body + PREVIEW_ENTRY);
+    const preview = demo || parsed.rel !== '' ? '' : await previewHtml(context, deps).catch(() => '');
+    const show = demo ? body => body : body => membersPage(body + preview);
     const id = demo ? { user: { sub: 'demo', ...demo.user }, tags: (demo.tags || []).map(x => x === 'PAID' ? PAID_TAG : x), link: null, admin: false, label: demo.label || '', masked: '' } : await resolveIdentity(request, redis, cfg, now);
     if (parsed.rel === 'profile' || parsed.rel === 'profile/') {
       if (parsed.rel === 'profile') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/profile/' }) });
@@ -754,25 +768,26 @@ export async function handleMembers(context, deps = {}) {
       const w = who(id);
       const tagLine = w.label && (id.tags.length || id.link) ? `<p style="margin:10px 0 0"><small>${esc(w.label)}${w.masked ? ` ${esc(w.masked)}` : ''}</small></p>` : '';
       const nowSec = id.admin ? '' : nowHtml(items.filter(it => canSee(it, id)), overview);
-      const kindLine = id.admin || !id.user ? '' : `<p style="margin:10px 0 0"><small>${id.tags.includes(PAID_TAG) ? '你是付費會員。' : hasIdentity(id) ? '' : '你現在是免費會員。'}<a href="/members/about/#guide">看會員對照表</a></small></p>`;
+      const kindLine = id.admin || !id.user ? '' : `<p style="margin:10px 0 0"><small>${id.tags.includes(PAID_TAG) ? '你是付費會員。' : hasIdentity(id) ? '' : '你現在是免費會員。'}${demo ? '' : '<a href="/members/about/#guide">看會員對照表</a>'}</small></p>`;
       const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:4px 0 14px">歡迎回來！</p>${nowSec}${profileHtml(id.user)}${tagLine}${kindLine}${dash ? dash.tiles : ''}</section>` : '';
       // 2026-12-20 江江定順序：①你正在進行的（在 hero 裡）②已經完成的課程、服務 ③為你推薦；長清單先顯示前幾筆、其餘展開
       const crs = coursesHtml(overview);
       const svc = !id.admin && hasIdentity(id) ? listFor(items.filter(it => !isNow(it)), id) : null;
       const svcLis = svc ? Object.values(svc).flat().map(x => `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? `<small>${esc(x.status)}</small>` : ''}</li>`) : [];
-      const svcHtml = svc ? `<h3 class="h3s">給你的資料與服務</h3>${svcLis.length ? cap(svcLis, 5) : `<p class="empty">目前沒有項目。找不到你的資料，就${LINE_LINK}。</p>`}` : '';
+      const svcHtml = svc && (!demo || svcLis.length) ? `<h3 class="h3s">給你的資料與服務</h3>${svcLis.length ? cap(svcLis, 5) : `<p class="empty">目前沒有項目。找不到你的資料，就${LINE_LINK}。</p>`}` : '';
       const doneInner = (id.user ? legacyHtml(legacy) + crs.done : '') + svcHtml;
       const doneSec = doneInner ? `<section class="sec"><h2>已經完成的課程與服務</h2>${doneInner}</section>` : '';
       const recoInner = id.user ? (dash ? dash.body : '') + crs.more : '';
       const recoSec = recoInner ? `<section class="sec"><h2>為你推薦</h2>${recoInner}</section>` : '';
-      const userBody = (demo ? (demoKey === 'partner' ? partnerTable() : '') + (demo.blocks || '') : '') + (!id.admin && id.user && id.tags.includes(PAID_TAG) ? paidHtml() : '') + doneSec + recoSec;
+      const userBody = (demo ? demoSite(demoKey) + (demoKey === 'partner' ? partnerTable() : '') + (demo.blocks || '') : '') + (!id.admin && id.user && id.tags.includes(PAID_TAG) ? paidHtml() : '') + (demo && demo.after || '') + doneSec + recoSec;
       // 有自己的東西（標籤、專屬連結、買過或上過課）就先看自己的，會員制度介紹接在下面；什麼都沒有的免費會員 Hero 後直接看介紹
       const hasOwn = hasIdentity(id) || !!(legacy && legacy.length) || !!(overview && overview.owned && overview.owned.length);
       const hasCourse = !!((legacy && legacy.length) || (overview && overview.owned && overview.owned.some(c => c && c.source !== 'member')));
       const oldKind = id.user && legacy === null ? 'none' : hasCourse ? 'has' : hasOwn ? 'own' : '';
-      const userTail = id.user ? (dash ? dash.folds : '') + ABOUT_ENTRY + PRIVACY_LINE : '';
+      const userTail = id.user ? (dash && (!demo || demoKey === 'free') ? dash.folds : '') + (demo ? '' : ABOUT_ENTRY + PRIVACY_LINE) : '';
       // 只用專屬連結進來的人：提示用 Google 登入就有推薦與閱讀紀錄
       const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}</section>` : '';
+      if (demo) return show(head + userBody + userTail);
       if (!hasIdentity(id)) {
         if (id.user) return show(head + userBody + oldStudent(oldKind, hasOwn) + userTail);
         return showcasePage(show);
@@ -809,7 +824,7 @@ export async function handleMembers(context, deps = {}) {
 <h2>2. 工作夥伴看到的樣子</h2><p><small>選一個夥伴，看他登入後看到什麼。</small></p>${pick('org:', '夥伴')}
 <h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p><p><small>舊學員購課紀錄：${await legacyCount(cfg.files).then(c => `${c.buyers} 個買課 Email、${c.binds} 筆手動綁定（登入時自動對上「你上過的課」）`, () => '讀取失敗，請檢查 _system/legacy.json')}</small></p>${aggHtml}${readersHtml}
 <h3>會員區全部項目</h3>${render(listFor(items, id))}
-<h2>你自己的會員首頁（試用）</h2>${head}${userBody}${userTail}`);
+<h2>你自己的會員首頁（試用）</h2>${head}${userBody}${userTail}${preview}`);
     }
     if (!hasIdentity(id)) {
       const isHtml = parsed.rel.endsWith('/') || parsed.rel.endsWith('.html');
