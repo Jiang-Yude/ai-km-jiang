@@ -298,4 +298,5 @@ window.SEARCH_ALIASES = {
   "why-ai-employees-burn-quota": ["AI 員工額度消耗很快","AI 員工很燒錢","ChatGPT Dot 額度用很快","Grok Bot 額度一下就用完","AI 員工沒做事額度一直少","沒叫它做事也在扣額度","心跳機制","heartbeat","主動巡查","AI Agent 巡查間隔","86400 倍","即時回覆會不會很貴","webhook 事件觸發","提示快取","prompt caching 折扣","快取 5 分鐘過期","省 token","Coco 節奏","OpenClaw 龍蝦 AI"],
   "ai-prompt-to-partner-five-stages": ["AI 五階","AI 五個階段","AI 升級路線","AI 團隊怎麼升級","提示詞升級成技能包","技能包升級","技能 Skills 跟 AI 員工差在哪","靈魂檔","Soul.md","AI 角色設定","AI 助教跟 AI 客服","老師跟老闆兩種 AI","AI 合作夥伴","AI 員工要獨立到什麼程度","盤點我的 AI","AI 員工 老師 老闆 客服"],
   "multi-ai-review-six-modes": ["要找幾家 AI 一起審","多個 AI 互相檢查","單軌互審 雙軌互審","三家兩投","一家挑刺","兩家挑刺","三家一刺","找一個 AI 唱反調","AI 反方要多聰明","多模型審查","跨家審稿"],
+  "your-own-ai-learning-map": ["AI 新手地圖","AI 新手從哪裡開始","AI 學習地圖","學習地圖","技能樹","AI 技能樹","學習路線","不知道從哪一篇開始","AI 小白","AI 小秘書","主管學 AI","自媒體學 AI 剪輯","LINE 群組自動剪輯","活動紀錄影片","會員專區"]
 };
