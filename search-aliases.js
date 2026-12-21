@@ -3,6 +3,8 @@
    維護：新文章上稿時補一條；訪客搜尋 log 發現沒接住的問法，第一線修法＝來這裡補別名。
    key＝articles-data.js 的文章 id。 */
 window.SEARCH_ALIASES = {
+  "my-ai-editor-skill-basic": ["AI 總編", "AI 小編怎麼做", "AI 幫我寫文章", "ChatGPT 寫文章不像我", "AI 寫文章像自己", "AI 順稿指令", "AI 改標題", "每次都要重講背景", "技能 Skills 怎麼寫", "SKILL.md 範本", "AI 寫作 SOP", "退稿補規則"],
+  "ai-editor-thinking-engine": ["AI 不會看情況", "AI 不會變通", "教 AI 看情況", "AI 規則打架", "AI 規則越補越多", "同一件事一直重教 AI", "思維引擎", "規則檔", "規則檔怎麼寫", "AI 硬套規則", "隱性知識 AI", "把判斷教給 AI", "教 AI 做判斷", "付費會員", "技能Skills"],
   "my-2026-ai-tools-one-agent": ["AI 工具盤點","2026 AI 工具","我在用哪些 AI 工具","AI 工具有哪些","AI 工具太多","AI 工具學不完","只用一個 AI","Claude Code 操作其他 AI","一人公司用什麼 AI 工具","AI 訂閱一個月多少錢","AI 工具怎麼選"],
   "ai-workbench-claude-code": ["AI 工作台","AI 工作台長什麼樣","Claude Code 管知識庫","Claude Code 管 Obsidian","Obsidian 加 Claude Code","知識工作者怎麼用 Claude Code","Claude Code 不寫程式能做什麼","每次開新對話都要重講背景","AI 記不住我的背景","AI 忘記我講過的規矩","AGENTS.md 怎麼寫","第一份 AGENTS.md","CLAUDE.md 怎麼寫","AI 工作日記","哪些事交給 AI 做"],
   "cloudflare-search-for-agents-setup": ["Search for Agents","Cloudflare Search for Agents","怎麼讓 AI agent 搜尋我的網站","Search for Agents 怎麼開","Search for Agents 要錢嗎","Search for Agents 中文搜不到","/.well-known/search","AI Search 建索引","Cloudflare AI Search","讓 AI 搜我的網站","Path Filters 路徑過濾","AXO 設定"],
