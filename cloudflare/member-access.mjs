@@ -14,6 +14,7 @@
 //   - 沒登記在 manifest 的路徑一律擋；不存在與沒權限都回 403，不透露存在與否。
 // 預設全擋：MEMBERS_AREA_ENABLED 不是 "1"、缺 ACCESS_SECRET、缺 MEMBER_FILES、會員登入沒啟用，整區都不開，沒有「關掉就全開」的開關。
 
+import { DEMOS, DEMO_SITES, DEMO_CSS } from './member-demo.mjs';
 import { memberConfig, redisClient, currentUser, isAdmin, readCookie, memberDisplay, claimNick, checkNick } from './member.mjs';
 import { landingData, aggTop, recentReaders, readerDetail } from './member-reco.mjs';
 
@@ -175,13 +176,13 @@ const WHY_SYSTEM = `<section class="sec" id="why-system"><h2>為什麼要做這�
 <li><b>常看文章的人</b><br>依你按的讚、收藏和難度，推薦下一篇。</li>
 <li><b>合作夥伴、陪跑客戶</b><br>看到自己的專案頁或陪跑頁。</li>
 <li><b>付費會員（還在規劃中）</b><br>預計每週為你挑三篇文章，登入就看得到。</li></ul>
-<a class="g5" href="${MAP_ARTICLE}"><b>延伸閱讀：學 AI，每個人的地圖都不一樣</b><span>文章還在修改，上線後就點得開</span></a></section>`;
+<a class="g5" href="${MAP_ARTICLE}"><b>延伸閱讀：學 AI，每個人的地圖都不一樣</b><span>以後登入官網，會看到自己的學習地圖</span></a></section>`;
 // 付費會員區先佔位（2026-12-21 江江：「付费区就是连接连出去，然后先占这个」「先不要打数字，因为现在还在讨论中」）；定案後付款入口放這頁
 const PLUS_LINK = '<a class="lk" href="/members/plus/">付費會員區</a>';
 const PLUS_ENTRY = '<a class="g5" href="/members/plus/"><b>付費會員區</b><span>還在規劃中，先看目前進度</span></a>';
 const plusPage = () => membersPage(`<section class="hero" style="display:block"><h1 style="margin:0">付費會員區</h1><p class="lead"><b>還在規劃中，現在還不能加入，也還沒有付款的地方。</b></p>
 <p>費用和加入方式定了，會直接放在這一頁。</p>
-<p>現在可以先登入，成為免費會員，不用付錢。預計會有哪些內容，看<a class="lk" href="/members/#guide">五種會員差在哪</a>。</p>
+<p>現在可以先登入，成為免費會員，不用付錢。預計會有哪些內容，看<a class="lk" href="/members/about/#guide">五種會員差在哪</a>。</p>
 <p><a class="gbtn" href="/members/">回會員專區</a></p></section>`);
 const membersPage = (body, title = '會員專區') => page(title, `${body}<script>${COPY_JS}</script>`, 200, { 'Content-Security-Policy': HTML_CSP.replace("script-src 'none'", `script-src '${COPY_HASH}'`) });
 const COPY_BOX = `<div class="copy"><p><b>私訊時照這樣填，貼給我就可以：</b></p><pre>我以前上過：＿＿＿（課名或截圖）
@@ -222,7 +223,7 @@ export const PAID_ARTICLES = [
   ['/articles/storybook-storyboard-station/', "同一個主角，畫成一整本連續故事繪本｜分鏡台做法：總設定、一頁一幕、四選一，附動態繪本流程（打造中）與貼給 AI 就能用的技能 Skills"],
 ];
 const paidHtml = () => `<section class="sec"><h2>付費會員的內容</h2><h3 class="h3s">進階文章</h3>${cap(PAID_ARTICLES.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`), 5)}</section>`;
-function showcasePage(show = membersPage) {
+function showcasePage(show) {
   const demo = `<div class="demo" aria-label="會員首頁示意畫面"><span class="demo-tag">示意畫面｜數字與文章都是示意</span>
 <div class="me"><span style="${AV_CSS};margin-right:0;width:44px;height:44px;font-size:22px" aria-hidden="true">🦊</span><div class="who"><b>你的暱稱</b><small>暱稱、頭像可以自己換</small></div></div>
 <div class="tiles"><div class="tile t-mint"><b>4</b><span>讀完</span></div><div class="tile t-coral"><b>2</b><span>讀到一半</span></div><div class="tile t-peach"><b>6</b><span>收藏</span></div></div>
@@ -669,29 +670,19 @@ ${links ? `<p class="lead">現在看得到這些資料：</p><ul class="plist">$
   return joinForm(id.user, { code: pc ? pc.code : '', nick: id.user.nick || '', joined });
 }
 
-// 不同身分預覽 /members/preview/?as=（2026-12-21 江江：「幫我放到會員區最底下…變成是會員區不同身份預覽，或者給個連結做延伸閱讀」）
-// 用會員首頁同一段程式畫，首頁改了這裡就跟著改；身分、課名、專案全是寫死的示範，不查登入、不讀任何真的會員或專案資料
-const demoItem = (prefix, title, tag) => ({ id: 'demo', kind: 'doc', title, prefix, allow: [tag], purpose: [], status: '進行中' });
-const demoUser = name => ({ sub: 'demo', name });
-const demoArt = (slug, title, more = {}) => ({ page: `/articles/${slug}/`, title, ...more });
-const DEMO_RECO = { doneCount: 1, savedCount: 1, likedCount: 1,
-  half: [demoArt('make-your-ai-secretary', '怎麼做一個 AI 小秘書', { pos: 62 })],
-  recs: [demoArt('intent-first-prompting', '指令越寫越長，AI 卻沒更好？', { reason: '示範原因：你讀過同主題的文章' })],
-  saved: [demoArt('how-i-teach-ai-to-edit-video', '怎麼教 AI 剪影片？')], lastSeen: [],
-  done: [demoArt('claude-or-chatgpt-rules-first', 'ChatGPT 和 Claude 該選哪個？')], liked: [demoArt('claude-or-chatgpt-rules-first', 'ChatGPT 和 Claude 該選哪個？')] };
-const DEMOS = {
-  guest: { name: '還沒登入' },
-  free: { name: '免費會員' },
-  paid: { name: '付費會員', tags: [PAID_TAG], note: '付費會員還在規劃中，正式開放時內容可能會調整。' },
-  course: { name: '上過課的學員', legacy: [{ t: '示範課程一', d: '2025-06-01' }, { t: '示範課程二', d: '2026-02-21' }] },
-  partner: { name: '合作夥伴', tags: ['org:demo'], items: [demoItem('partners/demo/', '示範：我們的合作專案', 'org:demo')] },
-  coach: { name: '陪跑客戶', tags: ['org:demo'], items: [demoItem('companion/demo/', '示範：我的陪跑頁', 'org:demo')] },
-};
-const demoBar = key => `<section class="pv" id="demo-note"><h1>會員區：不同身分預覽</h1><p>選一種身分，看他登入後會看到什麼。<b>下面是示範畫面，名字、課程和紀錄都是假的。</b>${DEMOS[key].note || ''}</p>
-<nav aria-label="切換身分">${Object.entries(DEMOS).map(([k, d]) => `<a href="/members/preview/?as=${k}"${k === key ? ' aria-current="page"' : ''}>${d.name}</a>`).join('')}</nav><p><a class="bk" href="/members/">回會員專區</a></p></section>`;
-// 示範專案、改暱稱、輸入密語都不是真的，點了回到上面的說明
-const demoPage = key => body => membersPage(demoBar(key) + body.replace(/href="\/members\/(companion\/demo|partners\/demo|profile|join)\/"/g, 'href="#demo-note"'), '會員區：不同身分預覽');
+// 不同身分預覽 /members/preview/?as=（2026-12-21 江江）：用會員首頁同一段程式畫，首頁改了這裡就跟著改。
+// 模擬人物、陪跑頁、合作專案頁都在 member-demo.mjs，全是虛構；這條路不查登入、不讀任何真的會員或專案資料
+const demoBar = (key, site = '') => { const d = DEMOS[key]; return `<section class="pv" id="demo-note"><h1>會員區：不同身分預覽</h1>
+<nav aria-label="切換身分">${Object.entries(DEMOS).map(([k, x]) => `<a href="/members/preview/?as=${k}"${k === key ? ' aria-current="page"' : ''}>${x.name}</a>`).join('')}</nav>
+<div class="pvp"><img src="${d.user.picture}" alt=""><div><p class="wh">${d.user.name}<span class="pvb">${d.real ? '真實合作夥伴' : '模擬角色'}</span></p><p>${d.who}</p></div></div>
+<p style="margin-top:12px"><small style="color:#e8dfc9">${d.real ? '' : '模擬角色，人名、公司、日期和內容都不是真的。'}${d.note || ''}</small></p>
+<p>${site ? `<a class="bk" href="/members/preview/?as=${key}">← 回${d.user.name}的會員首頁</a>` : '<a class="bk" href="/members/">回會員專區</a>'}</p></section>`; };
+const DEMO_LINKS = [['companion/demo/', '/members/preview/coach-site/'], ['partners/demo/', '/members/preview/partner-site/'], ['courses/demo/', '#demo-course'], ['profile/', '#demo-note'], ['join/', '#demo-note']];
+const demoPage = key => body => membersPage(`<style>${DEMO_CSS}</style>` + demoBar(key) + DEMO_LINKS.reduce((b, [a, z]) => b.replaceAll(`href="/members/${a}"`, `href="${z}"`), body), '會員區：不同身分預覽');
 const PREVIEW_ENTRY = '<section class="sec" id="preview"><h2>延伸閱讀</h2><a class="g5" href="/members/preview/"><b>會員區：不同身分預覽</b><span>看每一種會員登入後會看到什麼</span></a></section>';
+// 登入後不放整段介紹（2026-12-21 江江：「登入之後…他就不會有底下那個介紹頁了」），只留一個連結；介紹單獨一頁，不用登入也能看
+const ABOUT_ENTRY = '<section class="sec"><a class="g5" href="/members/about/"><b>會員制度說明</b><span>五種會員差在哪、常見問題</span></a></section>';
+const aboutPage = () => membersPage(`<h1>會員制度說明</h1>${WHY_SYSTEM}${guideHtml()}${WHY_JOIN}${PREVIEW_ENTRY}<p style="margin-top:28px"><a class="gbtn" href="/members/">回會員專區</a></p>`, '會員制度說明');
 export async function handleMembers(context, deps = {}) {
   const { request, env } = context;
   const fetchImpl = deps.fetch || fetch;
@@ -726,16 +717,19 @@ export async function handleMembers(context, deps = {}) {
       return new Response(null, { status: 302, headers: secureHeaders({ Location: clean }) });
     }
     // 五分鐘說明的網頁版已下架（改做影片），發出去過的舊網址轉到會員頁的說明段
-    if (parsed.rel === 'guide' || parsed.rel === 'guide/') return new Response(null, { status: 302, headers: secureHeaders({ Location: '/members/#why-system' }) });
+    if (parsed.rel === 'guide' || parsed.rel === 'guide/') return new Response(null, { status: 302, headers: secureHeaders({ Location: '/members/about/#why-system' }) });
     if (parsed.rel === 'plus') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/plus/' }) });
     if (parsed.rel === 'plus/') return plusPage();
     if (parsed.rel === 'preview') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/preview/' }) });
+    if (parsed.rel === 'about') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/about/' }) });
+    if (parsed.rel === 'about/') return aboutPage();
+    const site = parsed.rel.startsWith('preview/') ? parsed.rel.slice(8).replace(/\/$/, '') : '';
+    if (Object.hasOwn(DEMO_SITES, site)) { const s = DEMO_SITES[site]; return membersPage(`<style>${DEMO_CSS}</style>${demoBar(s.back, site)}${s.body}`, s.title); }
     const as0 = url.searchParams.get('as') || '';
     const demoKey = parsed.rel === 'preview/' ? (Object.hasOwn(DEMOS, as0) ? as0 : 'free') : '';
     const demo = demoKey ? DEMOS[demoKey] : null;
     const show = demo ? demoPage(demoKey) : body => membersPage(body + PREVIEW_ENTRY);
-    if (demoKey === 'guest') return showcasePage(show);
-    const id = demo ? { user: demoUser('示範' + demo.name), tags: demo.tags || [], link: null, admin: false, label: '', masked: '' } : await resolveIdentity(request, redis, cfg, now);
+    const id = demo ? { user: { sub: 'demo', ...demo.user }, tags: (demo.tags || []).map(x => x === 'PAID' ? PAID_TAG : x), link: null, admin: false, label: demo.label || '', masked: '' } : await resolveIdentity(request, redis, cfg, now);
     if (parsed.rel === 'profile' || parsed.rel === 'profile/') {
       if (parsed.rel === 'profile') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/profile/' }) });
       if (!id.user) return loginPage('/members/profile/');
@@ -747,7 +741,7 @@ export async function handleMembers(context, deps = {}) {
     if (parsed.rel === 'join/') return handleJoin({ request, url, redis, cfg, id, now, items });
     if (parsed.rel === '' || demo) {
       // 文章推薦（2026-12-02）：只影響首頁顯示；hasIdentity／canSee 不動，一般登入讀者看不到任何私密項目
-      const reco = demo ? DEMO_RECO : id.user ? await landingData(redis, env, url.origin, id.user.sub, now).catch(() => null) : null;
+      const reco = demo ? demo.reco : id.user ? await landingData(redis, env, url.origin, id.user.sub, now).catch(() => null) : null;
       const dash = id.user ? dashHtml(reco) : null;
       // 我的資料＋我的課程（2026-12-05）：暱稱、頭像沿用留言區那套；課程列出買過的與還沒買的
       const overview = !demo && id.user && deps.courseOverview ? await deps.courseOverview(env, id.user).catch(() => null) : null;
@@ -756,7 +750,7 @@ export async function handleMembers(context, deps = {}) {
       const w = who(id);
       const tagLine = w.label && (id.tags.length || id.link) ? `<p style="margin:10px 0 0"><small>${esc(w.label)}${w.masked ? ` ${esc(w.masked)}` : ''}</small></p>` : '';
       const nowSec = id.admin ? '' : nowHtml(items.filter(it => canSee(it, id)), overview);
-      const kindLine = id.admin || !id.user ? '' : `<p style="margin:10px 0 0"><small>${id.tags.includes(PAID_TAG) ? '你是付費會員。' : hasIdentity(id) ? '' : '你現在是免費會員。'}<a href="#guide">直接看會員對照表</a></small></p>`;
+      const kindLine = id.admin || !id.user ? '' : `<p style="margin:10px 0 0"><small>${id.tags.includes(PAID_TAG) ? '你是付費會員。' : hasIdentity(id) ? '' : '你現在是免費會員。'}<a href="/members/about/#guide">看會員對照表</a></small></p>`;
       const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:4px 0 14px">歡迎回來！</p>${nowSec}${profileHtml(id.user)}${tagLine}${kindLine}${dash ? dash.tiles : ''}</section>` : '';
       // 2026-12-20 江江定順序：①你正在進行的（在 hero 裡）②已經完成的課程、服務 ③為你推薦；長清單先顯示前幾筆、其餘展開
       const crs = coursesHtml(overview);
@@ -767,22 +761,22 @@ export async function handleMembers(context, deps = {}) {
       const doneSec = doneInner ? `<section class="sec"><h2>已經完成的課程與服務</h2>${doneInner}</section>` : '';
       const recoInner = id.user ? (dash ? dash.body : '') + crs.more : '';
       const recoSec = recoInner ? `<section class="sec"><h2>為你推薦</h2>${recoInner}</section>` : '';
-      const userBody = (!id.admin && id.user && id.tags.includes(PAID_TAG) ? paidHtml() : '') + doneSec + recoSec;
+      const userBody = (demo ? demo.blocks || '' : '') + (!id.admin && id.user && id.tags.includes(PAID_TAG) ? paidHtml() : '') + doneSec + recoSec;
       // 有自己的東西（標籤、專屬連結、買過或上過課）就先看自己的，會員制度介紹接在下面；什麼都沒有的免費會員 Hero 後直接看介紹
       const hasOwn = hasIdentity(id) || !!(legacy && legacy.length) || !!(overview && overview.owned && overview.owned.length);
       const hasCourse = !!((legacy && legacy.length) || (overview && overview.owned && overview.owned.some(c => c && c.source !== 'member')));
       const oldKind = id.user && legacy === null ? 'none' : hasCourse ? 'has' : hasOwn ? 'own' : '';
-      const userTail = id.user ? (dash ? dash.folds : '') + `<section class="sec">${fold('為什麼要加入會員', `<ul class="plist">${WHY_LI}</ul>`)}</section>` + PRIVACY_BOX : '';
+      const userTail = id.user ? (dash ? dash.folds : '') + ABOUT_ENTRY + PRIVACY_BOX : '';
       // 只用專屬連結進來的人：提示用 Google 登入就有推薦與閱讀紀錄
       const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}</section>` : '';
       if (!hasIdentity(id)) {
-        if (id.user) return show(hasOwn ? head + userBody + WHY_SYSTEM + guideHtml(oldKind, hasOwn) + userTail : head + WHY_SYSTEM + guideHtml(oldKind, hasOwn) + userBody + userTail);
+        if (id.user) return show(head + userBody + oldStudent(oldKind, hasOwn) + userTail);
         return showcasePage(show);
       }
       const names = { notice: '該你注意的', doc: '該你看的', recommend: '推薦你看的', todo: '你要做的' };
       const render = list => Object.entries(list).filter(([, v]) => v.length).map(([k2, v]) => `<h3>${names[k2]}</h3><ul>${v.map(x =>
         `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? ` <small>${esc(x.status)}</small>` : ''}${x.purpose.length ? ` <small>可拿去：${esc(x.purpose.join('、'))}</small>` : ''}</li>`).join('')}</ul>`).join('') || '<p>目前沒有項目。</p>';
-      if (!id.admin) return show((head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${nowSec}</section>`) + userBody + WHY_SYSTEM + guideHtml(oldKind, hasOwn) + userTail + linkLogin);
+      if (!id.admin) return show((head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${nowSec}</section>`) + userBody + oldStudent(oldKind, hasOwn) + (userTail || ABOUT_ENTRY) + linkLogin);
       // 管理員（江江 2026-12-02）：三大區＝①學員看到的樣子 ②工作夥伴看到的樣子 ③江江後台；?as=標籤 只給管理員用，模擬那個標籤的人看到的清單
       const tagsIn = prefix => [...new Set(items.flatMap(i => i.allow).filter(t => t.startsWith(prefix)))].sort();
       const as = url.searchParams.get('as') || '';

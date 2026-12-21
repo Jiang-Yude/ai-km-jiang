@@ -1,6 +1,7 @@
 // 會員區權限層測試：假 Upstash（記憶體）＋假 R2＋直接塞 session（登入流程本身由 member.test.mjs 驗）
 // 用法：node tests/member-access.test.mjs
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { PAID_ARTICLES, handleMembers, handleMy, validateManifest, parseMemberPath, findItem, tagMatches, sha256 } from '../cloudflare/member-access.mjs';
 import { accessKey } from '../cloudflare/member.mjs';
 
@@ -106,26 +107,30 @@ await t('為什麼做會員制度放最前面；五分鐘說明網頁下架，�
   const g = await get('/members/plus'); assert.equal(g.status, 301); assert.equal(g.headers.get('Location'), '/members/plus/');
   const r = await get('/members/plus/'); assert.equal(r.status, 200); const h = await r.text();
   assert.ok(h.includes('還在規劃中，現在還不能加入，也還沒有付款的地方') && !/\d+ 元|年繳|月繳/.test(h));
-  for (const u of ['/members/guide', '/members/guide/']) { const o = await get(u); assert.equal(o.status, 302); assert.equal(o.headers.get('Location'), '/members/#why-system'); }
+  for (const u of ['/members/guide', '/members/guide/']) { const o = await get(u); assert.equal(o.status, 302); assert.equal(o.headers.get('Location'), '/members/about/#why-system'); }
   for (const cookie of ['', nobody.cookie, aibi.cookie, admin.cookie]) {
     const m = await (await get('/members/', { cookie })).text();
     assert.ok(!m.includes('/members/guide') && !m.includes('五分鐘看懂'));
     const w = m.indexOf('id="why-system"');
-    if (cookie === '' || cookie === nobody.cookie) assert.ok(w > 0 && w < m.indexOf('id="old-courses"') && w < m.indexOf('id="guide"') && m.includes('客製化的會員是什麼意思？') && m.includes('href="/articles/your-own-ai-learning-map/"'));
+    if (cookie !== '') assert.ok(w < 0 && !m.includes('id="guide"') && !m.includes('id="guide-faq"') && (cookie === admin.cookie || m.includes('href="/members/about/"'))); // 登入後不放整段介紹
+    else assert.ok(w > 0 && w < m.indexOf('id="old-courses"') && w < m.indexOf('id="guide"') && m.includes('客製化的會員是什麼意思？') && m.includes('href="/articles/your-own-ai-learning-map/"'));
   }
 });
 await t('不同身分預覽：不用登入、只有示範資料、不讀會員與專案檔，會員區最底下有連結', async () => {
-  const names = ['還沒登入', '免費會員', '付費會員', '上過課的學員', '合作夥伴', '陪跑客戶'];
+  const names = ['免費會員', '系列課學員', '付費訂閱會員', '合作夥伴', '企業陪跑'];
   assert.equal((await get('/members/preview')).status, 301);
-  const only = { partner: '示範：我們的合作專案', coach: '示範：我的陪跑頁', course: '示範課程一', paid: '你是付費會員', free: '你現在是免費會員', guest: '示意畫面' };
+  const only = { '?as=free': '你現在是免費會員', '?as=course': '你上過的課', '?as=paid': '這週為你挑三篇', '?as=partner': '旅學堂 × 江江教練', '?as=coach': '小麥日記烘焙 AI 陪跑', 'coach-site/': '這兩週的作業', 'partner-site/': '正在談的' };
   for (const [k, want] of Object.entries(only)) for (const cookie of ['', aibi.cookie, admin.cookie]) {
     const reads = []; const e = { ...env, MEMBER_FILES: { get: async x => { reads.push(x); return r2.get(x); }, head: r2.head } };
-    const r = await get('/members/preview/?as=' + k, { cookie, e }), h = await r.text();
-    assert.equal(r.status, 200); assert.ok(h.includes(want), k); assert.deepEqual(reads, []);
-    assert.ok(names.every(x => h.includes('>' + x + '</a>')) && h.includes(`as=${k}" aria-current="page"`) && h.includes('名字、課程和紀錄都是假的'));
-    assert.ok(!/艾筆|美華|湯老師|勵馨|companion\/demo|partners\/demo|example\.com|undefined|null/.test(h.replace(/<script[\s\S]*?<\/script>/g, '')), k);
-    if (k !== 'partner') assert.ok(!h.includes(only.partner)); if (k !== 'coach') assert.ok(!h.includes(only.coach));
+    const r = await get('/members/preview/' + k, { cookie, e }), h = await r.text();
+    assert.equal(r.status, 200, k); assert.ok(h.includes(want), k); assert.deepEqual(reads, []);
+    assert.ok(names.every(x => h.includes('>' + x + '</a>')) && h.includes(/partner/.test(k) ? '真實合作夥伴' : '模擬角色'), k);
+    assert.ok(!/艾筆|美華|湯老師|勵馨|福研|companion\/demo|partners\/demo|courses\/demo|example\.com|undefined|null|\d元|NT\$/.test(h.replace(/<script[\s\S]*?<\/script>/g, '')), k);
+    assert.ok(!h.includes('id="guide"') && !h.includes('id="why-system"'), k);
+    for (const [, src] of h.matchAll(/<img src="(\/images\/[^"]+)"/g)) assert.ok(existsSync(new URL('..' + src, import.meta.url)), src);
+    for (const [, id] of h.matchAll(/href="#([^"]+)"/g)) assert.ok(h.includes(`id="${id}"`), k + ' #' + id);
   }
+  const vk = await (await get('/members/preview/?as=partner')).text(); assert.ok(!vk.includes('推薦你看的文章') && !vk.includes('我的紀錄</h2>')); // 真人不編閱讀紀錄
   for (const as of ['', '?as=__proto__', '?as=org:aibi', '?as=admin']) { const h = await (await get('/members/preview/' + as)).text(); assert.ok(h.includes('你現在是免費會員') && !h.includes('最高權限')); }
   for (const p of ['/members/companion/demo/', '/members/partners/demo/']) assert.notEqual((await get(p)).status, 200);
   for (const cookie of ['', nobody.cookie, aibi.cookie]) { const h = await (await get('/members/', { cookie })).text(); assert.ok(h.lastIndexOf('<section') === h.indexOf('<section class="sec" id="preview"') && h.includes('href="/members/preview/"')); }
@@ -327,7 +332,7 @@ await t('舊學員：對不上的人看到「私訊官方 LINE 補綁定」提�
 });
 await t('舊學員：舊 session 沒有 ak、紀錄檔壞掉，第二區照樣出現，改中性寫法、不出錯', async () => {
   const neutral = h => {
-    const sec = h.slice(h.indexOf('id="old-courses"'), h.indexOf('id="guide"'));
+    const sec = h.slice(h.indexOf('id="old-courses"'), h.indexOf('</section>', h.indexOf('id="old-courses"')));
     assert.ok(h.includes('id="old-courses"') && sec.includes('現在讀不到你的上課紀錄') && sec.includes('>重新登入一次</a>；還是沒看到就私訊我'));
     assert.ok(sec.includes('line.me/R/ti/p/@713kczfc') && sec.includes('data-copy') && !sec.includes('你上過的課都在上面') && !h.includes('你上過的課 <span'));
   };
@@ -416,8 +421,11 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
   assert.ok(!free.includes('付費會員的內容</h2>'));
   const guest = await (await get('/members/')).text();
   assert.ok(guest.includes('以前上過江江的課？先把紀錄接回來') && guest.indexOf('使用 Google 登入') < guest.indexOf('以前上過江江的課？先把紀錄接回來') && guest.split('href="/members/plus/"').length === 4 && !/每個月 \d+ 元|年繳|月繳/.test(guest));
-  for (const h of [free, paid, guest]) assert.equal(h.split('id="guide"').length, 2);
-  for (const raw of [free, paid, guest]) {
+  const ar = await get('/members/about/'); assert.equal(ar.status, 200); assert.equal((await get('/members/about')).status, 301);
+  const about = await ar.text();
+  for (const h of [free, paid]) assert.ok(!h.includes('id="guide"') && h.includes('href="/members/about/"'));
+  for (const h of [about, guest]) assert.equal(h.split('id="guide"').length, 2);
+  for (const raw of [guest]) {
     // 總表的說明浮層（2026-12-21 江江）：先驗每個虛線字都有說明，再去掉浮層比對表格本身
     const h = raw, tips = [...raw.matchAll(/<span class="tip" role="button" tabindex="0" aria-expanded="false">/g)].length;
     assert.equal(tips, 5 + 12 + 12); assert.equal(raw.split('<span class="tb').length - 1, tips); assert.ok(raw.includes('滑鼠移到有虛線的字上面，就有詳細說明。用手機的話，點一下。'));
@@ -489,16 +497,16 @@ await t('會員機制介紹：只有購課紀錄、沒有標籤的人先看到�
   assert.ok(ph.includes('你是付費會員') && ph.includes('付費會員的內容</h2>'));
 });
 await t('付費文章清單：跟 functions/articles 的付費閘門一致', async () => {
-  const { readdirSync, readFileSync, existsSync } = await import('node:fs');
+  const { readdirSync, readFileSync } = await import('node:fs');
   const root = new URL('../functions/articles/', import.meta.url);
   const gated = readdirSync(root, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name)
     .filter(d => existsSync(new URL(d + '/[[path]].js', root)) && readFileSync(new URL(d + '/[[path]].js', root), 'utf8').includes('role:member:p3000')).map(d => `/articles/${d}/`).sort();
   assert.deepEqual(PAID_ARTICLES.map(a => a[0]).sort(), gated);
 });
-await t('為什麼要加入會員：沒登入的介紹頁與登入後首頁都看得到免費更新、向下兼容', async () => {
+await t('為什麼要加入會員：沒登入的介紹頁看得到免費更新、向下兼容；登入後只留說明連結', async () => {
   const pub = await (await get('/members/')).text();
   assert.ok(pub.includes('為什麼要加入會員') && pub.includes('買進階版，簡易版也能用') && pub.includes('免費更新'));
   const h = await (await get('/members/', { cookie: tang.cookie })).text();
-  assert.ok(h.includes('為什麼要加入會員') && h.includes('Muse AI'));
+  assert.ok(!h.includes('為什麼要加入會員') && h.includes('會員制度說明'));
 });
 console.log(`全部通過：${pass} 項`);
