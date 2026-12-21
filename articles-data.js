@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "your-own-ai-learning-map",
+    url: "articles/your-own-ai-learning-map/",
+    date: "2026-12-21",
+    updated: "2026-12-21",
+    title: "學 AI，每個人的地圖都不一樣｜以後登入官網，你會看到自己的學習地圖和技能樹",
+    problem: "想學 AI，可是工具一直更新，文章和課程又太多，不知道從哪一篇開始、下一步該學什麼。",
+    audience: "想學 AI 卻不知道從哪裡開始的新手，想要 AI 小秘書的老闆與主管，想學 AI 剪輯的自媒體。",
+    summary: "AI 一直在變，每個人想做到的事也不同，所以畫不出一張給所有人的新手地圖。這篇說明什麼叫新手學習地圖、技能樹怎麼告訴你做到一件事要學哪些技能，附 AI 小白、想要小秘書的主管、想學 AI 剪輯的自媒體三份推薦列表，和扶輪社社慶由 AI 自動剪片的實際案例。技能樹預計 2027 年第二季推出。",
+    tags: {
+      topic: ["知識管理", "AI應用", "工作流程"],
+      level: ["零基礎入門"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null, youtube: "https://youtu.be/ixatNBUXSrA" },
+    related: ["ai-learning-map-reduce-anxiety", "make-your-ai-secretary", "how-i-teach-ai-to-edit-video", "line-group-ai-workflow", "claude-or-chatgpt-rules-first", "event-photos-ai-dedupe"],
+    cover: { wide: "images/articles/your-own-ai-learning-map-cover.jpg" }
+  },
+
+  {
     id: "ai-organizational-context-write-down-judgment",
     url: "articles/ai-organizational-context-write-down-judgment/",
     date: "2026-12-20",
@@ -719,7 +738,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null, youtube: "https://youtu.be/CPGIe7A4H7c" },
-    related: ["ai-vs-script-four-situations", "when-ai-says-it-cannot", "teach-ai-not-learn-ai", "knowledge-as-employee", "tacit-knowledge-to-your-own-ai", "line-group-ai-workflow", "how-i-teach-ai-to-edit-video", "ai-avatar-three-layers"],
+    related: ["ai-vs-script-four-situations", "when-ai-says-it-cannot", "teach-ai-not-learn-ai", "knowledge-as-employee", "tacit-knowledge-to-your-own-ai", "line-group-ai-workflow", "how-i-teach-ai-to-edit-video", "ai-avatar-three-layers", "your-own-ai-learning-map"],
     cover: { wide: "images/articles/event-photos-ai-dedupe-cover.jpg" }
   },
 
@@ -1059,7 +1078,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["when-ai-says-it-cannot", "ai-vs-script-four-situations", "rules-need-an-engine", "let-ai-review-itself", "claude-beat-synced-video", "ai-said-it-watched-the-video", "how-to-train-your-ai-employee", "ai-employee-four-levels", "knowledge-as-employee", "event-photos-ai-dedupe", "ai-define-beautiful-reusable-assets"],
+    related: ["when-ai-says-it-cannot", "ai-vs-script-four-situations", "rules-need-an-engine", "let-ai-review-itself", "claude-beat-synced-video", "ai-said-it-watched-the-video", "how-to-train-your-ai-employee", "ai-employee-four-levels", "knowledge-as-employee", "event-photos-ai-dedupe", "ai-define-beautiful-reusable-assets", "your-own-ai-learning-map"],
     cover: { wide: "images/articles/how-i-teach-ai-to-edit-video-cover.jpg" }
   },
 
@@ -1342,7 +1361,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-workbench-claude-code", "team-ai-plan-hook", "rules-need-an-engine", "chatgpt-work-codex-choice", "mac-for-agent-beginners", "ai-rule-file-slimming", "muse-ai-taiwan-secretary-tips"],
+    related: ["ai-workbench-claude-code", "team-ai-plan-hook", "rules-need-an-engine", "chatgpt-work-codex-choice", "mac-for-agent-beginners", "ai-rule-file-slimming", "muse-ai-taiwan-secretary-tips", "your-own-ai-learning-map"],
     cover: { wide: "images/articles/claude-or-chatgpt-rules-first-cover.jpg" }
   },
 
@@ -2975,7 +2994,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["grok-bot-galaxy-day2-workshops", "ai-checks-line-oa-inbox", "ai-employee-24h-division", "muse-ai-taiwan-secretary-tips", "muse-ai-privacy-permissions", "my-2026-ai-tools-one-agent"],
+    related: ["grok-bot-galaxy-day2-workshops", "ai-checks-line-oa-inbox", "ai-employee-24h-division", "muse-ai-taiwan-secretary-tips", "muse-ai-privacy-permissions", "my-2026-ai-tools-one-agent", "your-own-ai-learning-map"],
     cover: { tall: "images/articles/make-your-ai-secretary-cover.jpg" }
   },
 
@@ -4965,7 +4984,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["agent-workflow-builds-automation", "codex-only-auto-worklog", "how-to-train-your-ai-employee", "mika-to-laika-product-character-design", "messaging-apps-ai-friendliness", "ai-schedule-wake-interval", "line-backup-who-can-see-it", "line-web-agent-risk", "event-photos-ai-dedupe"],
+    related: ["agent-workflow-builds-automation", "codex-only-auto-worklog", "how-to-train-your-ai-employee", "mika-to-laika-product-character-design", "messaging-apps-ai-friendliness", "ai-schedule-wake-interval", "line-backup-who-can-see-it", "line-web-agent-risk", "event-photos-ai-dedupe", "your-own-ai-learning-map"],
     cover: { tall: "images/articles/line-group-ai-workflow-summary.jpg" }
   },
 
@@ -5352,7 +5371,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-course-map-from-entry-to-workflow", "ai-data-organization-usable-system", "one-on-one-questions"],
+    related: ["ai-course-map-from-entry-to-workflow", "ai-data-organization-usable-system", "one-on-one-questions", "your-own-ai-learning-map"],
     cover: { tall: "images/courses/2026-03-29-agent-learning-map.jpg" }
   },
 
