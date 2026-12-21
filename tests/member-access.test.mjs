@@ -424,11 +424,11 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.equal(faq.split('<h3 class="h4s">').length, 5); // 四組
     // 買課期限（江江 2026-12-21 定）：買的內容加一年內更新一直可看，滿一年後的新更新不含；舊課只寫看得到紀錄
     const top = h.slice(order[2], h.indexOf('<table'));
-    assert.ok(top.includes('今年買的課，明年一樣看得到。') && top.indexOf('今年買的課') < top.indexOf('2027 年開始'));
-    assert.ok(faq.indexOf('今年買的課，明年還能看嗎？') > 0 && faq.indexOf('今年買的課，明年還能看嗎？') < faq.indexOf('課程更新要再付錢嗎？'));
+    assert.ok(top.includes('2027 年起買的課，隔年一樣看得到。') && top.indexOf('2027 年起買的課') < top.indexOf('2027 年開始'));
+    assert.ok(faq.indexOf('2027 年買的課，2028 年還能看嗎？') > 0 && faq.indexOf('2027 年買的課，2028 年還能看嗎？') < faq.indexOf('課程更新要再付錢嗎？'));
     assert.ok(faq.includes('2025、2026 年的舊課，目前先看得到上課紀錄。') && faq.includes('滿一年後的小更新，付一點續訂費就能拿到') && !h.includes('整理中') && !h.includes('還在整理'));
     assert.ok(faq.indexOf('課程出了二代版，買過的人要整堂重買嗎？') > faq.indexOf('課程更新要再付錢嗎？') && faq.includes('>不想升級</b>'));
-    assert.ok(faq.includes('不管你是上個月買還是前年買，算法都一樣。') && !h.includes('一年內的更新')); // 免費更新只限這一版
+    assert.ok(faq.includes('不管你是上個月買還是前年買，算法都一樣。') && !h.includes('一年內的更新') && !h.includes('今年買的課') && faq.includes('不會自動給，也不會通知；想要小更新可以續訂。')); // 免費更新只限這一版
     assert.ok(!/5,000|500 元|[五七八]折/.test(h)); // 江江舉例的金額折數沒定價，不能上頁面
     // 傳送門一律帶 Portaly；第二區與每一題內文第一次提到都有可點網址，網址不換行拆開
     assert.ok(!/傳送門(?! Portaly)/.test(h));
