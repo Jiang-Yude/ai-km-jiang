@@ -422,6 +422,14 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.equal(faq.split('>怎麼做</b>').length, 12); // 11 題有怎麼做
     assert.ok(faq.includes('>舉例</b>'))
     assert.equal(faq.split('<h3 class="h4s">').length, 5); // 四組
+    // 傳送門一律帶 Portaly；第二區與每一題內文第一次提到都有可點網址，網址不換行拆開
+    assert.ok(!/傳送門(?! Portaly)/.test(h));
+    const url = '<span style="white-space:nowrap">（link.jiangyude.com）</span></a>';
+    assert.ok(h.includes('rel="noopener">江江的傳送門 Portaly' + url));
+    for (const d of faq.split('<details').slice(1).filter(d => d.includes('傳送門'))) {
+      const inner = d.slice(d.indexOf('</summary>'));
+      assert.ok(inner.includes('傳送門 Portaly' + url) && !d.slice(0, d.indexOf('</summary>')).includes('<a '), d.slice(0, 80));
+    }
     assert.ok(h.includes('目前先看得到你上過哪些課和購買時間。') && h.includes('忘記 Email'));
     assert.ok(h.indexOf('月費 250 是每個月的新內容，不含系列課程。') > order[2] && h.indexOf('想把一個主題完整學會，買那一堂課程。') < h.indexOf('<table'));
     const buy = h.slice(h.indexOf('<h3>單買課程</h3>'), h.indexOf('<h3>合作夥伴</h3>')); // 免費更新、向下兼容只出現在這張卡

@@ -108,7 +108,7 @@ const progItem = (href, title, pos, note = '') => `<li><a href="${esc(href)}">${
 // 為什麼要加入會員（2026-12-20 江江：「你要寫清楚為什麼要加入會員，比如有免費更新，還有向下兼容」）；免費更新與向下兼容 2026-12-21 搬到「單買課程」卡
 const WHY_LI = [
   ['付費會員專屬文章與技能包', '有些文章和技能包，有付費會員身分才看得到全文。部分文章也開給相關課程的學員，例如剪輯課。'],
-  ['登入就看到自己的進度', '正在進行的陪跑和課程排在會員首頁第一區，點進去就接著做；以前在傳送門買過的課，用買課的 Email 登入會自動列出來。'],
+  ['登入就看到自己的進度', '正在進行的陪跑和課程排在會員首頁第一區，點進去就接著做；以前在傳送門 Portaly 買過的課，用買課的 Email 登入會自動列出來。'],
 ].map(([h, x]) => `<li><b>${h}</b><br>${x}</li>`).join('');
 const WHY_JOIN = `<section class="sec" id="why"><h2>為什麼要加入會員</h2><ul class="plist">${WHY_LI}</ul></section>`;
 // 收合區塊
@@ -136,7 +136,9 @@ const guideTable = () => {
 };
 const LINE_LINK = `<a class="lk" href="${LINE_OA}" rel="noopener">私訊江江官方 LINE（@713kczfc）</a>`;
 const SHOP = 'https://link.jiangyude.com';
-const SHOP_LINK = `<a class="lk" href="${SHOP}" rel="noopener">江江的傳送門（link.jiangyude.com）</a>`;
+// 傳送門一律寫「傳送門 Portaly」（2026-12-21 江江要加英文名與網址）；網址包 nowrap，手機換行不拆開。常見問題的標題只寫名稱，連結放展開後的內文，免得想展開卻點到連結
+const shopLink = name => `<a class="lk" href="${SHOP}" rel="noopener">${name}<span style="white-space:nowrap">（link.jiangyude.com）</span></a>`;
+const SHOP_LINK = shopLink('江江的傳送門 Portaly'), SHOP_FAQ = shopLink('傳送門 Portaly');
 const MEMBERS_LINK = '<a class="lk" href="/members/">會員專區</a>';
 // 會員頁唯一一段 JS：複製私訊範本。CSP 只放行這段的雜湊，改內容要一起改 COPY_HASH（tests/member-access 會比對）
 export const COPY_JS = `document.querySelectorAll('[data-copy]').forEach(b=>{b.hidden=false;b.onclick=async()=>{const p=b.parentElement.querySelector('pre');let ok=false;try{await navigator.clipboard.writeText(p.textContent);ok=true}catch(e){const s=getSelection(),g=document.createRange();g.selectNodeContents(p);s.removeAllRanges();s.addRange(g);try{ok=document.execCommand('copy')}catch(e2){}}b.textContent=ok?'已複製，貼到 LINE 給我':'請長按上面的文字複製'}});`;
@@ -150,17 +152,17 @@ const LINE_BTN = `<p><a class="gbtn linebtn" href="${LINE_OA}" rel="noopener">�
 // 「買課滿一年後原本內容還能不能看」江江還沒定，不要自己補
 const guideFaq = openFirst => [
   ['以前上過課的人', [
-    ['我以前在傳送門買過課，要怎麼看到？', '用當初買課的 Email 登入，就會自動出現。', ['想一下當初在傳送門填的是哪個 Email', `到${MEMBERS_LINK}，用那個 Email 做 Google 登入`, '上過的課會列在「已經完成的課程與服務」']],
-    ['傳送門的 Email，跟我現在登入的不一樣，怎麼辦？', '官網只認 Email，不一樣就對不起來，要請我幫你接上。', `${LINE_LINK}，給我買課的 Email、現在登入的 Email、上過的課名。`],
+    ['我以前在傳送門 Portaly 買過課，要怎麼看到？', '用當初買課的 Email 登入，就會自動出現。', [`想一下當初在${SHOP_FAQ}填的是哪個 Email`, `到${MEMBERS_LINK}，用那個 Email 做 Google 登入`, '上過的課會列在「已經完成的課程與服務」']],
+    ['傳送門 Portaly 的 Email，跟我現在登入的不一樣，怎麼辦？', '官網只認 Email，不一樣就對不起來，要請我幫你接上。', `${LINE_LINK}，給我在${SHOP_FAQ}買課的 Email、現在登入的 Email、上過的課名。`],
     ['我買課用的不是 Google 信箱，怎麼登入？', '先用你平常的 Google 帳號登入，再請我把以前的課接過來。', `登入後${LINE_LINK}，給我買課的 Email、現在登入的 Email、上過的課名。`],
-    ['我忘記當初用哪個 Email，或不是在傳送門報名的，怎麼辦？', '沒關係，我可以用其他資料幫你查。', `${LINE_LINK}，告訴我你在哪個課程群組、上過哪些課、現在登入的 Email，有付款或上課的截圖也可以一起傳。`],
+    ['我忘記當初用哪個 Email，或不是在傳送門 Portaly 報名的，怎麼辦？', `沒關係，不是在${SHOP_FAQ}報名的也可以，我用其他資料幫你查。`, `${LINE_LINK}，告訴我你在哪個課程群組、上過哪些課、現在登入的 Email，有付款或上課的截圖也可以一起傳。`],
   ]],
   ['免費、付費、買課程', [
     ['我該選哪一種？', '看你現在需要什麼。', '還在看看，先用免費會員。想持續跟上 AI 的變化，等付費會員開放。有一件事想完整學會，買那一堂課程。'],
     ['怎麼變成免費會員？可以用什麼？', '用 Google 登入就是，不用付錢。可以看公開文章、用公開技能包、參加免費講座直播、加入免費 LINE 群，也可以留言和收藏。', `到${MEMBERS_LINK}，按 Google 登入。`],
     ['付費會員每月 250 元，多了什麼？', '多了持續更新的內容：最新技能包、AI 趨勢電子報、進階文章、每月讀書交流會，還有會員期間的免費講座回放。', '現在還沒開放付款，先當免費會員就好。開放時會在官網公告。'],
-    ['買了課程，算不算付費會員？', '不算，兩個分開。課程是一個主題的完整教學；付費會員是每個月的新內容。', `課程開賣時，會在${SHOP_LINK}上架；付費會員等開放後再另外加入。`],
-    ['付費會員可以看系列課程嗎？', '不行，課程要另外買。', `課程開賣時，會在${SHOP_LINK}上架，價格也寫在那裡。`],
+    ['買了課程，算不算付費會員？', '不算，兩個分開。課程是一個主題的完整教學；付費會員是每個月的新內容。', `課程開賣時，會在${SHOP_FAQ}上架；付費會員等開放後再另外加入。`],
+    ['付費會員可以看系列課程嗎？', '不行，課程要另外買。', `課程開賣時，會在${SHOP_FAQ}上架，價格也寫在那裡。`],
     ['買課以後，課程更新要再付錢嗎？', '買了以後一年內不用。', '什麼都不用做，這個系列有更新會自動給你。'],
     ['現在免費的內容，以後會變成要付費嗎？', '不會。已經公開的文章和技能包維持公開，付費會員多拿到的是另外推出的進階內容。'],
   ]],
@@ -181,7 +183,7 @@ const oldStudent = (old, own) => `<section class="sec" id="old-courses"><h2>${ow
   ? '<p>官網是<b>認 Email</b> 的，你上過的課都在上面。目前先看得到你上過哪些課和購買時間。少了哪一堂、有的課是用別的 Email 買的，或忘記 Email，私訊我，我幫你接起來。</p>'
   : old === 'own'
     ? `<p>官網是<b>認 Email</b> 的。以前在${SHOP_LINK}買過課，登入的 Email 一樣，就會自動列在上面。目前先看得到你上過哪些課和購買時間。沒看到、用別的 Email 買的，或忘記 Email，私訊我，我幫你接起來。</p>`
-    : `<p>你過去學過的，不會因為改成會員制就不見。以前在${SHOP_LINK}買過的課，紀錄已經放進官網。官網是<b>認 Email</b> 的：</p><ol><li><b>登入的 Email 跟傳送門買課的一樣</b>：上過的課會自動列出來，你什麼都不用做。</li><li><b>兩個 Email 不一樣</b>：官網認不出是你。私訊我，我幫你接起來。</li><li><b>忘記 Email，或登入後找不到</b>：沒關係，直接私訊我，傳課名或截圖，我幫你查。</li></ol><p>目前先看得到你上過哪些課和購買時間。</p>`}${LINE_BTN}${COPY_BOX}</div></section>`;
+    : `<p>你過去學過的，不會因為改成會員制就不見。以前在${SHOP_LINK}買過的課，紀錄已經放進官網。官網是<b>認 Email</b> 的：</p><ol><li><b>登入的 Email 跟傳送門 Portaly 買課的一樣</b>：上過的課會自動列出來，你什麼都不用做。</li><li><b>兩個 Email 不一樣</b>：官網認不出是你。私訊我，我幫你接起來。</li><li><b>忘記 Email，或登入後找不到</b>：沒關係，直接私訊我，傳課名或截圖，我幫你查。</li></ol><p>目前先看得到你上過哪些課和購買時間。</p>`}${LINE_BTN}${COPY_BOX}</div></section>`;
 const guideHtml = (old = '', own = false) => `${oldStudent(old, own)}
 <section class="sec" id="guide"><h2>2027 年新的會員制度：五種會員差在哪</h2><p class="sub">2027 年開始，會員分成五種。先看這張表，就知道每一種拿到什麼。</p><p class="pick">月費 250 是每個月的新內容，不含系列課程。<br>想把一個主題完整學會，買那一堂課程。</p>${guideTable()}<p class="sub3" style="margin-top:8px">付費會員每月 250 元，還沒開放付款。電子報多久一次、讀書交流會的時間還在規劃。</p><p class="sub3">陪跑客戶打勾的是陪跑期間的權限；2026 年的舊陪跑客戶送 2027 年一整年付費會員，不含系列課程。</p><p class="sub3">部分課程會附相關的進階文章，例如剪輯課。</p></section>
 <section class="sec" id="guide-kinds"><h2>這五種會員，分別是什麼意思</h2><p class="sub">一個網站，登入一次，看到你該看的。登入的人都是免費會員，其他身分是往上加的。</p><div class="grid guide">${GUIDE_KINDS}</div></section>
