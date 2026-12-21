@@ -20,6 +20,9 @@
 //   node scripts/member-access.mjs legacy-unbind --env preview --email 登入用@gmail.com [--from 買課用@x.com]
 //       解除綁定（不帶 --from 就解除這個登入 Email 的全部綁定）；本人自己買的課不受影響
 //   node scripts/member-access.mjs legacy-check --env preview --email 某人@x.com   查這個 Email 登入後會看到哪些課
+//   node scripts/member-access.mjs calendar --env preview --id 2027-01-10-xxx --tags course:xxx --meet https://meet.google.com/xxx [--location 地點] [--details 說明]
+//       會員版行事曆（2026-12-21）：身上有這些標籤的人按「加入行事曆」會帶上課連結；付費會員標籤是 role:member:p3000
+//       同一門課在 courses-data.js 要寫 calendar.member:true。不帶 --meet／--location／--details 就只查目前有沒有設定
 //   node scripts/member-access.mjs manifest-check <file.json>
 //   node scripts/member-access.mjs manifest-put --env preview <file.json>
 //   node scripts/member-access.mjs put --env preview <本機資料夾> <prefix，例 partners/aibi/>
@@ -29,6 +32,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { validateManifest, normCode } from '../cloudflare/member-access.mjs';
+import { validateCalendar, calendarKey, CAL_ID_RE } from '../cloudflare/course-calendar.mjs';
 
 const ACCOUNT = '83b6a5f53818ce6c45a780af6fb7a601';
 const PROJECT = 'ai-km-jiang-cf-20261004';
@@ -185,6 +189,21 @@ switch (cmd) {
     p.codes[slug] = { code: String(code).trim(), label, tags, until: until + 'T23:59:59+08:00', days, revoked: false, updated: new Date().toISOString() };
     r2PutJson(conf, '_system/passcodes.json', p);
     console.log(`已設定通關密語「${code}」（${label}）→ ${tags.join('、')}，收到 ${until}，效期 ${days} 天。連結：${conf.origin}/join/${slug}`);
+    break;
+  }
+  case 'calendar': {
+    const id = opt('id');
+    if (!CAL_ID_RE.test(id || '')) die('--id 要跟 courses-data.js 的課程 id 一樣（YYYY-MM-DD-名稱）');
+    if (!opt('meet') && !opt('location') && !opt('details')) {
+      let c = null; try { c = validateCalendar(JSON.parse(r2Get(conf, calendarKey(id)) || 'null')); } catch { c = null; }
+      console.log(c ? `已設定：${c.allow.join('、')} 看得到｜連結 ${c.meet ? '有' : '無'}｜地點 ${c.location || '無'}` : '還沒設定');
+      break;
+    }
+    const tags = String(opt('tags') || '').split(',').map(s => s.trim()).filter(Boolean);
+    const cal = validateCalendar({ allow: tags, meet: opt('meet') || '', location: opt('location') || '', details: opt('details') || '' });
+    if (!cal) die('格式不對：--tags 要用 org:x、role:x:y、course:x；--meet 要是 https 網址');
+    r2PutJson(conf, calendarKey(id), cal);
+    console.log(`已設定 ${id} 的會員版行事曆，${tags.join('、')} 看得到。`);
     break;
   }
   case 'revoke-passcode': {
