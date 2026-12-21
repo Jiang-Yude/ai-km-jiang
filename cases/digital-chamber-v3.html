@@ -5,20 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://jiangyude.com/cases/digital-chamber-v3.html">
-<meta name="description" content="數位商會 V3 完整提案：以真人會員加 AI 商務分身，示範會前媒合、現場互動、信任評估與 20 人小規模 MVP。">
+<meta name="description" content="數位商會是帶著你的 AI 員工一起加入的商會：老闆見面談合作、策略和判斷，談完後，繁瑣的細節交給 AI 員工去對接。籌備中的構想，附 20 位虛構會員的互動模擬與第一場怎麼試。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="江江教練｜AI 教練・企業陪跑・知識管理">
 <meta property="og:locale" content="zh_TW">
-<meta property="og:title" content="數位商會 V3：完整提案｜江江教練">
-<meta property="og:description" content="以真人會員加 AI 商務分身，示範會前媒合、現場互動、信任評估與 20 人小規模 MVP。">
+<meta property="og:title" content="數位商會：老闆談合作，AI 員工去對接｜江江教練">
+<meta property="og:description" content="老闆見面談合作、策略和判斷，談完後，繁瑣的細節交給 AI 員工去對接。籌備中的構想，附互動模擬與第一場怎麼試。">
 <meta property="og:url" content="https://jiangyude.com/cases/digital-chamber-v3.html">
 <meta property="og:image" content="https://jiangyude.com/images/intro-jiang.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="數位商會 V3：完整提案｜江江教練">
-<meta name="twitter:description" content="真人會員 × AI 商務分身的數位商會完整提案與 20 人媒合模擬。">
+<meta name="twitter:title" content="數位商會：老闆談合作，AI 員工去對接｜江江教練">
+<meta name="twitter:description" content="老闆見面談合作、策略和判斷，談完後，繁瑣的細節交給 AI 員工去對接。籌備中的構想，附互動模擬與第一場怎麼試。">
 <meta name="twitter:image" content="https://jiangyude.com/images/intro-jiang.png">
-<title>數位商會 V3：完整提案｜江江教練</title>
+<title>數位商會：老闆談合作，AI 員工去對接｜江江教練</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/styles.css?v=20261205-member-g">
 <style>
 :root{
   --bg:#fefcf8; --bg-soft:#faf5ec; --paper:#ffffff;
@@ -41,16 +42,6 @@ h1,h2,h3{font-family:'Cormorant Garamond','Noto Sans TC',serif;font-weight:600;l
 .section-title{font-size:2.6rem;margin-bottom:14px;}
 .section-sub{color:var(--ink-faint);max-width:720px;margin-bottom:44px;}
 .italic{font-style:italic;color:var(--c-coral);}
-
-/* nav */
-nav.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);background:rgba(254,252,248,.92);border-bottom:1px solid var(--line-soft);}
-nav.top .container{display:flex;align-items:center;justify-content:space-between;height:64px;}
-.brand{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:600;}
-.brand .hand{color:var(--c-coral);font-size:1.5rem;}
-.nav-links{display:flex;gap:22px;list-style:none;font-size:1rem;}
-.nav-links a{color:var(--ink-soft);text-decoration:none;}
-.nav-links a:hover{color:var(--c-coral);}
-@media(max-width:860px){.nav-links{display:none;}}
 
 /* hero */
 .hero{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--bg) 0%,var(--bg-soft) 100%);padding:110px 0 96px;}
@@ -101,7 +92,8 @@ nav.top .container{display:flex;align-items:center;justify-content:space-between
 @media(max-width:720px){.flow-body{padding:28px 22px;}}
 .flow-panel{display:none;animation:fadeUp .5s ease;}
 .flow-panel.active{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center;}
-@media(max-width:860px){.flow-panel.active{grid-template-columns:1fr;}}
+@media(max-width:860px){.flow-panel.active{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:480px){.flow-panel .vcard{width:88px;padding:8px;font-size:.92rem;}.flow-panel .scorebubble{margin:0 6px;padding:5px 9px;font-size:.88rem;white-space:nowrap;}.flow-panel .spark{margin:0 8px!important;}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
 .flow-panel h3{font-size:1.7rem;margin-bottom:12px;}
 .flow-panel ul{list-style:none;}
@@ -318,211 +310,437 @@ details.fold .fold-body h4{margin:14px 0 6px;font-size:1.08rem;}
 .story-stage.done .replay{opacity:1;pointer-events:auto;}
 .mb-note{position:absolute;top:8px;width:100%;text-align:center;font-size:.92rem;color:var(--ink-soft);font-weight:600;}
 .mb-dot.seen{box-shadow:0 0 0 5px rgba(160,129,68,.35);}
+
+/* 流程圖（2026-12-21 重畫） */
+.fig{display:block;width:100%;height:auto;}
+.fig text{font-family:'Noto Sans TC',sans-serif;fill:var(--ink);text-anchor:middle;font-size:21px;}
+.fig .b{font-weight:700;}
+.fig .s{fill:var(--ink-soft);font-size:19px;}
+.fig .hm{fill:#8a5a32;font-weight:700;}
+.fig .ai{fill:#33658f;font-weight:700;}
+.fig .ln{fill:none;stroke:var(--c-coral);stroke-width:3;}
+.fig .la{fill:none;stroke:var(--c-sky);stroke-width:3;}
+.fig .back{fill:none;stroke:var(--c-coral);stroke-width:2.5;stroke-dasharray:3 7;stroke-linecap:round;}
+.fig .move{stroke-dasharray:10 8;animation:figdash 1.4s linear infinite;}
+@keyframes figdash{to{stroke-dashoffset:-18;}}
+@media(prefers-reduced-motion:reduce){.fig .move{animation:none;}}
+.figbox{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-xl);box-shadow:var(--shadow);padding:26px;}
+.workfig{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;}
+.steps{list-style:none;display:grid;gap:26px;}
+.steps h3{font-size:1.5rem;margin-bottom:4px;}
+.steps p{color:var(--ink-soft);}
+.steps .n{font-size:1.4rem;color:var(--c-coral);}
+.steps li:last-child .n{color:var(--c-sky);}
+@media(max-width:600px){.fig.w text{font-size:25px;}.fig.w .s{font-size:23px;}.netbox:has(.fig.w){padding:12px 6px;}.netbox .fig.w{min-width:0;}}
+@media(max-width:860px){.workfig{grid-template-columns:minmax(0,1fr);gap:28px;}.figbox{padding:14px 8px;}}
+
+/* ── 外觀更新 2026-12-21：對齊官網首頁與服務頁 ── */
+:root{--c-coral:#d9594c;--c-peach:#e8884b;--brown:#7a5c3a;--serif:'Cormorant Garamond','Songti TC','Noto Serif TC',serif;}
+html{scroll-padding-top:84px;}
+body{font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-size:1.06rem;line-height:1.8;overflow-x:clip;}
+.container{max-width:1120px;}
+section{padding:104px 0;}
+h1,h2,.card h3,.steps h3,.flow-panel h3,.story-card h3,.adv h3{font-family:var(--serif);font-weight:500;font-variant-numeric:lining-nums;letter-spacing:0;}
+.italic{font-style:normal;color:var(--c-coral);}
+.eyebrow{font-family:inherit;font-style:normal;font-size:1rem;font-weight:500;letter-spacing:.14em;color:var(--brown);text-align:center;margin-bottom:10px;}
+.section-title{font-family:var(--serif);font-size:2.9rem;font-weight:500;line-height:1.25;text-align:center;margin:0 auto 16px;text-wrap:balance;}
+.section-sub{text-align:center;margin:0 auto 52px;color:var(--ink-soft);max-width:680px;text-wrap:pretty;}
+.hand,.card .hand,.story-card .story-tag,details.fold summary .sumtag,.flow-tab .ph{font-family:inherit;font-size:.95rem;font-weight:600;letter-spacing:.06em;color:var(--c-coral);}
+/* 首屏 */
+.hero{padding:76px 0 0;background:linear-gradient(180deg,#fffdf9 0%,#fbf1e6 100%);border-bottom:1px solid var(--line-soft);}
+.watercolor{opacity:.16;animation:none;filter:blur(80px);}
+.wc-coral{width:560px;height:560px;top:-160px;right:-120px;}.wc-peach{width:420px;height:420px;}
+.hero .container{max-width:1120px;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:44px 64px;align-items:center;}
+.hero .eyebrow{text-align:left;display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.hero .tag{font-size:.88rem;letter-spacing:.04em;padding:2px 12px;border-radius:999px;background:#f8dfd3;color:#a03e31;}
+.hero h1{font-size:clamp(2.6rem,5vw,4.1rem);line-height:1.2;margin:0 0 24px;white-space:nowrap;}
+.hero .lead{font-size:1.16rem;line-height:1.9;margin-bottom:32px;}
+.hero-fig{background:rgba(255,255,255,.78);border-radius:28px;padding:18px;box-shadow:0 24px 60px rgba(160,90,60,.12);}
+.btn-row{align-items:center;gap:14px 26px;}.hero .btn-row{justify-content:flex-start;}
+.button{font-size:1.02rem;}
+.button.main{background:var(--c-coral);border-color:var(--c-coral);color:#fff;padding:13px 30px;}
+.button.main:hover{background:#c04a3e;border-color:#c04a3e;}
+.textlink{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:7px;}
+.textlink:hover{color:var(--c-coral);text-decoration-color:var(--c-coral);}
+.facts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line-soft);padding:24px 0 28px;}
+.facts div{text-align:center;padding:0 12px;}.facts div+div{border-left:1px solid var(--line-soft);}
+.facts b{display:block;font-size:1.25rem;font-weight:600;}.facts span{color:var(--ink-faint);font-size:.98rem;}
+.jump{border-bottom:1px solid var(--line-soft);background:var(--bg);}
+.jump .container{display:flex;justify-content:safe center;gap:30px;overflow-x:auto;scrollbar-width:none;padding-top:15px;padding-bottom:15px;}
+.jump a{white-space:nowrap;color:var(--ink-faint);font-size:.98rem;}.jump a:hover{color:var(--c-coral);}
+/* 三步 */
+.steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;}
+.steps li{padding:4px 34px;}.steps li+li{border-left:1px solid var(--line);}
+.steps .n,.steps li:last-child .n{color:var(--c-coral);font-size:1rem;}
+.steps h3{font-size:1.65rem;margin:4px 0 10px;}
+/* 卡片與重點條 */
+.card{border:1px solid var(--line-soft);border-radius:20px;padding:32px 30px;box-shadow:0 10px 30px rgba(107,74,42,.05);}
+.card::after,.story-card::after{display:none;}
+.card:hover{transform:none;box-shadow:0 10px 30px rgba(107,74,42,.05);border-color:var(--line-soft);}
+.card h3{font-size:1.6rem;line-height:1.35;}
+.plain{gap:0;}.plain .card{background:none;border:0;border-radius:0;box-shadow:none;padding:4px 34px;}
+.plain .card:hover{box-shadow:none;}.plain .card+.card{border-left:1px solid var(--line);}
+.strip{background:none;border:0;padding:0;margin:56px auto 0;max-width:800px;font-size:1.22rem;line-height:1.95;}
+.kb-note{border:0;background:none;color:var(--ink-faint);text-align:center;padding:0;margin:20px auto;max-width:760px!important;}
+.casebox,.honest{border:0;border-radius:18px;background:#fbf1e6;}
+#eco .section-title,#eco .eyebrow{text-align:left;}
+/* 表格 */
+.cmp,.mini-tb{box-shadow:none;border-radius:0;background:none;}
+.cmp th,.cmp td{border:0;border-bottom:1px solid var(--line-soft);padding:18px 20px;}
+.cmp th{background:none;font-family:var(--serif);font-weight:500;font-size:1.35rem;border-bottom:1px solid var(--line);}
+.cmp td:last-child,.cmp th:last-child{background:rgba(217,89,76,.055);}
+.mini-tb th,.mini-tb td{border:0;border-bottom:1px solid var(--line-soft);background:none;}
+/* 流程 */
+.flow-wrap{border:0;border-radius:24px;box-shadow:0 16px 44px rgba(107,74,42,.08);}
+.flow-tab{background:var(--paper);padding:22px 12px 18px;border-bottom:3px solid transparent;}
+.flow-tab .ph,.flow-tab.active .ph{font-weight:500;color:var(--ink-faint);}
+.flow-tab .tt{font-weight:600;color:var(--ink-faint);}.flow-tab.active .tt{color:var(--c-coral);}
+.flow-body{padding:52px 56px;}
+.flow-panel h3{font-size:2rem;margin-bottom:16px;}
+.flow-panel li{padding:8px 0 8px 24px;}
+.flow-panel li::before{content:"";left:4px;top:1.25em;width:7px;height:7px;border-radius:50%;background:var(--c-coral);}
+/* 圖框、折疊、引言 */
+.netbox,.figbox{border:0;border-radius:24px;padding:30px;box-shadow:0 16px 44px rgba(107,74,42,.07);}
+.fig .hm{fill:#a8442f;}.fig .ln,.fig .back{stroke:#cf6a50;}
+details.fold{border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:none;margin:0 auto;max-width:900px;}
+.fold-first,details.fold:first-of-type{border-top:1px solid var(--line);margin-top:36px;}
+details.fold summary{padding:20px 4px;font-weight:500;font-size:1.12rem;}
+details.fold .fold-body{padding:0 4px 28px 30px;}
+.story-card,.adv{border:0;border-radius:24px;box-shadow:0 12px 36px rgba(107,74,42,.06);}
+.adv blockquote{border:0;padding:0;}
+.forcecard{border:0;background:var(--paper);}
+/* 下半頁分界與收尾 */
+.part{background:#f6e7da;text-align:center;padding:72px 0;}.part p{max-width:640px;margin:0 auto;}
+.final{text-align:center;background:linear-gradient(180deg,#fffdf9 0%,#fbeadc 100%);padding:120px 0;}
+.final .section-title{font-size:3.3rem;}.final .btn-row{margin-top:36px;}
+.credits{border-top:1px solid var(--line-soft);padding:26px 0;text-align:center;}
+.credits p{margin:4px 0;font-size:.95rem;}.credit-line b{color:inherit;font-weight:600;}
+#eco .pill{border-color:var(--line-soft);}
+/* 模擬區 */
+#sim{--gold:#cf6a50;--gold-d:#a8442f;}
+#sim .demoband{background:none;border:0;color:var(--ink-faint);font-weight:400;}
+#sim .algo-card,#sim .mode-status,#sim .grp,#sim .stage{border-color:var(--line-soft);box-shadow:none;}
+#sim .algo-card{padding:22px 24px;}#sim .algo-card .ak{font-weight:600;letter-spacing:.06em;}
+#sim .algo-card h3{font-family:var(--serif);font-weight:500;font-size:1.35rem;}
+#sim .algo-card .params{font-weight:500;}
+#sim .algo-card.active{background:#fff6f0;box-shadow:0 0 0 1px var(--gold);}
+#sim .mode-status{background:none;border:0;font-weight:500;}
+#sim .btn{font-weight:600;border-radius:999px;box-shadow:none;}#sim .btn.ghost{border-width:1.5px;}
+#sim .btn.active{box-shadow:0 0 0 3px rgba(217,89,76,.18);}
+#sim .close-band .quote{border:0;background:none;box-shadow:none;font-family:var(--serif);font-weight:500;font-size:1.9rem;color:var(--ink);padding:0;}
+@media(max-width:860px){
+ section{padding:72px 0;}.container{padding-left:22px;padding-right:22px;}
+ .section-title{font-size:2.1rem;}.final .section-title{font-size:2.2rem;}.section-sub{margin-bottom:36px;}
+ .hero{padding-top:44px;}.hero .container{grid-template-columns:minmax(0,1fr);gap:34px;}.hero-fig{padding:8px;border-radius:20px;}
+ .facts div{padding:0 6px;}.facts b{font-size:1.08rem;}.facts span{font-size:.9rem;line-height:1.5;display:block;}
+ .jump .container{justify-content:flex-start;gap:24px;}
+ .steps,.plain{grid-template-columns:minmax(0,1fr);}.steps li,.plain .card{padding:24px 0;}
+ .steps li+li,.plain .card+.card{border-left:0;border-top:1px solid var(--line);}
+ .flow-tabs{grid-template-columns:repeat(2,1fr);}.flow-body{padding:32px 22px;}
+ .netbox,.figbox{padding:12px 6px;}.cmp th,.cmp td{padding:14px 10px;}.cmp th{font-size:1.15rem;}
+ .strip{font-size:1.1rem;margin-top:40px;}
+}
+
+.hero .container h1{font-family:var(--serif);font-weight:500;}.hero h1 .italic{font-style:normal;color:var(--c-coral);}
+.section-title:has(+.grid),.section-title:has(+.netbox){margin-bottom:44px;}
+.strip,.cap,.kb-note{text-wrap:balance;}.lead2{text-align:center;color:var(--ink-soft);max-width:760px;margin:0 auto 36px;}
+.cap{text-align:center;color:var(--ink-faint);font-size:.92rem;line-height:1.6;margin:12px 8px 2px;}
+.zone{text-align:center;max-width:720px;margin:72px auto 32px;}.zone h3{font-family:var(--serif);font-weight:500;font-size:2.1rem;line-height:1.3;margin:4px 0 10px;}.zone p{color:var(--ink-soft);}
+.who{list-style:none;display:grid;gap:22px;}.who li{color:var(--ink-soft);}.who b{display:block;color:var(--ink);font-size:1.15rem;font-weight:600;}
+#mesh+.sub3+.story-grid{margin-top:0;}
+@media(max-width:860px){.zone{margin:52px auto 24px;}.zone h3{font-size:1.65rem;}}
+.duo-h{margin:0 0 24px;}.duos{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:820px;margin:0 auto;}
+.duo{display:flex;align-items:center;justify-content:center;gap:16px;background:var(--paper);border-radius:24px;padding:26px 16px;box-shadow:0 12px 36px rgba(107,74,42,.06);}
+.duo figure{margin:0;text-align:center;}.duo img{display:block;width:112px;height:112px;border-radius:50%;border:3px solid #cf6a50;margin:0 auto 10px;object-fit:cover;}
+.duo .ai img{border-color:#5689b8;}.duo b{display:block;font-size:1.12rem;color:#a8442f;}.duo .ai b{color:#33658f;}
+.duo figcaption span{font-size:.92rem;color:var(--ink-faint);}.duo .link{font-size:.98rem;color:var(--ink-soft);white-space:nowrap;margin-bottom:50px;}
+.duo-cap{margin:16px auto 34px;}.duos.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1080px;}.duos.three .duo{gap:8px;padding:24px 10px;}.duos.three .duo img{width:96px;height:96px;}.duo-h.again{text-align:center;color:var(--ink-soft);}
+@media(max-width:1000px){.duos.three{grid-template-columns:minmax(0,1fr);gap:14px;max-width:440px;}.duos.three .duo{gap:16px;}}
+@media(max-width:700px){.duos{grid-template-columns:minmax(0,1fr);gap:14px;}.duo img{width:92px;height:92px;}}
+.nb{display:inline-block;}
+details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.fold summary::before{display:inline-block;width:28px;text-indent:0;}
+.cases2{display:grid;gap:36px;}.cases2 h3{font-family:var(--serif);font-weight:500;font-size:1.65rem;line-height:1.35;margin:4px 0 10px;}.cases2 p{color:var(--ink-soft);}
+.sub3{font-family:var(--serif);font-weight:500;font-size:1.9rem;text-align:center;margin:76px 0 30px;}
+.more{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 36px;margin-top:48px;}
+.bigfold>summary{list-style:none;cursor:pointer;background:#f6e7da;text-align:center;padding:72px 24px;}
+.bigfold>summary::-webkit-details-marker{display:none;}
+.bigfold>summary>span{display:block;}.bigfold .d{max-width:620px;margin:0 auto 26px;color:var(--ink-soft);}
+.bigfold>summary>.tog{display:inline-block;}.tog .c,.bigfold[open] .tog .o{display:none;}.bigfold[open] .tog .c{display:inline;}.bigfold[open]>summary{padding-bottom:48px;}
+@media(max-width:860px){.bigfold>summary{padding:52px 22px;}.sub3{font-size:1.6rem;margin:52px 0 12px;}}
+@media(max-width:600px){.story-stage{overflow:visible;margin-bottom:58px;}.replay{bottom:-46px;}.sim-chip{font-size:.82rem;padding:5px 8px;}.sim-chip.a{left:4%;}.sim-chip.b{right:4%;}.sim-result{font-size:.95rem;}.sim-real{font-size:.92rem;}}
+@media print{.bigfold>summary .tog{display:none;}}
 </style>
 <!-- tracking:vercel-analytics -->
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"數位商會 V3：完整提案｜江江教練","description":"數位商會 V3 完整提案：以真人會員加 AI 商務分身，示範會前媒合、現場互動、信任評估與 20 人小規模 MVP。","url":"https://jiangyude.com/cases/digital-chamber-v3.html","inLanguage":"zh-Hant","isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@aipkmcc","https://www.instagram.com/jiang_yude_coach/"]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"數位商會：老闆談合作，AI 員工去對接｜江江教練","description":"數位商會是帶著你的 AI 員工一起加入的商會：老闆見面談合作、策略和判斷，談完後，繁瑣的細節交給 AI 員工去對接。籌備中的構想，附 20 位虛構會員的互動模擬與第一場怎麼試。","url":"https://jiangyude.com/cases/digital-chamber-v3.html","inLanguage":"zh-Hant","isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@aipkmcc","https://www.instagram.com/jiang_yude_coach/"]}}</script>
 </head>
 <body>
-<a href="/cases.html" style="position:fixed;left:18px;bottom:18px;z-index:1000;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--ink-soft);text-decoration:none;box-shadow:var(--shadow);font-size:.9rem;">← 回知識官網案例</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<clipPath id="cc"><circle cx="50" cy="50" r="48"/></clipPath>
+<symbol id="p-jiang" viewBox="0 0 100 100"><image href="/images/cases/digital-chamber/jiang.jpg" x="2" y="2" width="96" height="96" clip-path="url(#cc)"/><circle cx="50" cy="50" r="48" fill="none" stroke="#cf6a50" stroke-width="2.5"/></symbol>
+<symbol id="p-vicky" viewBox="0 0 100 100"><image href="/images/cases/digital-chamber/vicky.jpg" x="2" y="2" width="96" height="96" clip-path="url(#cc)"/><circle cx="50" cy="50" r="48" fill="none" stroke="#cf6a50" stroke-width="2.5"/></symbol>
+<symbol id="p-tang" viewBox="0 0 100 100"><image href="/images/cases/digital-chamber/tang.jpg" x="2" y="2" width="96" height="96" clip-path="url(#cc)"/><circle cx="50" cy="50" r="48" fill="none" stroke="#cf6a50" stroke-width="2.5"/></symbol>
+<symbol id="p-mika" viewBox="0 0 100 100"><image href="/images/cases/digital-chamber/mika-front.jpg" x="2" y="2" width="96" height="96" clip-path="url(#cc)"/><circle cx="50" cy="50" r="48" fill="none" stroke="#5689b8" stroke-width="2.5"/></symbol>
+<symbol id="p-lvmao" viewBox="0 0 100 100"><image href="/images/cases/digital-chamber/lvmao.jpg" x="2" y="2" width="96" height="96" clip-path="url(#cc)"/><circle cx="50" cy="50" r="48" fill="none" stroke="#5689b8" stroke-width="2.5"/></symbol>
+<symbol id="p-atang" viewBox="0 0 100 100"><image href="/images/cases/digital-chamber/atang.jpg" x="2" y="2" width="96" height="96" clip-path="url(#cc)"/><circle cx="50" cy="50" r="48" fill="none" stroke="#5689b8" stroke-width="2.5"/></symbol>
+<symbol id="boss" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#f3e6d8"/><path d="M16 88a34 32 0 0 1 68 0 48 48 0 0 1-68 0z" fill="#a9744a"/><path d="M40 60l10 24 10-24z" fill="#fff"/><path d="M50 64l5 6-3 14h-4l-3-14z" fill="#5a3a20"/><circle cx="50" cy="40" r="18" fill="#f0c9a0"/><path d="M31 39c0-16 9-21 19-21s19 5 19 21c-5-3-8-9-10-12-7 5-19 6-28 12z" fill="#4a3322"/></symbol>
+<symbol id="boss2" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e6eee0"/><path d="M27 66c-4-34 4-48 23-48s27 14 23 48z" fill="#6b4a30"/><path d="M16 88a34 32 0 0 1 68 0 48 48 0 0 1-68 0z" fill="#5f7553"/><path d="M39 60l11 18 11-18z" fill="#fff"/><path d="M44 52h12v10l-6 6-6-6z" fill="#e8bd92"/><circle cx="50" cy="42" r="16" fill="#f0c9a0"/><path d="M33 42c0-14 7-19 17-19s17 5 17 19c-8-2-14-6-18-11-3 5-9 9-16 11z" fill="#6b4a30"/></symbol>
+<symbol id="aiw-b" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#f3e6d8"/><path d="M50 16v12" stroke="#a9744a" stroke-width="4"/><circle cx="50" cy="15" r="5" fill="#a9744a"/><rect x="24" y="28" width="52" height="38" rx="13" fill="#a9744a"/><rect x="31" y="36" width="38" height="21" rx="9" fill="#fff"/><circle cx="42" cy="46" r="4" fill="#a9744a"/><circle cx="58" cy="46" r="4" fill="#a9744a"/><path d="M28 88a22 17 0 0 1 44 0 48 48 0 0 1-44 0z" fill="#a9744a"/></symbol>
+<symbol id="aiw-g" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#e6eee0"/><path d="M50 16v12" stroke="#43593a" stroke-width="4"/><circle cx="50" cy="15" r="5" fill="#43593a"/><rect x="24" y="28" width="52" height="38" rx="13" fill="#5f7553"/><rect x="31" y="36" width="38" height="21" rx="9" fill="#fff"/><circle cx="42" cy="46" r="4" fill="#43593a"/><circle cx="58" cy="46" r="4" fill="#43593a"/><path d="M28 88a22 17 0 0 1 44 0 48 48 0 0 1-44 0z" fill="#5f7553"/></symbol>
+<marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="#a9744a"/></marker>
+<marker id="mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="#5f7553"/></marker>
+<symbol id="doc" viewBox="0 0 60 72"><rect x="2" y="2" width="56" height="68" rx="7" fill="#fff" stroke="#a08144" stroke-width="3"/><path d="M14 22h32M14 36h32M14 50h20" stroke="#a08144" stroke-width="4" stroke-linecap="round"/></symbol>
+<marker id="mh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="#cf6a50"/></marker>
+<marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="#5689b8"/></marker>
+</defs></svg>
 
-<nav class="top">
-  <div class="container">
-    <div class="brand"><span class="hand">數位商會</span> Digital Chamber</div>
-    <ul class="nav-links">
-      <li><a href="#why">為什麼</a></li>
-      <li><a href="#structure">架構</a></li>
-      <li><a href="#nets">評估方法</a></li>
-      <li><a href="#flow">怎麼運作</a></li>
-      <li><a href="#sim">現場模擬</a></li>
-      <li><a href="#trust">信任</a></li>
-      <li><a href="#advisors">AI 顧問</a></li>
-      <li><a href="#diff">差在哪</a></li>
-      <li><a href="#pilot">先試一場</a></li>
-    </ul>
-  </div>
-</nav>
+<nav class="top" aria-label="主要導覽">
+    <div class="container">
+      <a class="nav-brand-img" href="/index.html"><img src="/images/footer-signature.png" alt="江江教練｜江昱德"></a>
+      <button class="nav-toggle" aria-label="開啟選單" aria-expanded="false"><span></span><span></span><span></span></button>
+      <ul class="nav-menu">
+        <li><a href="/courses.html">課程</a></li>
+        <li><a href="/offers.html">服務</a></li>
+      <li><a href="/social-marketing.html">行銷</a></li>
+        <li><a href="/articles.html">文章</a></li>
+        <li><a href="/skills.html">免費資源</a></li>
+        <li><a href="/members/" rel="nofollow" class="nav-member">會員</a></li>
+      </ul>
+    </div>
+  </nav>
 
 <section class="hero">
   <div class="watercolor wc-coral"></div>
   <div class="watercolor wc-peach"></div>
-  <div class="watercolor wc-sand"></div>
   <div class="container">
-    <h1>每個人帶著自己的<br><span class="italic">AI 商務代理</span> 進場的商會</h1>
-    <p class="lead"><strong>真人</strong>負責信任與承諾，<strong>Agent</strong> 負責資料與探索，<strong>平台</strong>負責規則與秩序。</p>
-    <div class="pills">
-      <span class="pill"><b>組合媒合</b> 算法</span>
-      <span class="pill"><b>AI 顧問團</b> 納瓦爾 × 馬斯克</span>
-      <span class="pill"><b>真實回饋</b> 越用越準</span>
+    <div class="hero-text">
+      <div class="eyebrow">數位商會<span class="tag">籌備中</span></div>
+      <h1>老闆談合作，<br><span class="italic">AI 員工</span>去對接</h1>
+      <p class="lead">數位商會，是<strong>帶著你的 AI 員工一起加入</strong>的商會。你跟其他老闆見面，談合作、策略和判斷；談完之後，整理待辦、準備文件、約時間、追進度這些細節，交給 AI 員工去對接。</p>
+      <div class="btn-row">
+        <a class="button main" href="#work">看怎麼分工</a>
+        <a class="textlink" href="#sim">跑一次現場模擬</a>
+        <a class="textlink" href="#pilot">第一場怎麼試</a>
+      </div>
     </div>
-    <div class="btn-row">
-      <a class="button" href="#sim">▶ 跑一次現場模擬</a>
-      <a class="button ghost" href="#flow">看怎麼運作</a>
-      <a class="button ghost" href="#mvp">MVP 怎麼起跑</a>
+    <div class="hero-fig"><svg class="fig w" viewBox="0 0 560 560" role="img" aria-label="兩位老闆先見面談合作，談定後各自交代 AI 員工，AI 員工互相對接細節，要承諾的事回來問老闆"><rect x="6" y="6" width="548" height="206" rx="24" fill="#fdf0e8"/><rect x="6" y="348" width="548" height="206" rx="24" fill="#eef4f9"/><use href="#p-jiang" x="40.0" y="32.0" width="120" height="120"/><use href="#p-vicky" x="400.0" y="32.0" width="120" height="120"/><text x="100" y="186" class="hm">江江</text><text x="460" y="186" class="hm">Vicky</text><path d="M176 100H384" class="ln" marker-end="url(#mh)" marker-start="url(#mh)"/><text x="280" y="78" class="b">① 老闆見面談</text><text x="280" y="136" class="s">合作、策略、判斷</text><path d="M80 218V340" class="ln" marker-end="url(#mh)"/><path d="M480 218V340" class="ln" marker-end="url(#mh)"/><path d="M124 340V222" class="back" marker-end="url(#mh)"/><path d="M436 340V222" class="back" marker-end="url(#mh)"/><text x="280" y="264" class="b">② 交代方向和底線</text><text x="280" y="306" class="s">要承諾的事，回來問老闆</text><use href="#p-mika" x="40.0" y="376.0" width="120" height="120"/><use href="#p-lvmao" x="400.0" y="376.0" width="120" height="120"/><text x="100" y="532" class="ai">咪卡</text><text x="460" y="532" class="ai">旅貓</text><path d="M176 444H384" class="la move" marker-end="url(#ma)" marker-start="url(#ma)"/><text x="280" y="422" class="b">③ AI 員工對接</text><text x="280" y="482" class="s">待辦、文件</text><text x="280" y="510" class="s">時間、進度</text></svg><p class="cap">以江江和旅學堂 Vicky 示意。<br>江江的助理是咪卡，Vicky 的助理是旅貓。</p></div>
+    <div class="facts">
+      <div><b>你</b><span>把時間留給談合作</span></div>
+      <div><b>AI 員工</b><span>接手執行和行政流程</span></div>
+      <div><b>要不要答應</b><span>由你決定</span></div>
     </div>
-    <p class="fineprint">頁內人物與案例均為虛構示意。</p>
-    <p class="credit-line">AI 應用與向量分析：<b>江昱德</b> · NETS 評估法提供：<b>陳明勇</b></p>
+  </div>
+</section>
+<div class="jump"><div class="container">
+  <a href="#team">先認識</a><a href="#work">怎麼分工</a><a href="#flow">流程</a><a href="#why">為什麼</a><a href="#structure">架構</a><a href="#inside">公司內部</a><a href="#plan">規劃中的機制</a><a href="#future">之後的樣子</a><a href="#pilot">先試一場</a>
+</div></div>
+
+<section id="team">
+  <div class="container">
+    <div class="eyebrow">先認識一下</div>
+    <h2 class="section-title"><span class="nb">每位老闆，</span><span class="nb">都有自己的 AI 助理</span></h2>
+    <p class="section-sub">接下來的圖，都會看到這三組人。真人用照片，AI 助理用插畫，也就是這裡說的 AI 員工。</p>
+    <div class="duos three">
+      <div class="duo">
+        <figure><img src="/images/cases/digital-chamber/jiang.jpg" alt="江江教練" width="320" height="320" loading="lazy"><figcaption><b>江江教練</b><span>老闆</span></figcaption></figure>
+        <span class="link">的 AI 助理是</span>
+        <figure class="ai"><img src="/images/cases/digital-chamber/mika-front.jpg" alt="咪卡" width="320" height="320" loading="lazy"><figcaption><b>咪卡</b><span>AI 助理</span></figcaption></figure>
+      </div>
+      <div class="duo">
+        <figure><img src="/images/cases/digital-chamber/vicky.jpg" alt="Vicky" width="320" height="320" loading="lazy"><figcaption><b>Vicky</b><span>老闆</span></figcaption></figure>
+        <span class="link">的 AI 助理是</span>
+        <figure class="ai"><img src="/images/cases/digital-chamber/lvmao.jpg" alt="旅貓" width="320" height="320" loading="lazy"><figcaption><b>旅貓</b><span>AI 助理</span></figcaption></figure>
+      </div>
+      <div class="duo">
+        <figure><img src="/images/cases/digital-chamber/tang.jpg" alt="湯老師" width="320" height="320" loading="lazy"><figcaption><b>湯老師</b><span>老闆</span></figcaption></figure>
+        <span class="link">的 AI 助理是</span>
+        <figure class="ai"><img src="/images/cases/digital-chamber/atang.jpg" alt="阿湯哥" width="320" height="320" loading="lazy"><figcaption><b>阿湯哥</b><span>AI 助理</span></figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="container">
+    <div class="eyebrow">怎麼分工</div>
+    <h2 class="section-title"><span class="nb">人先談，</span><span class="nb">AI 員工再接手</span></h2>
+    <p class="section-sub">公司之間談合作，本來就是這樣分工：老闆談完，再叫自己的經理、自己的部門去對接。</p>
+    <div>
+      <ol class="steps">
+        <li><span class="hand n">第一步</span><h3>老闆跟老闆見面</h3><p>談的是合作、策略和判斷：要不要一起做、往哪個方向做。</p></li>
+        <li><span class="hand n">第二步</span><h3>交代自己的 AI 員工</h3><p>把談好的方向講清楚：哪些事可以直接處理，哪些事要先回來問你。</p></li>
+        <li><span class="hand n">第三步</span><h3>AI 員工去對接</h3><p>瑣碎的執行和行政流程由 AI 員工處理。碰到要承諾、要拍板的事，回到老闆手上。</p></li>
+      </ol>
+    </div>
+    <div class="strip">以前不是每個人都有員工。現在有 <b>AI 員工</b>，也就是 Agent。<br>一個人的公司，也可以帶著自己的 AI 員工一起加入商會。</div>
+    <div class="cmp-scroll" style="margin-top:36px">
+    <table class="cmp">
+      <tr><th></th><th>老闆</th><th>AI 員工</th></tr>
+      <tr><td style="white-space:nowrap"><b>談合作時</b></td><td>見面、聽對方要什麼、判斷適不適合</td><td>先把你的資料整理好，讓你帶著重點去談</td></tr>
+      <tr><td style="white-space:nowrap"><b>談完之後</b></td><td>交代方向和底線</td><td>整理待辦、準備文件、約時間、追進度</td></tr>
+      <tr><td style="white-space:nowrap"><b>要答應時</b></td><td>自己決定</td><td>整理選項給你看，不替你答應</td></tr>
+    </table>
+    </div>
+    <div class="kb-note" style="margin-top:18px">這張表是分工的示意。每個人的 AI 員工會做的事不一樣，從自己已經會用的那幾件開始就好。</div>
+  </div>
+</section>
+
+<section id="flow" style="background:var(--bg-soft)">
+  <div class="container">
+    <div class="eyebrow">怎麼運作</div>
+    <h2 class="section-title">一位會員的完整旅程</h2>
+    <p class="section-sub">以下是規劃中的流程。點選四個階段，看每一段誰做什麼。</p>
+    <div class="flow-wrap">
+      <div class="flow-tabs">
+        <div class="flow-tab active" data-i="0"><span class="ph">前</span><span class="tt">① 加入時</span></div>
+        <div class="flow-tab" data-i="1"><span class="ph">人先談</span><span class="tt">② 老闆見面</span></div>
+        <div class="flow-tab" data-i="2"><span class="ph">AI 員工接手</span><span class="tt">③ 談完之後</span></div>
+        <div class="flow-tab" data-i="3"><span class="ph">後</span><span class="tt">④ 回饋</span></div>
+      </div>
+      <div class="flow-body">
+        <div class="flow-panel active">
+          <div>
+            <h3>準備好你的 AI 員工</h3>
+            <ul>
+              <li>先有個人知識庫，資料自己保管、自己更新，AI 員工才知道你是誰、怎麼做事</li>
+              <li>入會做真人認證，規劃每半年復查一次，確保每個 AI 員工後面都有真人負責</li>
+              <li>AI 員工幫你整理一張會員資料卡：你是誰、最近在做什麼、能提供什麼、正在找什麼、偏好怎麼合作</li>
+              <li>右邊兩個是江江自己的實例：會自我介紹的數位名片，和放滿想法的知識官網</li>
+            </ul>
+          </div>
+          <div class="vis" style="flex-direction:column;gap:16px">
+            <svg class="fig" viewBox="0 0 360 190" role="img" aria-label="個人知識庫交給 AI 員工，整理成會員資料卡"><use href="#doc" x="18" y="34" width="60" height="72"/><use href="#doc" x="34" y="46" width="60" height="72"/><text x="58" y="156" class="s">個人知識庫</text><path d="M106 82H132" class="la" marker-end="url(#ma)"/><use href="#p-mika" x="136.0" y="38.0" width="88" height="88"/><text x="180" y="156" class="ai">咪卡</text><path d="M228 82H256" class="la" marker-end="url(#ma)"/><rect x="266" y="42" width="84" height="80" rx="12" fill="#fff" stroke="#cf6a50" stroke-width="3"/><circle cx="288" cy="66" r="10" fill="#cf6a50"/><path d="M306 62h32M306 74h22M280 94h56M280 108h40" stroke="#c9a987" stroke-width="5" stroke-linecap="round"/><text x="308" y="156" class="hm">資料卡</text></svg>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+              <a class="button ghost" style="font-size:.95rem;padding:8px 16px" href="https://jiang-yude.github.io/jiang-card/" target="_blank" rel="noopener">實例：江昱德數位名片</a>
+              <a class="button ghost" style="font-size:.95rem;padding:8px 16px" href="https://jiangyude.com/" target="_blank" rel="noopener">實例：江昱德知識官網</a>
+            </div>
+          </div>
+        </div>
+        <div class="flow-panel">
+          <div>
+            <h3>見面的是真人，談的是合作</h3>
+            <ul>
+              <li>照常握手、照常吃飯。你們談合作、策略和判斷</li>
+              <li>AI 員工先幫你備好重點提示，你把注意力放在對方身上</li>
+              <li>要不要合作、要不要承諾，由真人拍板。AI 員工只能建議，不能替你答應任何事</li>
+            </ul>
+          </div>
+          <div class="vis" style="flex-direction:column;gap:16px">
+            <svg class="fig" viewBox="0 0 360 230" role="img" aria-label="兩位老闆面對面談合作、策略和判斷"><rect x="52" y="8" width="256" height="50" rx="25" fill="#fdf0e8" stroke="#cf6a50" stroke-width="2.5"/><text x="180" y="41" class="b">合作、策略、判斷</text><path d="M110 58l-8 18 26-18zM250 58l8 18-26-18z" fill="#cf6a50"/><use href="#p-jiang" x="38.0" y="82.0" width="104" height="104"/><use href="#p-vicky" x="218.0" y="82.0" width="104" height="104"/><path d="M150 140H210" class="ln" marker-end="url(#mh)" marker-start="url(#mh)"/><text x="90" y="216" class="hm">江江</text><text x="270" y="216" class="hm">Vicky</text></svg>
+          </div>
+        </div>
+        <div class="flow-panel">
+          <div>
+            <h3>談定了，細節交給 AI 員工</h3>
+            <ul>
+              <li>你把談好的方向和底線交代給自己的 AI 員工，對方老闆也一樣</li>
+              <li>雙方的 AI 員工往下對接：整理待辦、準備文件、約時間、追進度</li>
+              <li>碰到超出授權、要花錢、要承諾的事，停下來回報老闆</li>
+              <li>剛開始不用等全自動。各自的 AI 員工先整理好，再由真人確認後傳給對方</li>
+            </ul>
+          </div>
+          <div class="vis" style="flex-direction:column;gap:16px">
+            <svg class="fig" viewBox="0 0 360 270" role="img" aria-label="雙方 AI 員工對接細節，要承諾的事回來問老闆"><use href="#p-mika" x="18.0" y="20.0" width="104" height="104"/><use href="#p-lvmao" x="238.0" y="20.0" width="104" height="104"/><path d="M130 72H230" class="la move" marker-end="url(#ma)" marker-start="url(#ma)"/><use href="#doc" x="162" y="4" width="36" height="44"/><text x="180" y="108" class="b">對接細節</text><text x="70" y="150" class="ai">咪卡</text><text x="290" y="150" class="ai">旅貓</text><path d="M70 164V212" class="back" marker-end="url(#mh)"/><path d="M290 164V212" class="back" marker-end="url(#mh)"/><rect x="20" y="218" width="320" height="46" rx="23" fill="#fdf0e8"/><text x="180" y="249" class="hm">要承諾的事，回來問老闆</text></svg>
+          </div>
+        </div>
+        <div class="flow-panel">
+          <div>
+            <h3>每一次合作，都留下紀錄</h3>
+            <ul>
+              <li>見面後回饋兩題：值不值得再聊、願不願意 30 天內再約一次</li>
+              <li>後續有合作，背書升級：認識 → 專業背書 → 合作背書 → 交易背書</li>
+              <li>聊過才發現不合，也規劃記下來，當作之後推薦的參考</li>
+            </ul>
+          </div>
+          <div class="vis" style="flex-direction:column;gap:16px">
+            <svg class="fig" viewBox="0 0 360 270" role="img" aria-label="見面、合作、回饋、下次推薦的循環"><circle cx="180" cy="135" r="82" class="ln move" style="stroke:var(--c-mint)"/><text x="180" y="130" class="s">留下</text><text x="180" y="158" class="b">合作紀錄</text><rect x="128" y="31" width="104" height="44" rx="22" fill="#fff" stroke="#4d9c7d" stroke-width="2.5"/><text x="180" y="61" class="b">見面</text><rect x="232" y="113" width="104" height="44" rx="22" fill="#fff" stroke="#4d9c7d" stroke-width="2.5"/><text x="284" y="143" class="b">合作</text><rect x="128" y="195" width="104" height="44" rx="22" fill="#fff" stroke="#4d9c7d" stroke-width="2.5"/><text x="180" y="225" class="b">回饋</text><rect x="24" y="113" width="104" height="44" rx="22" fill="#fff" stroke="#4d9c7d" stroke-width="2.5"/><text x="76" y="143" class="b">再推薦</text></svg>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <section id="why">
   <div class="container">
     <div class="eyebrow">為什麼需要它</div>
-    <h2 class="section-title">商會的老問題，換一顆引擎來解</h2>
-    <div class="grid c3">
-      <div class="card" style="--accent:var(--c-coral)">
+    <h2 class="section-title">商會的老問題：認識了，然後呢</h2>
+    <div class="grid c3 plain">
+      <div class="card">
         <span class="hand">名片一盒換一盒</span>
         <h3>交換過，然後呢</h3>
         <p>例會握了三十次手，三個月後想找人合作，還是只能翻名片憑印象。認識了，但沒有累積。</p>
       </div>
-      <div class="card" style="--accent:var(--c-peach)">
+      <div class="card">
         <span class="hand">自己爬太累</span>
         <h3>社群雜訊多、低效率</h3>
-        <p>去翻對方的 FB、Threads？雜訊多、沒整理、又沒有 API。爬一個人可以，爬一百個人不可能。</p>
+        <p>去翻對方的 FB、Threads？雜訊多、沒整理。看一個人可以，看一百個人不可能。</p>
       </div>
-      <div class="card" style="--accent:var(--c-sky)">
+      <div class="card">
         <span class="hand">憑感覺配對</span>
         <h3>介紹靠運氣</h3>
         <p>「你們兩個應該聊得來」靠的是介紹人的印象。成了是緣分，不成沒人知道為什麼。</p>
       </div>
     </div>
-    <div class="strip">數位商會把這三件事變成系統：<b>整理好的會員資料</b> × <b>會算的組合算法</b> × <b>越用越準的回饋迴圈</b>。</div>
-    <div class="story-grid">
-      <div class="story-card" style="--accent:var(--c-sky)">
-        <span class="story-tag">參照一 · 黑鏡〈Hang the DJ〉</span>
-        <h3>先模擬，再見面</h3>
-        <div class="story-stage" id="bm-stage">
-          <div class="sim-count" id="bm-count">模擬互動 第 1 次</div>
-          <div class="sim-chip a">數位分身 A</div>
-          <div class="sim-chip b">數位分身 B</div>
-          <div class="sim-result">998 / 1000 次走到一起 → 高匹配</div>
-          <div class="sim-real">🤝 這時才把兩個真人帶進場</div>
-          <button class="replay" id="bm-replay">↻ 重播</button>
-        </div>
-        <p>劇中的交友系統讓兩個人的數位版本在模擬世界互動一千次，算出高匹配率，才把現實中的兩人推薦給彼此。數位商會借這個邏輯，把戀愛配對換成商務媒合：你的 Agent 和對方的 Agent 先互相理解、先跑過媒合，判斷真的高契合，再讓真人見面。</p>
-      </div>
-      <div class="story-card" style="--accent:var(--c-coral)">
-        <span class="story-tag">參照二 · 魔球 Moneyball</span>
-        <h3>用資料取代直覺</h3>
-        <div class="story-stage" id="mb-stage"></div>
-        <p>奧克蘭運動家隊用數據分析取代老球探的直覺去選球員，找出被低估、別人看走眼的人。傳統商會就像老派球探，靠人脈直覺和飯局眼緣媒合，容易漏掉不在你圈子、但其實跟你超合的人。數位商會用資料把這些人找出來。</p>
-      </div>
-    </div>
-    <div class="kb-note" style="margin-top:18px">黑鏡負責「先跑一輪再見面」的機制，魔球負責「用資料判斷」的精神。兩個合起來，就是數位商會在做的事。</div>
-<details class="fold">
+    <div class="strip">數位商會想補上的，是見面之後的那一段：<b>老闆談定方向</b>，<b>AI 員工接著把細節做下去</b>。<br>找人這件事，也規劃用整理好的會員資料來幫忙。</div>
+    <details class="fold">
       <summary>傳統商會的問題</summary>
       <div class="fold-body">
         <p>很多商會，有的一年年費三萬塊，有的一個月會費三千塊，這麼花時間又花錢的商會都還是有很多人加入，代表商務人脈的需求真實存在。這些商會值得保留的是信任與引薦精神：先幫別人引薦生意、一個行業只收一位代表、每週例會維持關係。真正低效率的是它高度依賴時間：每週早起開會，靠飯局和面對面才累積得起來。</p>
-        <p>更普遍的痛點：每次見一個新老闆都要從零自我介紹，三年跑下來也許只認識五十個人，對方多半記不住你。問題的本質是：<b>你必須親自見很多不對的人，才找得到對的人。</b>這個成本高到大家寧可用很沒效率的方式湊合著用。</p>
+        <p>更普遍的痛點：每次見一個新老闆都要從零自我介紹，三年跑下來也許只認識五十個人，對方多半記不住你。找人這一段的問題是：<b>你必須親自見很多不對的人，才找得到對的人。</b>這個成本高到大家寧可用很沒效率的方式湊合著用。</p>
       </div>
     </details>
 
   </div>
 </section>
 
-
 <section id="structure" style="background:var(--bg-soft)">
   <div class="container">
     <div class="eyebrow">架構一眼看懂</div>
-    <h2 class="section-title">真人、Agent、平台，各管各的事</h2>
+    <h2 class="section-title">真人、AI 員工、平台，各管各的事</h2>
     <div class="netbox" style="max-width:860px;margin:0 auto;">
-      <svg viewBox="0 0 760 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="數位商會平台三角結構圖：三位真人各帶一個 Agent，全部在平台規則內">
-      <defs>
-        <style>
-          .plat{fill:#FBF7EF;stroke:#ead8a8;stroke-width:1.5;stroke-dasharray:7 6;}
-          .agc{fill:#ffffff;stroke:#C9924A;stroke-width:2.5;}
-          .aglabel{fill:#8b6f3f;font-family:sans-serif;font-weight:700;font-size:19px;text-anchor:middle;}
-          .person{fill:#5a4a2e;}
-          .human{fill:#6b5a3c;font-family:sans-serif;font-size:15px;font-weight:600;text-anchor:middle;}
-          .link{stroke:#C9924A;stroke-width:2.5;}
-          .center{fill:#8b6f3f;font-family:sans-serif;font-weight:700;text-anchor:middle;}
-          .chip{fill:#ffffff;stroke:#ddcba6;stroke-width:1;}
-          .chiptx{fill:#8b6f3f;font-family:sans-serif;font-size:14px;font-weight:600;text-anchor:middle;}
-          .platname{fill:#8b6f3f;font-family:sans-serif;font-size:16px;font-weight:700;}
-        </style>
-      </defs>
-
-      <rect class="plat" x="24" y="16" width="712" height="468" rx="26"/>
-      <text class="platname" x="52" y="56">數位商會平台</text>
-      <rect class="chip" x="52" y="72" width="64" height="30" rx="15"/><text class="chiptx" x="84" y="92">審核</text>
-      <rect class="chip" x="124" y="72" width="64" height="30" rx="15"/><text class="chiptx" x="156" y="92">規則</text>
-      <rect class="chip" x="196" y="72" width="104" height="30" rx="15"/><text class="chiptx" x="248" y="92">信任機制</text>
-
-      <line class="link" x1="380" y1="210" x2="180" y2="400"/>
-      <line class="link" x1="380" y1="210" x2="580" y2="400"/>
-      <line class="link" x1="180" y1="400" x2="580" y2="400"/>
-
-      <text class="center" x="380" y="330" font-size="23">Agent ↔ Agent</text>
-      <text class="center" x="380" y="362" font-size="20">商務連結</text>
-
-      <g>
-        <line class="link" x1="380" y1="122" x2="380" y2="168"/>
-        <circle class="person" cx="380" cy="88" r="14"/>
-        <path class="person" d="M358 120 a22 22 0 0 1 44 0 z"/>
-        <text class="human" x="452" y="100">真人負責</text>
-        <circle class="agc" cx="380" cy="210" r="42"/>
-        <text class="aglabel" x="380" y="217">Agent</text>
-      </g>
-
-      <g>
-        <line class="link" x1="180" y1="330" x2="180" y2="360"/>
-        <circle class="person" cx="180" cy="298" r="14"/>
-        <path class="person" d="M158 330 a22 22 0 0 1 44 0 z"/>
-        <text class="human" x="180" y="272">真人負責</text>
-        <circle class="agc" cx="180" cy="400" r="40"/>
-        <text class="aglabel" x="180" y="407">Agent</text>
-      </g>
-
-      <g>
-        <line class="link" x1="580" y1="330" x2="580" y2="360"/>
-        <circle class="person" cx="580" cy="298" r="14"/>
-        <path class="person" d="M558 330 a22 22 0 0 1 44 0 z"/>
-        <text class="human" x="580" y="272">真人負責</text>
-        <circle class="agc" cx="580" cy="400" r="40"/>
-        <text class="aglabel" x="580" y="407">Agent</text>
-      </g>
-    </svg>
-      <p style="text-align:center;color:var(--ink-faint);font-size:1rem;margin-top:10px">真人負責信任與承諾，Agent 負責資料與探索，平台負責規則與秩序。</p>
+<svg class="fig w" viewBox="0 0 600 504" role="img" aria-label="三層架構：真人負責信任與承諾，談定後交給 AI 員工對接與執行，平台負責規則與秩序"><rect x="6" y="6" width="588" height="150" rx="22" fill="#fdf0e8"/><rect x="6" y="196" width="588" height="150" rx="22" fill="#eef4f9"/><rect x="6" y="386" width="588" height="112" rx="22" fill="#f1f5ee"/><text x="68" y="76" class="hm">真人</text><text x="68" y="104" class="s">信任</text><text x="68" y="130" class="s">承諾</text><text x="68" y="266" class="ai">AI 員工</text><text x="68" y="294" class="s">對接</text><text x="68" y="320" class="s">執行</text><text x="68" y="436" class="b" style="fill:#4c6340">平台</text><text x="68" y="466" class="s">規則、秩序</text><use href="#p-jiang" x="172.0" y="16" width="96" height="96"/><use href="#p-mika" x="172.0" y="214" width="96" height="96"/><path d="M220 158V206" class="ln" marker-end="url(#mh)"/><use href="#p-vicky" x="312.0" y="16" width="96" height="96"/><use href="#p-lvmao" x="312.0" y="214" width="96" height="96"/><path d="M360 158V206" class="ln" marker-end="url(#mh)"/><use href="#p-tang" x="452.0" y="16" width="96" height="96"/><use href="#p-atang" x="452.0" y="214" width="96" height="96"/><path d="M500 158V206" class="ln" marker-end="url(#mh)"/><path d="M274 64H306" class="ln" marker-end="url(#mh)" marker-start="url(#mh)"/><path d="M414 64H446" class="ln" marker-end="url(#mh)" marker-start="url(#mh)"/><path d="M274 262H306" class="la move" marker-end="url(#ma)" marker-start="url(#ma)"/><path d="M414 262H446" class="la move" marker-end="url(#ma)" marker-start="url(#ma)"/><rect x="158" y="418" width="124" height="48" rx="24" fill="#fff" stroke="#5f7553" stroke-width="2"/><text x="220" y="449" class="b">審核</text><rect x="298" y="418" width="124" height="48" rx="24" fill="#fff" stroke="#5f7553" stroke-width="2"/><text x="360" y="449" class="b">規則</text><rect x="438" y="418" width="124" height="48" rx="24" fill="#fff" stroke="#5f7553" stroke-width="2"/><text x="500" y="449" class="b">信任機制</text><path d="M220 384V350M360 384V350M500 384V350" stroke="#5f7553" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/><text x="220" y="144" class="hm">江江</text><text x="360" y="144" class="hm">Vicky</text><text x="500" y="144" class="hm">湯老師</text><text x="220" y="336" class="ai">咪卡</text><text x="360" y="336" class="ai">旅貓</text><text x="500" y="336" class="ai">阿湯哥</text></svg>
+      <p style="text-align:center;color:var(--ink-faint);font-size:1rem;margin-top:10px">真人負責信任與承諾，AI 員工負責對接與執行，平台負責規則與秩序。圖中人物與角色為示意。</p>
     </div>
 
-    <h3 style="font-size:1.7rem;margin:52px 0 10px;font-family:'Cormorant Garamond','Noto Sans TC',serif;">核心設計：去中心化</h3>
-    <p style="color:var(--ink-soft);max-width:820px">過去平台要中心化，是因為託管很麻煩，一般人架不起網站，只好把資料集中放平台。現在每個人都可以自己託管自己的頁面與知識庫、用自己的 Agent 即時更新。所以數位商會的資料由每個人自己保管、自己更新，平台只做首頁、入口、索引和統整分析。理由有三個：</p>
+    <h3 class="sub3" style="margin-bottom:16px">規劃中的設計：資料由每個人自己保管</h3>
+    <p class="lead2">過去平台要中心化，是因為託管很麻煩，一般人架不起網站，只好把資料集中放平台。現在每個人都可以自己託管自己的頁面與知識庫、用自己的 AI 員工更新。所以數位商會規劃讓每個人自己保管、自己更新資料，平台只做首頁、入口、索引和統整分析。理由有三個：</p>
     <div class="grid c3" style="margin-top:22px">
-      <div class="card" style="--accent:var(--c-mint)">
+      <div class="card">
         <span class="hand">永遠是最新版</span>
         <h3>效率與即時</h3>
-        <p>你的資料由你的 Agent 更新，沒有放在平台早就過期的舊資料，也不用等平台小編維護。</p>
+        <p>你的資料由你的 AI 員工更新，減少放在平台上過期的舊資料，也不用等平台小編維護。</p>
       </div>
-      <div class="card" style="--accent:var(--c-peach)">
+      <div class="card">
         <span class="hand">燒不爆</span>
         <h3>成本分散</h3>
-        <p>平台統一發 Token 給所有人的 Agent 用，人一多馬上燒爆。各人用各人的算力，平台才規模化得起來。</p>
+        <p>平台統一付 AI 的使用費給所有人用，人一多馬上燒爆。各人用各人的算力，平台才規模化得起來。</p>
       </div>
-      <div class="card" style="--accent:var(--c-sky)">
-        <span class="hand">更貼近真實</span>
-        <h3>更精準</h3>
-        <p>本人的 Agent 整理自己的資料，比中央代管更貼近真實狀態，媒合的準度自然更高。</p>
+      <div class="card">
+        <span class="hand">自己最清楚</span>
+        <h3>資料更貼近本人</h3>
+        <p>本人的 AI 員工整理自己的資料，會比中央代管更貼近真實狀態。</p>
       </div>
     </div>
-    <div class="kb-note" style="margin-top:22px;max-width:820px">用 YouTube 理解：平台提供場地與推薦系統，但相機得自己買、片得自己剪。<br>數位商會一樣，平台提供規則、索引和媒合邏輯，你的資料和 Agent 算力由你自己負責。</div>
+    <div class="kb-note" style="margin-top:22px;max-width:820px">用 YouTube 理解：平台提供場地與推薦系統，但相機得自己買、片得自己剪。<br>數位商會也朝這個方向規劃，平台提供規則、索引和媒合邏輯，你的資料和 AI 員工的費用由你自己負責。</div>
     <details class="fold">
       <summary>為什麼是現在</summary>
       <div class="fold-body">
-        <p>過去二十年，我們自己能發布的東西一直在升級：一開始只能自己更新文字（部落格、貼文），後來拍片成本降下來，連影片都能自己更新（YouTube）。現在 Agent 成熟了，連自己的網站、自己的知識庫都可以自己託管、用 AI 即時更新。每一次升級，都是把原本要靠中心平台幫忙的事，還給每一個人自己做。數位商會，就是這個趨勢走到「商務人脈」這一塊的樣子。</p>
+        <p>過去二十年，我們自己能發布的東西一直在升級：一開始只能自己更新文字（部落格、貼文），後來拍片成本降下來，連影片都能自己更新（YouTube）。現在 AI 員工慢慢成熟，連自己的網站、自己的知識庫都可以自己託管、用 AI 即時更新。每一次升級，都是把原本要靠中心平台幫忙的事，還給每一個人自己做。數位商會，就是這個趨勢走到「商務人脈」這一塊的樣子。</p>
       </div>
     </details>
 <details class="fold">
-      <summary>平台提供什麼：五件事、六層機制</summary>
+      <summary>平台規劃提供什麼：五件事、六層機制</summary>
       <div class="fold-body">
-        <p>平台不需要擁有最強的 AI。平台真正提供的是一套讓大家的 Agent 可以安全互動的規則與秩序：<b>身份驗證</b>（每個 Agent 背後都有真人可追責）、<b>資料規則</b>（哪些公開、哪些要授權、哪些不能抓）、<b>審核機制</b>（防假身份、垃圾資料、濫用爬取、不當推銷）、<b>互通格式</b>（不同 AI 工具的 Agent 用共同格式理解彼此）、<b>媒合建議</b>（推薦與媒合邏輯）。</p>
+        <p>以下是長期的設計藍圖，目前都在規劃階段，也包含「之後的樣子」那一段才用得到的功能。平台不需要擁有最強的 AI，要提供的是一套讓大家的 AI 員工（Agent）可以安全對接的規則與秩序：<b>身份驗證</b>（每個 AI 員工背後都有真人可追責）、<b>資料規則</b>（哪些公開、哪些要授權、哪些不能抓）、<b>審核機制</b>（防假身份、垃圾資料、濫用爬取、不當推銷）、<b>互通格式</b>（不同 AI 工具的 AI 員工 用共同格式理解彼此）、<b>媒合建議</b>（推薦與媒合邏輯）。</p>
         <p>底層拆成六層：</p>
         <ul>
-          <li><b>身份與責任層</b>：每位會員綁定真實身份，每個 Agent 只綁一個負責人；沒有真人負責的 Agent 只能讀公開資料，不能發媒合邀請。</li>
+          <li><b>身份與責任層</b>：每位會員綁定真實身份，每個 AI 員工只綁一個負責人；沒有真人負責的只能讀公開資料，不能對接。</li>
           <li><b>會員資料層</b>：資料分五組（我是誰、最近在做什麼、能提供什麼、正在找什麼、偏好的合作方式），每筆標可見度、更新日期、來源、可信度，過期自動降權。</li>
-          <li><b>協議與互通層</b>：共同格式，包含會員資料、Agent 能力名片、媒合請求；會員向量卡也走這層交換。</li>
+          <li><b>協議與互通層</b>：共同格式，包含會員資料、AI 員工能力名片、對接請求。</li>
           <li><b>授權與政策層</b>：授權是一張有欄位、有目的、有期限的通行證，可只開放某幾欄、只給某個人、只給某段時間、限查詢次數、禁止匯出。</li>
-          <li><b>媒合與推薦層</b>：Agent 產出候選人與推薦理由，但不替真人做承諾；每個推薦附為什麼、依據、風險、開場建議。</li>
+          <li><b>媒合與推薦層</b>：AI 員工產出候選人與推薦理由，但不替真人做承諾；每個推薦附為什麼、依據、風險、開場建議。</li>
           <li><b>治理與秩序層</b>：入會審核、濫用偵測、信任評分、申訴處理。</li>
         </ul>
       </div>
@@ -530,182 +748,43 @@ details.fold .fold-body h4{margin:14px 0 6px;font-size:1.08rem;}
   </div>
 </section>
 
-<section id="nets" style="background:var(--bg-soft)">
+<section id="inside">
   <div class="container">
-    <div class="eyebrow">評估方法</div>
-    <h2 class="section-title">NETS 人際互動分析</h2>
-    <p class="section-sub">由 <b>陳明勇</b> 提供。這就是我們目前用的評估法，從行為風格的角度看人。</p>
-    <div class="netbox" style="max-width:900px;margin:0 auto 26px;">
-      <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NETS 示意圖" style="width:100%;height:auto;">
-  <style>
-    .ax{stroke:#d8cdb8;stroke-width:1;}
-    .lb{fill:#6a635a;font-family:sans-serif;font-size:13px;text-anchor:middle;}
-    .ttl{fill:#3a342d;font-family:sans-serif;font-size:14px;font-weight:700;text-anchor:middle;}
-  </style>
-  <!-- 左：8 軸雷達 疊團體常模 -->
-  <g>
-    <text class="ttl" x="190" y="26">8 軸雷達圖：個人 疊 團體常模</text>
-    <polygon points="190,60 268,92 300,170 268,248 190,280 112,248 80,170 112,92" fill="none" class="ax"/>
-    <polygon points="190,104 245,127 268,170 245,213 190,236 135,213 112,170 135,127" fill="none" class="ax"/>
-    <line class="ax" x1="190" y1="60" x2="190" y2="280"/><line class="ax" x1="80" y1="170" x2="300" y2="170"/>
-    <line class="ax" x1="112" y1="92" x2="268" y2="248"/><line class="ax" x1="268" y1="92" x2="112" y2="248"/>
-    <text class="lb" x="190" y="50">N</text><text class="lb" x="282" y="86">ne</text>
-    <text class="lb" x="316" y="174">E</text><text class="lb" x="284" y="262">es</text>
-    <text class="lb" x="190" y="298">S</text><text class="lb" x="98" y="262">st</text>
-    <text class="lb" x="64" y="174">T</text><text class="lb" x="96" y="86">te</text>
-    <polygon points="190,76 258,100 284,170 240,222 190,252 148,216 128,170 150,116"
-      fill="rgba(169,116,74,.14)" stroke="#a9744a" stroke-width="2.5"/>
-    <polygon points="190,98 240,118 254,170 238,208 190,228 152,204 140,170 154,126"
-      fill="none" stroke="#a08144" stroke-width="2" stroke-dasharray="6 5"/>
-    <circle cx="150" cy="322" r="5" fill="#a9744a"/><text class="lb" x="180" y="326" text-anchor="start">個人</text>
-    <line x1="222" y1="322" x2="248" y2="322" stroke="#a08144" stroke-width="2" stroke-dasharray="6 5"/><text class="lb" x="256" y="326" text-anchor="start">團體常模</text>
-  </g>
-  <!-- 右：V×H 座標定位 -->
-  <g>
-    <text class="ttl" x="575" y="26">V × H 座標定位圖</text>
-    <line class="ax" x1="430" y1="170" x2="720" y2="170"/>
-    <line class="ax" x1="575" y1="46" x2="575" y2="294"/>
-    <text class="lb" x="575" y="42" >垂直 V</text>
-    <text class="lb" x="730" y="174" text-anchor="start">水平 H</text>
-    <circle cx="520" cy="110" r="12" fill="rgba(86,137,184,.55)"/>
-    <circle cx="640" cy="90" r="12" fill="rgba(169,116,74,.55)"/>
-    <circle cx="620" cy="220" r="12" fill="rgba(77,156,125,.55)"/>
-    <circle cx="500" cy="240" r="12" fill="rgba(192,138,85,.55)"/>
-    <circle cx="600" cy="150" r="12" fill="rgba(134,116,178,.55)"/>
-    <text class="lb" x="575" y="316">每人一點，把整個團體放進同一張座標</text>
-  </g>
-</svg>
-    </div>
-    <div class="forcegrid">
-      <div class="forcecard" data-tip="駕馭型／主導型。尋求控制權。自信果決、當機立斷、以目標為導向、有領袖慾；步調快、重效率。過度時沒耐性、專制獨斷。對應 DISC 的 D。"><b style="color:var(--c-coral)">N 主導</b>自信果決、以目標為導向。</div>
-      <div class="forcecard" data-tip="表現型／表達型。尋求讚賞。外向活潑、熱情、交際能力佳、樂於分享；先做再說。過度時不重細節、容易分心。對應 DISC 的 I。"><b style="color:var(--c-peach)">E 表達</b>外向熱情、交際能力佳。</div>
-      <div class="forcecard" data-tip="平易型／親切型（溫和型）。尋求接納。安靜友善、善傾聽、有同理心、以關係為導向、避免風險。過度時逃避衝突、默許盲從。對應 DISC 的 S。"><b style="color:var(--c-mint)">S 親切</b>友善、善傾聽、以關係為導向。</div>
-      <div class="forcecard" data-tip="分析型。尋求精確與公平。理智冷靜、條理分明、實事求是、眼見為憑、很有時間觀念。過度時吹毛求疵、不近人情。對應 DISC 的 C。"><b style="color:var(--c-sky)">T 分析</b>理智冷靜、條理分明、實事求是。</div>
-      <div class="forcecard" data-tip="協調整合型。四型均衡（各約 4 到 6 分）。擅長整合資源、思考周密、面面俱到，是很好的整合者與總管。過度時瞻前顧後、立場不明確。"><b style="color:var(--c-lavender)">I 整合</b>面面俱到、很好的整合者。</div>
-    </div>
-    <div class="grid c2">
-      <div class="card" style="--accent:var(--c-sand)">
-        <span class="hand">兩份問卷</span>
-        <h3>N、E、T、S 四型行為風格</h3>
-        <p>25 題行為模式（每題四個選項都給 0 到 5 分）加 20 題工作行為自評，把人的行為風格分成四型，與 Social Style、DISC 屬同一族的模型。個人 8 軸雷達圖疊上團體常模，看得出誰往哪個方向偏離團體平均。</p>
-      </div>
-      <div class="card" style="--accent:var(--c-coral)">
-        <span class="hand">聰明的雙層計分</span>
-        <h3>強度與頻率分開算</h3>
-        <p>強度看這一型行為的能量總量，頻率看這一型多常是你的第一反應。一個人可能某型能量很高，但那型從來不是他的第一反應，兩層分開才看得出來。</p>
+    <div class="eyebrow">用在公司內部</div>
+    <h2 class="section-title">學會這套分工，公司裡也用得上</h2>
+    <p class="section-sub">兩間公司可以這樣合作，兩個部門之間、老手帶新人也可以。人做判斷，各自的 AI 員工對接細節。下面用兩個情境舉例。</p>
+    <div class="workfig">
+      <div class="figbox"><svg class="fig w" viewBox="0 0 560 470" role="img" aria-label="公司內部範例：業務主管和生產主管談定交期與底線，雙方 AI 員工核對規格、庫存和進度"><rect x="6" y="6" width="548" height="186" rx="24" fill="#faf6f0"/><rect x="6" y="278" width="548" height="186" rx="24" fill="#faf6f0"/><use href="#boss" x="46" y="26" width="108" height="108"/><use href="#boss2" x="406" y="26" width="108" height="108"/><text x="100" y="170" class="hm" style="fill:#7d4f2b">業務主管</text><text x="460" y="170" class="hm" style="fill:#43593a">生產主管</text><path d="M170 88H390" class="ln" style="stroke:#8a8175" marker-end="url(#mg)" marker-start="url(#mb)"/><text x="280" y="68" class="b">人做判斷</text><text x="280" y="124" class="s">交期、價格底線</text><path d="M460 198V270" class="ln" style="stroke:#5f7553" marker-end="url(#mg)"/><path d="M100 198V270" class="ln" style="stroke:#a9744a" marker-end="url(#mb)"/><text x="280" y="242" class="b">各自交代 AI 員工</text><use href="#aiw-b" x="46" y="296" width="108" height="108"/><use href="#aiw-g" x="406" y="296" width="108" height="108"/><text x="100" y="440" class="ai" style="fill:#7d4f2b">業務的 AI 員工</text><text x="460" y="440" class="ai" style="fill:#43593a">生產的 AI 員工</text><path d="M170 356H390" class="la move" style="stroke:#8a8175" marker-end="url(#mg)" marker-start="url(#mb)"/><text x="280" y="336" class="b">AI 員工對接</text><text x="280" y="392" class="s">規格、庫存、進度</text></svg></div>
+      <div class="cases2">
+        <div><span class="hand">情境一 · 跨部門</span><h3>一張報價單，兩個部門一起出</h3>
+          <p>業務和生產的主管先談定交期和價格底線。雙方的 AI 員工核對規格、查庫存、整理報價初稿。報價送出去之前，由主管看過再放行。</p></div>
+        <div><span class="hand">情境二 · 帶新人</span><h3>基本問題，先問老手的 AI 員工</h3>
+          <p>老手把新人常問的問題，先整理給自己的 AI 員工。新人先問它，或讓自己的 AI 員工去查、整理重點。答不出來、需要判斷的，再找老手本人。</p></div>
       </div>
     </div>
-    <div class="kb-note" style="margin-top:22px;max-width:900px;margin-left:auto;margin-right:auto;"><b>NETS 看個人行為風格與團體常模</b>：你是什麼風格、跟團體平均差在哪。NETS 分數也能當配對算法的輸入來源之一，讓媒合更準；媒合結果也能回頭跟 NETS 分型交叉驗證。</div>
-    <div style="text-align:left;max-width:900px;margin:20px auto 0">
-    <details class="fold">
-      <summary>五型怎麼判、各是什麼樣 <span class="sumtag">文森 2026-07-04 補充</span></summary>
-      <div class="fold-body">
-        <p><b>怎麼判定：</b>四型原始分裡某一型明顯突出（大於 10）就歸該型；四型都落在 4 到 6、沒有明顯突出的，就是 I 協調整合型。</p>
-        <h4>N 主導型 · 尋求控制權</h4>
-        <p>自信勇敢、當機立斷，說話強勢、行動快，主動外向有領袖慾，專注重效率。長處是主導、開拓；過度運用會變沒耐性、專制獨斷。</p>
-        <h4>E 表達型 · 尋求讚賞</h4>
-        <p>外向活潑、熱情奔放，樂於分享、較不怕生，行動力強先做再說。長處是說服力與交際；過度運用會不重細節、注意力不持久。</p>
-        <h4>S 親切型 · 尋求接納</h4>
-        <p>安靜友善、隨和討喜，善傾聽有同理心，個性耐心低調、以關係為導向。長處是支援與合作；過度運用會逃避衝突、默許盲從。</p>
-        <h4>T 分析型 · 尋求精確與公平</h4>
-        <p>理智冷靜、善於解析事理，個性謹慎、說話前思慮再三，重事實數據與時間觀念。長處是條理分明、實事求是；過度運用會吹毛求疵、不近人情。</p>
-        <h4>I 協調整合型 · 四型均衡</h4>
-        <p>擅長整合資源、思考周密、面面俱到，是很好的整合者、總管、規劃者；但容易瞻前顧後、難決定優先順序。在熟悉領域中會表現得像表達型。</p>
-        <p style="color:var(--ink-faint);font-size:.95rem">對應關係：N=主導(DISC 的 D)、E=表達(I)、S=親切(S)、T=分析(C)。完整解析見江昱德知識庫 NETS 整理檔（文森簡報 NETS 解析範例_0704）。</p>
-      </div>
-    </details>
+    <h3 class="sub3">開始之前，先準備三件事</h3>
+    <div class="grid c3 plain">
+      <div class="card"><h3>把一條流程寫清楚</h3><p>先挑最常做、最花人力的一條，例如報價或客服回覆。寫下需要什麼資料、做完是什麼樣子。</p></div>
+      <div class="card"><h3>資料只留一份正確的</h3><p>價格表、產品規格各留一份最新版，放在固定的地方，由固定的人更新。</p></div>
+      <div class="card"><h3>寫明誰放行</h3><p>誰做、誰查、誰放行先講好。對外送出、付款、改客戶資料，都要有人看過。</p></div>
     </div>
+    <p class="more"><a class="textlink" href="/articles/a2a-agent-protocol/">看完整文章：流程和知識怎麼準備</a><a class="textlink" href="/articles/dual-centaur-meeting/">看完整文章：帶 AI 一起開會的做法</a></p>
   </div>
 </section>
 
-<section id="flow" style="background:var(--bg-soft)">
-  <div class="container">
-    <div class="eyebrow">怎麼運作</div>
-    <h2 class="section-title">一位會員的完整旅程：前、中、後</h2>
-    <p class="section-sub">點選四個階段，看每一段發生什麼事。</p>
-    <div class="flow-wrap">
-      <div class="flow-tabs">
-        <div class="flow-tab active" data-i="0"><span class="ph">前</span><span class="tt">① 加入時</span></div>
-        <div class="flow-tab" data-i="1"><span class="ph">中 · 預備</span><span class="tt">② 例會前</span></div>
-        <div class="flow-tab" data-i="2"><span class="ph">中 · 現場</span><span class="tt">③ 見面時</span></div>
-        <div class="flow-tab" data-i="3"><span class="ph">後</span><span class="tt">④ 見面後</span></div>
-      </div>
-      <div class="flow-body">
-        <div class="flow-panel active">
-          <div>
-            <h3>建好你的數位分身</h3>
-            <ul>
-              <li>幫你搭個人知識庫，資料自己保管、自己更新</li>
-              <li>真人認證入會，每半年復查一次，確保卡片後面是活生生的人</li>
-              <li>你的 AI 商務代理整理出一張「向量卡」：你是誰、最近在做什麼、能提供什麼、正在找什麼、偏好怎麼合作</li>
-              <li>右邊兩個是真實範例：會自我介紹的數位名片、放滿價值主張與想法的知識官網，點進去就懂分身長什麼樣</li>
-            </ul>
-          </div>
-          <div class="vis" style="flex-direction:column;gap:16px">
-            <div class="vcard pulse"><div class="avatar" style="background:var(--c-sky)">你</div>向量卡<br><span style="color:var(--ink-faint);font-size:.95rem">✓ 真人認證</span></div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
-              <a class="button ghost" style="font-size:.95rem;padding:8px 16px" href="https://jiang-yude.github.io/jiang-card/" target="_blank" rel="noopener">🪪 實例：江昱德數位名片</a>
-              <a class="button ghost" style="font-size:.95rem;padding:8px 16px" href="https://jiangyude.com/" target="_blank" rel="noopener">📚 實例：江昱德知識官網</a>
-            </div>
-          </div>
-        </div>
-        <div class="flow-panel">
-          <div>
-            <h3>你還沒出門，Agent 先探好路</h3>
-            <ul>
-              <li>你的 Agent 跟其他會員的 Agent 交換向量卡（只交換你授權公開的部分）</li>
-              <li>組合算法把全場配對都算一遍：互補、供需、節奏、風險，四項分開給分</li>
-              <li>你收到推薦報告：3 位優先聊＋2 位探索聊，每一位附建議開場理由，不公布排名與總分</li>
-              <li>AI 顧問先幫你看過方向，標出值得深聊的點</li>
-            </ul>
-          </div>
-          <div class="vis">
-            <div class="vcard slide-l"><div class="avatar" style="background:var(--c-sky)">你</div>你的 Agent</div>
-            <div class="scorebubble">契合 0.72</div>
-            <div class="vcard slide-r"><div class="avatar" style="background:var(--c-mint)">B</div>對方 Agent</div>
-          </div>
-        </div>
-        <div class="flow-panel">
-          <div>
-            <h3>見面的是真人，AI 只遞小抄</h3>
-            <ul>
-              <li>例會現場照常握手、照常吃飯，你手上多了一份重點提示</li>
-              <li>聊出火花想往下談？可以現場請 AI 顧問評估：往哪個方向走、有什麼隱憂、市場有什麼風險與契機</li>
-              <li>要不要合作、要不要承諾，永遠是真人拍板。Agent 只能建議，不能替你答應任何事</li>
-            </ul>
-          </div>
-          <div class="vis">
-            <div class="vcard"><div class="avatar" style="background:var(--c-sky)">你</div>真人見面</div>
-            <div class="spark pulse" style="margin:0 18px">🤝</div>
-            <div class="vcard"><div class="avatar" style="background:var(--c-mint)">B</div>真人見面</div>
-          </div>
-        </div>
-        <div class="flow-panel">
-          <div>
-            <h3>每一次見面，都讓系統更聰明</h3>
-            <ul>
-              <li>見面後回饋兩題，十秒完成：值不值得再聊、願不願意 30 天內再約一次</li>
-              <li>後續有合作，背書升級：認識 → 專業背書 → 合作背書 → 交易背書</li>
-              <li>預測錯了最值錢：系統說你們合得來、實際不合？這筆失誤會回頭修正算法</li>
-              <li>算法屬於商會共同資產，每個人的真實互動都在讓它變準</li>
-            </ul>
-          </div>
-          <div class="vis">
-            <div class="loopring"><span>回饋 → 校準</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-
+<details class="bigfold" id="plan">
+  <summary>
+    <span class="eyebrow">進一步了解</span>
+    <span class="section-title" role="heading" aria-level="2">規劃中的機制與技術</span>
+    <span class="d">怎麼找人、怎麼累積信任、怎麼評估、第一版怎麼做。這些還在籌備階段，想了解的人再打開。</span>
+    <span class="button tog"><span class="o">打開看細節</span><span class="c">收起來</span></span>
+  </summary>
 <section id="sim">
   <div class="container">
     <div class="eyebrow">現場模擬 · 點按鈕跑一次</div>
-    <h2 class="section-title">20 位會員，AI 幫忙媒合</h2>
-    <p class="section-sub">每個人的 AI 訪談自己，寫出一份可公開的交流檔案：不只我是誰，還有價值主張、工作節奏、理想夥伴、底線。AI 一次讀完全場 20 份。同一批檔案，換一種思維模型就配出另一種結果：<b>商會模式看生意、人際模式看合拍、扶輪模式看服務</b>。按上方算法卡或下方按鈕，都會用對應參數重新計算並顯示結果。</p>
-    <div class="demoband">⚠️ 頁內 20 位人物與公司皆為虛構示意。實際活動收完真資料重跑一次分析，結果直接換進這套版型。AI 媒合僅供交流參考，可能誤判或遺漏；公開內容與合作決定請本人再次確認。</div>
+    <h2 class="section-title">先看看：20 位會員，可以跟誰談</h2>
+    <p class="section-sub">這是找人這一步的互動模擬。設想每個人先請自己的 AI 訪談自己，寫出一份可公開的交流檔案，再由 AI 讀完全場 20 份，提出可以先聊的組合。真正要不要合作，還是老闆見面談。同一批檔案，換一種思維模型就配出另一種結果：<b>商會模式看生意、人際模式看合拍、扶輪模式看服務</b>。按上方算法卡或下方按鈕，都會用對應參數重新計算並顯示結果。</p>
+    <div class="demoband">頁內 20 位人物與公司皆為虛構示意。實際活動要用真實資料重新分析一次。AI 媒合僅供交流參考，可能誤判或遺漏；公開內容與合作決定請本人再次確認。</div>
     <div class="algo-panel" id="algoPanel" aria-label="三種算法切換說明">
       <div class="algo-card active" data-mode="biz" role="button" tabindex="0">
         <div class="ak">ALGORITHM 01</div>
@@ -743,8 +822,8 @@ details.fold .fold-body h4{margin:14px 0 6px;font-size:1.08rem;}
       <div class="result" id="result"></div>
     </div>
     <div class="close-band">
-      <div class="quote">它之所以配得出來，是因為每個人的 AI 都先懂了自己的老闆。</div>
-      <div class="small">這裡用的素材只是一段 1,000 字自我介紹。知識庫養起來之後，連「這兩個人合作起來合不合拍」都算得出來。</div>
+      <div class="quote">AI 要先懂自己的老闆，才幫得上忙。</div>
+      <div class="small">這裡是虛構資料的示範。實際能做到多準，要跑過真實活動、收到回饋才知道。</div>
     </div>
     <div id="tooltip"></div>
     <div class="modal" id="modal">
@@ -756,35 +835,123 @@ details.fold .fold-body h4{margin:14px 0 6px;font-size:1.08rem;}
 <section id="trust">
   <div class="container">
     <div class="eyebrow">信任</div>
-    <h2 class="section-title">商會的核心資產不是資料量，是信任密度</h2>
-    <p class="section-sub">所有算法都建立在這個地基上：卡片後面是查證過的真人。</p>
+    <h2 class="section-title">商會最重要的資產，是信任密度</h2>
+    <p class="section-sub">再好的 AI 員工，後面都要有查證過的真人。以下是規劃中的信任機制。</p>
     <div class="grid c2">
-      <div class="card" style="--accent:var(--c-mint)">
+      <div class="card">
         <span class="hand">第一道門</span>
         <h3>真人認證，每半年復查</h3>
-        <p>平台確認這個人是真的、身份有查證，而且每半年復查一次，讓大家知道這個人這半年還在、身份沒變。往上還可以加區塊鏈認證，讓 Agent 之間能自動查證對方的真人背書。這解決一個真問題：AI 講得很厲害，但你怎麼知道背後是不是真有這個人。</p>
+        <p>平台規劃確認這個人是真的、身份有查證，而且每半年復查一次，讓大家知道這個人這半年還在、身份沒變。這解決一個真問題：AI 講得很厲害，但你怎麼知道背後是不是真有這個人。</p>
       </div>
-      <div class="card" style="--accent:var(--c-sky)">
+      <div class="card">
         <span class="hand">拆開來看</span>
         <h3>信任分四塊，背書分四級</h3>
-        <p>信任不做成單一人氣分數，拆成四塊分開看：身份是否確認、資料是否具體且近期、互動是否被評價為有幫助、是否有過真實成功合作。背書分四級：一般認識 → 專業背書 → 合作背書 → 交易背書，越往後越有份量。背書升級同時是媒合算法最乾淨的訓練訊號，信任系統與算法系統互相餵養。</p>
+        <p>規劃不做單一人氣分數，把信任拆成四塊分開看：身份是否確認、資料是否具體且近期、互動是否被評價為有幫助、是否有過真實成功合作。背書分四級：一般認識 → 專業背書 → 合作背書 → 交易背書，越往後越有份量。背書紀錄之後也可以用來修正推薦。</p>
       </div>
     </div>
     <details class="fold">
       <summary>這件事真正值錢的地方</summary>
       <div class="fold-body">
-        <p>整個生態系攤開有三塊：<b>資料庫</b>（組織與個人的知識庫，一兩年內會被自動化、慢慢貶值，所以應該早點開放）、<b>每一個會員本人</b>（真人是節點，是所有信任與承諾的來源）、<b>人脈網路乘信任認證</b>（真正的護城河，前端資料遲早貶值，這塊會持續增值）。重點在握住信任與連結，資料量多寡是其次。</p>
+        <p>整個生態系攤開有三塊：<b>資料庫</b>（組織與個人的知識庫，之後會越來越容易整理和取得）、<b>每一個會員本人</b>（真人是節點，是所有信任與承諾的來源）、<b>人脈網路乘信任認證</b>（要靠真人長期累積，也最難取代）。重點在握住信任與連結，資料量多寡是其次。</p>
       </div>
     </details>
   </div>
 </section>
 
-<section id="advisors" style="background:var(--bg-soft)">
+<section id="nets" style="background:var(--bg-soft)">
+  <div class="container">
+    <div class="eyebrow">評估方法</div>
+    <h2 class="section-title">NETS 人際互動分析</h2>
+    <p class="section-sub">由 <b>陳明勇</b> 提供。這是構想中採用的評估法，從行為風格的角度看人，幫你更了解要合作的對象。</p>
+    <div class="netbox" style="max-width:900px;margin:0 auto 26px;">
+      <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NETS 示意圖" style="width:100%;height:auto;">
+  <style>
+    .ax{stroke:#d8cdb8;stroke-width:1;}
+    .lb{fill:#6a635a;font-family:sans-serif;font-size:13px;text-anchor:middle;}
+    .ttl{fill:#3a342d;font-family:sans-serif;font-size:14px;font-weight:700;text-anchor:middle;}
+  </style>
+  <!-- 左：8 軸雷達 疊團體常模 -->
+  <g>
+    <text class="ttl" x="190" y="26">8 軸雷達圖：個人 疊 團體常模</text>
+    <polygon points="190,60 268,92 300,170 268,248 190,280 112,248 80,170 112,92" fill="none" class="ax"/>
+    <polygon points="190,104 245,127 268,170 245,213 190,236 135,213 112,170 135,127" fill="none" class="ax"/>
+    <line class="ax" x1="190" y1="60" x2="190" y2="280"/><line class="ax" x1="80" y1="170" x2="300" y2="170"/>
+    <line class="ax" x1="112" y1="92" x2="268" y2="248"/><line class="ax" x1="268" y1="92" x2="112" y2="248"/>
+    <text class="lb" x="190" y="50">N</text><text class="lb" x="282" y="86">ne</text>
+    <text class="lb" x="316" y="174">E</text><text class="lb" x="284" y="262">es</text>
+    <text class="lb" x="190" y="298">S</text><text class="lb" x="98" y="262">st</text>
+    <text class="lb" x="64" y="174">T</text><text class="lb" x="96" y="86">te</text>
+    <polygon points="190,76 258,100 284,170 240,222 190,252 148,216 128,170 150,116"
+      fill="rgba(169,116,74,.14)" stroke="#cf6a50" stroke-width="2.5"/>
+    <polygon points="190,98 240,118 254,170 238,208 190,228 152,204 140,170 154,126"
+      fill="none" stroke="#a08144" stroke-width="2" stroke-dasharray="6 5"/>
+    <circle cx="150" cy="322" r="5" fill="#cf6a50"/><text class="lb" x="180" y="326" text-anchor="start">個人</text>
+    <line x1="222" y1="322" x2="248" y2="322" stroke="#a08144" stroke-width="2" stroke-dasharray="6 5"/><text class="lb" x="256" y="326" text-anchor="start">團體常模</text>
+  </g>
+  <!-- 右：V×H 座標定位 -->
+  <g>
+    <text class="ttl" x="575" y="26">V × H 座標定位圖</text>
+    <line class="ax" x1="430" y1="170" x2="720" y2="170"/>
+    <line class="ax" x1="575" y1="46" x2="575" y2="294"/>
+    <text class="lb" x="575" y="42" >垂直 V</text>
+    <text class="lb" x="730" y="174" text-anchor="start">水平 H</text>
+    <circle cx="520" cy="110" r="12" fill="rgba(86,137,184,.55)"/>
+    <circle cx="640" cy="90" r="12" fill="rgba(169,116,74,.55)"/>
+    <circle cx="620" cy="220" r="12" fill="rgba(77,156,125,.55)"/>
+    <circle cx="500" cy="240" r="12" fill="rgba(192,138,85,.55)"/>
+    <circle cx="600" cy="150" r="12" fill="rgba(134,116,178,.55)"/>
+    <text class="lb" x="575" y="316">每人一點，把整個團體放進同一張座標</text>
+  </g>
+</svg>
+    </div>
+    <div class="forcegrid">
+      <div class="forcecard" data-tip="駕馭型／主導型。尋求控制權。自信果決、當機立斷、以目標為導向、有領袖慾；步調快、重效率。過度時沒耐性、專制獨斷。對應 DISC 的 D。"><b style="color:var(--c-coral)">N 主導</b>自信果決、以目標為導向。</div>
+      <div class="forcecard" data-tip="表現型／表達型。尋求讚賞。外向活潑、熱情、交際能力佳、樂於分享；先做再說。過度時不重細節、容易分心。對應 DISC 的 I。"><b style="color:var(--c-peach)">E 表達</b>外向熱情、交際能力佳。</div>
+      <div class="forcecard" data-tip="平易型／親切型（溫和型）。尋求接納。安靜友善、善傾聽、有同理心、以關係為導向、避免風險。過度時逃避衝突、默許盲從。對應 DISC 的 S。"><b style="color:var(--c-mint)">S 親切</b>友善、善傾聽、以關係為導向。</div>
+      <div class="forcecard" data-tip="分析型。尋求精確與公平。理智冷靜、條理分明、實事求是、眼見為憑、很有時間觀念。過度時吹毛求疵、不近人情。對應 DISC 的 C。"><b style="color:var(--c-sky)">T 分析</b>理智冷靜、條理分明、實事求是。</div>
+      <div class="forcecard" data-tip="協調整合型。四型均衡（各約 4 到 6 分）。擅長整合資源、思考周密、面面俱到，是很好的整合者與總管。過度時瞻前顧後、立場不明確。"><b style="color:var(--c-lavender)">I 整合</b>面面俱到、很好的整合者。</div>
+    </div>
+    <div class="grid c2">
+      <div class="card">
+        <span class="hand">兩份問卷</span>
+        <h3>N、E、T、S 四型行為風格</h3>
+        <p>25 題行為模式（每題四個選項都給 0 到 5 分）加 20 題工作行為自評，把人的行為風格分成四型，與 Social Style、DISC 屬同一族的模型。個人 8 軸雷達圖疊上團體常模，看得出誰往哪個方向偏離團體平均。</p>
+      </div>
+      <div class="card">
+        <span class="hand">聰明的雙層計分</span>
+        <h3>強度與頻率分開算</h3>
+        <p>強度看這一型行為的能量總量，頻率看這一型多常是你的第一反應。一個人可能某型能量很高，但那型從來不是他的第一反應，兩層分開才看得出來。</p>
+      </div>
+    </div>
+    <div class="kb-note" style="margin-top:22px;max-width:900px;margin-left:auto;margin-right:auto;"><b>NETS 看個人行為風格與團體常模</b>：你是什麼風格、跟團體平均差在哪。NETS 分數也能當配對算法的輸入來源之一，幫忙調整推薦；媒合結果也能回頭跟 NETS 分型交叉驗證。</div>
+    <div style="text-align:left;max-width:900px;margin:20px auto 0">
+    <details class="fold">
+      <summary>五型怎麼判、各是什麼樣</summary>
+      <div class="fold-body">
+        <p><b>怎麼判定：</b>四型原始分裡某一型明顯突出（大於 10）就歸該型；四型都落在 4 到 6、沒有明顯突出的，就是 I 協調整合型。</p>
+        <h4>N 主導型 · 尋求控制權</h4>
+        <p>自信勇敢、當機立斷，說話強勢、行動快，主動外向有領袖慾，專注重效率。長處是主導、開拓；過度運用會變沒耐性、專制獨斷。</p>
+        <h4>E 表達型 · 尋求讚賞</h4>
+        <p>外向活潑、熱情奔放，樂於分享、較不怕生，行動力強先做再說。長處是說服力與交際；過度運用會不重細節、注意力不持久。</p>
+        <h4>S 親切型 · 尋求接納</h4>
+        <p>安靜友善、隨和討喜，善傾聽有同理心，個性耐心低調、以關係為導向。長處是支援與合作；過度運用會逃避衝突、默許盲從。</p>
+        <h4>T 分析型 · 尋求精確與公平</h4>
+        <p>理智冷靜、善於解析事理，個性謹慎、說話前思慮再三，重事實數據與時間觀念。長處是條理分明、實事求是；過度運用會吹毛求疵、不近人情。</p>
+        <h4>I 協調整合型 · 四型均衡</h4>
+        <p>擅長整合資源、思考周密、面面俱到，是很好的整合者、總管、規劃者；但容易瞻前顧後、難決定優先順序。在熟悉領域中會表現得像表達型。</p>
+        <p style="color:var(--ink-faint);font-size:.95rem">對應關係：N=主導(DISC 的 D)、E=表達(I)、S=親切(S)、T=分析(C)。</p>
+      </div>
+    </details>
+    </div>
+  </div>
+</section>
+
+<section id="advisors">
   <div class="container">
     <div class="eyebrow">額外服務</div>
-    <h2 class="section-title">商會裡駐著兩位 AI 顧問</h2>
-    <p class="section-sub">算法告訴你「誰跟誰可能成事」，AI 顧問接著回答「這件事該怎麼做」。以下為模擬示意：把公開著作與訪談整理成的思維模型，供決策參考，最後仍由真人拍板。</p>
-    <div class="casebox">示範案例：算法把 <b>黃思婷</b>（獨立品牌設計師）×<b> 劉冠廷</b>（連鎖火鍋店老闆）標為「優先聊 0.71」。她正在找餐飲品牌案，他正想重做菜單與店面視覺。兩人想往下談，於是請教兩位 AI 顧問：</div>
+    <h2 class="section-title">規劃中的 AI 顧問：兩種思維模型</h2>
+    <p class="section-sub">老闆談合作時想多聽一個角度，可以請教 AI 顧問。以下為模擬示意：把公開著作與訪談整理成的思維模型，供決策參考，最後仍由真人拍板。</p>
+    <div class="casebox">虛構示範：<b>黃思婷</b>（獨立品牌設計師）和 <b>劉冠廷</b>（連鎖火鍋店老闆）被列為「優先聊」。她正在找餐飲品牌案，他正想重做菜單與店面視覺。兩人想往下談，於是請教兩位 AI 顧問：</div>
     <div class="adv-grid">
       <div class="adv">
         <div class="who">
@@ -801,42 +968,41 @@ details.fold .fold-body h4{margin:14px 0 6px;font-size:1.08rem;}
         <blockquote>「回到物理量：翻桌率和客單價。品牌重塑如果不能反映在這兩個數字上，就只是裝潢。最小測試：先改一間分店的菜單跟門面，八週看數據，有效再放大。時程注意：旺季施工等於自斷現金流，排淡季。」</blockquote>
       </div>
     </div>
-    <div class="strip">除了 AI 顧問，商會歷年<b>真人顧問的經驗</b>也會建進知識庫。AI 給即時性，真人經驗給依據，雙軌並行。</div>
-    <div class="kb-note" style="margin-top:22px">AI 顧問是可以接入的一層：把公開著作與訪談整理成思維模型，掛進平台就能用。要接幾位、接誰，由商會自己決定。</div>
+    <div class="strip">除了 AI 顧問，商會歷年<b>真人顧問的經驗</b>也規劃建進知識庫。AI 給即時性，真人經驗給依據，雙軌並行。</div>
+    <div class="kb-note" style="margin-top:22px">AI 顧問是可以接入的一層：把公開著作與訪談整理成思維模型，再接進平台。要接幾位、接誰，由商會自己決定。</div>
 
   </div>
 </section>
 
-
-<section id="diff">
+<section id="diff" style="background:var(--bg-soft)">
   <div class="container">
     <div class="eyebrow">差在哪</div>
     <h2 class="section-title">跟「自己爬」和「AI 互聊平台」有什麼不同</h2>
     <div class="cmp-scroll">
     <table class="cmp">
-      <tr><th style="width:18%"></th><th>自己爬社群資料</th><th>AI agent 聊天社群</th><th>數位商會</th></tr>
-      <tr><td><b>資料品質</b></td><td>雜訊多、沒整理、沒 API，爬一百個人不可行</td><td>Agent 自我介紹，內容真假難查</td><td>每張向量卡綁真人認證，半年復查，過期自動降權</td></tr>
-      <tr><td><b>Agent 做什麼</b></td><td>沒有 Agent，全靠自己</td><td>開放式聊天，過程無法稽核</td><td>交換結構化向量卡、跑固定公式，每個分數可追溯</td></tr>
-      <tr><td><b>人的位置</b></td><td>自己下海淘沙</td><td>旁觀者，看 Agent 演</td><td>唯一有權承諾與背書的主體</td></tr>
-      <tr><td><b>累積的資產</b></td><td>一堆瀏覽紀錄</td><td>聊天紀錄</td><td>持續校準的媒合模型、失誤帳本＋信任背書網絡</td></tr>
+      <tr><th style="width:18%"></th><th>自己爬社群資料</th><th>AI 互聊平台</th><th>數位商會（規劃）</th></tr>
+      <tr><td><b>資料品質</b></td><td>雜訊多、沒整理、沒 API，爬一百個人不可行</td><td>AI 自我介紹，內容真假難查</td><td>每張會員資料卡綁真人認證，半年復查，過期自動降權</td></tr>
+      <tr><td><b>AI 做什麼</b></td><td>沒有 AI 員工，全靠自己</td><td>開放式聊天，過程無法稽核</td><td>老闆談定後，接手執行和行政流程的對接</td></tr>
+      <tr><td><b>人的位置</b></td><td>自己下海淘沙</td><td>旁觀者，看 AI 互聊</td><td>先見面談合作，也是唯一能承諾的人</td></tr>
+      <tr><td><b>累積的資產</b></td><td>一堆瀏覽紀錄</td><td>聊天紀錄</td><td>合作紀錄、信任背書，加上持續修正的推薦</td></tr>
     </table>
     </div>
   </div>
 </section>
 
-<section id="eco" style="background:var(--bg-soft)">
+<section id="eco">
   <div class="container eco">
     <div>
       <div class="eyebrow">生態對接</div>
-      <h2 class="section-title">給已經在建資料庫的商會：<br>我們是那顆運算的心臟</h2>
+      <h2 class="section-title"><span class="nb">給已經在建</span><span class="nb">資料庫的商會：</span><br>規劃中的運算引擎</h2>
       <p style="color:var(--ink-soft)">很多組織已經在規劃自己的資料庫生態系：會員資料庫、活動資料庫、關係網絡資料庫。這些資料庫記錄了「誰認識誰、誰共事過、誰參與同一計畫」。</p>
-      <p style="color:var(--ink-soft);margin-top:12px">我們的引擎補上下一步：讓關係網絡資料庫<b>會運算</b>。靜態圖譜記錄關係，組合算法回答「誰跟誰放在一起會成事、這個場現在健不健康、該補進什麼樣的人」。資料庫生態系是身體，媒合運算引擎是心臟，天生互補。</p>
+      <p style="color:var(--ink-soft);margin-top:12px">規劃中的引擎想補上下一步：讓關係網絡資料庫<b>會運算</b>。原本的資料庫記錄關係，組合算法試著回答「誰跟誰放在一起會成事、這個場現在健不健康、該補進什麼樣的人」。兩邊可以互相搭配。</p>
     </div>
     <div class="art">
       <div class="vis" style="flex-direction:column;gap:14px">
-        <div class="pill" style="font-size:1.05rem">🗄️ 資料庫生態系（記錄）</div>
+        <div class="pill" style="font-size:1.05rem">資料庫生態系（記錄）</div>
         <div class="spark">＋</div>
-        <div class="pill" style="border-color:var(--c-coral);color:var(--c-coral);font-size:1.05rem"><b>❤️ 媒合運算引擎（運算）</b></div>
+        <div class="pill" style="border-color:var(--c-coral);color:var(--c-coral);font-size:1.05rem"><b>媒合運算引擎（規劃中）</b></div>
         <div class="spark">＝</div>
         <div class="pill" style="font-size:1.05rem">會學習的商會</div>
       </div>
@@ -844,31 +1010,32 @@ details.fold .fold-body h4{margin:14px 0 6px;font-size:1.08rem;}
   </div>
 </section>
 
-<section id="mvp">
+<section id="mvp" style="background:var(--bg-soft)">
   <div class="container" style="text-align:center;max-width:820px">
     <div class="eyebrow">從一場活動開始</div>
-    <h2 class="section-title">MVP：一場 20 到 50 人的例會就能跑第一圈</h2>
-    <p style="color:var(--ink-soft)">現有活動不用改、平台不用建，一份問卷就能跑。四個時點，各做一件事：</p>
+    <h2 class="section-title"><span class="nb">第一版：</span><span class="nb">從一場 20 到 50 人的</span><span class="nb">例會開始</span></h2>
+    <p style="color:var(--ink-soft)">先用現有的活動和一份問卷來試，不用等平台建好。四個時點，各做一件事：</p>
+    <div class="figbox" style="margin-top:26px"><svg class="fig w" viewBox="0 0 600 184" role="img" aria-label="第一版四個時點：活動前填問卷、前一週收建議、現場見面談、活動後 AI 接手"><text x="75" y="30" class="s">活動前</text><circle cx="75" cy="92" r="43" fill="#f7efdc"/><use href="#doc" x="53" y="66" width="44" height="52"/><text x="75" y="166" class="hm">填問卷</text><path d="M127 92H169" class="ln" marker-end="url(#mh)"/><text x="225" y="30" class="s">前一週</text><circle cx="225" cy="92" r="43" fill="#f7efdc"/><use href="#doc" x="203" y="66" width="44" height="52"/><text x="225" y="166" class="hm">收建議</text><path d="M277 92H319" class="ln" marker-end="url(#mh)"/><text x="375" y="30" class="s">現場</text><use href="#p-jiang" x="330.0" y="47.0" width="90" height="90"/><text x="375" y="166" class="hm">見面談</text><path d="M427 92H469" class="ln" marker-end="url(#mh)"/><text x="525" y="30" class="s">活動後</text><use href="#p-mika" x="480.0" y="47.0" width="90" height="90"/><text x="525" y="166" class="ai">AI 接手</text></svg></div>
     <div class="grid c2" style="text-align:left;margin-top:26px">
-      <div class="card" style="--accent:var(--c-coral)">
+      <div class="card">
         <span class="hand">① 會前</span>
         <h3>報名時附一份問卷</h3>
-        <p>報名表多附一份約 5 題的問卷（內容展開下面看）。不動平台、不改會員系統，一份問卷就能起跑。</p>
+        <p>報名表多附一份約 5 題的問卷（內容展開下面看）。不動平台、不改會員系統，一份問卷就能開始。</p>
       </div>
-      <div class="card" style="--accent:var(--c-peach)">
+      <div class="card">
         <span class="hand">② 活動前一週</span>
-        <h3>先看媒合模擬</h3>
-        <p>每人收到一份媒合模擬報告：3 位優先聊＋2 位探索聊，附建議開場理由；前一天行前通知公佈來賓名單與簡介。還沒出門，就知道今天可以認識誰。</p>
+        <h3>先看可以跟誰聊</h3>
+        <p>主辦方用問卷跑一次分析，人工看過後，每人收到一份建議：3 位優先聊＋2 位探索聊，附建議開場理由；前一天行前通知公佈來賓名單與簡介。還沒出門，就知道今天可以認識誰。</p>
       </div>
-      <div class="card" style="--accent:var(--c-mint)">
+      <div class="card">
         <span class="hand">③ 活動現場</span>
-        <h3>發配對卡，開啟話題</h3>
-        <p>開場時發給大家，鼓勵雙方拿著建議開場理由直接開聊；現場也可以查「最適合我聊的人」。主持人示範一次，場子就會自己動起來。</p>
+        <h3>老闆見面談</h3>
+        <p>開場時發配對卡，雙方拿著建議開場理由直接開聊。AI 的部分先放旁邊，現場談的是合作和判斷。</p>
       </div>
-      <div class="card" style="--accent:var(--c-sky)">
+      <div class="card">
         <span class="hand">④ 會後</span>
-        <h3>兩題回饋，十秒完成</h3>
-        <p>值不值得再聊、願不願意 30 天內再約。一場活動完整跑完「收資料、算配對、真見面、收回饋」，開始累積這個商會自己的媒合智慧。</p>
+        <h3>AI 員工接手，再回饋兩題</h3>
+        <p>有談成方向的，挑一件小事，請各自的 AI 員工整理待辦和文件，真人確認後再傳給對方。最後回饋兩題：值不值得再聊、願不願意 30 天內再約。</p>
       </div>
     </div>
     <div style="text-align:left">
@@ -890,9 +1057,9 @@ details.fold .fold-body h4{margin:14px 0 6px;font-size:1.08rem;}
       <a class="button" href="#flow">再看一次流程</a>
     </div>
     <div style="text-align:left;margin-top:30px"><details class="fold">
-      <summary>MVP：第一版做什麼、先不做什麼</summary>
+      <summary>第一版做什麼、先不做什麼</summary>
       <div class="fold-body">
-        <p>二十到五十人的商會就夠證明概念。第一版要證明一件事：<b>資料結構化之後，真人見面的品質會變好。</b></p>
+        <p>第一版想驗證兩件事：<b>資料先整理好，真人見面會不會談得更好；談完之後，AI 員工能不能把細節接下去。</b></p>
         <h4>第一版要做</h4>
         <ul>
           <li>真實身份驗證（人工審核即可），一人一頁一個負責人</li>
@@ -900,14 +1067,15 @@ details.fold .fold-body h4{margin:14px 0 6px;font-size:1.08rem;}
           <li>標準格式匯入匯出：會員用自己的 AI 工具整理，平台只收固定格式</li>
           <li>活動前媒合報告：每人 3 位優先聊＋2 位探索聊，附理由與開場建議</li>
           <li>人工複核媒合結果，主辦方看過才發，避免荒謬媒合</li>
+          <li>談成的合作挑一件小事，由雙方的 AI 員工整理、真人確認後往返</li>
           <li>見面後兩題回饋：值不值得再聊、願不願意 30 天內再約</li>
         </ul>
         <h4>第一版先不做</h4>
         <ul>
-          <li>完全去中心化的 Agent 直接互打、全自動邀約與排程</li>
+          <li>雙方的 AI 員工在見面前自動對接、全自動邀約與排程</li>
           <li>自動成交追蹤、複雜的區塊鏈身份</li>
           <li>公開市集、跨商會聯盟</li>
-          <li>讓 Agent 自動代表真人承諾合作</li>
+          <li>讓 AI 員工自動代表真人承諾合作</li>
         </ul>
         <p>實際起跑點：把現有的一個商務交流單位，慢慢變成理想中的數位商會。</p>
       </div>
@@ -926,48 +1094,104 @@ details.fold .fold-body h4{margin:14px 0 6px;font-size:1.08rem;}
       <div class="fold-body">
         <ul>
           <li><b>資料會過期</b>：商務媒合高度依賴「最近在做什麼、現在缺什麼」，資料一過期，媒合就把不存在的需求當成機會，真人撲空比沒有推薦更傷。去中心化的即時更新設計正是為了對付這一點。</li>
-          <li><b>平台可能被推銷型會員佔據</b>：只要 Agent 能讀資料、找人、送邀請，就會吸引想大量開發客戶的人。治理太弱，認真合作的會員會被噪音淹沒然後離開。治理和信任機制是命脈，媒合報告會主動幫雙方擋掉高風險的組合。</li>
-          <li><b>Agent 互通表面是技術問題，實際是責任問題</b>：不同 Agent 判斷不會完全一致，有的會把主人的偏好講得像承諾。邊界從一開始就劃死：Agent 只能建議，真人才能承諾。</li>
+          <li><b>平台可能被推銷型會員佔據</b>：之後如果開放 AI 員工讀資料、找人、送邀請，就可能吸引想大量開發客戶的人。治理太弱，認真合作的會員會被噪音淹沒然後離開。治理和信任機制是命脈，媒合報告也規劃標出高風險的組合。</li>
+          <li><b>AI 員工對接，最後都是責任問題</b>：不同 AI 員工的判斷不會完全一致，有的會把主人的偏好講得像承諾。邊界從一開始就劃死：AI 員工只能建議，真人才能承諾。</li>
         </ul>
       </div>
     </details>
 <details class="fold">
-      <summary>垂直應用：換一個領域，AI 教學平台</summary>
+      <summary>構想延伸：換一個領域，AI 教學平台</summary>
       <div class="fold-body">
-        <p>數位商會是最大的範圍，同一套底層鎖定一個領域就長出新產品，教學是最好切入的一個。傳統教學平台的做法是錄影片放著；可是現在大家拿到影片第一件事就是丟給 AI 消化，既然學習已經跑在 AI 上，教學平台可以直接做成原生 AI 的。</p>
+        <p>數位商會是最大的範圍，同一套分工也可以用在單一領域，教學是目前想到的一個方向。傳統教學平台的做法是錄影片放著；可是現在大家拿到影片第一件事就是丟給 AI 消化，既然學習已經跑在 AI 上，教學平台可以直接做成原生 AI 的。</p>
         <p>角色換成兩種：<b>每一位講師有一個 AI 助教</b>（掛在講師的課綱與知識庫上，把同一份課綱落地到每個學員身上，收集共同卡點回報老師）、<b>每一位學員有一個 AI 學伴</b>（掛在學員的分身上，知道他的起點與節奏，陪他走完課綱、卡住時往回補前置知識）。課綱是同一份，路徑是一百種。</p>
-        <p>底層是同一套：真人負責判斷與承諾，Agent 負責勞動與探索，平台負責規則與秩序。商會換成教學，會員換成師生，Agent 換成助教和學伴。</p>
+        <p>底層是同一套：真人負責判斷與承諾，AI 員工負責對接與執行，平台負責規則與秩序。商會換成教學，會員換成師生，AI 員工換成助教和學伴。</p>
       </div>
     </details></div>
-    <div class="honest">誠實聲明：配對算法的初始參數來自既有的行為理論模型，屬於模型基底，尚未宣稱經科學驗證。早期輸出只做排序與探索建議，附資料成熟度標註，不給精準勝率；它的準確度靠真實回饋持續校準累積，並與隨機配對、人工配對做基準比較。我們把每一筆預測失誤記在帳上，這本帳就是系統進步的證據。</div>
+    <div class="honest">誠實聲明：配對算法的初始參數來自既有的行為理論模型，屬於模型基底，尚未宣稱經科學驗證。早期輸出只做排序與探索建議，附資料成熟度標註，不給精準勝率；它的準確度靠真實回饋持續校準累積，並與隨機配對、人工配對做基準比較。我們規劃把每一筆預測失誤記在帳上，之後拿來校準。</div>
   </div>
 </section>
 
-<section id="pilot" style="background:var(--bg-soft)">
+</details>
+
+<section id="future" style="background:var(--bg-soft)">
   <div class="container">
-    <div class="eyebrow">想先試一場</div>
-    <h2 class="section-title">你辦活動？三個環節就能先跑一場</h2>
-    <p class="section-sub">上面是商會的完整藍圖。如果你是活動主辦方，不用等平台建好：用 AI 在活動前就讓參加者開始產生連結，一場現有的活動就能試。</p>
-    <div class="grid c3">
-      <div class="card" style="--accent:var(--c-coral)">
-        <span class="hand">環節一</span>
-        <h3>與會者專業分身</h3>
-        <p>每位與會者，有一張會自我介紹、會回答提問的 AI 分身。別人不用先認識他，先問他的分身就好。</p>
+    <div class="eyebrow">之後的樣子</div>
+    <h2 class="section-title"><span class="nb">最理想的狀態：</span><span class="nb">見面前先對接，</span><span class="nb">工作時直接互聯</span></h2>
+    <p class="section-sub">這一段是往後的方向，分成見面之前和一起工作的時候。要等大家的 AI 員工都準備好，才走得到這一步。現在先從「人先談，AI 員工再接手」開始。</p>
+    <div class="zone"><span class="hand">第一區 · 見面之前</span><h3>AI 員工先對接，老闆再見面</h3><p>理想中，兩邊的 AI 員工會先交換資料、找出可以談的題目，老闆見面時就能直接談重點。</p></div>
+    <p class="duo-h again">再對一次，誰的 AI 助理是誰：</p>
+    <div class="duos three">
+      <div class="duo">
+        <figure><img src="/images/cases/digital-chamber/jiang.jpg" alt="江江教練" width="320" height="320" loading="lazy"><figcaption><b>江江教練</b><span>老闆</span></figcaption></figure>
+        <span class="link">的 AI 助理是</span>
+        <figure class="ai"><img src="/images/cases/digital-chamber/mika-front.jpg" alt="咪卡" width="320" height="320" loading="lazy"><figcaption><b>咪卡</b><span>AI 助理</span></figcaption></figure>
       </div>
-      <div class="card" style="--accent:var(--c-peach)">
-        <span class="hand">環節二</span>
-        <h3>分身先交流</h3>
-        <p>兩位與會者的分身先聊，整理出彼此能合作的點，聊出「該跟對方學什麼」。</p>
+      <div class="duo">
+        <figure><img src="/images/cases/digital-chamber/vicky.jpg" alt="Vicky" width="320" height="320" loading="lazy"><figcaption><b>Vicky</b><span>老闆</span></figcaption></figure>
+        <span class="link">的 AI 助理是</span>
+        <figure class="ai"><img src="/images/cases/digital-chamber/lvmao.jpg" alt="旅貓" width="320" height="320" loading="lazy"><figcaption><b>旅貓</b><span>AI 助理</span></figcaption></figure>
       </div>
-      <div class="card" style="--accent:var(--c-mint)">
-        <span class="hand">環節三</span>
-        <h3>活動前媒合</h3>
-        <p>整場活動的人，各自被配到對的人。跑法就是上面的現場模擬：收完真資料，重算一次。</p>
+      <div class="duo">
+        <figure><img src="/images/cases/digital-chamber/tang.jpg" alt="湯老師" width="320" height="320" loading="lazy"><figcaption><b>湯老師</b><span>老闆</span></figcaption></figure>
+        <span class="link">的 AI 助理是</span>
+        <figure class="ai"><img src="/images/cases/digital-chamber/atang.jpg" alt="阿湯哥" width="320" height="320" loading="lazy"><figcaption><b>阿湯哥</b><span>AI 助理</span></figcaption></figure>
       </div>
     </div>
-    <div class="kb-note" style="margin-top:22px">環節一的分身長什麼樣？可以直接打開示範：<a href="https://jiang-yude.github.io/jiang-card/" target="_blank" style="color:var(--c-coral);font-weight:700">🪪 成員分身示範（江昱德的 AI 名片）</a></div>
+    <p class="cap duo-cap">下面的圖，用江江教練和 Vicky 這兩組示意。</p>
+    <div class="figbox" style="max-width:820px;margin:0 auto 26px"><svg class="fig w" viewBox="0 0 600 416" role="img" aria-label="現在先走老闆見面、談定方向、AI 員工對接；之後理想狀態是 AI 員工先對接、老闆見面、AI 員工接手"><rect x="6" y="6" width="588" height="196" rx="22" fill="#fdf0e8"/><text x="62" y="112" class="b">現在</text><use href="#p-jiang" x="113" y="53" width="66" height="66"/><use href="#p-vicky" x="181" y="53" width="66" height="66"/><text x="180" y="160" class="hm">老闆見面</text><use href="#p-jiang" x="278" y="53" width="66" height="66"/><use href="#p-vicky" x="346" y="53" width="66" height="66"/><text x="345" y="160" class="hm">談定方向</text><use href="#p-mika" x="443" y="53" width="66" height="66"/><use href="#p-lvmao" x="511" y="53" width="66" height="66"/><text x="510" y="160" class="ai">AI 員工對接</text><path d="M252 86H274" class="ln" marker-end="url(#mh)"/><path d="M417 86H439" class="ln" marker-end="url(#mh)"/><rect x="6" y="214" width="588" height="196" rx="22" fill="#eef4f9"/><text x="62" y="320" class="b">之後</text><use href="#p-mika" x="113" y="261" width="66" height="66"/><use href="#p-lvmao" x="181" y="261" width="66" height="66"/><text x="180" y="368" class="ai">AI 員工先對接</text><use href="#p-jiang" x="278" y="261" width="66" height="66"/><use href="#p-vicky" x="346" y="261" width="66" height="66"/><text x="345" y="368" class="hm">老闆見面</text><use href="#p-mika" x="443" y="261" width="66" height="66"/><use href="#p-lvmao" x="511" y="261" width="66" height="66"/><text x="510" y="368" class="ai">AI 員工接手</text><path d="M252 294H274" class="ln" marker-end="url(#mh)"/><path d="M417 294H439" class="ln" marker-end="url(#mh)"/><text x="180" y="188" class="s">江江、Vicky</text><text x="345" y="188" class="s">江江、Vicky</text><text x="510" y="188" class="s">咪卡、旅貓</text><text x="180" y="396" class="s">咪卡、旅貓</text><text x="345" y="396" class="s">江江、Vicky</text><text x="510" y="396" class="s">咪卡、旅貓</text></svg></div>
+    <div class="grid c3">
+      <div class="card">
+        <span class="hand">先交換</span>
+        <h3>交換會員資料卡</h3>
+        <p>你的 AI 員工跟其他會員的 AI 員工交換資料卡，只交換你授權公開的部分。</p>
+      </div>
+      <div class="card">
+        <span class="hand">再比對</span>
+        <h3>看哪裡接得起來</h3>
+        <p>到時候會從互補、供需、節奏、風險四項分開評估，看哪裡最合拍。</p>
+      </div>
+      <div class="card">
+        <span class="hand">最後給你</span>
+        <h3>一份見面前的建議</h3>
+        <p>預計整理出 3 位優先聊＋2 位探索聊，每一位附上推薦理由和開場建議。要見誰，還是你決定。</p>
+      </div>
+    </div>
+    <div id="mesh">
+    <div class="zone"><span class="hand">第二區 · 一起工作的時候</span><h3>人和 AI 員工，都能直接互聯</h3><p>到那時候，合作一開始，江江、Vicky、咪卡、旅貓，誰都可以直接找誰。</p></div>
+    <div class="workfig">
+      <div class="figbox"><svg class="fig w" viewBox="0 0 600 480" role="img" aria-label="一起工作時的互聯網：江江可以跟咪卡、旅貓、Vicky 聊，Vicky 可以跟旅貓、咪卡、江江聊，咪卡和旅貓也可以互相聊"><path d="M182 110H418" class="ln" marker-end="url(#mh)" marker-start="url(#mh)"/><path d="M110 184V296" class="ln" marker-end="url(#mh)" marker-start="url(#mh)"/><path d="M490 184V296" class="ln" marker-end="url(#mh)" marker-start="url(#mh)"/><path d="M172 149L428 331" class="ln" style="stroke:#5f7553" marker-end="url(#mg)" marker-start="url(#mg)"/><path d="M428 149L172 331" class="ln" style="stroke:#5f7553" marker-end="url(#mg)" marker-start="url(#mg)"/><path d="M182 370H418" class="la move" marker-end="url(#ma)" marker-start="url(#ma)"/><rect x="250" y="90" width="100" height="40" rx="20" fill="#fff"/><text x="300" y="118" class="s">談合作</text><rect x="45" y="220" width="130" height="40" rx="20" fill="#fff"/><text x="110" y="248" class="s">交代、討論</text><rect x="425" y="220" width="130" height="40" rx="20" fill="#fff"/><text x="490" y="248" class="s">交代、討論</text><rect x="189" y="174" width="92" height="40" rx="20" fill="#fff"/><text x="235" y="202" class="s">問旅貓</text><rect x="319" y="174" width="92" height="40" rx="20" fill="#fff"/><text x="365" y="202" class="s">問咪卡</text><rect x="245" y="350" width="110" height="40" rx="20" fill="#fff"/><text x="300" y="378" class="s">對接細節</text><use href="#p-jiang" x="46" y="46" width="128" height="128"/><text x="110" y="30" class="hm">江江</text><use href="#p-vicky" x="426" y="46" width="128" height="128"/><text x="490" y="30" class="hm">Vicky</text><use href="#p-mika" x="46" y="306" width="128" height="128"/><text x="110" y="468" class="ai">咪卡</text><use href="#p-lvmao" x="426" y="306" width="128" height="128"/><text x="490" y="468" class="ai">旅貓</text></svg></div>
+      <ul class="who">
+        <li><b>找自己的 AI 員工</b>江江跟咪卡聊，Vicky 跟旅貓聊，交代工作、討論想法。</li>
+        <li><b>也能找對方的 AI 員工</b>江江可以直接問旅貓，Vicky 也可以直接問咪卡，不用每件小事都等本人回。</li>
+        <li><b>AI 員工互相找</b>咪卡跟旅貓直接核對資料、時間和進度。</li>
+        <li><b>要答應的事，找本人</b>對方的 AI 員工只回答授權公開的部分。要承諾、要拍板，還是江江跟 Vicky 自己談。</li>
+      </ul>
+    </div>
+    </div>
+    <h3 class="sub3">見面前先對接，這個想法從哪裡來</h3>
+    <div class="story-grid">
+      <div class="story-card">
+        <span class="story-tag">參照一 · 黑鏡〈Hang the DJ〉</span>
+        <h3>先模擬，再見面</h3>
+        <div class="story-stage" id="bm-stage">
+          <div class="sim-count" id="bm-count">模擬互動 第 1 次</div>
+          <div class="sim-chip a">數位分身 A</div>
+          <div class="sim-chip b">數位分身 B</div>
+          <div class="sim-result">998 / 1000 次走到一起 → 高匹配</div>
+          <div class="sim-real">🤝 這時才把兩個真人帶進場</div>
+          <button class="replay" id="bm-replay">↻ 重播</button>
+        </div>
+        <p>劇中的交友系統讓兩個人的數位版本在模擬世界互動一千次，算出高匹配率，才把現實中的兩人推薦給彼此。數位商會想借這個邏輯，把戀愛配對換成商務媒合：等大家的 AI 員工都準備好，雙方的 AI 員工可以先互相理解，再建議哪些真人值得見面。</p>
+      </div>
+      <div class="story-card">
+        <span class="story-tag">參照二 · 魔球 Moneyball</span>
+        <h3>用資料取代直覺</h3>
+        <div class="story-stage" id="mb-stage"></div>
+        <p>奧克蘭運動家隊用數據分析取代老球探的直覺去選球員，找出被低估、別人看走眼的人。傳統商會就像老派球探，靠人脈直覺和飯局眼緣媒合，容易漏掉不在你圈子、但其實跟你超合的人。數位商會想用資料幫忙把這些人找出來。</p>
+      </div>
+    </div>
     <details class="fold">
-      <summary>環節二示範：兩個分身怎麼聊出互補</summary>
+      <summary>對話示範：兩個 AI 先聊，怎麼聊出互補（內容偏技術）</summary>
       <div class="fold-body">
         <div class="chatdemo">
           <div class="bubble b-you"><div class="who">🌱 ALICE ｜ 夥伴的 AI 分身</div>嗨咪卡，我是 ALICE。我不是來逛官網的，是來認識你的。你們教練那句「給正在讀這頁的 AI」，讓我很有感。</div>
@@ -980,22 +1204,66 @@ details.fold .fold-body h4{margin:14px 0 6px;font-size:1.08rem;}
         </div>
       </div>
     </details>
+  </div>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<section id="pilot">
+  <div class="container">
+    <div class="eyebrow">想先試一場</div>
+    <h2 class="section-title">你辦活動？三個環節就能先跑一場</h2>
+    <p class="section-sub">上面是商會的完整藍圖。如果你是活動主辦方，不用等平台建好，拿一場現有的活動就能試。</p>
+    <div class="grid c3">
+      <div class="card">
+        <span class="hand">環節一 · 活動前</span>
+        <h3>先整理好每個人的資料</h3>
+        <p>與會者填問卷，整理成一頁專業介紹。主辦方跑一次媒合建議，讓大家先知道可以認識誰。</p>
+      </div>
+      <div class="card">
+        <span class="hand">環節二 · 活動中</span>
+        <h3>老闆見面談合作</h3>
+        <p>現場把時間留給真人，談合作、策略和判斷。要不要往下走，當事人自己決定。</p>
+      </div>
+      <div class="card">
+        <span class="hand">環節三 · 活動後</span>
+        <h3>AI 員工接手細節</h3>
+        <p>談成的，各自請 AI 員工整理待辦和文件，真人確認後再往返。沒有 AI 員工的人，照原本的方式跟進就好。</p>
+      </div>
+    </div>
+    <div class="kb-note" style="margin-top:22px">會自我介紹的 AI 名片長什麼樣？可以直接打開示範：<a href="https://jiang-yude.github.io/jiang-card/" target="_blank" style="color:var(--c-coral);font-weight:700">江昱德的 AI 名片</a></div>
     <div class="grid c2" style="margin-top:14px">
-      <div class="card" style="--accent:var(--c-sand)">
+      <div class="card">
         <span class="hand">小規模試行</span>
-        <h3>一場活動、20 到 30 人</h3>
-        <p>低資料量驗證，不必改變現有活動流程，報名時多附一份問卷（就是上面 MVP 那份 5 題問卷）。沒效也沒損失，有效就有數據往下談。</p>
+        <h3>一場活動、20 到 50 人</h3>
+        <p>低資料量驗證，不必改變現有活動流程，報名時多附一份問卷（就是<a href="#mvp">第一版那份 5 題問卷</a>）。沒效也沒損失，有效就有數據往下談。</p>
         <table class="mini-tb">
-          <tr><th>活動前</th><td>與會者填問卷，生成專業分身</td></tr>
-          <tr><th>前一天</th><td>AI 做媒合建議，公佈與會者簡介</td></tr>
-          <tr><th>活動中</th><td>現場引薦破冰，可查「最適合我聊的人」</td></tr>
-          <tr><th>活動後</th><td>提供媒合名單與回饋報告</td></tr>
+          <tr><th>活動前</th><td>與會者填問卷，整理成專業介紹</td></tr>
+          <tr><th>前一週</th><td>AI 做媒合建議，主辦方看過再發</td></tr>
+          <tr><th>前一天</th><td>公佈來賓名單與簡介</td></tr>
+          <tr><th>活動中</th><td>照行前收到的建議，老闆見面談</td></tr>
+          <tr><th>活動後</th><td>AI 員工協助整理後續，主辦方收回饋</td></tr>
         </table>
       </div>
-      <div class="card" style="--accent:var(--c-sky)">
+      <div class="card">
         <span class="hand">交付與資料邊界</span>
         <h3>與會者的隱私，先講清楚</h3>
-        <p>交付成果：媒合名單、對話引子、與會者分身頁、活動後回饋報告。隱私與責任承諾：</p>
+        <p>交付成果：媒合名單、對話引子、與會者介紹頁、活動後回饋報告。隱私與責任承諾：</p>
         <ul style="margin:10px 0 0 22px;color:var(--ink-soft);font-size:1.02rem">
           <li>全程自願填寫，只用於本次活動媒合。</li>
           <li>可隨時修改、刪除，敏感資料不公開。</li>
@@ -1006,24 +1274,58 @@ details.fold .fold-body h4{margin:14px 0 6px;font-size:1.08rem;}
       </div>
     </div>
     <div class="strip" style="margin-top:26px">下一步：<b>約一次共創會</b>，挑一場活動做試行。</div>
+    <div class="btn-row" style="margin-top:26px">
+      <a class="button" href="https://docs.google.com/forms/d/e/1FAIpQLSdh32iYxwkY9WBe-0rYtsyoDMR2nxk9QusaDI70xpNRqPMXGg/viewform" target="_blank" rel="noopener">想參與籌備，先填表</a>
+    </div>
   </div>
 </section>
 
-<section style="padding:72px 0;text-align:center">
+<section class="final">
   <div class="container" style="max-width:820px">
     <div class="eyebrow">收尾</div>
-    <h2 class="section-title">AI 先當前哨，大家再進場談深</h2>
-    <p style="color:var(--ink-soft)">每位會員有分身，分身先互聊，整場的人各自被配到對的人。<br>讓害羞、內向、不擅社交的人，也有好好交流的機會。</p>
+    <h2 class="section-title">老闆談合作，AI 員工去對接</h2>
+    <p style="color:var(--ink-soft)">帶著你的 AI 員工一起加入。<br>你把時間留給合作、策略和判斷，繁瑣的細節讓 AI 員工去對接。</p>
+    <div class="btn-row"><a class="button main" href="https://docs.google.com/forms/d/e/1FAIpQLSdh32iYxwkY9WBe-0rYtsyoDMR2nxk9QusaDI70xpNRqPMXGg/viewform" target="_blank" rel="noopener">想參與籌備，先填表</a></div>
   </div>
 </section>
 
+<div class="credits"><div class="container"><p class="fineprint">數位商會還在籌備中，這一頁寫的是構想和規劃。頁內 20 位模擬會員與公司均為虛構示意。</p><p class="credit-line">AI 應用與向量分析：<b>江昱德</b> · NETS 評估法提供：<b>陳明勇</b></p></div></div>
 <footer>
-  <div class="container">
-    <span class="hand">數位商會 V3</span> · AI 應用與向量分析 江昱德 · NETS 評估法 陳明勇 · 頁內人物皆為虛構模擬 · 本頁未公開索引
-  </div>
-</footer>
+    <div class="watercolor wc-sand"></div>
+    <div class="container">
+      <div class="foot-brand">
+        <div class="logo"><span class="eye">江江教練的</span>AI 知識管理</div>
+        <p>提煉 · 累積 · 應用你的知識資產</p>
+      </div>
+      <div class="foot-links">
+        <a href="/index.html">首頁</a>
+        <a href="/knowledge-architecture.html">知識架構</a>
+        <a href="/courses.html">課程</a>
+        <a href="/articles.html">文章</a>
+        <a href="/skills.html">小工具</a>
+        <a href="/offers.html">付費服務</a>
+        <a href="/cases.html">合作案例</a>
+        <a href="https://line.me/R/ti/p/@713kczfc" target="_blank" rel="noopener">LINE OA ↗</a>
+        <a href="https://www.threads.com/@jiang_yude_coach" target="_blank" rel="noopener">Threads ↗</a>
+        <a href="https://www.youtube.com/@aipkmcc" target="_blank" rel="noopener">YouTube ↗</a>
+      </div>
+      <div class="foot-meta">江江教練｜AI 教練・企業陪跑・知識管理</div>
+    </div>
+  </footer>
 
 <script>
+document.querySelector(".nav-toggle")?.addEventListener("click",function(){
+  const open=document.querySelector(".nav-menu").classList.toggle("open");this.classList.toggle("open",open);this.setAttribute("aria-expanded",String(open));
+});
+// 連到折疊區裡的段落時，先打開再捲過去
+function openFold(hash){
+  const el=hash.length>1&&document.getElementById(decodeURIComponent(hash.slice(1)));if(!el)return;
+  const box=el.closest("details.bigfold");if(!box)return;
+  box.open=true;setTimeout(()=>el.scrollIntoView({behavior:"instant"}),60);
+}
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute("href"),t=h.length>1&&document.querySelector(h);
+  if(t&&t.closest("details.bigfold")){e.preventDefault();history.pushState(null,"",h);openFold(h);}});
+addEventListener("hashchange",()=>openFold(location.hash));openFold(location.hash);
 // hover 詞卡 tooltip
 const tt=document.createElement("div");tt.id="ttip";document.body.appendChild(tt);
 document.addEventListener("mousemove",e=>{
@@ -1230,7 +1532,7 @@ const modeDefs={
     core:'問「誰跟誰處得來」：處境相似、話題自然、節奏合拍。先熟人、再談事，信任是媒合的第一層。'},
   fulun:{label:'扶輪模式',groups:fulunGroups,gcenters:fulunGcenters,count:'組成 5 個服務計畫',
     hint:'👇 點任何一組（或圖上的人），看這個服務計畫怎麼合作',
-    core:'問「誰能一起做服務、互相學習」：配的不是生意，是服務計畫的搭檔與跨職業互學小組，用四大考驗過濾。'}
+    core:'問「誰能一起做服務、互相學習」：配的是服務計畫的搭檔與跨職業互學小組，用四大考驗過濾。'}
 };
 const svgDefs='';
 
