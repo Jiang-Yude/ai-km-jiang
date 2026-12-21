@@ -102,7 +102,6 @@ const loginHref = ret => '/member/login?return=' + encodeURIComponent(ret);
 const gBtn = (ret, text = '使用 Google 登入') => `<a class="gbtn" href="${loginHref(ret)}">${GOOGLE_G}${text}</a>`;
 const PRIVACY_LI = `<li>用 Google 帳號登入，不用另外註冊或設密碼。</li>
 <li>不公開你的 email，留言只顯示暱稱與頭像。</li>
-<li>你的閱讀紀錄、讚、收藏、難度只有你和江江看得到；全站排行只算次數，不顯示是誰。</li>
 <li>想清掉紀錄，在任何一篇文章底下按「清除我的紀錄」就全部清掉（留言不會被刪）。詳細寫在<a href="/privacy/">隱私說明</a>。</li>`;
 // 會員區裡的「讀到 N%」清單（示意畫面與真的會員首頁共用）
 const progItem = (href, title, pos, note = '') => `<li><a href="${esc(href)}">${esc(title)}</a><small>讀到 ${Number(pos) || 0}%${note}</small><div class="bar"><i style="width:${Math.max(0, Math.min(100, Number(pos) || 0))}%"></i></div></li>`;
@@ -147,13 +146,17 @@ const GUIDE_ROWS = [
   ['陪跑專屬技能包', '陪跑時交付給你的技能包。', 0, 0, 0, 0, 1],
   ['自己的專案頁', '只放跟你有關的資料，別人看不到。', 0, 0, 0, ['✅ 專案頁', '你和江江合作的專案簡報、會議報告。'], ['✅ 陪跑頁', '你的陪跑歷程和提案。']],
 ];
+// 合作夥伴這欄不放介紹頁（2026-12-21 江江：「合作夥伴加進去會讓大家感到困惑」），只在「不同身分預覽 → 合作夥伴」裡列
+const P = 3; // 合作夥伴在 guideWho 與 GUIDE_ROWS 的第幾欄
+const partnerTable = () => `<section class="sec" id="partner-table"><h2>合作夥伴看得到什麼</h2>${guideWho()[P][1].replaceAll('<i>', '<p>').replaceAll('</i>', '</p>')}<div class="tw"><table><thead><tr><th scope="col">內容</th><th scope="col">合作夥伴</th></tr></thead><tbody>${GUIDE_ROWS
+  .filter(r => r[2 + P]).map(r => { const x = r[2 + P]; return `<tr><th scope="row">${r[0]}</th><td>${x === 1 ? '✅ 有' : `${x[0]}<br><small>${x[1]}</small>`}</td></tr>`; }).join('')}</tbody></table></div></section>`;
 // 只留一張總表（2026-12-21 江江：「你全都要整合到那一张五个会员的表上面」）；欄名在窄螢幕可從 <wbr> 換行
 const guideTable = () => {
   const one = x => x === 1 ? '<span class="yes">✅ 有</span>' : x === 0 ? '<span class="sr">沒有</span>' : x;
   const v = x => Array.isArray(x) ? tip(one(x[0]), x[1]) : one(x);
   const small = h => h.replace(/（(.+?)）/, '<small style="display:block;white-space:nowrap;font-weight:400">$1</small>');
-  return `<p class="how">滑鼠移到有虛線的字上面，就有詳細說明。用手機的話，點一下。</p><p class="sub3 swipe">左右滑可以看其他身分。</p><div class="gt" tabindex="0" role="region" aria-label="五種會員對照表"><table class="wide"><thead><tr><th scope="col">內容</th>${guideWho().map(([n, d]) => `<th scope="col">${tip(n, d, true)}</th>`).join('')}</tr></thead><tbody>${GUIDE_ROWS
-    .map(([h, d, ...c]) => `<tr><th scope="row">${tip(small(h), d)}</th>${c.map(x => `<td>${v(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<p class="how">滑鼠移到有虛線的字上面，就有詳細說明。用手機的話，點一下。</p><p class="sub3 swipe">左右滑可以看其他身分。</p><div class="gt" tabindex="0" role="region" aria-label="四種會員對照表"><table class="wide"><thead><tr><th scope="col">內容</th>${guideWho().filter((_, i) => i !== P).map(([n, d]) => `<th scope="col">${tip(n, d, true)}</th>`).join('')}</tr></thead><tbody>${GUIDE_ROWS
+    .map(([h, d, ...c]) => `<tr><th scope="row">${tip(small(h.replace('專案頁', '陪跑頁')), d)}</th>${c.filter((_, i) => i !== P).map(x => `<td>${v(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 };
 const LINE_LINK = `<a class="lk" href="${LINE_OA}" rel="noopener">私訊江江官方 LINE（@713kczfc）</a>`;
 const SHOP = 'https://link.jiangyude.com';
@@ -174,7 +177,7 @@ const WHY_SYSTEM = `<section class="sec" id="why-system"><h2>為什麼要做這�
 <p>大家用的都是同一個 Threads，追蹤的東西不一樣，登入看到的就不一樣。我的官網也往這個方向做：<b>同一個網址，每個人登入看到的不一樣。</b></p>
 <ul class="plist"><li><b>上過課的人</b><br>看到自己上過的課。</li>
 <li><b>常看文章的人</b><br>依你按的讚、收藏和難度，推薦下一篇。</li>
-<li><b>合作夥伴、陪跑客戶</b><br>看到自己的專案頁或陪跑頁。</li>
+<li><b>陪跑客戶</b><br>看到自己的陪跑頁。</li>
 <li><b>付費會員（還在規劃中）</b><br>預計每週為你挑三篇文章，登入就看得到。</li></ul>
 <a class="g5" href="${MAP_ARTICLE}"><b>延伸閱讀：學 AI，每個人的地圖都不一樣</b><span>以後登入官網，會看到自己的學習地圖</span></a></section>`;
 // 付費會員區先佔位（2026-12-21 江江：「付费区就是连接连出去，然后先占这个」「先不要打数字，因为现在还在讨论中」）；定案後付款入口放這頁
@@ -182,7 +185,7 @@ const PLUS_LINK = '<a class="lk" href="/members/plus/">付費會員區</a>';
 const PLUS_ENTRY = '<a class="g5" href="/members/plus/"><b>付費會員區</b><span>還在規劃中，先看目前進度</span></a>';
 const plusPage = () => membersPage(`<section class="hero" style="display:block"><h1 style="margin:0">付費會員區</h1><p class="lead"><b>還在規劃中，現在還不能加入，也還沒有付款的地方。</b></p>
 <p>費用和加入方式定了，會直接放在這一頁。</p>
-<p>現在可以先登入，成為免費會員，不用付錢。預計會有哪些內容，看<a class="lk" href="/members/about/#guide">五種會員差在哪</a>。</p>
+<p>現在可以先登入，成為免費會員，不用付錢。預計會有哪些內容，看<a class="lk" href="/members/about/#guide">四種會員差在哪</a>。</p>
 <p><a class="gbtn" href="/members/">回會員專區</a></p></section>`);
 const membersPage = (body, title = '會員專區') => page(title, `${body}<script>${COPY_JS}</script>`, 200, { 'Content-Security-Policy': HTML_CSP.replace("script-src 'none'", `script-src '${COPY_HASH}'`) });
 const COPY_BOX = `<div class="copy"><p><b>私訊時照這樣填，貼給我就可以：</b></p><pre>我以前上過：＿＿＿（課名或截圖）
@@ -213,7 +216,7 @@ const oldStudent = (old, own) => `<section class="sec" id="old-courses"><h2>${ow
   ? '<p>上面少了哪一堂，私訊我，我幫你接起來。</p>'
   : '<p><b>Email 跟買課時一樣</b>：登入後，上過的課會自動出現。</p><p><b>Email 不一樣，或忘記了</b>：私訊我，我幫你接起來。</p>'}${LINE_BTN}${fold('官網怎麼認 Email、私訊要寫什麼', `${old === 'none' ? '' : old === 'has' ? `<p>官網是<b>認 Email</b> 的，用別的 Email 買的課不會自動列出來。${SEE_OLD}</p>` : `<p>官網是<b>認 Email</b> 的。以前在${SHOP_LINK}買過的課，紀錄已經放進官網，不會因為改成會員制就不見。${SEE_OLD}</p>`}${COPY_BOX}`)}</div></section>`;
 const guideHtml = (old = '', own = false) => `${oldStudent(old, own)}
-<section class="sec" id="guide"><h2>2027 年新的會員制度：五種會員差在哪</h2>${guideTable()}${PLUS_ENTRY}</section>
+<section class="sec" id="guide"><h2>2027 年新的會員制度：四種會員差在哪</h2>${guideTable()}${PLUS_ENTRY}</section>
 <section class="sec" id="guide-faq"><h2>常見問題</h2>${GUIDE_FAQ}</section>`;
 // 付費會員標籤（標籤名沿用舊的 p3000，已有人在用，不改）
 const PAID_TAG = 'role:member:p3000';
@@ -235,7 +238,7 @@ function showcasePage(show) {
     ['l-sky', '推薦你看', '依你按的讚、收藏和難度（太難、剛好、太簡單）推薦下一篇，每篇都寫推薦原因。'],
     ['l-peach', '收藏與按讚', '在文章底下按收藏，之後在會員首頁一次找到；按讚過的也列在一起。'],
     ['l-lav', '留言提問', '取暱稱、換頭像，在每篇文章底下留言問問題。'],
-    ['l-sage', '學員與合作夥伴', '上過江江的課或一起做專案的人，依開通的權限看到自己的課程資料、專案文件與待辦。'],
+    ['l-sage', '學員與陪跑客戶', '上過江江的課或正在陪跑的人，依開通的權限看到自己的課程資料、陪跑頁與待辦。'],
   ].map(([c, h, t]) => `<div class="card ${c}"><h3>${h}</h3><p>${t}</p></div>`).join('');
   return show(`<section class="hero"><div><span class="eyebrow">會員專區｜江江教練官網會員・免費</span>
 <h1>下次回來，從上次讀到的地方接著讀</h1>
@@ -245,7 +248,7 @@ ${WHY_SYSTEM}
 ${guideHtml()}
 ${WHY_JOIN}
 <section class="sec" id="features"><h2>登入之後，你會多這些</h2><p class="sub">都在文章頁和會員首頁裡，登入就能用。</p><div class="grid">${cards}</div></section>
-<section class="sec trust"><h2 style="margin:0">你的紀錄只有你和江江看得到</h2><ul>${PRIVACY_LI}</ul>
+<section class="sec"><p style="margin:0"><a class="lk" href="/privacy/">隱私說明</a></p>
 <p style="margin:10px 0 0"><small>線上課準備中，還沒開賣。拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p></section>
 <section class="sec" style="text-align:center"><h2>把下一次閱讀，接回這一次</h2><p>${gBtn('/members/')}</p></section>`);
 }
@@ -553,7 +556,8 @@ function legacyHtml(list) {
   const fmt = d => d ? d.slice(0, 7).replace('-', ' 年 ').replace(/ 0?(\d+)$/, ' $1 月') : '';
   return `<h3 class="h3s">你上過的課 <span class="tag">${list.length} 堂</span></h3><p class="sub3">這裡列的是課名和購買時間，目前還不能在官網重看教材。</p>${cap(list.map(c => `<li><b>✅ ${esc(c.t)}</b>${c.d ? `<small>${esc(fmt(c.d))}購買</small>` : ''}</li>`), 5)}`;
 }
-const PRIVACY_BOX = `<section class="sec trust"><h2 style="margin:0;font-size:19px">你的紀錄只有你和江江看得到</h2><p style="margin:6px 0 0;font-size:16px">登入後會記錄你看過、讀到哪、讀完的文章，和你按的讚、收藏、難度，用來幫你挑文章。想清掉紀錄，到任何一篇文章底下按「清除我的紀錄」。</p></section>`;
+// 原本這裡有一段「你的紀錄只有你和江江看得到」，2026-12-21 江江說容易誤會，拿掉；完整說明在隱私說明頁
+const PRIVACY_LINE = '<p class="sub" style="margin-top:28px"><a class="lk" href="/privacy/">隱私說明</a></p>';
 
 // 通關密語頁（2026-12-08）
 // 邊讀邊數，超過上限就停（沒帶 Content-Length 的分段傳送也擋得住；氖哥 2026-12-08 第二輪審）
@@ -681,7 +685,7 @@ const DEMO_LINKS = [['companion/demo/', '/members/preview/coach-site/'], ['partn
 const demoPage = key => body => membersPage(`<style>${DEMO_CSS}</style>` + demoBar(key) + DEMO_LINKS.reduce((b, [a, z]) => b.replaceAll(`href="/members/${a}"`, `href="${z}"`), body), '會員區：不同身分預覽');
 const PREVIEW_ENTRY = '<section class="sec" id="preview"><h2>延伸閱讀</h2><a class="g5" href="/members/preview/"><b>會員區：不同身分預覽</b><span>看每一種會員登入後會看到什麼</span></a></section>';
 // 登入後不放整段介紹（2026-12-21 江江：「登入之後…他就不會有底下那個介紹頁了」），只留一個連結；介紹單獨一頁，不用登入也能看
-const ABOUT_ENTRY = '<section class="sec"><a class="g5" href="/members/about/"><b>會員制度說明</b><span>五種會員差在哪、常見問題</span></a></section>';
+const ABOUT_ENTRY = '<section class="sec"><a class="g5" href="/members/about/"><b>會員制度說明</b><span>四種會員差在哪、常見問題</span></a></section>';
 const aboutPage = () => membersPage(`<h1>會員制度說明</h1>${WHY_SYSTEM}${guideHtml()}${WHY_JOIN}${PREVIEW_ENTRY}<p style="margin-top:28px"><a class="gbtn" href="/members/">回會員專區</a></p>`, '會員制度說明');
 export async function handleMembers(context, deps = {}) {
   const { request, env } = context;
@@ -761,12 +765,12 @@ export async function handleMembers(context, deps = {}) {
       const doneSec = doneInner ? `<section class="sec"><h2>已經完成的課程與服務</h2>${doneInner}</section>` : '';
       const recoInner = id.user ? (dash ? dash.body : '') + crs.more : '';
       const recoSec = recoInner ? `<section class="sec"><h2>為你推薦</h2>${recoInner}</section>` : '';
-      const userBody = (demo ? demo.blocks || '' : '') + (!id.admin && id.user && id.tags.includes(PAID_TAG) ? paidHtml() : '') + doneSec + recoSec;
+      const userBody = (demo ? (demoKey === 'partner' ? partnerTable() : '') + (demo.blocks || '') : '') + (!id.admin && id.user && id.tags.includes(PAID_TAG) ? paidHtml() : '') + doneSec + recoSec;
       // 有自己的東西（標籤、專屬連結、買過或上過課）就先看自己的，會員制度介紹接在下面；什麼都沒有的免費會員 Hero 後直接看介紹
       const hasOwn = hasIdentity(id) || !!(legacy && legacy.length) || !!(overview && overview.owned && overview.owned.length);
       const hasCourse = !!((legacy && legacy.length) || (overview && overview.owned && overview.owned.some(c => c && c.source !== 'member')));
       const oldKind = id.user && legacy === null ? 'none' : hasCourse ? 'has' : hasOwn ? 'own' : '';
-      const userTail = id.user ? (dash ? dash.folds : '') + ABOUT_ENTRY + PRIVACY_BOX : '';
+      const userTail = id.user ? (dash ? dash.folds : '') + ABOUT_ENTRY + PRIVACY_LINE : '';
       // 只用專屬連結進來的人：提示用 Google 登入就有推薦與閱讀紀錄
       const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}</section>` : '';
       if (!hasIdentity(id)) {
