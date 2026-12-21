@@ -17,6 +17,7 @@
 import { GUIDE_HASH, GUIDE_PAGE } from './member-guide.mjs';
 import { memberConfig, redisClient, currentUser, isAdmin, readCookie, memberDisplay, claimNick, checkNick } from './member.mjs';
 import { landingData, aggTop, recentReaders, readerDetail } from './member-reco.mjs';
+import { loadTopics, mergeTopic, newsFor, parseTopics, saveTopics, topicParam, topicSummary } from './member-interest.mjs';
 
 const LINK_COOKIE = '__Host-jy_link';
 const LINK_MAX_TTL = 60 * 24 * 3600;
@@ -431,6 +432,14 @@ function profileHtml(u) {
   return `<div class="me">${face}<div class="who"><span class="eyebrow">我的資料</span><br><b>${esc(d.name)}</b>${u.nick ? '' : '<small>還沒取暱稱，先用 Google 名稱</small>'}</div>`
     + '<a class="gbtn" style="min-height:40px;padding:6px 18px;margin-left:auto" href="/members/profile/">改暱稱與頭像</a></div><p style="margin:8px 0 0"><small>你留言時大家看到的樣子，不會顯示 email。上課拿到通關密語？<a href="/members/join/">在這裡輸入</a></small></p>';
 }
+// 我有興趣的主題（2026-12-21）：null＝讀取失敗，整段不出現
+function topicsHtml(topics) {
+  if (!topics) return '';
+  if (!topics.length) return '<p style="margin:8px 0 0"><small>想追蹤某個主題？<a href="/members/join/#topics">填上你有興趣的關鍵字</a>，有新消息會放在這裡。</small></p>';
+  const news = newsFor(topics);
+  return `<div style="margin-top:14px"><h2 class="h3s">我有興趣的主題</h2><p style="margin:4px 0">${topics.map(esc).join('、')} <small><a href="/members/join/#topics">修改</a></small></p>`
+    + (news.length ? `<ul class="plist">${news.map(n => `<li><a href="${esc(n.href)}">${esc(n.title)}</a><small>${esc(n.date)}・${esc(n.topic)}</small></li>`).join('')}</ul>` : '<p style="margin:4px 0"><small>目前還沒有新消息，有的話會放在這裡。</small></p>') + '</div>';
+}
 // 會員專區第一區塊「你正在進行的」（2026-12-20）：status 寫「陪跑中／進行中」或 current:true 的項目做成大卡，
 // 再加買過的線上課；都沒有就整段不出現。進度只顯示 manifest 有填的，沒填不編數字
 const isNow = it => it.current || /陪跑中|進行中/.test(it.status || '');
@@ -552,15 +561,15 @@ async function readSmall(request, max) {
   return new TextDecoder().decode(all);
 }
 const INPUT_CSS = 'display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;padding:10px 14px;border:1px solid #d9cfbb;border-radius:12px;background:#fff';
-function joinLanding(pc) {
-  const ret = '/members/join/' + (pc ? '?c=' + pc.slug : '');
-  const lead = pc ? '登入後，通關密語已經幫你填好，按「確認」就能看到課程資料。' : '登入後輸入課堂上拿到的通關密語，就能看到課程資料。';
+function joinLanding(pc, topic = '') {
+  const ret = '/members/join/' + (pc ? '?c=' + pc.slug : topic ? '?topic=' + encodeURIComponent(topic) : '');
+  const lead = !pc && topic ? `登入後，「${esc(topic)}」會先填在「我有興趣的主題」，按「確認」就好，不用通關密語。` : pc ? '登入後，通關密語已經幫你填好，按「確認」就能看到課程資料。' : '登入後輸入課堂上拿到的通關密語，就能看到課程資料；沒有密語，也可以只填你有興趣的主題。';
   return page('加入會員', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員・免費</span>
-<h1>${pc ? esc(pc.label) : '輸入通關密語'}</h1><p class="lead">先用 Google 帳號登入。${lead}</p>
+<h1>${pc ? esc(pc.label) : topic ? '加入江江教練會員' : '輸入通關密語'}</h1><p class="lead">先用 Google 帳號登入。${lead}</p>
 <div class="cta">${gBtn(ret)}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div></section>
 <section class="sec trust"><h2 style="margin:0;font-size:19px">你的資料怎麼用</h2><ul>${PRIVACY_LI}</ul></section>`);
 }
-function joinForm(u, { code = '', nick = '', msg = '', joined = [] }, status = 200) {
+function joinForm(u, { code = '', nick = '', topics = '', msg = '', joined = [] }, status = 200) {
   const d = memberDisplay(u) || { name: '讀者' };
   const err = msg ? `<p role="alert" style="background:#fdecea;border:1px solid #e85a4f;border-radius:12px;padding:10px 14px;margin:0 0 12px">${esc(msg)}</p>` : '';
   const have = joined.length ? `<p style="margin:0 0 12px"><small>你已經加入：${joined.map(esc).join('、')}</small></p>` : '';
@@ -568,6 +577,7 @@ function joinForm(u, { code = '', nick = '', msg = '', joined = [] }, status = 2
 <form method="post" action="/members/join/" style="display:grid;gap:16px;max-width:520px">
 <label>暱稱<small>（留言時大家看到的名字，之後可以再改；留空就先用 Google 名稱）</small><input name="nick" maxlength="20" value="${esc(nick)}" placeholder="${esc(u.name || '')}" style="${INPUT_CSS}"></label>
 <label>通關密語<small>（沒有可以留空）</small><input name="code" maxlength="60" value="${esc(code)}" autocomplete="off" style="${INPUT_CSS}"></label>
+<label id="topics">我有興趣的主題<small>（可以留空，填關鍵字就好，例如：數位商會、AI 剪輯；最多 10 個，用頓號分開）</small><input name="topics" maxlength="220" value="${esc(topics)}" autocomplete="off" style="${INPUT_CSS}"><small>有相關的新消息，會放在你的會員專區，登入就看得到，目前不會寄信。填的內容只有你和江江看得到，清空再按確認就會刪除。</small></label>
 <div class="cta"><button type="submit" class="btn" style="border:0;font:inherit;cursor:pointer">確認</button><a href="/members/">先跳過</a></div></form></section>`, status, { 'Content-Security-Policy': JOIN_CSP });
 }
 async function joinAdminList(redis, slug, pcs) {
@@ -586,20 +596,23 @@ async function handleJoin({ request, url, redis, cfg, id, now, items }) {
   if (request.method === 'POST') {
     if (request.headers.get('Origin') !== url.origin) return denied();
     const cl = request.headers.get('Content-Length');
-    if (cl !== null && !(/^\d{1,4}$/.test(cl) && Number(cl) <= 2000)) return denied();
+    if (cl !== null && !(/^\d{1,4}$/.test(cl) && Number(cl) <= 5000)) return denied();
     if (!id.user) return joinLanding(null);
     const sub = id.user.sub;
     const rl = `member:rl:${sub}:j${Math.floor(now / 600_000)}`;
     const [cnt] = await redis(['INCR', rl], ['EXPIRE', rl, 700]);
     if (Number(cnt) > 10) return page('稍後再試', '<h1>試太多次了，請十分鐘後再試</h1><p><a href="/members/">回會員專區</a></p>', 429);
     let fd;
-    try { fd = new URLSearchParams(await readSmall(request, 2000)); } catch { return denied(); }
+    try { fd = new URLSearchParams(await readSmall(request, 5000)); } catch { return denied(); }
     const codeIn = String(fd.get('code') || '').slice(0, 60), nickIn = String(fd.get('nick') || '').slice(0, 60);
+    const topicsIn = fd.has('topics') ? String(fd.get('topics')).slice(0, 300) : null;   // 舊表單沒有這一欄就不動
     const [fresh] = await redis(['GET', 'member:user:' + sub]);
     if (!fresh) return joinLanding(null);
     const stored = JSON.parse(fresh);
     const joinedNow = livePtags(stored, now).map(p => p.l).filter(Boolean);
-    const again = (msg, status) => joinForm(stored, { code: codeIn, nick: nickIn, msg, joined: [...new Set(joinedNow)] }, status);
+    const again = (msg, status) => joinForm(stored, { code: codeIn, nick: nickIn, topics: topicsIn || '', msg, joined: [...new Set(joinedNow)] }, status);
+    const tp = topicsIn === null ? null : parseTopics(topicsIn);
+    if (tp && tp.error) return again(tp.error, 400);
     const nc = await checkNick(nickIn, stored, cfg);
     if (nc.error) return again(nc.error, 400);
     let pc = null;
@@ -629,6 +642,7 @@ async function handleJoin({ request, url, redis, cfg, id, now, items }) {
       cmds.push(['ZADD', 'member:pc:' + pc.slug, now, sub]);
     }
     if (pc || next.nick !== stored.nick) await redis(['SET', 'member:user:' + sub, JSON.stringify(next)], ...cmds);
+    if (tp) await saveTopics(redis, sub, tp.topics, now);
     if (!pc) return new Response(null, { status: 303, headers: secureHeaders({ Location: '/members/' }) });
     const opened = listFor(items, { admin: false, tags: pc.tags, link: null });
     const links = KINDS.flatMap(k => opened[k]).map(it => `<li><a href="${esc(it.href)}">${esc(it.title)}</a></li>`).join('');
@@ -644,9 +658,11 @@ ${links ? `<p class="lead">現在看得到這些資料：</p><ul class="plist">$
   }
   const c = url.searchParams.get('c') || '';
   const pc = SLUG_RE.test(c) ? pcs.find(p => p.slug === c && p.until >= now) || null : null;
-  if (!id.user) return joinLanding(pc);
+  const topic = topicParam(url.searchParams.get('topic'));
+  if (!id.user) return joinLanding(pc, topic);
+  const topics = mergeTopic(await loadTopics(redis, id.user.sub), topic).join('、');
   const joined = [...new Set(livePtags(id.user, now).map(p => p.l).filter(Boolean))];
-  return joinForm(id.user, { code: pc ? pc.code : '', nick: id.user.nick || '', joined });
+  return joinForm(id.user, { code: pc ? pc.code : '', nick: id.user.nick || '', topics, joined });
 }
 
 export async function handleMembers(context, deps = {}) {
@@ -703,11 +719,12 @@ export async function handleMembers(context, deps = {}) {
       const overview = id.user && deps.courseOverview ? await deps.courseOverview(env, id.user).catch(() => null) : null;
       // 沒有 ak（ACCESS_SECRET 沒設）就整段不出現；讀檔失敗也不出現，不誤導成「沒上過課」
       const legacy = id.user && id.user.ak ? await legacyCourses(cfg.files, id.user.ak).catch(() => null) : null;
+      const topicsSec = id.user ? topicsHtml(await loadTopics(redis, id.user.sub).catch(() => null)) : '';
       const w = who(id);
       const tagLine = w.label && (id.tags.length || id.link) ? `<p style="margin:10px 0 0"><small>${esc(w.label)}${w.masked ? ` ${esc(w.masked)}` : ''}</small></p>` : '';
       const nowSec = id.admin ? '' : nowHtml(items.filter(it => canSee(it, id)), overview);
       const kindLine = id.admin || !id.user ? '' : `<p style="margin:10px 0 0"><small>${id.tags.includes(PAID_TAG) ? '你是付費會員。' : hasIdentity(id) ? '' : '你現在是免費會員。'}<a href="#guide">直接看會員對照表</a></small></p>`;
-      const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:4px 0 14px">歡迎回來！</p>${nowSec}${profileHtml(id.user)}${tagLine}${GUIDE_ENTRY}${kindLine}${dash ? dash.tiles : ''}</section>` : '';
+      const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:4px 0 14px">歡迎回來！</p>${nowSec}${profileHtml(id.user)}${topicsSec}${tagLine}${GUIDE_ENTRY}${kindLine}${dash ? dash.tiles : ''}</section>` : '';
       // 2026-12-20 江江定順序：①你正在進行的（在 hero 裡）②已經完成的課程、服務 ③為你推薦；長清單先顯示前幾筆、其餘展開
       const crs = coursesHtml(overview);
       const svc = !id.admin && hasIdentity(id) ? listFor(items.filter(it => !isNow(it)), id) : null;
@@ -745,6 +762,8 @@ export async function handleMembers(context, deps = {}) {
         return `<p>${tags.map(tg => `<a class="btn" style="margin:0 6px 6px 0" href="/members/?as=${encodeURIComponent(tg)}">${esc(tg.split(':').slice(1).join(':'))}</a>`).join('')}</p>`
           + (sim && sim.startsWith(prefix) ? `<div style="border:2px dashed #a08144;border-radius:14px;padding:4px 16px;margin-top:8px"><p><small>模擬畫面：「${esc(sim)}」的人登入後看到的</small></p>${simList}</div>` : '');
       };
+      const tsum = await topicSummary(redis, u => (memberDisplay(u) || { name: '讀者' }).name).catch(() => null);
+      const topicsAdmin = '<h3 id="topics">會員有興趣的主題</h3>' + (!tsum ? '<p><small>讀取失敗，請稍後再試。</small></p>' : tsum.length ? `<ul>${tsum.map(x => `<li><b>${esc(x.topic)}</b> <small>${x.names.length} 人：${x.names.map(esc).join('、')}</small></li>`).join('')}</ul>` : '<p><small>還沒有人填。</small></p>');
       const agg = await aggTop(redis, env, url.origin, now).catch(() => null);
       // 讀者閱讀紀錄（2026-12-05 江江：「我能不能记录某个人他读过哪些文章」）：最近的讀者，點進去看那個人讀過、讚過、收藏過什麼
       const rq = url.searchParams.get('reader') || '';
@@ -759,7 +778,7 @@ export async function handleMembers(context, deps = {}) {
       return page('會員專區（管理員）', `<h1>會員專區</h1><p>${esc(w.label || '江江')} <small>最高權限</small></p>
 <h2>1. 學員看到的樣子</h2><p><small>選一堂課，看那堂課的學員登入後看到什麼，可以直接示範。</small></p>${pick('course:', '課程')}
 <h2>2. 工作夥伴看到的樣子</h2><p><small>選一個夥伴，看他登入後看到什麼。</small></p>${pick('org:', '夥伴')}
-<h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p><p><small>舊學員購課紀錄：${await legacyCount(cfg.files).then(c => `${c.buyers} 個買課 Email、${c.binds} 筆手動綁定（登入時自動對上「你上過的課」）`, () => '讀取失敗，請檢查 _system/legacy.json')}</small></p>${aggHtml}${readersHtml}
+<h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p><p><small>舊學員購課紀錄：${await legacyCount(cfg.files).then(c => `${c.buyers} 個買課 Email、${c.binds} 筆手動綁定（登入時自動對上「你上過的課」）`, () => '讀取失敗，請檢查 _system/legacy.json')}</small></p>${topicsAdmin}${aggHtml}${readersHtml}
 <h3>會員區全部項目</h3>${render(listFor(items, id))}
 <h2>你自己的會員首頁（試用）</h2>${head}${userBody}${userTail}`);
     }
