@@ -415,12 +415,12 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.deepEqual([...wide.slice(0, wide.indexOf('</thead>')).matchAll(/<th scope="col">(.*?)<\/th>/g)].map(m => m[1].replace('<wbr>', '')), ['內容', '免費會員', '付費會員', '單買課程', '合作夥伴', '陪跑客戶']);
     const row = wide.slice(wide.indexOf('<th scope="row">免費講座回放')); // 只有付費會員與陪跑客戶有（江江 2026-12-21：合作夥伴不用回放）
     assert.deepEqual([...row.slice(0, row.indexOf('</tr>')).matchAll(/<td>(.*?)<\/td>/g)].map(m => m[1].includes('✅')), [false, true, false, false, true]);
-    assert.deepEqual([...wide.matchAll(/<th scope="row">([^<]+)/g)].map(m => m[1]), ['官網文章、公開技能包', '留言、收藏、閱讀紀錄', '免費講座直播、免費 LINE 群', '免費講座回放', '進階文章', '線上讀書會', '專屬討論群', '技能包更新', '電子報', '系列課程', '陪跑專屬技能包', '自己的專案頁']);
+    assert.deepEqual([...wide.matchAll(/<th scope="row">([^<]+)/g)].map(m => m[1]), ['官網文章、公開技能包', '留言、收藏、閱讀紀錄', '免費講座直播、免費 LINE 群', '免費講座回放', '進階文章', '線上讀書會', '專屬討論群', '技能包更新', '每週為你挑三篇', '系列課程', '陪跑專屬技能包', '自己的專案頁']);
     // 陪跑客戶（最後一欄）每一列都有，專案頁那列寫陪跑頁
     const last = [...wide.slice(wide.indexOf('<tbody>'), wide.indexOf('</tbody>')).matchAll(/<td>((?:(?!<td>).)*)<\/td><\/tr>/g)].map(m => m[1]);
     assert.ok(last.length === 12 && last.every(c => c.includes('✅')) && last[11] === '✅ 陪跑頁', last.join('|'));
     assert.equal(h.split('<table').length, 2); // 總表只有一張，不收合
-    for (const [k0, single] of [['進階文章（每月 4 篇）', false], ['線上讀書會（每月 1 場）', false], ['技能包更新（skill）', true], ['電子報（每週 1 封通知）', false], ['專屬討論群（準備中）', true]]) {
+    for (const [k0, single] of [['進階文章（每月 4 篇）', false], ['線上讀書會（每月 1 場）', false], ['技能包更新（skill）', true], ['每週為你挑三篇（準備中）', false], ['專屬討論群（準備中）', true]]) {
       const k = k0.replace(/（(.+?)）/, '<small style="display:block;white-space:nowrap;font-weight:400">$1</small>');
       const rw = wide.slice(wide.indexOf(`<th scope="row">${k}</th>`)); assert.ok(wide.includes(`<th scope="row">${k}</th>`), k);
       assert.deepEqual([...rw.slice(0, rw.indexOf('</tr>')).matchAll(/<td>(.*?)<\/td>/g)].map(m => m[1].includes('✅')), [false, k0 !== '專屬討論群（準備中）', single, false, true], k);
@@ -439,7 +439,7 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.equal(faq.split('<details class="fold"').length, 9); // 8 題
     assert.ok(![sec(1), faq].some(x => x.includes('<details class="fold" open'))); // 全部預設收合
     // 精簡後規則一條都不能掉，而且整頁只寫一次
-    for (const k of ['進階文章每月 4 篇、線上讀書會每月 1 場（分享這個月 AI 的機制與概念，也可以帶問題來問）。技能包更新和會員期間的免費講座回放，有更新就放。電子報每週 1 封通知（從江江這週的脆文和官網文章推薦三篇，寄到你的 Email）。先從這些開始，之後慢慢追加。',
+    for (const k of ['進階文章每月 4 篇、線上讀書會每月 1 場（分享這個月 AI 的機制與概念，也可以帶問題來問）。技能包更新和會員期間的免費講座回放，有更新就放。每週為你挑三篇官網文章，登入會員專區就看得到（準備中）。先從這些開始，之後慢慢追加。',
       '其他身分是往上加的', '只有<b>你買的那個系列</b>用的技能包。', '你拿到的是<b>平常工作用得到的技能包</b>，不用買課就有。', '第一批開放哪幾個，定了會列在這裡。', '是陪跑期間的權限',
       '用公開技能包、參加免費講座直播、加入免費 LINE 群。留言、收藏、閱讀紀錄都能用。', '不含系列課程，課程要另外買。', '不會自動扣款</b>：到期前提醒你，想繼續再自己續訂。', '到期前會提醒你，不會自動扣款。', '開放前不收錢', '怎麼取消、退費條件、付費會員買課有沒有優惠，定了會寫在這裡',
       '還有這堂課的專屬討論群', '部分課程會附相關的進階文章，例如剪輯課。', '買了課程，不等於加入付費會員。', '<b>買進階版，簡易版也能用</b>', '用 Muse AI，NT$1,200', '上架，價格也寫在那裡。',
