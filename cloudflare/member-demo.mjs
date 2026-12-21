@@ -28,10 +28,11 @@ const done = (href, title) => ({ id: 'demo', kind: 'doc', title, href, allow: ['
 const PEOPLE = [['wen', '張惠雯', '老闆', '早上用一頁看完三家店昨天的重點', '初稿看過，還在改'], ['han', '李承翰', '門市主管', '把 LINE 群組的訂單整理成一張表', '已經在用'],
   ['shan', '吳佩珊', '生產主管', '照訂單和前一天的銷量，排出每日生產表', '已經在用'], ['qi', '許家齊', '行銷主管', '用新品照片寫貼文草稿', '第 3 次上課一起做']];
 const TEAM = () => `<div class="team">${PEOPLE.map(([f, n, role, job, st]) => `<div class="card"><img src="/images/members-demo/${f}.jpg" alt="" width="72" height="72" loading="lazy"><div><b>${n}</b><small>${role}</small><p>${job}</p><span class="tag" style="margin:6px 0 0">${st}</span></div></div>`).join('')}</div>`;
-const paidBlocks = sec('會員 Slack 群組', `<h3 class="h3s">示範：這週挑的三篇</h3>` + list(['secretary', 'meeting', 'line'].map(k => `<li>${link(k)}</li>`)), `每週挑三篇貼在群組，不寄信。${SOON}`)
-  + sec('免費講座整理文章', list([li('示範文章：2 月免費講座重點', '講座當天免費聽，結束後整理成文章')]), `講座後整理好就放上來。${SOON}`)
+// 順序跟會員總表一樣：技能包更新 → 進階文章（會員頁自己畫）→ 會員專屬影片 → 線上讀書會 → Slack 群組
+const paidBlocks = sec('技能包更新', list([li('示範技能包：會議記錄整理', '示範更新：2027 年 3 月 5 日，多了待辦清單')]), `有更新就放上來。${SOON}`);
+const paidAfter = sec('會員專屬影片', list([li('示範影片：AI 員工怎麼開始', '只有會員看得到')]), `有更新就放上來。${SOON}`)
   + sec('這個月的線上讀書會', list([li('示範主題：AI 員工怎麼分工', '示範時間：2027 年 3 月 18 日（四）晚上 8 點，線上')]), `每月一場，可以帶問題來問。${SOON}`)
-  + sec('技能包更新', list([li('示範技能包：會議記錄整理', '示範更新：2027 年 3 月 5 日，多了待辦清單')]), `有更新就放上來。${SOON}`);
+  + sec('會員 Slack 群組', `<h3 class="h3s">示範：這週挑的三篇</h3>` + list(['secretary', 'meeting', 'line'].map(k => `<li>${link(k)}</li>`)), `每週挑三篇貼在群組，不寄信。${SOON}`);
 
 export const DEMOS = {
   free: { name: '免費會員', user: { name: '林小晴', nick: '小晴', picture: '/images/members-demo/qing.jpg' }, who: '在公司做行政，剛開始學 AI。沒有買過課。',
@@ -46,7 +47,7 @@ export const DEMOS = {
       `<li>${link('story')}<small>剪輯課附的進階文章</small></li>`]), '示範購買日：2027 年 1 月 10 日。課程內容可以一直看。', 'demo-course'),
     reco: reco({ done: ['edit', 'pick'], half: [['line', 55]], saved: ['edit'], liked: ['edit'], recs: [['story', '你買的剪輯課附這篇'], ['secretary', '你上過 LINE 的課']] }) },
   paid: { name: '付費訂閱會員', user: { name: '王雅婷', nick: '雅婷', picture: '/images/members-demo/ting.jpg' }, who: '一個人經營品牌，想每個月跟上 AI 的變化。沒有買系列課。', label: '付費訂閱',
-    note: '付費會員還在規劃中，正式開放時內容可能會調整。', tags: ['PAID'], blocks: paidBlocks,
+    note: '付費會員還在規劃中，正式開放時內容可能會調整。', tags: ['PAID'], blocks: paidBlocks, after: paidAfter,
     reco: reco({ done: ['pick', 'intent', 'secretary'], half: [['meeting', 70]], saved: ['meeting', 'line'], liked: ['secretary', 'intent'], recs: [['line', '你收藏過會議記錄的文章'], ['edit', '跟你按讚的文章同類']] }) },
   partner: { name: '合作夥伴', real: true, user: { name: '李琪 Vicky', nick: 'Vicky', picture: '/images/cases/digital-chamber/vicky.jpg' }, who: '旅學堂的 Vicky，跟江江一起在淡水開課。', label: '合作夥伴｜旅學堂',
     note: '這是真實的合作案例。已經完成的都可以點開來看；正在談的只放示意，不公開內容。', tags: ['org:demo'],
