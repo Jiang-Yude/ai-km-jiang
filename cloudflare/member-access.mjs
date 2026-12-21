@@ -116,7 +116,7 @@ const WHY_JOIN = `<section class="sec" id="why"><h2>為什麼要加入會員</h2
 // 收合區塊
 const fold = (title, inner, open = false) => `<details class="fold"${open ? ' open' : ''}><summary>${title}</summary>${inner}</details>`;
 // 會員機制介紹（2026-12-21 江江：「免费会员进去会先看这一个。那当然付费会员他点进去会是先看到跟自己有关的，但是其他的会员机制介绍，他可以在下面查询」）
-// 內容取自 12/20 會員制度說明會簡報與對外說法正本；江江 2026-12-21 定：月繳 300 元自動續訂，年繳 3,000 元（平均每月 250）滿一年就停。還沒定的寫「還沒定」，不先承諾
+// 內容取自 12/20 會員制度說明會簡報與對外說法正本；江江 2026-12-21 定：付費會員還在規劃，頁面先不寫任何價格與扣款規則，只留 /members/plus/ 佔位。還沒定的寫「還沒定」，不先承諾
 // 付費會員拿到什麼（江江 2026-12-21 14:11 定數量）：只寫在總表「付費會員」的浮層；開始日期沒定，不要自己補
 const PAID_WHAT = '進階文章每月 4 篇、線上讀書會每月 1 場（分享這個月 AI 的機制與概念，也可以帶問題來問）。技能包更新和會員期間的免費講座回放，有更新就放。每週為你挑三篇官網文章，登入會員專區就看得到（準備中）。先從這些開始，之後慢慢追加。';
 // 說明浮層：滑鼠移上去或點一下才出現（2026-12-21 江江：「我直接滑鼠一过去就有详细的说明」）。浮層內只用行內標籤，段落用 <i>
@@ -125,7 +125,7 @@ const ps = (...a) => a.map(x => `<i>${x}</i>`).join('');
 // 五種會員的完整說明，掛在總表欄名上；規則細節只寫在這裡，不要在別處再寫一次
 const guideWho = () => [
   ['免費<wbr>會員', ps('<b>登入就是，不用付錢。</b>', '可以看官網公開文章、用公開技能包、參加免費講座直播、加入免費 LINE 群。留言、收藏、閱讀紀錄都能用。', '登入的人都是免費會員，其他身分是往上加的。')],
-  ['付費<wbr>會員', ps('<b>月繳每個月 300 元；年繳 3,000 元，平均一個月 250 元。還沒開放付款。</b>', `免費會員有的都有，再加上${PAID_WHAT}`, '不含系列課程，課程要另外買。', '<b>月繳</b>：每個月自動續訂，不用每個月自己付。', '<b>年繳</b>：一次付一年，滿一年就停，不會自動扣下一年。', '開放前不收錢，開始日期定了會在官網公告。怎麼取消、退費條件、付費會員買課有沒有優惠，定了會寫在這裡。')],
+  ['付費<wbr>會員', ps('<b>還在規劃中，現在還不能加入。</b>', `免費會員有的都有，再加上${PAID_WHAT}`, '不含系列課程，課程要另外買。', `開放前不收錢。費用和加入方式定了，會寫在${PLUS_LINK}。`)],
   ['單買<wbr>課程', ps('<b>買哪個系列，就拿哪個系列。</b>', '免費會員有的都有，再加上你買的那個系列、這個系列的技能包更新，還有這堂課的專屬討論群（準備中）。部分課程會附相關的進階文章，例如剪輯課。', '買了課程，不等於加入付費會員。課程是一個主題的完整教學，付費會員是每個月的新內容。', '<b>買進階版，簡易版也能用</b>：例如「打造你的 AI 剪輯台」NT$3,000 版預設用 Claude Code；之後會有簡易版，用 Muse AI，NT$1,200。買了 3,000 版的人，Muse 版可以直接套用，線上資源直接看。', `課程開賣時，會在${SHOP_FAQ}上架，價格也寫在那裡。`)],
   ['合作<wbr>夥伴', ps('<b>看得到跟自己有關的專案。</b>', '免費會員有的都有，再加上跟自己有關的專案簡報、會議報告。', '江江幫你開通，不用申請。登入會員專區就看得到：進行中的在最上面「你正在進行的」，已經結束的在「給你的資料與服務」。', `登入後找不到，就${LINE_LINK}。`)],
   ['陪跑<wbr>客戶', ps('<b>陪跑期間全部都有。</b>', '不用另外付月費，包含付費會員的內容、系列課程、自己的陪跑頁和陪跑專屬技能包。總表打勾的，是陪跑期間的權限。', '含一年付費會員，從正式開課第一天起算，陪跑期間也算在內。到期前會提醒你，不會自動扣款。', '<b>舉例</b>：2027 年 1 月 1 日開課、陪跑一個月。1 月全部都有；2 月到 12 月 31 日，保留付費會員的內容，不含系列課程。', `<b>2026 年的陪跑客戶</b>：送你 2027 年一整年的付費會員，不含系列課程。到${MEMBERS_LINK}，用平常的 Email 登入；沒看到你的陪跑紀錄，就${LINE_LINK}。`)],
@@ -165,6 +165,13 @@ export const COPY_JS = `document.querySelectorAll('[data-copy]').forEach(b=>{b.h
 export const COPY_HASH = 'sha256-JE10flCf75ojM1S8UOyuhRHwvrtS115ATzNZ+UdVhvQ=';
 // 五分鐘說明的入口（2026-12-21 江江：會員專區點進去就先看到 2027 年會員制度的說明）；內容在 member-guide.mjs，不用登入就能看
 const GUIDE_ENTRY = '<a class="g5" href="/members/guide/"><b>五分鐘看懂 2027 會員制度</b><span>選你的身分，看走進來有什麼</span></a>';
+// 付費會員區先佔位（2026-12-21 江江：「付费区就是连接连出去，然后先占这个」「先不要打数字，因为现在还在讨论中」）；定案後付款入口放這頁
+const PLUS_LINK = '<a class="lk" href="/members/plus/">付費會員區</a>';
+const PLUS_ENTRY = '<a class="g5" href="/members/plus/"><b>付費會員區</b><span>還在規劃中，先看目前進度</span></a>';
+const plusPage = () => membersPage(`<section class="hero" style="display:block"><h1 style="margin:0">付費會員區</h1><p class="lead"><b>還在規劃中，現在還不能加入，也還沒有付款的地方。</b></p>
+<p>費用和加入方式定了，會直接放在這一頁。</p>
+<p>現在可以先登入，成為免費會員，不用付錢。預計會有哪些內容，看<a class="lk" href="/members/#guide">五種會員差在哪</a>。</p>
+<p><a class="gbtn" href="/members/">回會員專區</a></p></section>`);
 const membersPage = body => page('會員專區', `${body}<script>${COPY_JS}</script>`, 200, { 'Content-Security-Policy': HTML_CSP.replace("script-src 'none'", `script-src '${COPY_HASH}'`) });
 const COPY_BOX = `<div class="copy"><p><b>私訊時照這樣填，貼給我就可以：</b></p><pre>我以前上過：＿＿＿（課名或截圖）
 當初買課的 Email（忘了可以留空）：＿＿＿
@@ -173,6 +180,7 @@ const LINE_BTN = `<p><a class="gbtn linebtn" href="${LINE_OA}" rel="noopener">�
 // 常見問題 v4（2026-12-21 精簡）：每題 [問題, 答案, 怎麼做（字串或步驟陣列，可省略）]；全部收合
 const GUIDE_FAQ = [
   ['我該選哪一種？', '看你現在需要什麼。', '還在看看，先用免費會員。想持續跟上 AI 的變化，等付費會員開放。有一件事想完整學會，買那一堂課程。'],
+  ['付費會員怎麼加入？在哪裡付款？', '付費會員還在規劃中，現在還不能加入，也還沒有付款的地方。', `費用和加入方式定了，會放在${PLUS_LINK}。現在先用免費會員，登入就是，不用付錢。`],
   ['2027 年起買的課，隔年還看得到嗎？更新要付錢嗎？', `可以，隔年一樣看得到。</p><p><b>2025、2026 年買的課</b>：官網目前只看得到課名和購買時間。出新版怎麼算，定了會寫在這裡。</p><p><b>一直看得到</b>：你買的課，加上一年內這一版的更新，沒有觀看期限。</p><p><b>一年內免費更新</b>：這一版和這個系列的技能包有更新，會自動給你、通知你，不用再付錢。</p><p><b>滿一年後的小更新</b>：不會自動給，也不會通知。想要的話，再付一點這門課的續訂費，跟付費會員的費用是分開的；不續訂，原本拿到的照樣可以看。</p><p><b class="ans">舉例</b>2027 年 3 月 1 日買課，到 2028 年 2 月底前，這一版的更新都會給你，之後照樣可以看；2028 年 3 月以後新出的更新，才需要續訂。</p><p><b>出了二代版</b>：算新的課程，不用整堂重買，買過舊版的人有升級價。不管你是上個月買還是前年買，內容重疊多少，就少付多少；每次的比例由江江判斷，改版時會公布。不想升級，原本買的照樣可以一直看。</p><p><b class="ans">舉例</b>二代版有一半跟你買過的一樣，你只付二代版一半的價格；如果有七成是全新的，就付七成。`],
   ['我以前在傳送門 Portaly 買過課，要怎麼看到？', '用當初買課的 Email 登入，就會自動出現。', [`想一下當初在${SHOP_FAQ}填的是哪個 Email`, `到${MEMBERS_LINK}，用那個 Email 做 Google 登入`, '上過的課會列在「已經完成的課程與服務」']],
   ['傳送門 Portaly 的 Email，跟我現在登入的不一樣，怎麼辦？', '官網只認 Email，不一樣就對不起來，要請我幫你接上。', `${LINE_LINK}，給我在${SHOP_FAQ}買課的 Email、現在登入的 Email、上過的課名。`],
@@ -193,7 +201,7 @@ const oldStudent = (old, own) => `<section class="sec" id="old-courses"><h2>${ow
   ? '<p>上面少了哪一堂，私訊我，我幫你接起來。</p>'
   : '<p><b>Email 跟買課時一樣</b>：登入後，上過的課會自動出現。</p><p><b>Email 不一樣，或忘記了</b>：私訊我，我幫你接起來。</p>'}${LINE_BTN}${fold('官網怎麼認 Email、私訊要寫什麼', `${old === 'none' ? '' : old === 'has' ? `<p>官網是<b>認 Email</b> 的，用別的 Email 買的課不會自動列出來。${SEE_OLD}</p>` : `<p>官網是<b>認 Email</b> 的。以前在${SHOP_LINK}買過的課，紀錄已經放進官網，不會因為改成會員制就不見。${SEE_OLD}</p>`}${COPY_BOX}`)}</div></section>`;
 const guideHtml = (old = '', own = false) => `${oldStudent(old, own)}
-<section class="sec" id="guide"><h2>2027 年新的會員制度：五種會員差在哪</h2>${guideTable()}</section>
+<section class="sec" id="guide"><h2>2027 年新的會員制度：五種會員差在哪</h2>${guideTable()}${PLUS_ENTRY}</section>
 <section class="sec" id="guide-faq"><h2>常見問題</h2>${GUIDE_FAQ}</section>`;
 // 付費會員標籤（標籤名沿用舊的 p3000，已有人在用，不改）
 const PAID_TAG = 'role:member:p3000';
@@ -685,6 +693,8 @@ export async function handleMembers(context, deps = {}) {
     // 會員制度五分鐘說明：公開頁，不查登入；CSP 只放行頁內那一段 script
     if (parsed.rel === 'guide') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/guide/' }) });
     if (parsed.rel === 'guide/') return new Response(GUIDE_PAGE, { headers: secureHeaders({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': HTML_CSP.replace("script-src 'none'", `script-src '${GUIDE_HASH}'`) }) });
+    if (parsed.rel === 'plus') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/plus/' }) });
+    if (parsed.rel === 'plus/') return plusPage();
     const id = await resolveIdentity(request, redis, cfg, now);
     if (parsed.rel === 'profile' || parsed.rel === 'profile/') {
       if (parsed.rel === 'profile') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/profile/' }) });
