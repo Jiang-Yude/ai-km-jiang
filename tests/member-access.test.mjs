@@ -394,6 +394,7 @@ await t('會員機制介紹：免費會員排在自己的紀錄前面；有身�
     const faq = h.slice(order[4], h.indexOf('</section>', order[4]));
     assert.equal(faq.split('<details class="fold">').length, 14); // 13 題
     assert.equal(faq.split('<h4 class="h4s">').length, 5); // 四組
+    assert.ok(h.includes('在傳送門買過的課會自動列出來，其他的可以請我補上') && h.includes('以前在傳送門買課的紀錄，已經放進官網。') && h.includes('用其他方式報名、買課的 Email'));
     assert.ok(h.includes('只拿 Email、名字和 Google 頭像') && h.includes('你在哪個課程群組'));
     assert.ok(h.includes('有付費會員身分才看得到全文') && !h.includes('登入之後才看得到'));
   }
@@ -404,7 +405,7 @@ await t('會員機制介紹：只有購課紀錄、沒有標籤的人先看到�
   const h = await (await get('/members/', { cookie: b.cookie })).text();
   assert.ok(h.indexOf('介紹順序測試課') > 0 && h.indexOf('介紹順序測試課') < h.indexOf('會員機制介紹</h2>'));
   assert.ok(!h.includes('先看這裡：會員怎麼分') && !h.includes('付費會員的內容</h2>'));
-  assert.ok(h.includes('你上過的課都在上面') && !h.includes('以前的購課紀錄已經放進官網') && h.split('以前上過江江的課，都算數').length === 2);
+  assert.ok(h.includes('你上過的課都在上面') && !h.includes('以前在傳送門買課的紀錄，已經放進官網。') && h.split('以前上過江江的課，都算數').length === 2);
   files.delete('_system/legacy.json');
   const p = await person('guide-pass@example.com', null, { ptags: [{ t: 'role:member:p3000', exp: Date.now() + 86400000 }] });
   const ph = await (await get('/members/', { cookie: p.cookie })).text();
