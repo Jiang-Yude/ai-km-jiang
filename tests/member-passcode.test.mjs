@@ -222,6 +222,9 @@ await t('再從別的主題連結進來：舊的保留、新的加上', async ()
 });
 await t('舊表單沒有主題欄位：不動已存的主題', async () => {
   await post(f, { code: '', nick: '' }); assert.ok(kv.has('member:interest:' + f.sub));
+  assert.match(await (await post(f, { code: '打錯的密語' })).text(), /name="topics"[^>]*value="數位商會、AI 剪輯"/);
+  const h = await (await call('/members/join/?topic=' + encodeURIComponent('帳號異常請重新驗證'))).text();
+  assert.doesNotMatch(h, /帳號異常/);
 });
 await t('主題太長、太多擋下並保留輸入；特殊字元不會變成標籤', async () => {
   const g = await person('Gus');

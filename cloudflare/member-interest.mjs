@@ -34,11 +34,15 @@ export async function saveTopics(redis, sub, topics, now) {
   if (topics.length) await redis(['SET', K(sub), JSON.stringify({ t: topics, at: now })], ['ZADD', INDEX, now, sub]);
   else await redis(['DEL', K(sub)], ['ZREM', INDEX, sub]);   // 清空＝整筆刪掉
 }
-export const newsFor = (topics, news = TOPIC_NEWS) => news.filter(n => topics.some(t => norm(t).includes(norm(n.topic))));
+// 英數主題要整個一樣才算，免得「AI」對上「email」
+const hit = (t, topic) => /^[\x20-\x7e]+$/.test(topic) ? norm(t) === norm(topic) : norm(t).includes(norm(topic));
+export const newsFor = (topics, news = TOPIC_NEWS) => news.filter(n => topics.some(t => hit(t, n.topic)));
+// 沒登入的頁面只唸出已知主題，免得有人用網址塞字冒充官方說明
+export const knownTopic = t => TOPIC_NEWS.some(n => n.topic === t) ? t : '';
 
-// 只給管理員頁：每個主題有哪些人填（最近 500 人）
+// 只給管理員頁：每個主題有哪些人填（最近 200 人）
 export async function topicSummary(redis, nameOf) {
-  const [subs] = await redis(['ZRANGE', INDEX, 0, 499, 'REV']);
+  const [subs] = await redis(['ZRANGE', INDEX, 0, 199, 'REV']);
   if (!subs || !subs.length) return [];
   const rows = await redis(...subs.map(s => ['GET', K(s)]), ...subs.map(s => ['GET', 'member:user:' + s]));
   const map = new Map();

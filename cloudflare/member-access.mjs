@@ -17,7 +17,7 @@
 import { GUIDE_HASH, GUIDE_PAGE } from './member-guide.mjs';
 import { memberConfig, redisClient, currentUser, isAdmin, readCookie, memberDisplay, claimNick, checkNick } from './member.mjs';
 import { landingData, aggTop, recentReaders, readerDetail } from './member-reco.mjs';
-import { loadTopics, mergeTopic, newsFor, parseTopics, saveTopics, topicParam, topicSummary } from './member-interest.mjs';
+import { knownTopic, loadTopics, mergeTopic, newsFor, parseTopics, saveTopics, topicParam, topicSummary } from './member-interest.mjs';
 
 const LINK_COOKIE = '__Host-jy_link';
 const LINK_MAX_TTL = 60 * 24 * 3600;
@@ -577,7 +577,7 @@ function joinForm(u, { code = '', nick = '', topics = '', msg = '', joined = [] 
 <form method="post" action="/members/join/" style="display:grid;gap:16px;max-width:520px">
 <label>暱稱<small>（留言時大家看到的名字，之後可以再改；留空就先用 Google 名稱）</small><input name="nick" maxlength="20" value="${esc(nick)}" placeholder="${esc(u.name || '')}" style="${INPUT_CSS}"></label>
 <label>通關密語<small>（沒有可以留空）</small><input name="code" maxlength="60" value="${esc(code)}" autocomplete="off" style="${INPUT_CSS}"></label>
-<label id="topics">我有興趣的主題<small>（可以留空，填關鍵字就好，例如：數位商會、AI 剪輯；最多 10 個，用頓號分開）</small><input name="topics" maxlength="220" value="${esc(topics)}" autocomplete="off" style="${INPUT_CSS}"><small>有相關的新消息，會放在你的會員專區，登入就看得到，目前不會寄信。填的內容只有你和江江看得到，清空再按確認就會刪除。</small></label>
+<label id="topics">我有興趣的主題<small>（可以留空，填關鍵字就好，例如：數位商會、AI 剪輯；最多 10 個，用頓號分開）</small><input name="topics" maxlength="300" value="${esc(topics)}" autocomplete="off" style="${INPUT_CSS}"><small>有相關的新消息，會放在你的會員專區，登入就看得到，目前不會寄信。填的內容只有你和江江看得到，清空再按確認就會刪除。</small></label>
 <div class="cta"><button type="submit" class="btn" style="border:0;font:inherit;cursor:pointer">確認</button><a href="/members/">先跳過</a></div></form></section>`, status, { 'Content-Security-Policy': JOIN_CSP });
 }
 async function joinAdminList(redis, slug, pcs) {
@@ -610,7 +610,8 @@ async function handleJoin({ request, url, redis, cfg, id, now, items }) {
     if (!fresh) return joinLanding(null);
     const stored = JSON.parse(fresh);
     const joinedNow = livePtags(stored, now).map(p => p.l).filter(Boolean);
-    const again = (msg, status) => joinForm(stored, { code: codeIn, nick: nickIn, topics: topicsIn || '', msg, joined: [...new Set(joinedNow)] }, status);
+    const topicsShow = topicsIn === null ? (await loadTopics(redis, sub)).join('、') : topicsIn;   // 舊表單填錯重畫時帶回已存的主題，免得再送出就清空
+    const again = (msg, status) => joinForm(stored, { code: codeIn, nick: nickIn, topics: topicsShow, msg, joined: [...new Set(joinedNow)] }, status);
     const tp = topicsIn === null ? null : parseTopics(topicsIn);
     if (tp && tp.error) return again(tp.error, 400);
     const nc = await checkNick(nickIn, stored, cfg);
@@ -659,10 +660,11 @@ ${links ? `<p class="lead">現在看得到這些資料：</p><ul class="plist">$
   const c = url.searchParams.get('c') || '';
   const pc = SLUG_RE.test(c) ? pcs.find(p => p.slug === c && p.until >= now) || null : null;
   const topic = topicParam(url.searchParams.get('topic'));
-  if (!id.user) return joinLanding(pc, topic);
-  const topics = mergeTopic(await loadTopics(redis, id.user.sub), topic).join('、');
+  if (!id.user) return joinLanding(pc, knownTopic(topic));
+  const saved = await loadTopics(redis, id.user.sub), merged = mergeTopic(saved, topic), topics = merged.join('、');
+  const full = topic && saved.length >= 10 && !parseTopics([...saved, topic].join("、")).topics ? `你已經填滿 ${saved.length} 個主題，想加「${topic}」的話，先刪掉一個。` : '';
   const joined = [...new Set(livePtags(id.user, now).map(p => p.l).filter(Boolean))];
-  return joinForm(id.user, { code: pc ? pc.code : '', nick: id.user.nick || '', topics, joined });
+  return joinForm(id.user, { code: pc ? pc.code : '', nick: id.user.nick || '', topics, joined, msg: full });
 }
 
 export async function handleMembers(context, deps = {}) {
