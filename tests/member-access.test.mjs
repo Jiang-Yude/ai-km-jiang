@@ -415,12 +415,19 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.ok(h.includes('部分課程會附相關的進階文章，例如剪輯課。'));
     // 陪跑客戶（最後一欄）每一列都有，專案頁那列寫陪跑頁
     const last = [...wide.slice(wide.indexOf('<tbody>'), wide.indexOf('</tbody>')).matchAll(/<td>((?:(?!<td>).)*)<\/td><\/tr>/g)].map(m => m[1]);
-    assert.equal(last.length, 8);
+    assert.equal(last.length, 9);
     assert.ok(!h.includes('免費會員和付費會員差在哪') && !h.includes('五種身分的完整對照表') && !h.includes('✅ 買的那個系列'));
     assert.equal(h.split('五種會員差在哪</h2>').length, 2); // 總表只有一張，直接放在頁面上、不收合
     assert.equal(h.split('<table').length, 2);
-    assert.ok(h.includes('付費會員每月 250 元，還沒開放付款。電子報多久一次、讀書交流會的時間還在規劃。'));
-    assert.ok(last.every(c => c.includes('✅')) && last[7] === '✅ 陪跑頁', last.join('|'));
+    assert.ok(h.includes('付費會員每月 250 元，還沒開放付款。電子報多久一次、線上讀書會和問答的時間還在規劃。'));
+    // 付費會員內容（江江 2026-12-21 14:07）：卡片與常見問題同一套；助教、同場與否還沒定，不能上頁面
+    assert.equal(h.split('每月線上讀書會（分享這個月 AI 的機制與概念）、每月一次線上問答、最新技能包、進階文章、AI 趨勢電子報（寄到你的 Email）').length, 3);
+    assert.equal(h.split('先從這些開始，之後慢慢追加。').length, 3); assert.ok(!/讀書交流會|助教/.test(h));
+    for (const k of ['每月線上讀書會、每月線上問答', '最新技能包、電子報、進階文章']) {
+      const rw = wide.slice(wide.indexOf(`<th scope="row">${k}</th>`)); assert.ok(wide.includes(`<th scope="row">${k}</th>`), k);
+      assert.deepEqual([...rw.slice(0, rw.indexOf('</tr>')).matchAll(/<td>(.*?)<\/td>/g)].map(m => m[1].includes('✅')), [false, true, false, false, true]);
+    }
+    assert.ok(last.every(c => c.includes('✅')) && last[8] === '✅ 陪跑頁', last.join('|'));
     assert.ok(!h.includes('<span class="no">') && h.includes('<span class="sr">沒有</span>') && h.split('有打勾就是有').length === 2);
     assert.equal(h.split('左右滑可以看其他身分').length, 2);
     assert.ok(h.includes('1 月全部都有；2 月到 12 月 31 日，保留付費會員的內容，不含系列課程。') && !h.includes('另送') && h.includes('陪跑客戶打勾的是陪跑期間的權限'));
