@@ -14,6 +14,7 @@
 //   - 沒登記在 manifest 的路徑一律擋；不存在與沒權限都回 403，不透露存在與否。
 // 預設全擋：MEMBERS_AREA_ENABLED 不是 "1"、缺 ACCESS_SECRET、缺 MEMBER_FILES、會員登入沒啟用，整區都不開，沒有「關掉就全開」的開關。
 
+import { GUIDE_HASH, GUIDE_PAGE } from './member-guide.mjs';
 import { memberConfig, redisClient, currentUser, isAdmin, readCookie, memberDisplay, claimNick, checkNick } from './member.mjs';
 import { landingData, aggTop, recentReaders, readerDetail } from './member-reco.mjs';
 
@@ -85,6 +86,7 @@ const DASH_CSS = `.pick{margin:0 0 10px;font-weight:700;word-break:keep-all;over
 .plist{list-style:none;margin:0;padding:0;display:grid;gap:10px}.plist li{background:#fff;border:1px solid #e8dfc9;border-radius:14px;padding:12px 16px;margin:0;min-width:0}.plist a{color:#1a1612;font-weight:700;text-decoration:none;overflow-wrap:anywhere}.plist a:hover{color:#e85a4f}.plist small{display:block;margin-top:2px}.bar{height:6px;background:#e8dfc9;border-radius:99px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#e85a4f;border-radius:99px}
 .resume{display:inline-flex;align-items:center;gap:10px;background:#1a1612;color:#fefcf8;border-radius:999px;padding:6px 8px 6px 16px;font-size:15px;white-space:nowrap}.resume b{background:#fefcf8;color:#1a1612;border-radius:999px;padding:2px 12px;font-weight:600}
 .trust{background:#faf5ec;border:1px solid #e8dfc9;border-radius:18px;padding:18px 20px}.trust ul{margin:8px 0 0;padding-left:20px}
+.sec[id]{scroll-margin-top:120px}.g5{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:16px 0 0;padding:14px 18px;min-height:44px;background:#fff;border:2px solid #e85a4f;border-radius:16px;color:#1a1612;text-decoration:none}.g5:hover{background:#fffaf3}.g5:focus-visible{outline:3px solid #2f6a9e;outline-offset:3px}.g5 b{font-size:20px;line-height:1.4;word-break:keep-all;text-decoration:underline;text-decoration-color:#e85a4f;text-underline-offset:5px}.g5 span{color:#5d564d;font-size:16px}
 .me{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.me .who{min-width:0}.me .who b{font-size:20px}.me .who small{display:block}
 details.fold{background:#fff;border:1px solid #e8dfc9;border-radius:16px;padding:0 18px;margin-top:12px}details.fold>summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:18px;list-style-position:inside}details.fold[open]>summary{border-bottom:1px solid #e8dfc9;margin-bottom:12px}details.fold>*:last-child{margin-bottom:14px}details.fold ul:not(.plist){padding-left:20px}
 .empty{color:#6a635a;font-size:16px;margin:0}.tag{display:inline-block;font-size:13px;font-weight:700;color:#a08144;border:1px solid #e8dfc9;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:2px}
@@ -118,7 +120,7 @@ const fold = (title, inner, open = false) => `<details class="fold"${open ? ' op
 const GUIDE_KINDS = [
   ['l-mint', '免費會員', '登入就是', '看官網文章、用公開技能包、參加免費講座直播、加入免費 LINE 群。留言、收藏、閱讀紀錄都能用。'],
   ['l-coral', '付費會員', '每月 250 元，自動續訂（還沒開放付款）', '免費會員有的都有，再加上持續更新的內容：最新技能包、AI 趨勢電子報、進階文章、每月讀書交流會、會員期間的免費講座回放。'],
-  ['l-sky', '單買課程', '價格看課程', '免費會員有的都有，再加上你買的那個系列。</p><p><b>一直看得到</b>：你買的課，加上一年內這一版的更新，沒有觀看期限。</p><p><b>一年內免費更新</b>：這一版有更新會自動給你、通知你。滿一年後的小更新，想要可以續訂。</p><p><b>想要二代版</b>：如果出了二代版，算新的課程，買過舊版的人有升級價。新內容有多少就付多少，由江江依每次改版公布。</p><p><b>買進階版，簡易版也能用</b>：例如「打造你的 AI 剪輯台」NT$3,000 版預設用 Claude Code；之後會有簡易版，用 Muse AI，NT$1,200。買了 3,000 版的人，Muse 版可以直接套用，線上資源直接看。'],
+  ['l-sky', '單買課程', '價格看課程', '免費會員有的都有，再加上你買的那個系列。</p><p><b>一直看得到</b>：你買的課，加上一年內這一版的更新，沒有觀看期限。</p><p><b>一年內免費更新</b>：這一版有更新會自動給你、通知你。滿一年後想要小更新，再付這門課的續訂費，跟月費 250 是分開的。</p><p><b>想要二代版</b>：如果出了二代版，算新的課程，買過舊版的人有升級價。不管你多久以前買的，新內容有多少就付多少，由江江依每次改版公布。</p><p><b>買進階版，簡易版也能用</b>：例如「打造你的 AI 剪輯台」NT$3,000 版預設用 Claude Code；之後會有簡易版，用 Muse AI，NT$1,200。買了 3,000 版的人，Muse 版可以直接套用，線上資源直接看。'],
   ['l-lav', '合作夥伴', '依專案開通', '免費會員有的都有，再加上免費講座回放，和跟自己有關的專案簡報、會議報告。'],
   ['l-peach', '陪跑客戶', '陪跑期間全部都有，含一年付費會員（從正式開課第一天起算）', '付費會員的內容、系列課程、自己的陪跑頁和陪跑專屬技能包，陪跑期間都包含在內。'],
 ].map(([c, h, tag, t]) => `<div class="card ${c}"><h3>${h}</h3><p><b>${tag}</b></p><p>${t}</p></div>`).join('');
@@ -143,6 +145,8 @@ const MEMBERS_LINK = '<a class="lk" href="/members/">會員專區</a>';
 // 會員頁唯一一段 JS：複製私訊範本。CSP 只放行這段的雜湊，改內容要一起改 COPY_HASH（tests/member-access 會比對）
 export const COPY_JS = `document.querySelectorAll('[data-copy]').forEach(b=>{b.hidden=false;b.onclick=async()=>{const p=b.parentElement.querySelector('pre');let ok=false;try{await navigator.clipboard.writeText(p.textContent);ok=true}catch(e){const s=getSelection(),g=document.createRange();g.selectNodeContents(p);s.removeAllRanges();s.addRange(g);try{ok=document.execCommand('copy')}catch(e2){}}b.textContent=ok?'已複製，貼到 LINE 給我':'請長按上面的文字複製'}});`;
 export const COPY_HASH = 'sha256-jqkKXEoa2kdA7NIplaPb6w4OmVB6STQDyPznUCM7xw8=';
+// 五分鐘說明的入口（2026-12-21 江江：會員專區點進去就先看到 2027 年會員制度的說明）；內容在 member-guide.mjs，不用登入就能看
+const GUIDE_ENTRY = '<a class="g5" href="/members/guide/"><b>五分鐘看懂 2027 會員制度</b><span>選你的身分，看走進來有什麼</span></a>';
 const membersPage = body => page('會員專區', `${body}<script>${COPY_JS}</script>`, 200, { 'Content-Security-Policy': HTML_CSP.replace("script-src 'none'", `script-src '${COPY_HASH}'`) });
 const COPY_BOX = `<div class="copy"><p><b>私訊時照這樣填，貼給我就可以：</b></p><pre>我以前上過：＿＿＿（課名或截圖）
 當初買課的 Email（忘了可以留空）：＿＿＿
@@ -165,8 +169,8 @@ const guideFaq = openFirst => [
     ['付費會員每月 250 元，多了什麼？', '多了持續更新的內容：最新技能包、AI 趨勢電子報、進階文章、每月讀書交流會，還有會員期間的免費講座回放。', '現在還沒開放付款，先當免費會員就好。開放時會在官網公告。'],
     ['買了課程，算不算付費會員？', '不算，兩個分開。課程是一個主題的完整教學；付費會員是每個月的新內容。', `課程開賣時，會在${SHOP_FAQ}上架；付費會員等開放後再另外加入。`],
     ['付費會員可以看系列課程嗎？', '不行，課程要另外買。', `課程開賣時，會在${SHOP_FAQ}上架，價格也寫在那裡。`],
-    ['2027 年買的課，2028 年還能看嗎？', '可以。你買的內容和一年內這一版的更新，都可以一直看。', '2027 年 3 月 1 日買課，到 2028 年 2 月底前，這一版的更新都會給你，之後照樣可以看；2028 年 3 月以後新出的更新不會自動給，也不會通知；想要小更新可以續訂。</p><p>2025、2026 年的舊課，目前先看得到上課紀錄。', '舉例'],
-    ['買課以後，課程更新要再付錢嗎？', '買了以後一年內，這一版的更新不用再付錢，會自動給你。滿一年後的小更新，付一點續訂費就能拿到；不續訂，原本拿到的照樣可以看。如果出了二代版，算新的課程，買過舊版的人有升級價。'],
+    ['2027 年買的課，2028 年還能看嗎？', '可以。你買的內容和一年內這一版的更新，都可以一直看。', '2027 年 3 月 1 日買課，到 2028 年 2 月底前，這一版的更新都會給你，之後照樣可以看；2028 年 3 月以後新出的更新不會自動給，也不會通知；想要小更新，再付這門課的續訂費，跟月費 250 是分開的。</p><p>2025、2026 年的舊課，目前先看得到上課紀錄。', '舉例'],
+    ['買課以後，課程更新要再付錢嗎？', '買了以後一年內，這一版的更新不用再付錢，會自動給你。滿一年後的小更新，付一點這門課的續訂費就能拿到，跟月費 250 是分開的；不續訂，原本拿到的照樣可以看。如果出了二代版，算新的課程，不管你多久以前買的，買過舊版的人都有升級價。'],
     ['課程出了二代版，買過的人要整堂重買嗎？', '不用。跟你買過的內容重疊多少，就少付多少；不管你是上個月買還是前年買，算法都一樣。', '二代版有一半跟你買過的一樣，你只付二代版一半的價格；如果有七成是全新的，就付七成。每次的比例由江江判斷，改版時會公布。</p><p><b class="ans">不想升級</b>原本買的內容和一年內這一版的更新，照樣可以一直看。', '舉例'],
     ['現在免費的內容，以後會變成要付費嗎？', '不會。已經公開的文章和技能包維持公開，付費會員多拿到的是另外推出的進階內容。'],
   ]],
@@ -217,7 +221,7 @@ function showcasePage() {
   return membersPage(`<section class="hero"><div><span class="eyebrow">會員專區｜江江教練官網會員・免費</span>
 <h1>下次回來，從上次讀到的地方接著讀</h1>
 <p class="lead">用 Google 帳號免費登入。官網會記住你看過哪些文章、讀到哪裡、讀完幾篇，再依你的按讚、收藏和難度回饋，推薦下一篇。</p>
-<div class="cta">${gBtn('/members/')}<small>免費・不用另設密碼・不公開 email</small></div></div>${demo}</section>
+<div class="cta">${gBtn('/members/')}<small>免費・不用另設密碼・不公開 email</small></div>${GUIDE_ENTRY}</div>${demo}</section>
 ${guideHtml()}
 ${WHY_JOIN}
 <section class="sec" id="features"><h2>登入之後，你會多這些</h2><p class="sub">都在文章頁和會員首頁裡，登入就能用。</p><div class="grid">${cards}</div></section>
@@ -679,6 +683,9 @@ export async function handleMembers(context, deps = {}) {
       }
       return new Response(null, { status: 302, headers: secureHeaders({ Location: clean }) });
     }
+    // 會員制度五分鐘說明：公開頁，不查登入；CSP 只放行頁內那一段 script
+    if (parsed.rel === 'guide') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/guide/' }) });
+    if (parsed.rel === 'guide/') return new Response(GUIDE_PAGE, { headers: secureHeaders({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': HTML_CSP.replace("script-src 'none'", `script-src '${GUIDE_HASH}'`) }) });
     const id = await resolveIdentity(request, redis, cfg, now);
     if (parsed.rel === 'profile' || parsed.rel === 'profile/') {
       if (parsed.rel === 'profile') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/profile/' }) });
@@ -700,8 +707,8 @@ export async function handleMembers(context, deps = {}) {
       const w = who(id);
       const tagLine = w.label && (id.tags.length || id.link) ? `<p style="margin:10px 0 0"><small>${esc(w.label)}${w.masked ? ` ${esc(w.masked)}` : ''}</small></p>` : '';
       const nowSec = id.admin ? '' : nowHtml(items.filter(it => canSee(it, id)), overview);
-      const kindLine = id.admin || !id.user ? '' : `<p style="margin:10px 0 0"><small>${id.tags.includes(PAID_TAG) ? '你是付費會員。' : hasIdentity(id) ? '' : '你現在是免費會員。'}<a href="#guide">看 2027 會員制度</a></small></p>`;
-      const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:4px 0 14px">歡迎回來！</p>${nowSec}${profileHtml(id.user)}${tagLine}${kindLine}${dash ? dash.tiles : ''}</section>` : '';
+      const kindLine = id.admin || !id.user ? '' : `<p style="margin:10px 0 0"><small>${id.tags.includes(PAID_TAG) ? '你是付費會員。' : hasIdentity(id) ? '' : '你現在是免費會員。'}<a href="#guide">直接看會員對照表</a></small></p>`;
+      const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:4px 0 14px">歡迎回來！</p>${nowSec}${profileHtml(id.user)}${tagLine}${GUIDE_ENTRY}${kindLine}${dash ? dash.tiles : ''}</section>` : '';
       // 2026-12-20 江江定順序：①你正在進行的（在 hero 裡）②已經完成的課程、服務 ③為你推薦；長清單先顯示前幾筆、其餘展開
       const crs = coursesHtml(overview);
       const svc = !id.admin && hasIdentity(id) ? listFor(items.filter(it => !isNow(it)), id) : null;
@@ -726,7 +733,7 @@ export async function handleMembers(context, deps = {}) {
       const names = { notice: '該你注意的', doc: '該你看的', recommend: '推薦你看的', todo: '你要做的' };
       const render = list => Object.entries(list).filter(([, v]) => v.length).map(([k2, v]) => `<h3>${names[k2]}</h3><ul>${v.map(x =>
         `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? ` <small>${esc(x.status)}</small>` : ''}${x.purpose.length ? ` <small>可拿去：${esc(x.purpose.join('、'))}</small>` : ''}</li>`).join('')}</ul>`).join('') || '<p>目前沒有項目。</p>';
-      if (!id.admin) return membersPage((head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${nowSec}</section>`) + userBody + guideHtml(oldKind, hasOwn) + userTail + linkLogin);
+      if (!id.admin) return membersPage((head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${nowSec}${GUIDE_ENTRY}</section>`) + userBody + guideHtml(oldKind, hasOwn) + userTail + linkLogin);
       // 管理員（江江 2026-12-02）：三大區＝①學員看到的樣子 ②工作夥伴看到的樣子 ③江江後台；?as=標籤 只給管理員用，模擬那個標籤的人看到的清單
       const tagsIn = prefix => [...new Set(items.flatMap(i => i.allow).filter(t => t.startsWith(prefix)))].sort();
       const as = url.searchParams.get('as') || '';

@@ -102,6 +102,22 @@ await t('路徑：編碼過的點斜線、雙斜線、底線開頭、點開頭�
   assert.deepEqual(parseMemberPath('/members/companion/tang/' + encodeURIComponent('合作·湯老師：頁｜a.html')), { rel: 'companion/tang/合作·湯老師：頁｜a.html' });
   assert.ok(parseMemberPath('/members/a/%E0%A4%A').bad);
 });
+await t('五分鐘說明：不用登入就能看，CSP 只放行頁內那一段，會員頁登入前後都有入口', async () => {
+  const { GUIDE_HASH } = await import('../cloudflare/member-guide.mjs');
+  const { createHash } = await import('node:crypto');
+  const go = await get('/members/guide'); assert.equal(go.status, 301); assert.equal(go.headers.get('Location'), '/members/guide/');
+  const r = await get('/members/guide/'); assert.equal(r.status, 200);
+  const h = await r.text(), js = [...h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
+  assert.equal(js.length, 1); assert.equal('sha256-' + createHash('sha256').update(js[0][1]).digest('base64'), GUIDE_HASH);
+  const csp = r.headers.get('Content-Security-Policy');
+  assert.ok(csp.includes(`script-src '${GUIDE_HASH}';`) && csp.includes("connect-src 'none'") && !/script-src[^;]*(unsafe|self|http)/.test(csp), csp);
+  assert.ok(h.includes('href="/members/#guide"') && !/claude\.ai|data-site/.test(h));
+  for (const cookie of ['', nobody.cookie, aibi.cookie, admin.cookie]) {
+    const m = await (await get('/members/', { cookie })).text();
+    assert.equal(m.split('href="/members/guide/"').length, 2); assert.ok(m.includes('五分鐘看懂 2027 會員制度') && m.includes('選你的身分，看走進來有什麼'));
+    const k = m.indexOf('id="old-courses"'); if (k > 0) assert.ok(m.indexOf('href="/members/guide/"') < k);
+  }
+});
 await t('前綴比對以資料夾為界：aibi 不會吃到 aibi-boss', async () => {
   const { items } = validateManifest(manifest);
   assert.equal(findItem(items, 'partners/aibi-boss/index.html').id, 'aibi-boss');
@@ -426,9 +442,9 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     const top = h.slice(order[2], h.indexOf('<table'));
     assert.ok(top.includes('2027 年起買的課，隔年一樣看得到。') && top.indexOf('2027 年起買的課') < top.indexOf('2027 年開始'));
     assert.ok(faq.indexOf('2027 年買的課，2028 年還能看嗎？') > 0 && faq.indexOf('2027 年買的課，2028 年還能看嗎？') < faq.indexOf('課程更新要再付錢嗎？'));
-    assert.ok(faq.includes('2025、2026 年的舊課，目前先看得到上課紀錄。') && faq.includes('滿一年後的小更新，付一點續訂費就能拿到') && !h.includes('整理中') && !h.includes('還在整理'));
+    assert.ok(faq.includes('2025、2026 年的舊課，目前先看得到上課紀錄。') && faq.includes('滿一年後的小更新，付一點這門課的續訂費就能拿到，跟月費 250 是分開的') && !h.includes('整理中') && !h.includes('還在整理'));
     assert.ok(faq.indexOf('課程出了二代版，買過的人要整堂重買嗎？') > faq.indexOf('課程更新要再付錢嗎？') && faq.includes('>不想升級</b>'));
-    assert.ok(faq.includes('不管你是上個月買還是前年買，算法都一樣。') && !h.includes('一年內的更新') && !h.includes('今年買的課') && faq.includes('不會自動給，也不會通知；想要小更新可以續訂。')); // 免費更新只限這一版
+    assert.ok(faq.includes('不管你是上個月買還是前年買，算法都一樣。') && !h.includes('一年內的更新') && !h.includes('今年買的課') && faq.includes('不會自動給，也不會通知；想要小更新，再付這門課的續訂費，跟月費 250 是分開的。')); // 免費更新只限這一版
     assert.ok(!/5,000|500 元|[五七八]折/.test(h)); // 江江舉例的金額折數沒定價，不能上頁面
     // 傳送門一律帶 Portaly；第二區與每一題內文第一次提到都有可點網址，網址不換行拆開
     assert.ok(!/傳送門(?! Portaly)/.test(h));
