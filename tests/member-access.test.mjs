@@ -294,20 +294,20 @@ await t('舊學員：登入 Email 對上就列出「你上過的課」，課名�
 });
 await t('舊學員：對不上的人看到「私訊官方 LINE 補綁定」提示，沒有別人的課', async () => {
   const h = await (await get('/members/', { cookie: nobody.cookie })).text();
-  assert.ok(h.includes('先把你以前上過的課找回來') && h.includes('line.me/R/ti/p/@713kczfc'));
+  assert.ok(h.includes('以前上過江江的課？先把紀錄接回來') && h.includes('line.me/R/ti/p/@713kczfc'));
   assert.ok(!h.includes('隱性知識提煉基礎班'));
 });
 await t('舊學員：舊 session 沒有 ak、紀錄檔壞掉，整段不出現也不出錯', async () => {
   let h = await (await get('/members/', { cookie: oldSession.cookie })).text();
-  assert.ok(!h.includes('你上過的課') && !h.includes('先把你以前上過的課找回來') && !h.includes('你以前上過的課，都接上了嗎？'));
+  assert.ok(!h.includes('你上過的課') && !h.includes('以前上過江江的課？先把紀錄接回來') && !h.includes('你以前上過的課，都接上了嗎？'));
   files.set('_system/legacy.json', '{壞掉');
   const r = await get('/members/', { cookie: buyer.cookie });
   assert.equal(r.status, 200);
   h = await r.text();
-  assert.ok(!h.includes('你上過的課') && !h.includes('先把你以前上過的課找回來') && !h.includes('你以前上過的課，都接上了嗎？'));
+  assert.ok(!h.includes('你上過的課') && !h.includes('以前上過江江的課？先把紀錄接回來') && !h.includes('你以前上過的課，都接上了嗎？'));
   files.set('_system/legacy.json', JSON.stringify({ buyers: { ['__proto__']: { courses: [{ t: 'x', d: '2026-01-01' }] } } }));
   h = await (await get('/members/', { cookie: nobody.cookie })).text();
-  assert.ok(h.includes('先把你以前上過的課找回來'));
+  assert.ok(h.includes('以前上過江江的課？先把紀錄接回來'));
   files.delete('_system/legacy.json');
 });
 await t('舊學員：換了 Email 的人靠手動綁定看到買課 Email 的課，加上自己的課；壞的來源鍵略過', async () => {
@@ -368,14 +368,14 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
   const { cookie: freeC } = await person('guide-free@example.com');
   const free = await (await get('/members/', { cookie: freeC })).text();
   assert.ok(free.includes('你現在是免費會員'));
-  assert.ok(free.includes('歡迎回來') && free.includes('改暱稱與頭像') && free.includes('先把你以前上過的課找回來') && !free.includes('你以前上過的課，都接上了嗎？'));
+  assert.ok(free.includes('歡迎回來') && free.includes('改暱稱與頭像') && free.includes('以前上過江江的課？先把紀錄接回來') && !free.includes('你以前上過的課，都接上了嗎？'));
   const { cookie: paidC } = await person('guide-paid@example.com', ['role:member:p3000']);
   const paid = await (await get('/members/', { cookie: paidC })).text();
-  assert.ok(paid.includes('你是付費會員') && paid.includes('你以前上過的課，都接上了嗎？') && !paid.includes('先把你以前上過的課找回來') && !paid.includes('你上過的課都在上面'));
+  assert.ok(paid.includes('你是付費會員') && paid.includes('你以前上過的課，都接上了嗎？') && !paid.includes('以前上過江江的課？先把紀錄接回來') && !paid.includes('你上過的課都在上面'));
   assert.ok(paid.indexOf('付費會員的內容') > 0 && paid.indexOf('付費會員的內容') < paid.indexOf('你以前上過的課，都接上了嗎？</h2>'));
   assert.ok(!free.includes('付費會員的內容</h2>'));
   const guest = await (await get('/members/')).text();
-  assert.ok(guest.includes('先把你以前上過的課找回來') && guest.indexOf('使用 Google 登入') < guest.indexOf('先把你以前上過的課找回來') && guest.includes('每月 250 元'));
+  assert.ok(guest.includes('以前上過江江的課？先把紀錄接回來') && guest.indexOf('使用 Google 登入') < guest.indexOf('以前上過江江的課？先把紀錄接回來') && guest.includes('每月 250 元'));
   for (const h of [free, paid, guest]) assert.equal(h.split('id="guide"').length, 2);
   for (const h of [free, paid, guest]) {
     const at = ['免費會員', '付費會員', '單買課程', '合作夥伴', '陪跑客戶'].map(k => h.indexOf(`<h3>${k}</h3>`));
@@ -410,9 +410,15 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.equal(faq.split('>怎麼做</b>').length, 12); // 11 題有怎麼做
     assert.ok(faq.includes('>舉例</b>'))
     assert.equal(faq.split('<h3 class="h4s">').length, 5); // 四組
+    assert.ok(h.includes('目前先看得到你上過哪些課和購買時間。') && h.includes('忘記 Email'));
+    assert.ok(h.indexOf('月費 250 是每個月的新內容，不含系列課程。') > order[2] && h.indexOf('想把一個主題完整學會，買那一堂課程。') < h.indexOf('<table'));
+    const buy = h.slice(h.indexOf('<h3>單買課程</h3>'), h.indexOf('<h3>合作夥伴</h3>')); // 免費更新、向下兼容只出現在這張卡
+    for (const k of ['<b>免費更新</b>', '<b>向下兼容</b>']) assert.ok(buy.includes(k) && h.split(k).length === 2, k);
+    assert.ok(buy.includes('買了以後一年內') && !h.includes('課程現在就能') && h.includes('課程開賣時，會在'));
+    assert.ok(/免費、付費、買課程<\/h3><details class="fold"><summary>我該選哪一種？/.test(h));
     assert.ok(h.includes('官網是<b>認 Email</b> 的') && h.includes('href="https://link.jiangyude.com"') && h.includes('href="/members/">會員專區</a>'));
     assert.ok(/class="gbtn linebtn" href="https:\/\/line\.me\/R\/ti\/p\/@713kczfc"[^>]*>私訊江江官方 LINE（@713kczfc）/.test(h));
-    assert.equal(h.split('data-copy hidden').length, 2); assert.ok(h.includes('當初買課的 Email：＿＿＿'));
+    assert.equal(h.split('data-copy hidden').length, 2); assert.ok(h.includes('當初買課的 Email（忘了可以留空）：＿＿＿'));
     assert.ok(h.includes('只拿 Email、名字和 Google 頭像') && h.includes('你在哪個課程群組'));
     assert.ok(h.includes('有付費會員身分才看得到全文') && !h.includes('登入之後才看得到'));
   }
@@ -422,7 +428,7 @@ await t('會員機制介紹：只有購課紀錄、沒有標籤的人先看到�
   files.set('_system/legacy.json', JSON.stringify({ buyers: { [b.ak]: { courses: [{ t: '介紹順序測試課', d: '2026-02-21' }] } } }));
   const h = await (await get('/members/', { cookie: b.cookie })).text();
   assert.ok(h.indexOf('介紹順序測試課') > 0 && h.indexOf('介紹順序測試課') < h.indexOf('你以前上過的課，都接上了嗎？</h2>'));
-  assert.ok(!h.includes('先把你以前上過的課找回來') && !h.includes('付費會員的內容</h2>'));
+  assert.ok(!h.includes('以前上過江江的課？先把紀錄接回來') && !h.includes('付費會員的內容</h2>'));
   assert.ok(h.includes('你上過的課都在上面') && h.includes('data-copy hidden') && !h.includes('紀錄已經放進官網') && h.split('你以前上過的課，都接上了嗎？').length === 2);
   files.delete('_system/legacy.json');
   const p = await person('guide-pass@example.com', null, { ptags: [{ t: 'role:member:p3000', exp: Date.now() + 86400000 }] });
