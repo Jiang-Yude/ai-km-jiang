@@ -426,8 +426,9 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     const top = h.slice(order[2], h.indexOf('<table'));
     assert.ok(top.includes('今年買的課，明年一樣看得到。') && top.indexOf('今年買的課') < top.indexOf('2027 年開始'));
     assert.ok(faq.indexOf('今年買的課，明年還能看嗎？') > 0 && faq.indexOf('今年買的課，明年還能看嗎？') < faq.indexOf('課程更新要再付錢嗎？'));
-    assert.ok(faq.includes('2025、2026 年的舊課，目前先看得到上課紀錄。') && faq.includes('滿一年後新出的更新不包含在內') && !h.includes('整理中') && !h.includes('還在整理'));
-    assert.ok(faq.indexOf('滿一年後，課程出了新版，要重新買嗎？') > faq.indexOf('課程更新要再付錢嗎？') && faq.includes('>不想升級</b>'));
+    assert.ok(faq.includes('2025、2026 年的舊課，目前先看得到上課紀錄。') && faq.includes('滿一年後的小更新，付一點續訂費就能拿到') && !h.includes('整理中') && !h.includes('還在整理'));
+    assert.ok(faq.indexOf('課程出了二代版，買過的人要整堂重買嗎？') > faq.indexOf('課程更新要再付錢嗎？') && faq.includes('>不想升級</b>'));
+    assert.ok(faq.includes('不管你是上個月買還是前年買，算法都一樣。') && !h.includes('一年內的更新')); // 免費更新只限這一版
     assert.ok(!/5,000|500 元|[五七八]折/.test(h)); // 江江舉例的金額折數沒定價，不能上頁面
     // 傳送門一律帶 Portaly；第二區與每一題內文第一次提到都有可點網址，網址不換行拆開
     assert.ok(!/傳送門(?! Portaly)/.test(h));
@@ -440,8 +441,8 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.ok(h.includes('目前先看得到你上過哪些課和購買時間。') && h.includes('忘記 Email'));
     assert.ok(h.indexOf('月費 250 是每個月的新內容，不含系列課程。') > order[2] && h.indexOf('想把一個主題完整學會，買那一堂課程。') < h.indexOf('<table'));
     const buy = h.slice(h.indexOf('<h3>單買課程</h3>'), h.indexOf('<h3>合作夥伴</h3>')); // 免費更新、向下兼容只出現在這張卡
-    for (const k of ['<b>一直看得到</b>', '<b>一年內免費更新</b>', '<b>想要之後的新版</b>', '<b>買進階版，簡易版也能用</b>']) assert.ok(buy.includes(k) && h.split(k).length === 2, k);
-    assert.ok(buy.includes('滿一年後新出的更新，就不包含在內。') && !h.includes('課程現在就能') && !h.includes('向下兼容') && h.includes('上架，價格也寫在那裡。') && h.includes('課程開賣時，會在'));
+    for (const k of ['<b>一直看得到</b>', '<b>一年內免費更新</b>', '<b>想要二代版</b>', '<b>買進階版，簡易版也能用</b>']) assert.ok(buy.includes(k) && h.split(k).length === 2, k);
+    assert.ok(buy.includes('如果出了二代版，算新的課程，買過舊版的人有升級價。') && !h.includes('課程現在就能') && !h.includes('向下兼容') && h.includes('上架，價格也寫在那裡。') && h.includes('課程開賣時，會在'));
     assert.ok(/免費、付費、買課程<\/h3><details class="fold"><summary>我該選哪一種？/.test(h));
     assert.ok(h.includes('官網是<b>認 Email</b> 的') && h.includes('href="https://link.jiangyude.com"') && h.includes('href="/members/">會員專區</a>'));
     assert.ok(/class="gbtn linebtn" href="https:\/\/line\.me\/R\/ti\/p\/@713kczfc"[^>]*>私訊江江官方 LINE（@713kczfc）/.test(h));
