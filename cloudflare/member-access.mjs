@@ -175,16 +175,17 @@ const guideFaq = openFirst => [
   ]],
 ].map(([g, qs], k) => `<h3 class="h4s">${g}</h3>${qs.map(([q, a, how, label = '怎麼做']) => fold(q, `<p><b class="ans">答案</b>${a}</p>${!how ? '' : Array.isArray(how) ? `<p><b class="ans">${label}</b></p><ol>${how.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p><b class="ans">${label}</b>${how}</p>`}`, openFirst && k === 0)).join('')}`).join('');
 // 會員頁五區（江江 2026-12-21 定）：①Hero ②找回以前上過的課 ③2027 會員制度總表 ④五種會員是什麼意思 ⑤常見問題；其他區塊放後面
-// old：''＝沒對上課；'has'＝課已經列在上面；'own'＝有自己的內容但沒有課程紀錄；'none'＝讀不到購課紀錄（舊 session、讀檔失敗），第二區不出現，不誤導成「沒上過課」
-const oldStudent = old => old === 'none' ? '' : `<section class="sec" id="old-courses"><h2>${old ? '你以前上過的課，都接上了嗎？' : '以前上過江江的課？先把紀錄接回來'}</h2><div class="trust olds">${old === 'has'
+// old：''＝沒對上課；'has'＝課已經列在上面；'own'＝有自己的內容但沒有課程紀錄；'none'＝讀不到購課紀錄（舊 session、讀檔失敗），第二區照樣出現（江江最在意這區），改中性寫法，不說沒上過課
+const oldStudent = (old, own) => `<section class="sec" id="old-courses"><h2>${own ? '你以前上過的課，都接上了嗎？' : '以前上過江江的課？先把紀錄接回來'}</h2><div class="trust olds">${old === 'none' ? `<p>現在讀不到你的上課紀錄，請<a class="lk" href="${loginHref('/members/')}">重新登入一次</a>；還是沒看到就私訊我。</p>`
+  : old === 'has'
   ? '<p>官網是<b>認 Email</b> 的，你上過的課都在上面。目前先看得到你上過哪些課和購買時間。少了哪一堂、有的課是用別的 Email 買的，或忘記 Email，私訊我，我幫你接起來。</p>'
   : old === 'own'
     ? `<p>官網是<b>認 Email</b> 的。以前在${SHOP_LINK}買過課，登入的 Email 一樣，就會自動列在上面。目前先看得到你上過哪些課和購買時間。沒看到、用別的 Email 買的，或忘記 Email，私訊我，我幫你接起來。</p>`
     : `<p>你過去學過的，不會因為改成會員制就不見。以前在${SHOP_LINK}買過的課，紀錄已經放進官網。官網是<b>認 Email</b> 的：</p><ol><li><b>登入的 Email 跟傳送門買課的一樣</b>：上過的課會自動列出來，你什麼都不用做。</li><li><b>兩個 Email 不一樣</b>：官網認不出是你。私訊我，我幫你接起來。</li><li><b>忘記 Email，或登入後找不到</b>：沒關係，直接私訊我，傳課名或截圖，我幫你查。</li></ol><p>目前先看得到你上過哪些課和購買時間。</p>`}${LINE_BTN}${COPY_BOX}</div></section>`;
-const guideHtml = (old = '') => `${oldStudent(old)}
+const guideHtml = (old = '', own = false) => `${oldStudent(old, own)}
 <section class="sec" id="guide"><h2>2027 年新的會員制度：五種會員差在哪</h2><p class="sub">2027 年開始，會員分成五種。先看這張表，就知道每一種拿到什麼。</p><p class="pick">月費 250 是每個月的新內容，不含系列課程。<br>想把一個主題完整學會，買那一堂課程。</p>${guideTable()}<p class="sub3" style="margin-top:8px">付費會員每月 250 元，還沒開放付款。電子報多久一次、讀書交流會的時間還在規劃。</p><p class="sub3">陪跑客戶打勾的是陪跑期間的權限；2026 年的舊陪跑客戶送 2027 年一整年付費會員，不含系列課程。</p><p class="sub3">部分課程會附相關的進階文章，例如剪輯課。</p></section>
 <section class="sec" id="guide-kinds"><h2>這五種會員，分別是什麼意思</h2><p class="sub">一個網站，登入一次，看到你該看的。登入的人都是免費會員，其他身分是往上加的。</p><div class="grid guide">${GUIDE_KINDS}</div></section>
-<section class="sec" id="guide-faq"><h2>常見問題</h2>${guideFaq(!old || old === 'none')}</section>`;
+<section class="sec" id="guide-faq"><h2>常見問題</h2>${guideFaq(!own)}</section>`;
 // 付費會員標籤（標籤名沿用舊的 p3000，已有人在用，不改）
 const PAID_TAG = 'role:member:p3000';
 // 付費會員看得到的進階文章，新的放最上面；tests/member-access 會比對 functions/articles 的閘門，漏列就測試不過
@@ -708,18 +709,18 @@ export async function handleMembers(context, deps = {}) {
       // 有自己的東西（標籤、專屬連結、買過或上過課）就先看自己的，會員制度介紹接在下面；什麼都沒有的免費會員 Hero 後直接看介紹
       const hasOwn = hasIdentity(id) || !!(legacy && legacy.length) || !!(overview && overview.owned && overview.owned.length);
       const hasCourse = !!((legacy && legacy.length) || (overview && overview.owned && overview.owned.some(c => c && c.source !== 'member')));
-      const oldKind = hasCourse ? 'has' : id.user && legacy === null ? 'none' : hasOwn ? 'own' : '';
+      const oldKind = id.user && legacy === null ? 'none' : hasCourse ? 'has' : hasOwn ? 'own' : '';
       const userTail = id.user ? (dash ? dash.folds : '') + `<section class="sec">${fold('為什麼要加入會員', `<ul class="plist">${WHY_LI}</ul>`)}</section>` + PRIVACY_BOX : '';
       // 只用專屬連結進來的人：提示用 Google 登入就有推薦與閱讀紀錄
       const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}</section>` : '';
       if (!hasIdentity(id)) {
-        if (id.user) return membersPage(hasOwn ? head + userBody + guideHtml(oldKind) + userTail : head + guideHtml(oldKind) + userBody + userTail);
+        if (id.user) return membersPage(hasOwn ? head + userBody + guideHtml(oldKind, hasOwn) + userTail : head + guideHtml(oldKind, hasOwn) + userBody + userTail);
         return showcasePage();
       }
       const names = { notice: '該你注意的', doc: '該你看的', recommend: '推薦你看的', todo: '你要做的' };
       const render = list => Object.entries(list).filter(([, v]) => v.length).map(([k2, v]) => `<h3>${names[k2]}</h3><ul>${v.map(x =>
         `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? ` <small>${esc(x.status)}</small>` : ''}${x.purpose.length ? ` <small>可拿去：${esc(x.purpose.join('、'))}</small>` : ''}</li>`).join('')}</ul>`).join('') || '<p>目前沒有項目。</p>';
-      if (!id.admin) return membersPage((head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${nowSec}</section>`) + userBody + guideHtml(oldKind) + userTail + linkLogin);
+      if (!id.admin) return membersPage((head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${nowSec}</section>`) + userBody + guideHtml(oldKind, hasOwn) + userTail + linkLogin);
       // 管理員（江江 2026-12-02）：三大區＝①學員看到的樣子 ②工作夥伴看到的樣子 ③江江後台；?as=標籤 只給管理員用，模擬那個標籤的人看到的清單
       const tagsIn = prefix => [...new Set(items.flatMap(i => i.allow).filter(t => t.startsWith(prefix)))].sort();
       const as = url.searchParams.get('as') || '';

@@ -297,14 +297,26 @@ await t('舊學員：對不上的人看到「私訊官方 LINE 補綁定」提�
   assert.ok(h.includes('以前上過江江的課？先把紀錄接回來') && h.includes('line.me/R/ti/p/@713kczfc'));
   assert.ok(!h.includes('隱性知識提煉基礎班'));
 });
-await t('舊學員：舊 session 沒有 ak、紀錄檔壞掉，整段不出現也不出錯', async () => {
+await t('舊學員：舊 session 沒有 ak、紀錄檔壞掉，第二區照樣出現，改中性寫法、不出錯', async () => {
+  const neutral = h => {
+    const sec = h.slice(h.indexOf('id="old-courses"'), h.indexOf('id="guide"'));
+    assert.ok(h.includes('id="old-courses"') && sec.includes('現在讀不到你的上課紀錄') && sec.includes('>重新登入一次</a>；還是沒看到就私訊我'));
+    assert.ok(sec.includes('line.me/R/ti/p/@713kczfc') && sec.includes('data-copy') && !sec.includes('你上過的課都在上面') && !h.includes('你上過的課 <span'));
+  };
   let h = await (await get('/members/', { cookie: oldSession.cookie })).text();
-  assert.ok(!h.includes('你上過的課') && !h.includes('以前上過江江的課？先把紀錄接回來') && !h.includes('你以前上過的課，都接上了嗎？'));
+  neutral(h);
+  assert.ok(h.includes('以前上過江江的課？先把紀錄接回來'));
   files.set('_system/legacy.json', '{壞掉');
   const r = await get('/members/', { cookie: buyer.cookie });
   assert.equal(r.status, 200);
   h = await r.text();
-  assert.ok(!h.includes('你上過的課') && !h.includes('以前上過江江的課？先把紀錄接回來') && !h.includes('你以前上過的課，都接上了嗎？'));
+  neutral(h);
+  assert.ok(h.includes('以前上過江江的課？先把紀錄接回來'));
+  // 有自己內容（付費會員）又讀不到紀錄：先看自己的，再看到短版標題加中性寫法，常見問題照樣收合
+  const p = await person('unreadable-paid@example.com', ['role:member:p3000']);
+  h = await (await get('/members/', { cookie: p.cookie })).text();
+  neutral(h);
+  assert.ok(h.includes('你以前上過的課，都接上了嗎？') && h.indexOf('付費會員的內容</h2>') < h.indexOf('id="old-courses"') && !h.includes('<details class="fold" open>'));
   files.set('_system/legacy.json', JSON.stringify({ buyers: { ['__proto__']: { courses: [{ t: 'x', d: '2026-01-01' }] } } }));
   h = await (await get('/members/', { cookie: nobody.cookie })).text();
   assert.ok(h.includes('以前上過江江的課？先把紀錄接回來'));
