@@ -468,6 +468,12 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
 .bigfold>summary>.tog{display:inline-block;}.tog .c,.bigfold[open] .tog .o{display:none;}.bigfold[open] .tog .c{display:inline;}.bigfold[open]>summary{padding-bottom:48px;}
 @media(max-width:860px){.bigfold>summary{padding:52px 22px;}.sub3{font-size:1.6rem;margin:52px 0 12px;}}
 @media(max-width:600px){.story-stage{overflow:visible;margin-bottom:58px;}.replay{bottom:-46px;}.sim-chip{font-size:.82rem;padding:5px 8px;}.sim-chip.a{left:4%;}.sim-chip.b{right:4%;}.sim-result{font-size:.95rem;}.sim-real{font-size:.92rem;}}
+.topic{border-top:1px solid var(--line);}.topic:last-of-type{border-bottom:1px solid var(--line);}
+.topic>summary{list-style:none;cursor:pointer;max-width:900px;margin:0 auto;padding:22px 64px 22px 24px;position:relative;}
+.topic>summary::-webkit-details-marker{display:none;}.topic>summary b{display:block;font-size:1.25rem;font-weight:600;}.topic>summary span{color:var(--ink-soft);}
+.topic>summary::after{content:"＋";position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:1.5rem;color:var(--c-coral);}.topic[open]>summary::after{content:"－";}
+.topic[open]>summary{background:#f6e7da;max-width:none;padding-left:max(24px,calc(50% - 426px));}.topic>section{padding-top:48px;padding-bottom:56px;}
+.joinnote{color:var(--ink-soft);margin-top:18px;}
 @media print{.bigfold>summary .tog{display:none;}}
 </style>
 <!-- tracking:vercel-analytics -->
@@ -546,7 +552,7 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
     </div>
 </section>
 <div class="jump"><div class="container">
-  <a href="#team">先認識</a><a href="#work">怎麼合作</a><a href="#future">以後的樣子</a><a href="#why">為什麼</a><a href="#pilot">先試一場</a><a href="#inside">公司內部</a><a href="#flow">流程細節</a><a href="#plan">規劃中的機制</a>
+  <a href="#team">先認識</a><a href="#work">怎麼合作</a><a href="#future">以後的樣子</a><a href="#idea">想法來源</a><a href="#why">為什麼</a><a href="#pilot">先試一場</a><a href="#flow">流程細節</a><a href="#plan">規劃中的機制</a><a href="#inside">公司內部</a>
 </div></div>
 
 <section id="work">
@@ -598,8 +604,8 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
       </ul>
     </div>
     </div>
-    <details class="fold" id="idea">
-      <summary>想看細節：以後見面前打算怎麼先對接、這個想法從哪裡來</summary>
+    <details class="fold">
+      <summary>想看細節：以後見面前打算怎麼先對接</summary>
       <div class="fold-body">
     <div class="grid c3">
       <div class="card">
@@ -619,27 +625,6 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
       </div>
     </div>
     
-    <div class="story-grid">
-      <div class="story-card">
-        <span class="story-tag">參照一 · 黑鏡〈Hang the DJ〉</span>
-        <h3>先模擬，再見面</h3>
-        <div class="story-stage" id="bm-stage">
-          <div class="sim-count" id="bm-count">模擬互動 第 1 次</div>
-          <div class="sim-chip a">數位分身 A</div>
-          <div class="sim-chip b">數位分身 B</div>
-          <div class="sim-result">998 / 1000 次走到一起 → 高匹配</div>
-          <div class="sim-real">🤝 這時才把兩個真人帶進場</div>
-          <button class="replay" id="bm-replay">↻ 重播</button>
-        </div>
-        <p>劇中的交友系統讓兩個人的數位版本在模擬世界互動一千次，算出高匹配率，才把現實中的兩人推薦給彼此。數位商會想借這個邏輯，把戀愛配對換成商務媒合：等大家的 AI 員工都準備好，雙方的 AI 員工可以先互相理解，再建議哪些真人值得見面。</p>
-      </div>
-      <div class="story-card">
-        <span class="story-tag">參照二 · 魔球 Moneyball</span>
-        <h3>用資料取代直覺</h3>
-        <div class="story-stage" id="mb-stage"></div>
-        <p>奧克蘭運動家隊用數據分析取代老球探的直覺去選球員，找出被低估、別人看走眼的人。傳統商會就像老派球探，靠人脈直覺和飯局眼緣媒合，容易漏掉不在你圈子、但其實跟你超合的人。數位商會想用資料幫忙把這些人找出來。</p>
-      </div>
-    </div>
     <details class="fold">
       <summary>對話示範：兩個 AI 先聊，怎麼聊出互補（內容偏技術）</summary>
       <div class="fold-body">
@@ -659,7 +644,36 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
   </div>
 </section>
 
-<section id="why">
+<section id="idea">
+  <div class="container">
+    <div class="eyebrow">這個想法從哪裡來</div>
+    <h2 class="section-title"><span class="nb">參考兩個機制：</span><span class="nb">《黑鏡》的約會系統，</span><span class="nb">和《魔球》的選人方法</span></h2>
+    <div class="story-grid">
+      <div class="story-card">
+        <span class="story-tag">參考一 · Netflix 影集《黑鏡》〈Hang the DJ〉</span>
+        <h3>先模擬，再見面</h3>
+        <div class="story-stage" id="bm-stage">
+          <div class="sim-count" id="bm-count">模擬互動 第 1 次</div>
+          <div class="sim-chip a">數位分身 A</div>
+          <div class="sim-chip b">數位分身 B</div>
+          <div class="sim-result">998 / 1000 次走到一起 → 高匹配</div>
+          <div class="sim-real">🤝 這時才把兩個真人帶進場</div>
+          <button class="replay" id="bm-replay">↻ 重播</button>
+        </div>
+        <p>劇中的交友系統讓兩個人的數位版本在模擬世界互動一千次，算出高匹配率，才把現實中的兩人推薦給彼此。數位商會想借這個邏輯，把戀愛配對換成商務媒合：等大家的 AI 員工都準備好，雙方的 AI 員工可以先互相理解，再建議哪些真人值得見面。</p>
+      </div>
+      <div class="story-card">
+        <span class="story-tag">參考二 · 電影《魔球》Moneyball</span>
+        <h3>用資料取代直覺</h3>
+        <div class="story-stage" id="mb-stage"></div>
+        <p>奧克蘭運動家隊用數據分析取代老球探的直覺去選球員，找出被低估、別人看走眼的人。傳統商會就像老派球探，靠人脈直覺和飯局眼緣媒合，容易漏掉不在你圈子、但其實跟你超合的人。數位商會想用資料幫忙把這些人找出來。</p>
+      </div>
+    </div>
+    <div class="strip">《黑鏡》給的是<b>先跑一輪再見面</b>的做法，《魔球》給的是<b>用資料找人</b>的方法。<br>兩個合起來，就是數位商會以後想做到的樣子。</div>
+  </div>
+</section>
+
+<section id="why" style="background:var(--bg-soft)">
   <div class="container">
     <div class="eyebrow">為什麼需要它</div>
     <h2 class="section-title">商會的老問題：認識了，然後呢</h2>
@@ -692,7 +706,7 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
   </div>
 </section>
 
-<section id="pilot" style="background:var(--bg-soft)">
+<section id="pilot">
   <div class="container">
     <div class="eyebrow" id="mvp">現在就能先試</div>
     <h2 class="section-title"><span class="nb">從一場 20 到 50 人的</span><span class="nb">活動開始</span></h2>
@@ -749,34 +763,10 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
         </ul>
       </div></div>
     </div>
-    <div class="strip" style="margin-top:26px">下一步：<b>約一次共創會</b>，挑一場活動做試行。</div>
+    <div class="strip" style="margin-top:26px">數位商會還在籌備中。想知道後續，歡迎<b>加入江江教練的會員</b>。</div>
     <div class="btn-row" style="margin-top:26px">
-      <a class="button" href="https://docs.google.com/forms/d/e/1FAIpQLSdh32iYxwkY9WBe-0rYtsyoDMR2nxk9QusaDI70xpNRqPMXGg/viewform" target="_blank" rel="noopener">想參與籌備，先填表</a>
+      <a class="button" href="/members/join/?topic=%E6%95%B8%E4%BD%8D%E5%95%86%E6%9C%83">加入會員，關注數位商會</a>
     </div>
-  </div>
-</section>
-
-<section id="inside">
-  <div class="container">
-    <div class="eyebrow">用在公司內部</div>
-    <h2 class="section-title">學會這套分工，公司裡也用得上</h2>
-    <p class="section-sub">兩間公司可以這樣合作，兩個部門之間、老手帶新人也可以。人做判斷，各自的 AI 員工對接細節。下面用兩個情境舉例。</p>
-    <div class="workfig">
-      <div class="figbox"><svg class="fig w" viewBox="0 0 560 470" role="img" aria-label="公司內部範例：業務主管和生產主管談定交期與底線，雙方 AI 員工核對規格、庫存和進度"><rect x="6" y="6" width="548" height="186" rx="24" fill="#faf6f0"/><rect x="6" y="278" width="548" height="186" rx="24" fill="#faf6f0"/><use href="#boss" x="46" y="26" width="108" height="108"/><use href="#boss2" x="406" y="26" width="108" height="108"/><text x="100" y="170" class="hm" style="fill:#7d4f2b">業務主管</text><text x="460" y="170" class="hm" style="fill:#43593a">生產主管</text><path d="M170 88H390" class="ln" style="stroke:#8a8175" marker-end="url(#mg)" marker-start="url(#mb)"/><text x="280" y="68" class="b">人做判斷</text><text x="280" y="124" class="s">交期、價格底線</text><path d="M460 198V270" class="ln" style="stroke:#5f7553" marker-end="url(#mg)"/><path d="M100 198V270" class="ln" style="stroke:#a9744a" marker-end="url(#mb)"/><text x="280" y="242" class="b">各自交代 AI 員工</text><use href="#aiw-b" x="46" y="296" width="108" height="108"/><use href="#aiw-g" x="406" y="296" width="108" height="108"/><text x="100" y="440" class="ai" style="fill:#7d4f2b">業務的 AI 員工</text><text x="460" y="440" class="ai" style="fill:#43593a">生產的 AI 員工</text><path d="M170 356H390" class="la move" style="stroke:#8a8175" marker-end="url(#mg)" marker-start="url(#mb)"/><text x="280" y="336" class="b">AI 員工對接</text><text x="280" y="392" class="s">規格、庫存、進度</text></svg></div>
-      <div class="cases2">
-        <div><span class="hand">情境一 · 跨部門</span><h3>一張報價單，兩個部門一起出</h3>
-          <p>業務和生產的主管先談定交期和價格底線。雙方的 AI 員工核對規格、查庫存、整理報價初稿。報價送出去之前，由主管看過再放行。</p></div>
-        <div><span class="hand">情境二 · 帶新人</span><h3>基本問題，先問老手的 AI 員工</h3>
-          <p>老手把新人常問的問題，先整理給自己的 AI 員工。新人先問它，或讓自己的 AI 員工去查、整理重點。答不出來、需要判斷的，再找老手本人。</p></div>
-      </div>
-    </div>
-    <h3 class="sub3">開始之前，先準備三件事</h3>
-    <div class="grid c3 plain">
-      <div class="card"><h3>把一條流程寫清楚</h3><p>先挑最常做、最花人力的一條，例如報價或客服回覆。寫下需要什麼資料、做完是什麼樣子。</p></div>
-      <div class="card"><h3>資料只留一份正確的</h3><p>價格表、產品規格各留一份最新版，放在固定的地方，由固定的人更新。</p></div>
-      <div class="card"><h3>寫明誰放行</h3><p>誰做、誰查、誰放行先講好。對外送出、付款、改客戶資料，都要有人看過。</p></div>
-    </div>
-    <p class="more"><a class="textlink" href="/articles/a2a-agent-protocol/">看完整文章：流程和知識怎麼準備</a><a class="textlink" href="/articles/dual-centaur-meeting/">看完整文章：帶 AI 一起開會的做法</a></p>
   </div>
 </section>
 
@@ -870,10 +860,12 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
   <summary>
     <span class="eyebrow">進一步了解</span>
     <span class="section-title" role="heading" aria-level="2">規劃中的機制與技術</span>
-    <span class="d">平台架構、怎麼找人、怎麼累積信任、怎麼評估，還有 20 人現場模擬。這些還在籌備階段，想了解的人再打開。</span>
-    <span class="button tog"><span class="o">打開看細節</span><span class="c">收起來</span></span>
+    <span class="d">平台架構、怎麼找人、怎麼累積信任、怎麼評估，還有 20 人現場模擬。這些還在籌備階段，分成 8 個主題，想看哪個再點哪個。</span>
+    <span class="button tog"><span class="o">看 8 個主題</span><span class="c">收起來</span></span>
   </summary>
-<section id="structure" style="background:var(--bg-soft)">
+<details class="topic" id="structure">
+<summary><b>平台架構</b><span>真人、AI 員工、平台，各管各的事</span></summary>
+<section>
   <div class="container">
     <div class="eyebrow">架構一眼看懂</div>
     <h2 class="section-title">真人、AI 員工、平台，各管各的事</h2>
@@ -925,8 +917,11 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
     </details>
   </div>
 </section>
+</details>
 
-<section id="sim">
+<details class="topic" id="sim">
+<summary><b>現場模擬</b><span>20 位會員，可以跟誰談（可以點按鈕跑一次）</span></summary>
+<section>
   <div class="container">
     <div class="eyebrow">現場模擬 · 點按鈕跑一次</div>
     <h2 class="section-title">先看看：20 位會員，可以跟誰談</h2>
@@ -978,8 +973,11 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
     </div>
   </div>
 </section>
+</details>
 
-<section id="trust">
+<details class="topic" id="trust">
+<summary><b>信任機制</b><span>怎麼查證、怎麼累積信任</span></summary>
+<section>
   <div class="container">
     <div class="eyebrow">信任</div>
     <h2 class="section-title">商會最重要的資產，是信任密度</h2>
@@ -1004,8 +1002,11 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
     </details>
   </div>
 </section>
+</details>
 
-<section id="nets" style="background:var(--bg-soft)">
+<details class="topic" id="nets">
+<summary><b>評估方法</b><span>NETS 人際互動分析</span></summary>
+<section>
   <div class="container">
     <div class="eyebrow">評估方法</div>
     <h2 class="section-title">NETS 人際互動分析</h2>
@@ -1101,8 +1102,11 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
     </div>
   </div>
 </section>
+</details>
 
-<section id="advisors">
+<details class="topic" id="advisors">
+<summary><b>AI 顧問</b><span>兩種思維模型給你參考</span></summary>
+<section>
   <div class="container">
     <div class="eyebrow">額外服務</div>
     <h2 class="section-title">規劃中的 AI 顧問：兩種思維模型</h2>
@@ -1129,8 +1133,11 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
 
   </div>
 </section>
+</details>
 
-<section id="diff" style="background:var(--bg-soft)">
+<details class="topic" id="diff">
+<summary><b>差在哪</b><span>跟自己爬資料、AI 互聊平台比一比</span></summary>
+<section>
   <div class="container">
     <div class="eyebrow">差在哪</div>
     <h2 class="section-title">跟「自己爬」和「AI 互聊平台」有什麼不同</h2>
@@ -1145,8 +1152,11 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
     </div>
   </div>
 </section>
+</details>
 
-<section id="eco">
+<details class="topic" id="eco">
+<summary><b>生態對接</b><span>給已經在建資料庫的商會</span></summary>
+<section>
   <div class="container eco">
     <div>
       <div class="eyebrow">生態對接</div>
@@ -1165,8 +1175,11 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
     </div>
   </div>
 </section>
+</details>
 
-<section id="scope" style="background:var(--bg-soft)">
+<details class="topic" id="scope">
+<summary><b>範圍與風險</b><span>第一版先做什麼、有哪些風險</span></summary>
+<section>
   <div class="container" style="max-width:820px">
     <div class="eyebrow">第一版的範圍</div>
     <h2 class="section-title"><span class="nb">先做什麼、</span><span class="nb">有哪些風險</span></h2>
@@ -1224,15 +1237,41 @@ details.fold summary{display:block;padding-left:34px;text-indent:-28px;}details.
     <div class="honest">誠實聲明：配對算法的初始參數來自既有的行為理論模型，屬於模型基底，尚未宣稱經科學驗證。早期輸出只做排序與探索建議，附資料成熟度標註，不給精準勝率；它的準確度靠真實回饋持續校準累積，並與隨機配對、人工配對做基準比較。我們規劃把每一筆預測失誤記在帳上，之後拿來校準。</div>
   </div>
 </section>
+</details>
 
 </details>
 
+<section id="inside">
+  <div class="container">
+    <div class="eyebrow">從商會延伸到公司裡</div>
+    <h2 class="section-title">同一套分工，也能用在公司員工身上</h2>
+    <p class="section-sub">兩間公司可以這樣合作，兩個部門之間、老手帶新人也可以。人做判斷，各自的 AI 員工對接細節。下面用兩個情境舉例。</p>
+    <div class="workfig">
+      <div class="figbox"><svg class="fig w" viewBox="0 0 560 470" role="img" aria-label="公司內部範例：業務主管和生產主管談定交期與底線，雙方 AI 員工核對規格、庫存和進度"><rect x="6" y="6" width="548" height="186" rx="24" fill="#faf6f0"/><rect x="6" y="278" width="548" height="186" rx="24" fill="#faf6f0"/><use href="#boss" x="46" y="26" width="108" height="108"/><use href="#boss2" x="406" y="26" width="108" height="108"/><text x="100" y="170" class="hm" style="fill:#7d4f2b">業務主管</text><text x="460" y="170" class="hm" style="fill:#43593a">生產主管</text><path d="M170 88H390" class="ln" style="stroke:#8a8175" marker-end="url(#mg)" marker-start="url(#mb)"/><text x="280" y="68" class="b">人做判斷</text><text x="280" y="124" class="s">交期、價格底線</text><path d="M460 198V270" class="ln" style="stroke:#5f7553" marker-end="url(#mg)"/><path d="M100 198V270" class="ln" style="stroke:#a9744a" marker-end="url(#mb)"/><text x="280" y="242" class="b">各自交代 AI 員工</text><use href="#aiw-b" x="46" y="296" width="108" height="108"/><use href="#aiw-g" x="406" y="296" width="108" height="108"/><text x="100" y="440" class="ai" style="fill:#7d4f2b">業務的 AI 員工</text><text x="460" y="440" class="ai" style="fill:#43593a">生產的 AI 員工</text><path d="M170 356H390" class="la move" style="stroke:#8a8175" marker-end="url(#mg)" marker-start="url(#mb)"/><text x="280" y="336" class="b">AI 員工對接</text><text x="280" y="392" class="s">規格、庫存、進度</text></svg></div>
+      <div class="cases2">
+        <div><span class="hand">情境一 · 跨部門</span><h3>一張報價單，兩個部門一起出</h3>
+          <p>業務和生產的主管先談定交期和價格底線。雙方的 AI 員工核對規格、查庫存、整理報價初稿。報價送出去之前，由主管看過再放行。</p></div>
+        <div><span class="hand">情境二 · 帶新人</span><h3>基本問題，先問老手的 AI 員工</h3>
+          <p>老手把新人常問的問題，先整理給自己的 AI 員工。新人先問它，或讓自己的 AI 員工去查、整理重點。答不出來、需要判斷的，再找老手本人。</p></div>
+      </div>
+    </div>
+    <h3 class="sub3">開始之前，先準備三件事</h3>
+    <div class="grid c3 plain">
+      <div class="card"><h3>把一條流程寫清楚</h3><p>先挑最常做、最花人力的一條，例如報價或客服回覆。寫下需要什麼資料、做完是什麼樣子。</p></div>
+      <div class="card"><h3>資料只留一份正確的</h3><p>價格表、產品規格各留一份最新版，放在固定的地方，由固定的人更新。</p></div>
+      <div class="card"><h3>寫明誰放行</h3><p>誰做、誰查、誰放行先講好。對外送出、付款、改客戶資料，都要有人看過。</p></div>
+    </div>
+    <p class="more"><a class="textlink" href="/articles/a2a-agent-protocol/">看完整文章：流程和知識怎麼準備</a><a class="textlink" href="/articles/dual-centaur-meeting/">看完整文章：帶 AI 一起開會的做法</a></p>
+  </div>
+</section>
+
 <section class="final">
   <div class="container" style="max-width:820px">
-    <div class="eyebrow">收尾</div>
+    <div class="eyebrow">我們還在籌備中</div>
     <h2 class="section-title">老闆談合作，AI 員工去對接</h2>
-    <p style="color:var(--ink-soft)">帶著你的 AI 員工一起加入。<br>你把時間留給合作、策略和判斷，繁瑣的細節讓 AI 員工去對接。</p>
-    <div class="btn-row"><a class="button main" href="https://docs.google.com/forms/d/e/1FAIpQLSdh32iYxwkY9WBe-0rYtsyoDMR2nxk9QusaDI70xpNRqPMXGg/viewform" target="_blank" rel="noopener">想參與籌備，先填表</a></div>
+    <p style="color:var(--ink-soft)">你把時間留給合作、策略和判斷，繁瑣的細節讓 AI 員工去對接。<br>數位商會正在籌備，歡迎先加入江江教練的會員，有新消息會放在會員專區，登入就看得到。</p>
+    <div class="btn-row"><a class="button main" href="/members/join/?topic=%E6%95%B8%E4%BD%8D%E5%95%86%E6%9C%83">加入江江教練會員</a></div>
+    <p class="joinnote">用 Google 帳號免費登入。從這裡加入，「我有興趣的主題」會先幫你填好<b>「數位商會」</b>，按確認就完成。<br>已經是會員，也可以在同一欄自己填關鍵字：數位商會。</p>
   </div>
 </section>
 
@@ -1267,11 +1306,12 @@ document.querySelector(".nav-toggle")?.addEventListener("click",function(){
 // 連到折疊區裡的段落時，先打開再捲過去
 function openFold(hash){
   const el=hash.length>1&&document.getElementById(decodeURIComponent(hash.slice(1)));if(!el)return;
-  const box=el.closest("details.bigfold");if(!box)return;
-  box.open=true;setTimeout(()=>el.scrollIntoView({behavior:"instant"}),60);
+  if(!el.closest("details"))return;
+  for(let d=el.closest("details");d;d=d.parentElement.closest("details"))d.open=true;
+  setTimeout(()=>el.scrollIntoView({behavior:"instant"}),60);
 }
 document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute("href"),t=h.length>1&&document.querySelector(h);
-  if(t&&t.closest("details.bigfold")){e.preventDefault();history.pushState(null,"",h);openFold(h);}});
+  if(t&&t.closest("details")){e.preventDefault();history.pushState(null,"",h);openFold(h);}});
 addEventListener("hashchange",()=>openFold(location.hash));openFold(location.hash);
 // hover 詞卡 tooltip
 const tt=document.createElement("div");tt.id="ttip";document.body.appendChild(tt);
