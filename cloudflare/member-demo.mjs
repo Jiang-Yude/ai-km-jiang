@@ -28,12 +28,10 @@ const done = (href, title) => ({ id: 'demo', kind: 'doc', title, href, allow: ['
 const PEOPLE = [['wen', '張惠雯', '老闆', '早上用一頁看完三家店昨天的重點', '初稿看過，還在改'], ['han', '李承翰', '門市主管', '把 LINE 群組的訂單整理成一張表', '已經在用'],
   ['shan', '吳佩珊', '生產主管', '照訂單和前一天的銷量，排出每日生產表', '已經在用'], ['qi', '許家齊', '行銷主管', '用新品照片寫貼文草稿', '第 3 次上課一起做']];
 const TEAM = () => `<div class="team">${PEOPLE.map(([f, n, role, job, st]) => `<div class="card"><img src="/images/members-demo/${f}.jpg" alt="" width="72" height="72" loading="lazy"><div><b>${n}</b><small>${role}</small><p>${job}</p><span class="tag" style="margin:6px 0 0">${st}</span></div></div>`).join('')}</div>`;
-const paidBlocks = sec('這週為你挑三篇', list([
-  `<li>${link('secretary')}<small>你最近在看 LINE 和行事曆的文章</small></li>`,
-  `<li>${link('meeting')}<small>你收藏過會議記錄的文章</small></li>`,
-  `<li>${link('line')}<small>接著上一篇，把群組資料也收進來</small></li>`]), `每週換一次，登入就看得到，不寄信。${SOON}`)
+const paidBlocks = sec('會員 Slack 群組', `<h3 class="h3s">示範：這週挑的三篇</h3>` + list(['secretary', 'meeting', 'line'].map(k => `<li>${link(k)}</li>`)), `每週挑三篇貼在群組，不寄信。${SOON}`)
+  + sec('免費講座整理文章', list([li('示範文章：2 月免費講座重點', '講座當天免費聽，結束後整理成文章')]), `講座後整理好就放上來。${SOON}`)
   + sec('這個月的線上讀書會', list([li('示範主題：AI 員工怎麼分工', '示範時間：2027 年 3 月 18 日（四）晚上 8 點，線上')]), `每月一場，可以帶問題來問。${SOON}`)
-  + sec('技能包更新、講座回放', list([li('示範技能包：會議記錄整理', '示範更新：2027 年 3 月 5 日，多了待辦清單'), li('示範回放：2 月免費講座', '會員期間的免費講座，都可以回看')]), `有更新就放上來。${SOON}`);
+  + sec('技能包更新', list([li('示範技能包：會議記錄整理', '示範更新：2027 年 3 月 5 日，多了待辦清單')]), `有更新就放上來。${SOON}`);
 
 export const DEMOS = {
   free: { name: '免費會員', user: { name: '林小晴', nick: '小晴', picture: '/images/members-demo/qing.jpg' }, who: '在公司做行政，剛開始學 AI。沒有買過課。',
