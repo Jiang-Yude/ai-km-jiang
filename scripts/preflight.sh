@@ -138,6 +138,8 @@ if delta "sitemap 覆蓋" node scripts/check-sitemap-coverage.mjs; then ok "已�
 # 已上線文章 llms.txt 覆蓋（2026-10-10 立）：原本只驗知識架構一頁，10-03 後 10 篇文章沒進 llms.txt 也沒人擋。
 if delta "llms.txt 覆蓋" node scripts/check-llms-coverage.mjs; then ok "已上線文章都在 llms.txt"; else bad "有已上線文章不在 llms.txt（見上方清單）：照清單補進 Deep Articles 段"; fi
 if node scripts/check-course-summary.mjs; then ok "課程簡介都在 140 字內"; else bad "有課程簡介超過 140 字（見上方清單）：改短到 100 字內，細節放報名頁"; fi
+# 加入行事曆（2026-12-21 立，江江：「以後我公布所有的課程活動都要有」）：還沒上完的公開課沒有按鈕就擋。
+if node scripts/check-course-calendar.mjs; then ok "課程都有加入行事曆"; else bad "有課程缺加入行事曆（見上方清單）：補 courses-data.js 的時間或 calendar 欄位"; fi
 grep -q "knowledge-architecture" llms.txt && ok "llms.txt 有知識架構" || bad "llms.txt 缺知識架構"
 
 echo "═══ 5/11 雙語主導航（2026-09-22 停用）═══"

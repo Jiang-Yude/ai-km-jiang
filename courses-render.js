@@ -115,6 +115,14 @@
     return parts.length ? `<div class="card-modes">${parts.join('')}</div>` : '';
   }
 
+  // ─── 加入行事曆（2026-12-21 江江：「以後我公布所有的課程活動都要有」）───
+  // 這裡只放空位，按鈕由 add-to-calendar.js 依 courses-data.js 畫；場次過了、專場、calendar.off 的卡不放。
+  function calendarHTML(c) {
+    const A = window.AddToCalendar;
+    return A && A.fromCourse(c, Date.now()) ? `<div class="atc" data-course-id="${escapeHtml(c.id)}"></div>` : '';
+  }
+  function initCalendar() { if (window.AddToCalendar) window.AddToCalendar.init(); }
+
   // ─── 沒圖時的佔位（明信片風：漸層底 + 月份 + 大日期 + 標題 + 主辦） ───
   function placeholderHTML(c) {
     if (!c.date) {
@@ -200,6 +208,7 @@
           ${detailLinkHTML(c)}
           ${materialsHTML(c)}
           ${ctaHTML(c)}
+          ${calendarHTML(c)}
         </div>
       </div>`;
   }
@@ -244,8 +253,10 @@
           <ul class="pb-points">${(b.points || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
           <div class="pb-facts">${facts.map(t => `<span>${t}</span>`).join('')}</div>
           <div class="pb-cta">${primary}${buy}${second}</div>
+          ${calendarHTML(c)}
         </div>
       </div>`;
+    initCalendar();
     if (window.attachLocalSpotlight) target.querySelectorAll('.pinned-banner').forEach(window.attachLocalSpotlight);
     // 海報點了放大看（banner.poster_zoom；2026-12-02 江江：封面點進去應該是課表放大）
     const z = target.querySelector('.pb-poster[data-zoom]');
@@ -275,6 +286,7 @@
       return;
     }
     target.innerHTML = upcoming.map(cardHTML).join('');
+    initCalendar();
   };
 
   // ─── 從 type_label 推 type（給 filter 用） ───
@@ -412,6 +424,7 @@
       html = `<p style="text-align:center;color:var(--ink-faint);padding:48px;">目前沒有課程預告。已上完的課程與簡報請看 <a href="resources.html" style="color:var(--c-coral);border-bottom:1px dashed var(--c-coral);">學習資源</a>。</p>`;
     }
     target.innerHTML = html;
+    initCalendar();
   };
 
   // ─── 邀約授課頁：外部授課 + Podcast，最近 + 過去戰績 ───
@@ -431,6 +444,7 @@
     if (past.length) html += `<div style="margin:36px 0 12px;"><div class="eyebrow">過去的戰績</div></div>` + block('講過的場次', past);
     if (!html) html = `<p style="text-align:center;color:var(--ink-faint);padding:48px;">邀約授課場次整理中。</p>`;
     target.innerHTML = html;
+    initCalendar();
   };
 
   // ─── 課程總覽頁：收費 + 免費 + 邀約 合併渲染（courses.html 用；純新增，不影響上方三個渲染器） ───
@@ -508,6 +522,7 @@
 
     if (!html) html = `<p style="text-align:center;color:var(--ink-faint);padding:48px;">沒有符合條件的課程，換個篩選或關鍵字試試。</p>`;
     target.innerHTML = html;
+    initCalendar();
     if (window.attachLocalSpotlight) target.querySelectorAll('.list-card').forEach(window.attachLocalSpotlight);
   };
 

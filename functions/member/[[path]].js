@@ -1,12 +1,15 @@
 // 會員登入與留言板：邏輯在 cloudflare/member.mjs；未設定 Google 金鑰時回 503（config 回 enabled:false）
 // /member/my（會員區清單，2026-12-02）：邏輯在 cloudflare/member-access.mjs，另有自己的總開關
 // /member/course/*（線上課，2026-12-05）：邏輯在 cloudflare/course.mjs，COURSE_ENABLED 沒開就全回 503
+// /member/calendar（會員版加入行事曆，2026-12-21）：邏輯在 cloudflare/course-calendar.mjs
 import {handleMember} from '../../cloudflare/member.mjs';
 import {handleMy} from '../../cloudflare/member-access.mjs';
 import {handleCourse, myCourses} from '../../cloudflare/course.mjs';
+import {handleCalendar} from '../../cloudflare/course-calendar.mjs';
 export const onRequest = context => {
   const p = new URL(context.request.url).pathname.replace(/\/+$/, '');
   if (p === '/member/my') return handleMy(context, { myCourses });
+  if (p === '/member/calendar') return handleCalendar(context);
   if (p.startsWith('/member/course/')) return handleCourse(context);
   return handleMember(context);
 };

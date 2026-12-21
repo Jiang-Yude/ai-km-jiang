@@ -40,6 +40,15 @@
  *     host_org: 主辦單位（status=private 必填）
  *     note:   補充說明
  *
+ *   calendar     - 加入行事曆（2026-12-21 立，江江：「以後我公布所有的課程活動都要有」）。
+ *                  單場課不用填：有 date＋time（「14:00～17:00」，或「20:00」加 duration_min）就自動出按鈕。
+ *                  sessions: 系列課每一場 [{date, title, time?}]，按一次加入整個系列
+ *                  location: 行事曆上的地點（不填用 venue_label）；details: 簡介（不填用 summary）
+ *                  member: true = 上課連結只給有權限的人。連結放 R2，用 scripts/member-access.mjs calendar 設定，
+ *                          ⚠️ 不准寫在這裡，這個 repo 是公開的
+ *                  off: "理由" = 不放按鈕（停開、時間未定）；show: true = 專場也要放
+ *                  漏填、內頁沒放按鈕、付費課寫了會議連結，scripts/check-course-calendar.mjs 會擋上線
+ *
  * ─── 卡片顯示精簡為四件事 ───
  *   1. 圖（4:5）
  *   2. 時間（date + time）
@@ -84,6 +93,7 @@ window.COURSES = [
     host: "江江教練",
     tags: ["AI剪輯台", "影片", "風格卡", "提示詞", "技能包"],
     summary: "3 小時，把你手上的內容做成你的第一支影片。最重要的是打造你自己的風格；上課送 6 款通用影片模板，課後一年同步更新。NT$3,000，最多 10 位，12/18 統計人數，滿 5 位開課，沒有滿 5 位就改到 1 月再開課。",
+    calendar: { off: "江江 2026-12-21：12/27 台北工作坊沒有了" },
     detail_url: "courses/2026-12-27-ai-editing-desk/",
     detail_label: "課程介紹與課表 ↗",
     registration: {
@@ -119,6 +129,20 @@ window.COURSES = [
       ],
       buy_label: "訂閱 YouTube 開小鈴鐺 ↗",
       poster_zoom: true
+    },
+    calendar: {
+      location: "YouTube 直播 https://www.youtube.com/@jiangyude",
+      details: "江江的直播讀書會，一起讀 Anthropic 在 Claude Academy 上的官方免費課。免費，不用報名。",
+      sessions: [
+        { date: "2026-12-10", title: "Claude 101：認識 Claude、怎麼問得更好" },
+        { date: "2026-12-17", title: "Claude 101：用專案、技能包整理工作與知識" },
+        { date: "2026-12-24", title: "Claude 101：連接工具、深度研究＋測驗" },
+        { date: "2026-12-31", title: "Claude Cowork 入門：認識 Cowork，交辦第一個任務" },
+        { date: "2027-01-07", title: "Claude Cowork 入門：全域指示、技能包，照你的方式做" },
+        { date: "2027-01-14", title: "Claude Cowork 入門：串接 Chrome、Office＋測驗" },
+        { date: "2027-01-21", title: "Claude Code 101：安裝、日常流程、上下文管理" },
+        { date: "2027-01-28", title: "Claude Code 101：CLAUDE.md、技能包、Hook＋測驗" }
+      ]
     },
     detail_url: "courses/2026-12-10-claude-academy-reading/",
     detail_label: "讀書會介紹與課表 ↗",

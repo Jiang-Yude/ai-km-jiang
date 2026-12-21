@@ -1,0 +1,62 @@
+/* 加入行事曆元件 add-to-calendar.css v1.1（2026-12-21）
+ * 顏色跟著頁面走：改 --atc-color（主色）與 --atc-on（主色上的字色）即可配合各站品牌色。 */
+.atc {
+  --atc-color: currentColor;
+  --atc-on: #fff;
+  --atc-radius: 999px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6em;
+  align-items: center;
+  margin: .8em 0;
+}
+.atc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  padding: .55em 1.1em;
+  border-radius: var(--atc-radius);
+  border: 1.5px solid var(--atc-color);
+  background: transparent;
+  color: var(--atc-color);
+  font: inherit;
+  font-size: .95em;
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.atc-btn::before {
+  content: "";
+  width: 1em;
+  height: 1em;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.atc-btn:hover,
+.atc-btn:focus-visible {
+  background: var(--atc-color);
+  color: var(--atc-on);
+  outline: none;
+}
+.atc-tip {
+  flex-basis: 100%;
+  margin: .2em 0 0;
+  font-size: .85em;
+  opacity: .75;
+}
+.atc-tip a { color: inherit; font-weight: 700; }
+.atc-more { flex: 0 1 auto; }
+.atc-more summary { list-style: none; }
+.atc-more summary::-webkit-details-marker { display: none; }
+.atc-one { display: block; padding: .5em .4em; color: inherit; font-size: .95em; }
+/* 官網課程卡與橫幅 */
+.course-card .atc, .pinned-banner .atc { --atc-color: var(--c-sage, #5f7553); margin: 14px 0 0; }
+@media (max-width: 480px) {
+  .atc-btn { flex: 1 1 100%; justify-content: center; }
+}
+@media print {
+  .atc { display: none; }
+}
