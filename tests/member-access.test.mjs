@@ -114,6 +114,22 @@ await t('為什麼做會員制度放最前面；五分鐘說明網頁下架，�
     if (cookie === '' || cookie === nobody.cookie) assert.ok(w > 0 && w < m.indexOf('id="old-courses"') && w < m.indexOf('id="guide"') && m.includes('客製化的會員是什麼意思？') && m.includes('href="/articles/your-own-ai-learning-map/"'));
   }
 });
+await t('不同身分預覽：不用登入、只有示範資料、不讀會員與專案檔，會員區最底下有連結', async () => {
+  const names = ['還沒登入', '免費會員', '付費會員', '上過課的學員', '合作夥伴', '陪跑客戶'];
+  assert.equal((await get('/members/preview')).status, 301);
+  const only = { partner: '示範：我們的合作專案', coach: '示範：我的陪跑頁', course: '示範課程一', paid: '你是付費會員', free: '你現在是免費會員', guest: '示意畫面' };
+  for (const [k, want] of Object.entries(only)) for (const cookie of ['', aibi.cookie, admin.cookie]) {
+    const reads = []; const e = { ...env, MEMBER_FILES: { get: async x => { reads.push(x); return r2.get(x); }, head: r2.head } };
+    const r = await get('/members/preview/?as=' + k, { cookie, e }), h = await r.text();
+    assert.equal(r.status, 200); assert.ok(h.includes(want), k); assert.deepEqual(reads, []);
+    assert.ok(names.every(x => h.includes('>' + x + '</a>')) && h.includes(`as=${k}" aria-current="page"`) && h.includes('名字、課程和紀錄都是假的'));
+    assert.ok(!/艾筆|美華|湯老師|勵馨|companion\/demo|partners\/demo|example\.com|undefined|null/.test(h.replace(/<script[\s\S]*?<\/script>/g, '')), k);
+    if (k !== 'partner') assert.ok(!h.includes(only.partner)); if (k !== 'coach') assert.ok(!h.includes(only.coach));
+  }
+  for (const as of ['', '?as=__proto__', '?as=org:aibi', '?as=admin']) { const h = await (await get('/members/preview/' + as)).text(); assert.ok(h.includes('你現在是免費會員') && !h.includes('最高權限')); }
+  for (const p of ['/members/companion/demo/', '/members/partners/demo/']) assert.notEqual((await get(p)).status, 200);
+  for (const cookie of ['', nobody.cookie, aibi.cookie]) { const h = await (await get('/members/', { cookie })).text(); assert.ok(h.lastIndexOf('<section') === h.indexOf('<section class="sec" id="preview"') && h.includes('href="/members/preview/"')); }
+});
 await t('前綴比對以資料夾為界：aibi 不會吃到 aibi-boss', async () => {
   const { items } = validateManifest(manifest);
   assert.equal(findItem(items, 'partners/aibi-boss/index.html').id, 'aibi-boss');
