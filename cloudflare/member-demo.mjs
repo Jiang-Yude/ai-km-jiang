@@ -28,11 +28,11 @@ const done = (href, title) => ({ id: 'demo', kind: 'doc', title, href, allow: ['
 const PEOPLE = [['wen', '張惠雯', '老闆', '早上用一頁看完三家店昨天的重點', '初稿看過，還在改'], ['han', '李承翰', '門市主管', '把 LINE 群組的訂單整理成一張表', '已經在用'],
   ['shan', '吳佩珊', '生產主管', '照訂單和前一天的銷量，排出每日生產表', '已經在用'], ['qi', '許家齊', '行銷主管', '用新品照片寫貼文草稿', '第 3 次上課一起做']];
 const TEAM = () => `<div class="team">${PEOPLE.map(([f, n, role, job, st]) => `<div class="card"><img src="/images/members-demo/${f}.jpg" alt="" width="72" height="72" loading="lazy"><div><b>${n}</b><small>${role}</small><p>${job}</p><span class="tag" style="margin:6px 0 0">${st}</span></div></div>`).join('')}</div>`;
-// 順序跟會員總表一樣：技能包更新 → 進階文章（會員頁自己畫）→ 會員專屬影片 → 線上讀書會 → Slack 群組
+// 順序跟會員總表一樣：技能包更新 → 進階文章（會員頁自己畫）→ 會員專屬影片 → 線上讀書會 → 付費會員群
 const paidBlocks = sec('技能包更新', list([li('示範技能包：會議記錄整理', '示範更新：2027 年 3 月 5 日，多了待辦清單')]), `有更新就放上來。${SOON}`);
 const paidAfter = sec('會員專屬影片', list([li('示範影片：AI 員工怎麼開始', '只有會員看得到')]), `有更新就放上來。${SOON}`)
   + sec('這個月的線上讀書會', list([li('示範主題：AI 員工怎麼分工', '示範時間：2027 年 3 月 18 日（四）晚上 8 點，線上')]), `每月一場，可以帶問題來問。${SOON}`)
-  + sec('會員 Slack 群組', `<h3 class="h3s">示範：這週挑的三篇</h3>` + list(['secretary', 'meeting', 'line'].map(k => `<li>${link(k)}</li>`)), `每週挑三篇貼在群組，不寄信。${SOON}`);
+  + sec('付費會員群', `<h3 class="h3s">示範：這週挑的三篇</h3>` + list(['secretary', 'meeting', 'line'].map(k => `<li>${link(k)}</li>`)), `每週挑三篇貼在群組，不寄信。${SOON}`);
 
 export const DEMOS = {
   free: { name: '免費會員', user: { name: '林小晴', nick: '小晴', picture: '/images/members-demo/qing.jpg' }, who: '在公司做行政，剛開始學 AI。沒有買過課。',
@@ -43,7 +43,7 @@ export const DEMOS = {
     blocks: sec('打造你的 AI 剪輯台：你拿到的內容', list([
       li('課程教材', '簡報、步驟、上課用的範例檔'),
       li('這個系列的技能包更新', '示範更新：2027 年 2 月 20 日，字幕不會再壓到臉。買課後一年內，這一版的更新都會給你'),
-      li('這堂課的專屬討論群', '只討論這堂課，上完課有問題在這裡問', SOON),
+      li('這堂課的專案討論群', '只討論這堂課，上完課有問題在這裡問', SOON),
       `<li>${link('story')}<small>剪輯課附的進階文章</small></li>`]), '示範購買日：2027 年 1 月 10 日。課程內容可以一直看。', 'demo-course'),
     reco: reco({ done: ['edit', 'pick'], half: [['line', 55]], saved: ['edit'], liked: ['edit'], recs: [['story', '你買的剪輯課附這篇'], ['secretary', '你上過 LINE 的課']] }) },
   paid: { name: '付費訂閱會員', user: { name: '王雅婷', nick: '雅婷', picture: '/images/members-demo/ting.jpg' }, who: '一個人經營品牌，想每個月跟上 AI 的變化。沒有買系列課。', label: '付費訂閱',
@@ -60,7 +60,7 @@ export const DEMOS = {
   coach: { name: '企業陪跑', user: { name: '張惠雯', nick: '惠雯', picture: '/images/members-demo/wen.jpg' }, who: '小麥日記烘焙的老闆，帶三個主管一起參加陪跑。四個人用自己的帳號登入，都看得到同一個陪跑站。', label: '陪跑客戶｜小麥日記烘焙',
     tags: ['org:demo', 'PAID'], items: [item('companion/demo/', '小麥日記烘焙 AI 陪跑', 'org:demo', { status: '陪跑中', progress: { done: 2, total: 4, next: '第 3 次上課前，三個主管各交一個自己的流程' } })],
     note: '付費會員的內容還在規劃中，正式開放時可能會調整。',
-    blocks: sec('陪跑專屬技能包', list([li('LINE 訂單整理', '門市在用，示範更新：2027 年 1 月 20 日'), li('每日生產表', '廚房在用，示範更新：2027 年 1 月 20 日')]), '照你們公司的做法寫的，只有你們四個人看得到。')
+    blocks: sec('客製化工作流', list([li('LINE 訂單整理', '門市在用，示範更新：2027 年 1 月 20 日'), li('每日生產表', '廚房在用，示範更新：2027 年 1 月 20 日')]), '照你們公司的做法寫的，只有你們四個人看得到。')
       + sec('陪跑期間可以看的系列課', list([li('LINE AI 應用', '跟門市現在做的訂單整理有關，建議先看'), li('打造你的 AI 剪輯台', '行銷想拍新品短片時再看')]), '陪跑期間都可以看，不用另外買。')
       + sec('一年付費會員', '<p>從正式開課第一天算起，示範期間：2027 年 1 月 6 日到 2028 年 1 月 5 日。到期前會提醒，不會自動扣款。</p>'),
     reco: reco({ done: ['secretary'], half: [['line', 80]], saved: ['line'], liked: ['secretary'], recs: [['meeting', '你按過讚的文章，也在講工作流程']] }) },
@@ -78,7 +78,7 @@ export const DEMO_SITES = {
 ${sec('陪跑建好的流程', flow([['原本', ['三家店各有一個 LINE 訂購群', '門市晚上抄單，再打電話給廚房']], ['陪跑建好的', ['AI 讀三個群組的訊息', '整理成同一張訂單表']], ['每天拿到', ['門市：今天要取貨的名單', '廚房：每種麵包要做幾個']]]))}
 ${sec('一個老闆、三個主管，各做一個流程', TEAM())}
 ${sec('四次安排', table(['第幾次', '怎麼上', '做什麼', '狀態'], [['第 1 次', '實體', '挑出每天在做的事，做第一版', '✅ 完成'], ['第 2 次', '線上', '用了兩週，一起修', '✅ 完成'], ['第 3 次', '實體', '主管自己做流程，江江在旁邊看', '下一次'], ['第 4 次', '線上', '確認公司自己改得動，決定下一步', '還沒開始']]))}
-${sec('陪跑站裡還有', `<div class="has">${[['上課重點與回放', '請假的人自己補看'], ['作業', '每次上課前要做的事'], ['教材與專屬技能包', '照你們公司的做法寫'], ['課間問答', '從 LINE 陪跑群組整理']].map(([b, s]) => `<div class="card"><b>${b}</b><small>${s}</small></div>`).join('')}</div>`)}` },
+${sec('陪跑站裡還有', `<div class="has">${[['上課重點與回放', '請假的人自己補看'], ['作業', '每次上課前要做的事'], ['教材與客製化工作流', '照你們公司的做法寫'], ['課間問答', '從 LINE 陪跑群組整理']].map(([b, s]) => `<div class="card"><b>${b}</b><small>${s}</small></div>`).join('')}</div>`)}` },
   'partner-site': { back: 'partner', body: `<section class="hero" style="display:block"><span class="eyebrow">合作夥伴</span>
 <h1 style="margin:6px 0 10px">旅學堂 × 江江教練</h1>
 <p>旅學堂帶大家走讀淡水，江江帶大家用 AI 把故事做成自己的作品。一起辦過的課程，都放在這裡。</p>
