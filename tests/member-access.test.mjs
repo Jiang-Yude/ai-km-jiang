@@ -288,20 +288,20 @@ await t('舊學員：登入 Email 對上就列出「你上過的課」，課名�
 });
 await t('舊學員：對不上的人看到「私訊官方 LINE 補綁定」提示，沒有別人的課', async () => {
   const h = await (await get('/members/', { cookie: nobody.cookie })).text();
-  assert.ok(h.includes('以前上過江江的課嗎？') && h.includes('line.me/R/ti/p/@713kczfc'));
+  assert.ok(h.includes('以前上過江江的課，都算數') && h.includes('line.me/R/ti/p/@713kczfc'));
   assert.ok(!h.includes('隱性知識提煉基礎班'));
 });
 await t('舊學員：舊 session 沒有 ak、紀錄檔壞掉，整段不出現也不出錯', async () => {
   let h = await (await get('/members/', { cookie: oldSession.cookie })).text();
-  assert.ok(!h.includes('你上過的課') && !h.includes('以前上過江江的課嗎？'));
+  assert.ok(!h.includes('你上過的課') && !h.includes('以前上過江江的課，都算數'));
   files.set('_system/legacy.json', '{壞掉');
   const r = await get('/members/', { cookie: buyer.cookie });
   assert.equal(r.status, 200);
   h = await r.text();
-  assert.ok(!h.includes('你上過的課') && !h.includes('以前上過江江的課嗎？'));
+  assert.ok(!h.includes('你上過的課') && !h.includes('以前上過江江的課，都算數'));
   files.set('_system/legacy.json', JSON.stringify({ buyers: { ['__proto__']: { courses: [{ t: 'x', d: '2026-01-01' }] } } }));
   h = await (await get('/members/', { cookie: nobody.cookie })).text();
-  assert.ok(h.includes('以前上過江江的課嗎？'));
+  assert.ok(h.includes('以前上過江江的課，都算數'));
   files.delete('_system/legacy.json');
 });
 await t('舊學員：換了 Email 的人靠手動綁定看到買課 Email 的課，加上自己的課；壞的來源鍵略過', async () => {
@@ -362,7 +362,7 @@ await t('會員機制介紹：免費會員排在自己的紀錄前面；有身�
   const { cookie: freeC } = await person('guide-free@example.com');
   const free = await (await get('/members/', { cookie: freeC })).text();
   assert.ok(free.includes('你現在是免費會員'));
-  assert.ok(free.indexOf('先看這裡：會員怎麼分') > 0 && free.indexOf('先看這裡：會員怎麼分') < free.indexOf('以前上過江江的課嗎'));
+  assert.ok(free.indexOf('先看這裡：會員怎麼分') > 0 && free.indexOf('先看這裡：會員怎麼分') < free.indexOf('以前上過江江的課，都算數'));
   const { cookie: paidC } = await person('guide-paid@example.com', ['role:member:p3000']);
   const paid = await (await get('/members/', { cookie: paidC })).text();
   assert.ok(paid.includes('你是付費會員') && !paid.includes('先看這裡：會員怎麼分'));
@@ -386,8 +386,15 @@ await t('會員機制介紹：免費會員排在自己的紀錄前面；有身�
     assert.ok(last.every(c => c.includes('✅')) && last[7] === '✅ 陪跑頁', last.join('|'));
     assert.ok(!h.includes('<span class="no">') && h.includes('<span class="sr">沒有</span>') && h.split('有打勾就是有').length === 3);
     assert.equal(h.split('左右滑可以看其他身分').length, 2);
-    assert.ok(h.includes('付費會員可以用到 2027 年 12 月 31 日。2 月起保留付費會員的內容，不含系列課程。') && !h.includes('另送') && h.includes('陪跑客戶打勾的是陪跑期間的權限'));
-    assert.ok(h.includes('陪跑期間全部都有，含一年付費會員（從正式開課第一天起算）') && h.includes('2026 年的舊陪跑客戶，送 2027 年一整年付費會員，不含系列課程。'));
+    assert.ok(h.includes('1 月全部都有；2 月到 12 月 31 日，保留付費會員的內容，不含系列課程。') && !h.includes('另送') && h.includes('陪跑客戶打勾的是陪跑期間的權限'));
+    assert.ok(h.includes('陪跑期間全部都有，含一年付費會員（從正式開課第一天起算）') && h.includes('送你 2027 年一整年的付費會員，不含系列課程。'));
+    const order = ['<h3>陪跑客戶</h3>', '以前上過江江的課，都算數', '免費會員和付費會員差在哪', '五種身分的完整對照表', '>常見問題</h3>'].map(k => h.indexOf(k));
+    assert.ok(order[0] > 0 && order.every((v, k) => k === 0 || v > order[k - 1]), order.join());
+    assert.equal(h.split('以前上過江江的課，都算數').length, 2);
+    const faq = h.slice(order[4], h.indexOf('</section>', order[4]));
+    assert.equal(faq.split('<details class="fold">').length, 14); // 13 題
+    assert.equal(faq.split('<h4 class="h4s">').length, 5); // 四組
+    assert.ok(h.includes('只拿 Email、名字和 Google 頭像') && h.includes('你在哪個課程群組'));
     assert.ok(h.includes('有付費會員身分才看得到全文') && !h.includes('登入之後才看得到'));
   }
 });
@@ -397,6 +404,7 @@ await t('會員機制介紹：只有購課紀錄、沒有標籤的人先看到�
   const h = await (await get('/members/', { cookie: b.cookie })).text();
   assert.ok(h.indexOf('介紹順序測試課') > 0 && h.indexOf('介紹順序測試課') < h.indexOf('會員機制介紹</h2>'));
   assert.ok(!h.includes('先看這裡：會員怎麼分') && !h.includes('付費會員的內容</h2>'));
+  assert.ok(h.includes('你上過的課都在上面') && !h.includes('以前的購課紀錄已經放進官網') && h.split('以前上過江江的課，都算數').length === 2);
   files.delete('_system/legacy.json');
   const p = await person('guide-pass@example.com', null, { ptags: [{ t: 'role:member:p3000', exp: Date.now() + 86400000 }] });
   const ph = await (await get('/members/', { cookie: p.cookie })).text();
