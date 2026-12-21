@@ -14,7 +14,6 @@
 //   - 沒登記在 manifest 的路徑一律擋；不存在與沒權限都回 403，不透露存在與否。
 // 預設全擋：MEMBERS_AREA_ENABLED 不是 "1"、缺 ACCESS_SECRET、缺 MEMBER_FILES、會員登入沒啟用，整區都不開，沒有「關掉就全開」的開關。
 
-import { GUIDE_HASH, GUIDE_PAGE } from './member-guide.mjs';
 import { memberConfig, redisClient, currentUser, isAdmin, readCookie, memberDisplay, claimNick, checkNick } from './member.mjs';
 import { landingData, aggTop, recentReaders, readerDetail } from './member-reco.mjs';
 
@@ -163,8 +162,19 @@ const MEMBERS_LINK = '<a class="lk" href="/members/">會員專區</a>';
 // 會員頁唯一一段 JS：複製私訊範本，加上總表說明（滑鼠移上去浮出、點一下固定、手機從底部跳出）。CSP 只放行這段的雜湊，改內容要一起改 COPY_HASH（tests/member-access 會比對）
 export const COPY_JS = `document.querySelectorAll('[data-copy]').forEach(b=>{b.hidden=false;b.onclick=async()=>{const p=b.parentElement.querySelector('pre');let ok=false;try{await navigator.clipboard.writeText(p.textContent);ok=true}catch(e){const s=getSelection(),g=document.createRange();g.selectNodeContents(p);s.removeAllRanges();s.addRange(g);try{ok=document.execCommand('copy')}catch(e2){}}b.textContent=ok?'已複製，貼到 LINE 給我':'請長按上面的文字複製'}});(()=>{let cur=null,pin=false,tm;const box=t=>t.querySelector('.tb');const hide=()=>{clearTimeout(tm);if(cur){box(cur).style.display='none';cur.setAttribute('aria-expanded','false')}cur=null;pin=false};const show=t=>{clearTimeout(tm);if(cur===t)return;hide();cur=t;const b=box(t);b.style.display='block';t.setAttribute('aria-expanded','true');if(innerWidth>700){const r=t.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight;b.style.left=Math.max(12,Math.min(r.left,innerWidth-w-12))+'px';b.style.top=(r.bottom+h+16<innerHeight||r.top<h+16?Math.max(12,Math.min(r.bottom+4,innerHeight-h-12)):r.top-h-4)+'px'}else{b.style.left=b.style.top=''}};document.querySelectorAll('.tip').forEach(t=>{const x=document.createElement('button');x.type='button';x.className='tx';x.textContent='關閉';box(t).append(x);t.onpointerenter=e=>{if(e.pointerType==='mouse'&&!pin)show(t)};t.onpointerleave=e=>{if(e.pointerType==='mouse'&&!pin)tm=setTimeout(hide,200)};t.onclick=e=>{if(e.target===x){hide();return}if(e.target.closest('.tb'))return;if(cur===t&&pin)hide();else{show(t);pin=true}};t.onkeydown=e=>{if(e.target===t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}}});document.addEventListener('pointerdown',e=>{if(cur&&!cur.contains(e.target))hide()});document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});addEventListener('scroll',e=>{if(cur&&innerWidth>700&&!cur.contains(e.target))hide()},{passive:true,capture:true})})();`;
 export const COPY_HASH = 'sha256-JE10flCf75ojM1S8UOyuhRHwvrtS115ATzNZ+UdVhvQ=';
-// 五分鐘說明的入口（2026-12-21 江江：會員專區點進去就先看到 2027 年會員制度的說明）；內容在 member-guide.mjs，不用登入就能看
-const GUIDE_ENTRY = '<a class="g5" href="/members/guide/"><b>五分鐘看懂 2027 會員制度</b><span>選你的身分，看走進來有什麼</span></a>';
+// 為什麼做會員制度＋客製化會員是什麼意思，放最前面（2026-12-21 江江：「这边可以讲说为什么要这样子的会员制度，可以写在前面」）。
+// 文字取自江江原話（以學員的節奏為主、像 FB 和 Threads、只看到需要的東西）。五分鐘說明改做影片，網頁版下架，舊網址轉到這一段
+const MAP_ARTICLE = '/articles/your-own-ai-learning-map/';
+const WHY_SYSTEM = `<section class="sec" id="why-system"><h2>為什麼要做這樣的會員制度</h2>
+<p>都 AI 時代了，學習應該以學員的節奏為主。用自己習慣的節奏和方式學，最順。</p>
+<p>我的官網一直在更新，文章量很多，每一篇都看太花時間。所以我希望你登入以後，<b>只看到你需要的東西</b>。</p>
+<h3 class="h3s">客製化的會員是什麼意思？</h3>
+<p>大家用的都是同一個 Threads，追蹤的東西不一樣，登入看到的就不一樣。我的官網也往這個方向做：<b>同一個網址，每個人登入看到的不一樣。</b></p>
+<ul class="plist"><li><b>上過課的人</b><br>看到自己上過的課。</li>
+<li><b>常看文章的人</b><br>依你按的讚、收藏和難度，推薦下一篇。</li>
+<li><b>合作夥伴、陪跑客戶</b><br>看到自己的專案頁或陪跑頁。</li>
+<li><b>付費會員（還在規劃中）</b><br>預計每週為你挑三篇文章，登入就看得到。</li></ul>
+<a class="g5" href="${MAP_ARTICLE}"><b>延伸閱讀：學 AI，每個人的地圖都不一樣</b><span>文章還在修改，上線後就點得開</span></a></section>`;
 // 付費會員區先佔位（2026-12-21 江江：「付费区就是连接连出去，然后先占这个」「先不要打数字，因为现在还在讨论中」）；定案後付款入口放這頁
 const PLUS_LINK = '<a class="lk" href="/members/plus/">付費會員區</a>';
 const PLUS_ENTRY = '<a class="g5" href="/members/plus/"><b>付費會員區</b><span>還在規劃中，先看目前進度</span></a>';
@@ -228,7 +238,8 @@ function showcasePage() {
   return membersPage(`<section class="hero"><div><span class="eyebrow">會員專區｜江江教練官網會員・免費</span>
 <h1>下次回來，從上次讀到的地方接著讀</h1>
 <p class="lead">用 Google 帳號免費登入。官網會記住你看過哪些文章、讀到哪裡、讀完幾篇，再依你的按讚、收藏和難度回饋，推薦下一篇。</p>
-<div class="cta">${gBtn('/members/')}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div>${GUIDE_ENTRY}</div>${demo}</section>
+<div class="cta">${gBtn('/members/')}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div></div>${demo}</section>
+${WHY_SYSTEM}
 ${guideHtml()}
 ${WHY_JOIN}
 <section class="sec" id="features"><h2>登入之後，你會多這些</h2><p class="sub">都在文章頁和會員首頁裡，登入就能用。</p><div class="grid">${cards}</div></section>
@@ -690,9 +701,8 @@ export async function handleMembers(context, deps = {}) {
       }
       return new Response(null, { status: 302, headers: secureHeaders({ Location: clean }) });
     }
-    // 會員制度五分鐘說明：公開頁，不查登入；CSP 只放行頁內那一段 script
-    if (parsed.rel === 'guide') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/guide/' }) });
-    if (parsed.rel === 'guide/') return new Response(GUIDE_PAGE, { headers: secureHeaders({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': HTML_CSP.replace("script-src 'none'", `script-src '${GUIDE_HASH}'`) }) });
+    // 五分鐘說明的網頁版已下架（改做影片），發出去過的舊網址轉到會員頁的說明段
+    if (parsed.rel === 'guide' || parsed.rel === 'guide/') return new Response(null, { status: 302, headers: secureHeaders({ Location: '/members/#why-system' }) });
     if (parsed.rel === 'plus') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/plus/' }) });
     if (parsed.rel === 'plus/') return plusPage();
     const id = await resolveIdentity(request, redis, cfg, now);
@@ -717,7 +727,7 @@ export async function handleMembers(context, deps = {}) {
       const tagLine = w.label && (id.tags.length || id.link) ? `<p style="margin:10px 0 0"><small>${esc(w.label)}${w.masked ? ` ${esc(w.masked)}` : ''}</small></p>` : '';
       const nowSec = id.admin ? '' : nowHtml(items.filter(it => canSee(it, id)), overview);
       const kindLine = id.admin || !id.user ? '' : `<p style="margin:10px 0 0"><small>${id.tags.includes(PAID_TAG) ? '你是付費會員。' : hasIdentity(id) ? '' : '你現在是免費會員。'}<a href="#guide">直接看會員對照表</a></small></p>`;
-      const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:4px 0 14px">歡迎回來！</p>${nowSec}${profileHtml(id.user)}${tagLine}${GUIDE_ENTRY}${kindLine}${dash ? dash.tiles : ''}</section>` : '';
+      const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:4px 0 14px">歡迎回來！</p>${nowSec}${profileHtml(id.user)}${tagLine}${kindLine}${dash ? dash.tiles : ''}</section>` : '';
       // 2026-12-20 江江定順序：①你正在進行的（在 hero 裡）②已經完成的課程、服務 ③為你推薦；長清單先顯示前幾筆、其餘展開
       const crs = coursesHtml(overview);
       const svc = !id.admin && hasIdentity(id) ? listFor(items.filter(it => !isNow(it)), id) : null;
@@ -736,13 +746,13 @@ export async function handleMembers(context, deps = {}) {
       // 只用專屬連結進來的人：提示用 Google 登入就有推薦與閱讀紀錄
       const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}</section>` : '';
       if (!hasIdentity(id)) {
-        if (id.user) return membersPage(hasOwn ? head + userBody + guideHtml(oldKind, hasOwn) + userTail : head + guideHtml(oldKind, hasOwn) + userBody + userTail);
+        if (id.user) return membersPage(hasOwn ? head + userBody + WHY_SYSTEM + guideHtml(oldKind, hasOwn) + userTail : head + WHY_SYSTEM + guideHtml(oldKind, hasOwn) + userBody + userTail);
         return showcasePage();
       }
       const names = { notice: '該你注意的', doc: '該你看的', recommend: '推薦你看的', todo: '你要做的' };
       const render = list => Object.entries(list).filter(([, v]) => v.length).map(([k2, v]) => `<h3>${names[k2]}</h3><ul>${v.map(x =>
         `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? ` <small>${esc(x.status)}</small>` : ''}${x.purpose.length ? ` <small>可拿去：${esc(x.purpose.join('、'))}</small>` : ''}</li>`).join('')}</ul>`).join('') || '<p>目前沒有項目。</p>';
-      if (!id.admin) return membersPage((head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${nowSec}${GUIDE_ENTRY}</section>`) + userBody + guideHtml(oldKind, hasOwn) + userTail + linkLogin);
+      if (!id.admin) return membersPage((head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${nowSec}</section>`) + userBody + WHY_SYSTEM + guideHtml(oldKind, hasOwn) + userTail + linkLogin);
       // 管理員（江江 2026-12-02）：三大區＝①學員看到的樣子 ②工作夥伴看到的樣子 ③江江後台；?as=標籤 只給管理員用，模擬那個標籤的人看到的清單
       const tagsIn = prefix => [...new Set(items.flatMap(i => i.allow).filter(t => t.startsWith(prefix)))].sort();
       const as = url.searchParams.get('as') || '';
