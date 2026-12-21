@@ -133,7 +133,7 @@ await t('不同身分預覽：不用登入、只有示範資料、不讀會員�
   const vk = await (await get('/members/preview/?as=partner')).text(); assert.ok(vk.includes('合作夥伴看得到什麼') && vk.includes('✅ 專案頁') && !vk.includes('免費講座回放')); assert.ok(!vk.includes('推薦你看的文章') && !vk.includes('我的紀錄</h2>')); // 真人不編閱讀紀錄
   for (const as of ['', '?as=__proto__', '?as=org:aibi', '?as=admin']) { const h = await (await get('/members/preview/' + as)).text(); assert.ok(h.includes('你現在是免費會員') && !h.includes('最高權限')); }
   for (const p of ['/members/companion/demo/', '/members/partners/demo/']) assert.notEqual((await get(p)).status, 200);
-  for (const cookie of ['', nobody.cookie, aibi.cookie]) { const h = await (await get('/members/', { cookie })).text(); const i = h.indexOf('<section class="sec" id="preview"'); assert.ok(i > 0 && h.split('id="preview"').length === 2 && ['free', 'course', 'paid', 'partner', 'coach'].every(k => h.includes(`href="/members/preview/?as=${k}"`))); assert.equal(cookie === '', h.lastIndexOf('<section') !== i); } // 沒登入放上面、登入後放最底下
+  for (const cookie of ['', nobody.cookie, aibi.cookie]) { const h = await (await get('/members/', { cookie })).text(); const i = h.indexOf('<section class="sec" id="preview"'); assert.ok(i > 0 && h.split('id="preview"').length === 2 && ['free', 'course', 'paid', 'partner', 'coach'].every(k => h.includes(`href="/members/preview/?as=${k}"`))); assert.equal(h.lastIndexOf('<section'), i); } // 登入前後都放最底下
 });
 await t('前綴比對以資料夾為界：aibi 不會吃到 aibi-boss', async () => {
   const { items } = validateManifest(manifest);
@@ -433,7 +433,7 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     const plain = table.replace(/<span class="tb(?: big)?">[\s\S]*?<\/span><\/span>(?=<\/t[hd]>)/g, '').replace(/<span class="tip"[^>]*>/g, '');
     const wide = plain + '</tbody></table>';
     assert.deepEqual([...wide.slice(0, wide.indexOf('</thead>')).matchAll(/<th scope="col">(.*?)<\/th>/g)].map(m => m[1].replace('<wbr>', '')), ['內容', '免費會員', '付費會員', '單買課程', '陪跑客戶']);
-    const noPick = x => x.replace(/<nav class="pick5"[\s\S]*?<\/nav>/, ''); for (const x of [about, guest]) assert.ok(x.indexOf('id="preview"') > 0 && x.indexOf('id="preview"') < x.indexOf('id="why-system"') && x.split('id="preview"').length === 2); // 五個身分按鈕放最上面、只出現一次
+    const noPick = x => x.replace(/<nav class="pick5"[\s\S]*?<\/nav>/, ''); for (const x of [about, guest]) assert.ok(x.lastIndexOf('<section') === x.indexOf('<section class="sec" id="preview"') && x.split('id="preview"').length === 2); // 五個身分按鈕放最底下、只出現一次
     assert.ok(!noPick(about).includes('合作夥伴') && !noPick(guest).includes('合作夥伴') && !guest.includes('只有你和江江') && !free.includes('只有你和江江')); // 江江 2026-12-21：介紹頁不放合作夥伴，紀錄那段拿掉
     const row = wide.slice(wide.indexOf('<th scope="row">免費講座回放')); // 只有付費會員與陪跑客戶有
     assert.deepEqual([...row.slice(0, row.indexOf('</tr>')).matchAll(/<td>(.*?)<\/td>/g)].map(m => m[1].includes('✅')), [false, true, false, true]);

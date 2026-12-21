@@ -241,7 +241,6 @@ function showcasePage(show) {
 <h1>下次回來，從上次讀到的地方接著讀</h1>
 <p class="lead">用 Google 帳號免費登入。官網會記住你看過哪些文章、讀到哪裡、讀完幾篇，再依你的按讚、收藏和難度回饋，推薦下一篇。</p>
 <div class="cta">${gBtn('/members/')}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div>${TIERS}</div>${demo}</section>
-${PREVIEW_ENTRY}
 ${WHY_SYSTEM}
 ${guideHtml()}
 ${WHY_JOIN}
@@ -680,12 +679,12 @@ ${picker(key)}
 <p>${site ? `<a class="bk" href="/members/preview/?as=${key}">← 回${d.user.name}的會員首頁</a>` : '<a class="bk" href="/members/">回會員專區</a>'}</p></section>`; };
 const DEMO_LINKS = [['companion/demo/', '/members/preview/coach-site/'], ['partners/demo/', '/members/preview/partner-site/'], ['courses/demo/', '#demo-course'], ['profile/', '#demo-note'], ['join/', '#demo-note']];
 const demoPage = key => body => membersPage(`<style>${DEMO_CSS}</style>` + demoBar(key) + DEMO_LINKS.reduce((b, [a, z]) => b.replaceAll(`href="/members/${a}"`, `href="${z}"`), body), '會員區：不同身分預覽');
-// 五個身分按鈕（2026-12-21 江江：「按鈕太小…根本就不會找到，上面應該有幾個不同的會員身份，要一個更明顯的按鈕」）：沒登入的會員頁與說明頁放最上面，預覽頁當切換鈕
+// 五個身分按鈕（2026-12-21 江江：「按鈕太小…根本就不會找到，上面應該有幾個不同的會員身份，要一個更明顯的按鈕」，看過後定「這一排坐在最下面」）：會員頁與說明頁都放最底下，預覽頁當切換鈕
 const picker = (key = '') => `<nav class="pick5" aria-label="選一種身分">${Object.entries(DEMOS).map(([k, x]) => `<a href="/members/preview/?as=${k}"${k === key ? ' aria-current="page"' : ''}><img src="${x.user.picture}" alt="" width="72" height="72"><b>${x.name}</b></a>`).join('')}</nav>`;
 const PREVIEW_ENTRY = `<section class="sec" id="preview"><h2>登入之後，你會看到什麼？</h2><p class="wl">點一種身分，直接看他登入後的畫面。</p>${picker()}</section>`;
 // 登入後不放整段介紹（2026-12-21 江江：「登入之後…他就不會有底下那個介紹頁了」），只留一個連結；介紹單獨一頁，不用登入也能看
 const ABOUT_ENTRY = '<section class="sec"><a class="g5" href="/members/about/"><b>會員制度說明</b><span>四種會員差在哪、常見問題</span></a></section>';
-const aboutPage = () => membersPage(`<h1>會員制度說明</h1>${TIERS}${PREVIEW_ENTRY}${WHY_SYSTEM}${guideHtml()}${WHY_JOIN}<p style="margin-top:28px"><a class="gbtn" href="/members/">回會員專區</a></p>`, '會員制度說明');
+const aboutPage = () => membersPage(`<h1>會員制度說明</h1>${TIERS}${WHY_SYSTEM}${guideHtml()}${WHY_JOIN}${PREVIEW_ENTRY}<p style="margin-top:28px"><a class="gbtn" href="/members/">回會員專區</a></p>`, '會員制度說明');
 export async function handleMembers(context, deps = {}) {
   const { request, env } = context;
   const fetchImpl = deps.fetch || fetch;
@@ -731,7 +730,7 @@ export async function handleMembers(context, deps = {}) {
     const as0 = url.searchParams.get('as') || '';
     const demoKey = parsed.rel === 'preview/' ? (Object.hasOwn(DEMOS, as0) ? as0 : 'free') : '';
     const demo = demoKey ? DEMOS[demoKey] : null;
-    const show = demo ? demoPage(demoKey) : body => membersPage(body.includes('id="preview"') ? body : body + PREVIEW_ENTRY);
+    const show = demo ? demoPage(demoKey) : body => membersPage(body + PREVIEW_ENTRY);
     const id = demo ? { user: { sub: 'demo', ...demo.user }, tags: (demo.tags || []).map(x => x === 'PAID' ? PAID_TAG : x), link: null, admin: false, label: demo.label || '', masked: '' } : await resolveIdentity(request, redis, cfg, now);
     if (parsed.rel === 'profile' || parsed.rel === 'profile/') {
       if (parsed.rel === 'profile') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/profile/' }) });
