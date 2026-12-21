@@ -382,16 +382,19 @@ await t('會員機制介紹：免費會員排在自己的紀錄前面；有身�
     // 陪跑客戶（最後一欄）每一列都有，專案頁那列寫陪跑頁
     const last = [...wide.slice(wide.indexOf('<tbody>'), wide.indexOf('</tbody>')).matchAll(/<td>((?:(?!<td>).)*)<\/td><\/tr>/g)].map(m => m[1]);
     assert.equal(last.length, 8);
-    assert.ok(/<details class="fold" open><summary>五種身分的完整對照表/.test(h) && !h.includes('✅ 買的那個系列'));
+    assert.ok(!h.includes('免費會員和付費會員差在哪') && !h.includes('五種身分的完整對照表') && !h.includes('✅ 買的那個系列'));
+    assert.equal(h.split('五種會員差在哪</h3>').length, 2); // 總表只有一張，直接放在頁面上、不收合
+    assert.equal(h.split('<table').length, 2);
+    assert.ok(h.includes('付費會員每月 250 元，還沒開放付款。電子報多久一次、讀書交流會的時間還在規劃。'));
     assert.ok(last.every(c => c.includes('✅')) && last[7] === '✅ 陪跑頁', last.join('|'));
-    assert.ok(!h.includes('<span class="no">') && h.includes('<span class="sr">沒有</span>') && h.split('有打勾就是有').length === 3);
+    assert.ok(!h.includes('<span class="no">') && h.includes('<span class="sr">沒有</span>') && h.split('有打勾就是有').length === 2);
     assert.equal(h.split('左右滑可以看其他身分').length, 2);
     assert.ok(h.includes('1 月全部都有；2 月到 12 月 31 日，保留付費會員的內容，不含系列課程。') && !h.includes('另送') && h.includes('陪跑客戶打勾的是陪跑期間的權限'));
     assert.ok(h.includes('陪跑期間全部都有，含一年付費會員（從正式開課第一天起算）') && h.includes('送你 2027 年一整年的付費會員，不含系列課程。'));
-    const order = ['<h3>陪跑客戶</h3>', '以前上過江江的課，都算數', '免費會員和付費會員差在哪', '五種身分的完整對照表', '>常見問題</h3>'].map(k => h.indexOf(k));
+    const order = ['<h3>陪跑客戶</h3>', '以前上過江江的課，都算數', '五種會員差在哪</h3>', '>常見問題</h3>'].map(k => h.indexOf(k));
     assert.ok(order[0] > 0 && order.every((v, k) => k === 0 || v > order[k - 1]), order.join());
     assert.equal(h.split('以前上過江江的課，都算數').length, 2);
-    const faq = h.slice(order[4], h.indexOf('</section>', order[4]));
+    const faq = h.slice(order[3], h.indexOf('</section>', order[3]));
     assert.equal(faq.split('<details class="fold">').length, 14); // 13 題
     assert.equal(faq.split('<h4 class="h4s">').length, 5); // 四組
     assert.ok(h.includes('在傳送門買過的課會自動列出來，其他的可以請我補上') && h.includes('以前在傳送門買課的紀錄，已經放進官網。') && h.includes('用其他方式報名、買課的 Email'));
