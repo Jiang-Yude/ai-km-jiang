@@ -38,7 +38,7 @@ const paidBlocks = sec('這週為你挑三篇', list([
 export const DEMOS = {
   free: { name: '免費會員', user: { name: '林小晴', nick: '小晴', picture: '/images/members-demo/qing.jpg' }, who: '在公司做行政，剛開始學 AI。沒有買過課。',
     reco: reco({ done: ['pick'], half: [['intent', 62]], saved: ['secretary'], liked: ['pick'], recs: [['secretary', '你收藏過同主題的文章'], ['meeting', '你按過讚的文章，也在講工作流程']] }) },
-  course: { name: '系列課學員', user: { name: '陳志豪', nick: '阿豪', picture: '/images/members-demo/hao.jpg' }, who: '開工作室接影片案。以前上過兩堂課，最近買了剪輯課。', label: '系列課學員',
+  course: { name: '系列課程會員', user: { name: '陳志豪', nick: '阿豪', picture: '/images/members-demo/hao.jpg' }, who: '開工作室接影片案。以前上過兩堂課，最近買了剪輯課。', label: '系列課程會員',
     tags: ['course:demo'], items: [item('courses/demo/', '打造你的 AI 剪輯台', 'course:demo')],
     legacy: [{ t: 'LINE AI 應用：基礎課程二合一', d: '2026-11-08' }, { t: 'AI 圖文設計工作坊', d: '2026-03-14' }],
     blocks: sec('打造你的 AI 剪輯台：你拿到的內容', list([

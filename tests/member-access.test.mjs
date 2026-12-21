@@ -117,14 +117,14 @@ await t('為什麼做會員制度放最前面；五分鐘說明網頁下架，�
   }
 });
 await t('不同身分預覽：不用登入、只有示範資料、不讀會員與專案檔，會員區最底下有連結', async () => {
-  const names = ['免費會員', '系列課學員', '付費訂閱會員', '合作夥伴', '企業陪跑'];
+  const names = ['免費會員', '系列課程會員', '付費訂閱會員', '合作夥伴', '企業陪跑'];
   assert.equal((await get('/members/preview')).status, 301);
   const only = { '?as=free': '你現在是免費會員', '?as=course': '你上過的課', '?as=paid': '這週為你挑三篇', '?as=partner': '旅學堂 × 江江教練', '?as=coach': '小麥日記烘焙 AI 陪跑', 'coach-site/': '這兩週的作業', 'partner-site/': '正在談的' };
   for (const [k, want] of Object.entries(only)) for (const cookie of ['', aibi.cookie, admin.cookie]) {
     const reads = []; const e = { ...env, MEMBER_FILES: { get: async x => { reads.push(x); return r2.get(x); }, head: r2.head } };
     const r = await get('/members/preview/' + k, { cookie, e }), h = await r.text();
     assert.equal(r.status, 200, k); assert.ok(h.includes(want), k); assert.deepEqual(reads, []);
-    assert.ok(names.every(x => h.includes('>' + x + '</a>')) && h.includes(/partner/.test(k) ? '真實合作夥伴' : '模擬角色'), k);
+    assert.ok(names.every(x => h.includes('<b>' + x + '</b></a>')) && h.includes(/partner/.test(k) ? '真實合作夥伴' : '模擬角色'), k);
     assert.ok(!/艾筆|美華|湯老師|勵馨|福研|companion\/demo|partners\/demo|courses\/demo|example\.com|undefined|null|\d元|NT\$/.test(h.replace(/<script[\s\S]*?<\/script>/g, '')), k);
     assert.ok(!h.includes('id="guide"') && !h.includes('id="why-system"'), k);
     for (const [, src] of h.matchAll(/<img src="(\/images\/[^"]+)"/g)) assert.ok(existsSync(new URL('..' + src, import.meta.url)), src);
@@ -133,7 +133,7 @@ await t('不同身分預覽：不用登入、只有示範資料、不讀會員�
   const vk = await (await get('/members/preview/?as=partner')).text(); assert.ok(vk.includes('合作夥伴看得到什麼') && vk.includes('✅ 專案頁') && !vk.includes('免費講座回放')); assert.ok(!vk.includes('推薦你看的文章') && !vk.includes('我的紀錄</h2>')); // 真人不編閱讀紀錄
   for (const as of ['', '?as=__proto__', '?as=org:aibi', '?as=admin']) { const h = await (await get('/members/preview/' + as)).text(); assert.ok(h.includes('你現在是免費會員') && !h.includes('最高權限')); }
   for (const p of ['/members/companion/demo/', '/members/partners/demo/']) assert.notEqual((await get(p)).status, 200);
-  for (const cookie of ['', nobody.cookie, aibi.cookie]) { const h = await (await get('/members/', { cookie })).text(); assert.ok(h.lastIndexOf('<section') === h.indexOf('<section class="sec" id="preview"') && h.includes('href="/members/preview/"')); }
+  for (const cookie of ['', nobody.cookie, aibi.cookie]) { const h = await (await get('/members/', { cookie })).text(); const i = h.indexOf('<section class="sec" id="preview"'); assert.ok(i > 0 && h.split('id="preview"').length === 2 && ['free', 'course', 'paid', 'partner', 'coach'].every(k => h.includes(`href="/members/preview/?as=${k}"`))); assert.equal(cookie === '', h.lastIndexOf('<section') !== i); } // 沒登入放上面、登入後放最底下
 });
 await t('前綴比對以資料夾為界：aibi 不會吃到 aibi-boss', async () => {
   const { items } = validateManifest(manifest);
@@ -433,7 +433,8 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     const plain = table.replace(/<span class="tb(?: big)?">[\s\S]*?<\/span><\/span>(?=<\/t[hd]>)/g, '').replace(/<span class="tip"[^>]*>/g, '');
     const wide = plain + '</tbody></table>';
     assert.deepEqual([...wide.slice(0, wide.indexOf('</thead>')).matchAll(/<th scope="col">(.*?)<\/th>/g)].map(m => m[1].replace('<wbr>', '')), ['內容', '免費會員', '付費會員', '單買課程', '陪跑客戶']);
-    assert.ok(!about.includes('合作夥伴') && !guest.includes('合作夥伴') && !guest.includes('只有你和江江') && !free.includes('只有你和江江')); // 江江 2026-12-21：介紹頁不放合作夥伴，紀錄那段拿掉
+    const noPick = x => x.replace(/<nav class="pick5"[\s\S]*?<\/nav>/, ''); for (const x of [about, guest]) assert.ok(x.indexOf('id="preview"') > 0 && x.indexOf('id="preview"') < x.indexOf('id="why-system"') && x.split('id="preview"').length === 2); // 五個身分按鈕放最上面、只出現一次
+    assert.ok(!noPick(about).includes('合作夥伴') && !noPick(guest).includes('合作夥伴') && !guest.includes('只有你和江江') && !free.includes('只有你和江江')); // 江江 2026-12-21：介紹頁不放合作夥伴，紀錄那段拿掉
     const row = wide.slice(wide.indexOf('<th scope="row">免費講座回放')); // 只有付費會員與陪跑客戶有
     assert.deepEqual([...row.slice(0, row.indexOf('</tr>')).matchAll(/<td>(.*?)<\/td>/g)].map(m => m[1].includes('✅')), [false, true, false, true]);
     assert.deepEqual([...wide.matchAll(/<th scope="row">([^<]+)/g)].map(m => m[1]), ['官網文章、公開技能包', '留言、收藏、閱讀紀錄', '免費講座直播、免費 LINE 群', '免費講座回放', '進階文章', '線上讀書會', '專屬討論群', '技能包更新', '每週為你挑三篇', '系列課程', '陪跑專屬技能包', '自己的陪跑頁']);
