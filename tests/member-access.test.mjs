@@ -415,19 +415,21 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.ok(h.includes('部分課程會附相關的進階文章，例如剪輯課。'));
     // 陪跑客戶（最後一欄）每一列都有，專案頁那列寫陪跑頁
     const last = [...wide.slice(wide.indexOf('<tbody>'), wide.indexOf('</tbody>')).matchAll(/<td>((?:(?!<td>).)*)<\/td><\/tr>/g)].map(m => m[1]);
-    assert.equal(last.length, 9);
+    assert.equal(last.length, 11);
     assert.ok(!h.includes('免費會員和付費會員差在哪') && !h.includes('五種身分的完整對照表') && !h.includes('✅ 買的那個系列'));
     assert.equal(h.split('五種會員差在哪</h2>').length, 2); // 總表只有一張，直接放在頁面上、不收合
     assert.equal(h.split('<table').length, 2);
     assert.ok(h.includes('付費會員每月 250 元，還沒開放付款，開始日期定了會公告。'));
     // 付費會員內容（江江 2026-12-21 14:07）：卡片與常見問題同一套；助教、開始日期還沒定，不能上頁面
-    assert.equal(h.split('電子報每週 1 封（整理江江這週的脆文和官網文章，推薦三篇，寄到你的 Email）、進階文章每月 4 篇、線上讀書會每月 1 場（分享這個月 AI 的機制與概念，也可以帶問題來問）。最新技能包和會員期間的免費講座回放，有更新就放。先從這些開始，之後慢慢追加。').length, 3);
+    assert.equal(h.split('電子報每週 1 封（整理江江這週的脆文和官網文章，推薦三篇，寄到你的 Email）、進階文章每月 4 篇、線上讀書會每月 1 場（分享這個月 AI 的機制與概念，也可以帶問題來問）。skill 更新和會員期間的免費講座回放，有更新就放。先從這些開始，之後慢慢追加。').length, 3);
     assert.equal(h.split('先從這些開始，之後慢慢追加。').length, 3); assert.ok(!/讀書交流會|助教|線上問答/.test(h));
-    for (const k of ['電子報、進階文章、線上讀書會', '最新技能包']) {
+    assert.ok(!h.includes('最新技能包') && h.includes('<td>✅ 該系列</td>') && h.includes('付費會員的 skill 更新，跟系列課程附的技能包不一樣。'));
+    for (const [k0, single] of [['電子報（每週 1 封）', false], ['進階文章（每月 4 篇）', false], ['線上讀書會（每月 1 場）', true], ['skill 更新', true]]) {
+      const k = k0.replace(/（(.+?)）/, '<small style="display:block;white-space:nowrap;font-weight:400">$1</small>');
       const rw = wide.slice(wide.indexOf(`<th scope="row">${k}</th>`)); assert.ok(wide.includes(`<th scope="row">${k}</th>`), k);
-      assert.deepEqual([...rw.slice(0, rw.indexOf('</tr>')).matchAll(/<td>(.*?)<\/td>/g)].map(m => m[1].includes('✅')), [false, true, false, false, true]);
+      assert.deepEqual([...rw.slice(0, rw.indexOf('</tr>')).matchAll(/<td>(.*?)<\/td>/g)].map(m => m[1].includes('✅')), [false, true, single, false, true], k);
     }
-    assert.ok(last.every(c => c.includes('✅')) && last[8] === '✅ 陪跑頁', last.join('|'));
+    assert.ok(last.every(c => c.includes('✅')) && last[10] === '✅ 陪跑頁', last.join('|'));
     assert.ok(!h.includes('<span class="no">') && h.includes('<span class="sr">沒有</span>') && h.split('有打勾就是有').length === 2);
     assert.equal(h.split('左右滑可以看其他身分').length, 2);
     assert.ok(h.includes('1 月全部都有；2 月到 12 月 31 日，保留付費會員的內容，不含系列課程。') && !h.includes('另送') && h.includes('陪跑客戶打勾的是陪跑期間的權限'));
@@ -464,7 +466,7 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.ok(h.includes('目前先看得到你上過哪些課和購買時間。') && h.includes('忘記 Email'));
     assert.ok(h.indexOf('月費 250 是每個月的新內容，不含系列課程。') > order[2] && h.indexOf('想把一個主題完整學會，買那一堂課程。') < h.indexOf('<table'));
     const buy = h.slice(h.indexOf('<h3>單買課程</h3>'), h.indexOf('<h3>合作夥伴</h3>')); // 免費更新、向下兼容只出現在這張卡
-    for (const k of ['<b>一直看得到</b>', '<b>一年內免費更新</b>', '<b>想要二代版</b>', '<b>買進階版，簡易版也能用</b>']) assert.ok(buy.includes(k) && h.split(k).length === 2, k);
+    for (const k of ['<b>一直看得到</b>', '<b>一年內免費更新</b>', '<b>這個系列的 skill 更新</b>', '<b>線上讀書會</b>：也可以參加', '<b>想要二代版</b>', '<b>買進階版，簡易版也能用</b>']) assert.ok(buy.includes(k) && h.split(k).length === 2, k);
     assert.ok(buy.includes('如果出了二代版，算新的課程，買過舊版的人有升級價。') && !h.includes('課程現在就能') && !h.includes('向下兼容') && h.includes('上架，價格也寫在那裡。') && h.includes('課程開賣時，會在'));
     assert.ok(/免費、付費、買課程<\/h3><details class="fold"><summary>我該選哪一種？/.test(h));
     assert.ok(h.includes('官網是<b>認 Email</b> 的') && h.includes('href="https://link.jiangyude.com"') && h.includes('href="/members/">會員專區</a>'));
