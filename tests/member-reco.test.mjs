@@ -219,7 +219,7 @@ await t('會員區：繼續閱讀（讀到一半）、上次看過、讀完、�
   assert.match(html, /<b>1<\/b><span>讀完<\/span>/, '數字磚：讀完 1 篇');
   assert.match(html, /上次看過/); assert.match(html, /讀完 <span class="tag">1 篇/); assert.match(html, /知識管理入門<\/a><small>系統判定讀完/);
   assert.match(html, /按讚過/);
-  assert.match(html, /只有你和江江看得到/);
+  assert.doesNotMatch(html, /只有你和江江看得到/);
 });
 await t('讀到一半：只留最近 10 篇、照最近讀的時間排；捲到 95% 但系統還沒判讀完的也算；沒過半的不算', async () => {
   const idx = new Map(Array.from({ length: 14 }, (_, i) => [`/articles/r${i}/`, { page: `/articles/r${i}/`, title: 'R' + i, date: '2026-11-01', level: 1, topics: [] }]));
