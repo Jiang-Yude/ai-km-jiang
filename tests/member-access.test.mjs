@@ -416,12 +416,17 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.ok(order[0] > 0 && order.every((v, k) => k === 0 || v > order[k - 1]), order.join());
     assert.equal(h.split('id="old-courses"').length, 2);
     const faq = h.slice(order[4], h.indexOf('</section>', order[4]));
-    assert.equal(faq.split('<details class="fold"').length, 16); // 15 題
+    assert.equal(faq.split('<details class="fold"').length, 17); // 16 題
     assert.equal(faq.split('<details class="fold" open>').length, h === paid ? 1 : 5); // 第一組 4 題預設展開
-    assert.equal(faq.split('>答案</b>').length, 16);
-    assert.equal(faq.split('>怎麼做</b>').length, 12); // 11 題有怎麼做
+    assert.equal(faq.split('>答案</b>').length, 17);
+    assert.equal(faq.split('>怎麼做</b>').length, 11); // 10 題有怎麼做
     assert.ok(faq.includes('>舉例</b>'))
     assert.equal(faq.split('<h3 class="h4s">').length, 5); // 四組
+    // 買課期限（江江 2026-12-21 定）：買的內容加一年內更新一直可看，滿一年後的新更新不含；舊課只寫看得到紀錄
+    const top = h.slice(order[2], h.indexOf('<table'));
+    assert.ok(top.includes('今年買的課，明年一樣看得到。') && top.indexOf('今年買的課') < top.indexOf('2027 年開始'));
+    assert.ok(faq.indexOf('今年買的課，明年還能看嗎？') > 0 && faq.indexOf('今年買的課，明年還能看嗎？') < faq.indexOf('課程更新要再付錢嗎？'));
+    assert.ok(faq.includes('2025、2026 年的舊課，目前先看得到上課紀錄。') && faq.includes('滿一年後新出的更新不包含在內') && !h.includes('整理中') && !h.includes('還在整理'));
     // 傳送門一律帶 Portaly；第二區與每一題內文第一次提到都有可點網址，網址不換行拆開
     assert.ok(!/傳送門(?! Portaly)/.test(h));
     const url = '<span style="white-space:nowrap">（link.jiangyude.com）</span></a>';
@@ -433,8 +438,8 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.ok(h.includes('目前先看得到你上過哪些課和購買時間。') && h.includes('忘記 Email'));
     assert.ok(h.indexOf('月費 250 是每個月的新內容，不含系列課程。') > order[2] && h.indexOf('想把一個主題完整學會，買那一堂課程。') < h.indexOf('<table'));
     const buy = h.slice(h.indexOf('<h3>單買課程</h3>'), h.indexOf('<h3>合作夥伴</h3>')); // 免費更新、向下兼容只出現在這張卡
-    for (const k of ['<b>免費更新</b>', '<b>買進階版，簡易版也能用</b>']) assert.ok(buy.includes(k) && h.split(k).length === 2, k);
-    assert.ok(buy.includes('買了以後一年內') && !h.includes('課程現在就能') && !h.includes('向下兼容') && h.includes('上架，價格也寫在那裡。') && h.includes('課程開賣時，會在'));
+    for (const k of ['<b>一直看得到</b>', '<b>一年內免費更新</b>', '<b>買進階版，簡易版也能用</b>']) assert.ok(buy.includes(k) && h.split(k).length === 2, k);
+    assert.ok(buy.includes('滿一年後新出的更新，就不包含在內。') && !h.includes('課程現在就能') && !h.includes('向下兼容') && h.includes('上架，價格也寫在那裡。') && h.includes('課程開賣時，會在'));
     assert.ok(/免費、付費、買課程<\/h3><details class="fold"><summary>我該選哪一種？/.test(h));
     assert.ok(h.includes('官網是<b>認 Email</b> 的') && h.includes('href="https://link.jiangyude.com"') && h.includes('href="/members/">會員專區</a>'));
     assert.ok(/class="gbtn linebtn" href="https:\/\/line\.me\/R\/ti\/p\/@713kczfc"[^>]*>私訊江江官方 LINE（@713kczfc）/.test(h));
