@@ -40,6 +40,9 @@ footer{max-width:960px;margin:48px auto 60px;padding:16px 20px 0;border-top:1px 
 @media(max-width:640px){.two,.flow{grid-template-columns:minmax(0,1fr)}h2{font-size:24px}}
 .p pre{user-select:text}
 .see{border-left:6px solid #a08144;background:#fff;padding:12px 18px;margin:14px 0;border-radius:0 12px 12px 0}
+.scroll{overflow-x:auto}
+.gap{margin:28px 0 6px}
+.case{min-width:640px}
 table{width:100%;border-collapse:collapse;background:#fff;margin:14px 0}
 th,td{border:1px solid var(--line);padding:10px 14px;text-align:left;vertical-align:top}
 th{background:#f4eedf}
@@ -66,6 +69,7 @@ video{background:#000}
 </ol>
 </header>
 <main>
+<p>想先看整個案例怎麼做出來的：<a href="#s4">完整案例</a>。</p>
 <p>今天實作都用 <a href="https://muse.ai">Muse AI</a>。登入後開一個新對話。過程中如果跳出視窗問你要不要允許，先不要按，截圖貼到線上會議的聊天室問。</p>
 
 <h2 id="s1">第一階段：請 AI 教你用</h2>
@@ -138,6 +142,47 @@ video{background:#000}
 <p class="note">預覽用的是你電腦內建的聲音，有些電腦沒有外語的聲音，只會看到字幕。做成影片才是真正的配音。</p>
 <p class="note">我們試的那次，4 格做成一支 17 秒的影片，配音和字幕都對，但角色沒有動。想要角色會動，就再跟它說「請用你自己的生影片功能，讓角色動起來」。</p>
 
+
+<h2 id="s4">完整案例：Muse AI 這次是怎麼做的</h2>
+<p>下面是江江的 Muse AI 助教「咪卡」，回頭看今天的對話整理出來的。時間是她從對話紀錄算的，你做的時候可能比較久。</p>
+<div class="scroll"><table class="case">
+<tr><th>順序</th><th>江江說什麼</th><th>咪卡做什麼</th><th>交出什麼</th></tr>
+<tr><td>1 講義和學習單</td><td>課名、學生程度、主題，還有第二堂簡報的網址</td><td>讀簡報的實作一、二，寫詞彙、對話、文法和題目，檢查拼字和答案</td><td>德文、日文各有講義和學習單（Word 檔）</td></tr>
+<tr><td>2 直接做影片</td><td>語言、程度、主題、兩個角色、約 30 秒</td><td>寫 6 句台詞和翻譯 → 畫一張圖 → 兩個聲音配音 → 上字幕 → 合成</td><td>德文影片，約 3 分鐘</td></tr>
+<tr><td>3 換一個語言</td><td>「照同樣的做法，再做一支」，加上日文、程度、主題</td><td>同一套流程再跑一次</td><td>日文影片，約 5 分半</td></tr>
+<tr><td>4 讓角色會動</td><td>先畫好兩個角色，再讓他們動起來</td><td>先畫角色圖 → 用這張圖生成會說話的影片 → 最後上字幕</td><td>第二階段那支德文影片，約 10 分鐘</td></tr>
+<tr><td>5 做工作台</td><td>學 Google Flow，要有角色、場景、分鏡、預覽</td><td>查做法 → 角色、場景、台詞一起定好放進去 → 自己打開測</td><td>教學影片工作台，約 6 分鐘</td></tr>
+<tr><td>6 工作台變成影片</td><td>「照工作台做成影片」</td><td>讀每一格 → 配音、上字幕 → 接成一支</td><td>17 秒德文影片，約 5 分鐘</td></tr>
+</table></div>
+<p class="note">講義和影片是分開做的，影片的台詞是另外寫的。想讓影片跟講義一致，就把講義裡的對話貼給它，請它照著做。</p>
+<div class="see"><h3>日文版：在車站問路</h3><video controls playsinline preload="metadata" poster="station-ja.jpg" src="station-ja.mp4"></video><p>29 秒，學生只學過五十音，所以字幕全部用平假名。這支的角色不會動，只有畫面慢慢推近。</p></div>
+<h3 class="gap">想先做講義和學習單，貼這一段</h3>
+<p>這是德文範例，把課名、學生程度、要做哪一課改成你的。</p>
+<div class="p"><pre>請幫我做一份講義和一份學習單，都要 Word 檔。
+
+我教的課：大一德文會話
+學生程度：初學，才學過自我介紹
+要做哪一課：在咖啡店點餐
+
+我有附教材，就照教材裡的那一課做；沒有附，就直接用上面的主題做。
+
+做法在這份簡報的「實作一」和「實作二」，請先打開來讀：
+https://jiangyude.com/courses/2026-11-25-wenzao-german-teacher-workshop/day2/
+
+網址打不開也不用停下來，直接照這樣做：
+講義要有詞彙表（附中文）、一段對話、文法說明。
+學習單要有填空 5 題、配對 5 題、開放問答 1 題，最後附解答。
+
+不用跟我介紹簡報，直接做。
+做完先檢查外語拼字、中文翻譯和答案，再把兩個 Word 檔給我，告訴我怎麼打開，問我哪裡要改。</pre><button>複製</button></div>
+<h3 class="gap">哪些 AI 決定，哪些你決定</h3>
+<div class="two">
+<div class="box"><b>AI 自己決定</b><ul><li>台詞怎麼寫、角色叫什麼名字</li><li>聲音、語速、畫風、字幕樣子</li><li>每一格的動作和鏡頭</li></ul></div>
+<div class="box"><b>一定要你決定</b><ul><li>語言、學生程度、主題</li><li>要不要用自己的教材</li><li>台詞合不合你的課、能不能給學生用</li></ul></div>
+</div>
+<h3 class="gap">它也會做錯</h3>
+<div class="box"><ul><li>工作台那支影片，第一版的店員和客人畫反了，跟聲音對不上。它自己檢查到，重畫一張再做一次。</li><li>會動的德文影片，第一版有一句多唸了一次，整支重做。</li></ul></div>
+<p class="note">工作台上方可以選「日文」，但只會換標籤和朗讀的聲音，台詞還是德文。要做日文版，請回對話跟它說「照日文重做一組角色和分鏡」。這一句我們還沒試過。</p>
 
 <h2>三個階段差在哪</h2>
 <table>
