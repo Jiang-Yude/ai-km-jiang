@@ -42,6 +42,44 @@ window.ARTICLES = [
   },
 
   {
+    id: "aut-walkthrough-playbook",
+    url: "articles/aut-walkthrough-playbook/",
+    date: "2026-12-23",
+    updated: "2026-12-23",
+    title: "AI 使用者測試的完整流程：兩家 AI 各走一次，再互相挑錯｜AUT 提示詞、報告書範例和技能 Skills",
+    problem: "只用一家 AI 看網頁，漏掉什麼、看錯什麼，自己都不知道。",
+    audience: "要測好幾種人、好幾頁，或是要照著測試結果動工的人。",
+    summary: "付費會員限定。AI 使用者測試的完整流程：拍畫面、設定人物、兩家 AI 各走一次、互相挑錯，合成改善清單和報告書。附提示詞、報告書範例和技能 Skills。",
+    tags: {
+      topic: ["AI工作流", "AI應用", "輔助決策"],
+      level: ["進階"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["aut-website-walkthrough-four-users", "ai-user-testing", "three-levels-of-cross-review"],
+    cover: { wide: "images/articles/aut-walkthrough-playbook-cover.jpg" }
+  },
+
+  {
+    id: "aut-website-walkthrough-four-users",
+    url: "articles/aut-website-walkthrough-four-users/",
+    date: "2026-12-23",
+    updated: "2026-12-23",
+    title: "網站或產品做好了，快速用 AI 模擬使用者跑一次，抓出不順的地方｜AI 使用者測試（AUT）實例：四種人走一遍，附 11 條改善清單",
+    problem: "網站做好了，自己用都很順，不知道第一次來的人會卡在哪裡。",
+    audience: "網站或系統做好了，還沒給別人用過的人。",
+    summary: "網站或產品做好了，先快速用 AI 模擬使用者跑一次，抓出不順的地方。用一次真實走查示範：四種使用者各自卡在哪裡，整理成 11 條改善清單，附十個檢查點和一段可以複製的提示詞。",
+    tags: {
+      topic: ["AI工作流", "AI應用", "輔助決策"],
+      level: ["基礎"],
+      content_type: ["案例文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["aut-walkthrough-playbook", "ai-user-testing", "three-levels-of-cross-review", "ai-mvp-validation-before-product"],
+    cover: { wide: "images/articles/aut-website-walkthrough-four-users-cover.jpg" }
+  },
+
+  {
     id: "content-loop-playbook",
     url: "articles/content-loop-playbook/",
     date: "2026-12-23",
@@ -3069,7 +3107,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-market-microcosm", "ai-mvp-validation-before-product", "before-installing-others-skill", "loop-four-entries", "one-sentence-video-to-deep-article", "inspiration-production-system"],
+    related: ["ai-market-microcosm", "ai-mvp-validation-before-product", "before-installing-others-skill", "loop-four-entries", "one-sentence-video-to-deep-article", "inspiration-production-system", "aut-website-walkthrough-four-users"],
     cover: { tall: "images/articles/ai-user-testing-cover.jpg" }
   },
 
@@ -3850,7 +3888,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["multi-ai-review-six-modes", "after-ai-says-remembered", "long-document-review-layers", "mobile-to-desktop-publish-loop", "ai-said-it-watched-the-video", "cross-ai-review-both-wrong", "webmcp-day-one", "how-to-verify-ai-rule-changes", "let-ai-review-itself", "ai-rule-file-slimming", "fixed-test-set-for-ai", "reevaluate-models-same-test", "one-sentence-ai-website-workflow", "one-sentence-video-to-deep-article", "debate-summary-video-prompts", "ai-only-small-tasks"]
+    related: ["multi-ai-review-six-modes", "after-ai-says-remembered", "long-document-review-layers", "mobile-to-desktop-publish-loop", "ai-said-it-watched-the-video", "cross-ai-review-both-wrong", "webmcp-day-one", "how-to-verify-ai-rule-changes", "let-ai-review-itself", "ai-rule-file-slimming", "fixed-test-set-for-ai", "reevaluate-models-same-test", "one-sentence-ai-website-workflow", "one-sentence-video-to-deep-article", "debate-summary-video-prompts", "ai-only-small-tasks", "aut-website-walkthrough-four-users"]
   },
 
   {
@@ -5575,7 +5613,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-market-microcosm", "personal-studio-vs-solo-company", "ai-user-testing", "start-from-one-persons-problem", "first-principles-money-soup", "tacit-knowledge-to-your-own-ai"],
+    related: ["ai-market-microcosm", "personal-studio-vs-solo-company", "ai-user-testing", "start-from-one-persons-problem", "first-principles-money-soup", "tacit-knowledge-to-your-own-ai", "aut-website-walkthrough-four-users"],
     cover: { wide: "images/courses/2026-05-05-mvp-validation.jpg" }
   }
 ];

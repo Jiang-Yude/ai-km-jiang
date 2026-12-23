@@ -230,6 +230,7 @@ const guideHtml = (old = '', own = false) => `${oldStudent(old, own)}
 const PAID_TAG = 'role:member:p3000';
 // 付費會員看得到的進階文章，新的放最上面；tests/member-access 會比對 functions/articles 的閘門，漏列就測試不過
 export const PAID_ARTICLES = [
+  ['/articles/aut-walkthrough-playbook/', "AI 使用者測試的完整流程：兩家 AI 各走一次，再互相挑錯｜AUT 提示詞、報告書範例和技能 Skills"],
   ['/articles/ai-safety-rules-file/', "怎麼讓 AI 改檔前先備份，改壞了退得回去？｜一份 AI 安全規則檔，附判級表、還原單、派工單、複驗提示詞與退回演練"],
   ['/articles/content-loop-playbook/', "怎麼給一個連結和想法，讓 AI 做完圖文並自己檢查？｜五個小迴圈的完整指令，加一張共用進度表"],
   ['/articles/website-moving-checklist/', "舊網站要搬家，怎麼確定沒有漏東西？｜六張派工單，從盤點、搬圖、轉址到退回，照著交給 AI 做"],
