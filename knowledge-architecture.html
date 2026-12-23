@@ -411,55 +411,118 @@
 <!-- 2026-12-23 江江：好幾個小飛輪串成大飛輪（技能→知識→團隊）。團隊飛輪還沒運作，標「規劃中」 -->
 <style>
 .fw-section{padding:72px 0;background:var(--bg)}
-.fw-grid{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr);max-width:1080px;margin:0 auto}
+.fw-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 40px;max-width:1080px;margin:0 auto}
 .fw-item{text-align:center}
 .fw-item svg{display:block;width:100%;max-width:270px;margin:0 auto 14px}
 .fw-ring{fill:none;stroke:var(--c);stroke-width:9;opacity:.28}
-.fw-run{fill:none;stroke:var(--c);stroke-width:9;stroke-linecap:round;stroke-dasharray:70 407.5;transform-origin:135px 130px;animation:fwSpin 9s linear infinite}
-.fw-plan .fw-ring{stroke-dasharray:10 9;opacity:.5}
+.fw-run{fill:none;stroke:var(--c);stroke-width:9;stroke-linecap:round;stroke-dasharray:70 407.5;transform-box:fill-box;transform-origin:center;animation:fwSpin 6s linear infinite;animation-delay:var(--d,0s)}
+.fw-wheel{position:relative;max-width:270px;margin:0 auto 14px}
+.fw-item .fw-wheel svg{position:relative;margin:0 auto}
+.fw-flow{position:absolute;left:15.74%;top:14.42%;width:68.52%;aspect-ratio:1;border-radius:50%;will-change:transform;background:conic-gradient(transparent 0 30%,rgba(224,90,75,.55) 72%,var(--c-coral) 88%,rgba(224,90,75,.5) 95%,transparent);-webkit-mask:radial-gradient(closest-side,transparent 89.8%,#000 90.4%);mask:radial-gradient(closest-side,transparent 89.8%,#000 90.4%);animation:fwSpin 14s linear infinite}
+.fw-flow.fw-f2{background:conic-gradient(transparent 0 45%,rgba(255,157,132,.55) 75%,#ffc08a 88%,transparent);animation-duration:23s;animation-delay:-9s}
+.fw-flow.fw-halo{left:13.52%;top:12.12%;width:72.96%;-webkit-mask:radial-gradient(closest-side,transparent 78%,#000 86%,#000 92%,transparent);mask:radial-gradient(closest-side,transparent 78%,#000 86%,#000 92%,transparent);will-change:transform,opacity;animation:fwSpin 14s linear infinite,fwBreath 5s ease-in-out infinite}
+.fw-flow.fw-dot{width:25.93%;pointer-events:none;-webkit-mask:radial-gradient(closest-side,transparent 74.5%,#000 76%,#000 89.5%,rgba(0,0,0,.28) 91%,transparent);mask:radial-gradient(closest-side,transparent 74.5%,#000 76%,#000 89.5%,rgba(0,0,0,.28) 91%,transparent)}
+.fw-grid{position:relative}
+.fw-ghost{position:absolute;margin:0!important;max-width:none!important;pointer-events:none;z-index:3;will-change:transform,opacity}
+.fw-ghost svg{max-width:none!important;margin:0!important}
+.fw-item svg g{transform-box:fill-box;transform-origin:center}
+@keyframes fwBreath{0%,100%{opacity:.12}50%{opacity:.38}}
+.fw-plan .fw-ring{stroke-dasharray:10 9.066;opacity:.5;transform-box:fill-box;transform-origin:center;animation:fwSpin 28s linear infinite}
 .fw-item svg rect{fill:var(--paper);stroke:var(--c);stroke-width:1.5}
 .fw-item svg text{font-family:'Noto Sans TC',sans-serif;font-size:15px;font-weight:700;fill:var(--ink);text-anchor:middle}
 .fw-item svg .fw-c{font-size:23px;paint-order:stroke;stroke:var(--bg);stroke-width:9px;stroke-linejoin:round}
 .fw-item svg .fw-s{font-size:14px}
-.fw-net{stroke:var(--c);stroke-width:2;stroke-dasharray:5 5;opacity:.75;animation:fwFlow 1.6s linear infinite}
+.fw-item svg .fw-kb{font-size:21px}
+.fw-pale{opacity:.12}
+.fw-net{stroke:var(--c);stroke-width:2;stroke-dasharray:5 5;opacity:.75;animation:fwFlow 1.6s linear infinite;animation-delay:var(--d,0s)}
+.fw-net:nth-of-type(even){animation-direction:reverse}
 @keyframes fwFlow{to{stroke-dashoffset:-20}}
 .fw-hub{fill:var(--paper);stroke:var(--c);stroke-width:5;stroke-opacity:.3}
-.fw-mini{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;stroke-dasharray:44 138.2;transform-box:fill-box;transform-origin:center;animation:fwSpin 5s linear infinite}
+.fw-mini{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;stroke-dasharray:44 138.2;transform-box:fill-box;transform-origin:center;animation:fwSpin 7s linear infinite;animation-delay:var(--d,0s)}
 .fw-item h3{font-size:1.35rem;margin:0 0 8px;color:var(--ink)}
 .fw-tag{display:inline-block;font-size:14px;font-weight:600;color:var(--ink-soft);border:1px dashed var(--c);border-radius:999px;padding:2px 11px;margin-left:8px;vertical-align:middle}
 .fw-item p{margin:0 auto;max-width:320px;font-size:1.02rem;line-height:1.8;color:var(--ink-soft);text-align:left}
-.fw-ar{padding-top:114px;text-align:center;font-size:26px;font-weight:800;color:var(--c-sand)}
 @keyframes fwSpin{to{transform:rotate(360deg)}}
-@media (max-width:860px){.fw-grid{grid-template-columns:minmax(0,1fr)}.fw-ar{padding:18px 0;transform:rotate(90deg)}.fw-item p{max-width:460px}}
-@media (prefers-reduced-motion:reduce){.fw-run,.fw-mini,.fw-net{animation:none}}
+@media (max-width:860px){.fw-grid{grid-template-columns:minmax(0,1fr)}.fw-item p{max-width:460px}}
+@media (prefers-reduced-motion:reduce){.fw-run,.fw-mini,.fw-net,.fw-flow,.fw-plan .fw-ring{animation:none}
+.fw-halo{opacity:.2}}
 </style>
 <section class="fw-section" id="flywheels">
   <div class="container">
     <div class="section-head-center">
       <div class="eyebrow">怎麼越用越好</div>
       <h2 class="section-title">小飛輪，<span class="italic">串成大飛輪</span></h2>
-      <p class="section-sub">每個飛輪都一樣：做完一件事，把學到的寫回去，下一次就更順。好幾個小飛輪一起轉，就帶動一個大飛輪。</p>
+      <p class="section-sub">飛輪，就是越轉越順的循環：做完一件事，把學到的記下來，下一次就更順。好幾個小飛輪一起轉，就帶動一個大飛輪。</p>
     </div>
     <div class="fw-grid">
       <div class="fw-item" style="--c:var(--c-sky)">
-        <svg viewBox="0 -15 270 260" role="img" aria-label="技能飛輪：照做法做事、找出問題、寫回技能包，再回到第一步"><circle class="fw-ring" cx="135" cy="130" r="76"/><circle class="fw-run" cx="135" cy="130" r="76"/><rect x="78" y="38" width="114" height="32" rx="16"/><text x="135" y="59">照做法做事</text><rect x="144" y="152" width="114" height="32" rx="16"/><text x="201" y="173">找出問題</text><rect x="12" y="152" width="114" height="32" rx="16"/><text x="69" y="173">寫回技能包</text><text class="fw-c" x="135" y="130">技能</text></svg>
-        <h3>技能飛輪</h3>
-        <p>每個技能、每條 AI 工作流，都是一個小飛輪。照做法做事，把哪裡卡住、為什麼這樣改寫回去，下次照新的做。</p>
+        <svg viewBox="0 -15 270 260" role="img" aria-label="單個技能飛輪：照做法做事、找出問題、記回說明書，再回到第一步"><circle class="fw-ring" cx="135" cy="130" r="76"/><circle class="fw-run" cx="135" cy="130" r="76"/><rect x="78" y="38" width="114" height="32" rx="16"/><text x="135" y="59">照做法做事</text><rect x="144" y="152" width="114" height="32" rx="16"/><text x="201" y="173">找出問題</text><rect x="12" y="152" width="114" height="32" rx="16"/><text x="69" y="173">記回說明書</text><text class="fw-c" x="135" y="130">技能</text></svg>
+        <h3>單個技能飛輪</h3>
+        <p>比如寫文章：把做法寫成一份說明書（我叫它「技能包」），AI 照著寫。哪裡改過、為什麼改，請 AI 記回說明書，下次就照新的做。</p>
       </div>
-      <div class="fw-ar" aria-hidden="true">→</div>
       <div class="fw-item" style="--c:var(--c-coral)">
-        <svg viewBox="0 0 270 260" role="img" aria-label="知識飛輪：好幾個技能和工作流的小飛輪，串在一個大圈上，帶動整個知識庫"><circle class="fw-ring" cx="135" cy="130" r="88"/><g style="--c:var(--c-sky)"><circle class="fw-hub" cx="135.0" cy="42.0" r="29"/><circle class="fw-mini" cx="135.0" cy="42.0" r="29"/><text class="fw-s" x="135.0" y="47.0">技能</text></g><g style="--c:var(--c-sky)"><circle class="fw-hub" cx="218.7" cy="102.8" r="29"/><circle class="fw-mini" cx="218.7" cy="102.8" r="29"/><text class="fw-s" x="218.7" y="107.8">工作流</text></g><g style="--c:var(--c-sky)"><circle class="fw-hub" cx="186.7" cy="201.2" r="29"/><circle class="fw-mini" cx="186.7" cy="201.2" r="29"/><text class="fw-s" x="186.7" y="206.2">技能</text></g><g style="--c:var(--c-sky)"><circle class="fw-hub" cx="83.3" cy="201.2" r="29"/><circle class="fw-mini" cx="83.3" cy="201.2" r="29"/><text class="fw-s" x="83.3" y="206.2">工作流</text></g><g style="--c:var(--c-sky)"><circle class="fw-hub" cx="51.3" cy="102.8" r="29"/><circle class="fw-mini" cx="51.3" cy="102.8" r="29"/><text class="fw-s" x="51.3" y="107.8">技能</text></g><text class="fw-c" x="135" y="138">知識庫</text></svg>
-        <h3>知識飛輪</h3>
-        <p>好幾個技能、好幾條工作流不停成長，帶動整個知識庫一起成長。轉的是整個知識架構：三庫、控制層、技能包和 AI 角色。</p>
+        <div class="fw-wheel"><i class="fw-flow fw-halo"></i><i class="fw-flow fw-f2"></i><i class="fw-flow"></i><svg viewBox="0 0 270 260" role="img" aria-label="個人知識庫飛輪：寫文章、備課、做網頁、做影片、做簡報，每件事一個小飛輪，串在一個大圈上，帶動整個知識庫"><circle class="fw-ring fw-pale" cx="135" cy="130" r="88"/><g style="--c:var(--c-sky)"><circle class="fw-hub" cx="135.0" cy="42.0" r="29"/><circle class="fw-mini" style="--d:-.4s" cx="135.0" cy="42.0" r="29"/><text class="fw-s" x="135.0" y="47.0">寫文章</text></g><g style="--c:var(--c-sky)"><circle class="fw-hub" cx="218.7" cy="102.8" r="29"/><circle class="fw-mini" style="--d:-4.7s" cx="218.7" cy="102.8" r="29"/><text class="fw-s" x="218.7" y="107.8">備課</text></g><g style="--c:var(--c-sky)"><circle class="fw-hub" cx="186.7" cy="201.2" r="29"/><circle class="fw-mini" style="--d:-2.2s" cx="186.7" cy="201.2" r="29"/><text class="fw-s" x="186.7" y="206.2">做網頁</text></g><g style="--c:var(--c-sky)"><circle class="fw-hub" cx="83.3" cy="201.2" r="29"/><circle class="fw-mini" style="--d:-6.1s" cx="83.3" cy="201.2" r="29"/><text class="fw-s" x="83.3" y="206.2">做影片</text></g><g style="--c:var(--c-sky)"><circle class="fw-hub" cx="51.3" cy="102.8" r="29"/><circle class="fw-mini" style="--d:-3.5s" cx="51.3" cy="102.8" r="29"/><text class="fw-s" x="51.3" y="107.8">做簡報</text></g><text class="fw-c fw-kb" x="135" y="142">個人知識庫</text></svg></div>
+        <h3>個人知識庫飛輪</h3>
+        <p>寫文章、備課、做網頁，好幾個技能整併起來，就是我的個人知識庫。寫文章時改過的語氣，做簡報也用得上。這些都累積進整個知識庫，AI 就越來越懂我怎麼做事、怎麼判斷。</p>
       </div>
-      <div class="fw-ar" aria-hidden="true">→</div>
       <div class="fw-item fw-plan" style="--c:var(--c-sage)">
-        <svg viewBox="0 0 270 260" role="img" aria-label="團隊飛輪：每個成員的知識庫是一個小飛輪，成員彼此互相連結成一張網，帶動整個團隊的大飛輪"><circle class="fw-ring" cx="135" cy="130" r="88"/><line class="fw-net" x1="135.0" y1="42.0" x2="218.7" y2="102.8"/><line class="fw-net" x1="135.0" y1="42.0" x2="186.7" y2="201.2"/><line class="fw-net" x1="135.0" y1="42.0" x2="83.3" y2="201.2"/><line class="fw-net" x1="135.0" y1="42.0" x2="51.3" y2="102.8"/><line class="fw-net" x1="218.7" y1="102.8" x2="186.7" y2="201.2"/><line class="fw-net" x1="218.7" y1="102.8" x2="83.3" y2="201.2"/><line class="fw-net" x1="218.7" y1="102.8" x2="51.3" y2="102.8"/><line class="fw-net" x1="186.7" y1="201.2" x2="83.3" y2="201.2"/><line class="fw-net" x1="186.7" y1="201.2" x2="51.3" y2="102.8"/><line class="fw-net" x1="83.3" y1="201.2" x2="51.3" y2="102.8"/><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="135.0" cy="42.0" r="29"/><circle class="fw-mini" cx="135.0" cy="42.0" r="29"/><text class="fw-s" x="135.0" y="47.0">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="218.7" cy="102.8" r="29"/><circle class="fw-mini" cx="218.7" cy="102.8" r="29"/><text class="fw-s" x="218.7" y="107.8">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="186.7" cy="201.2" r="29"/><circle class="fw-mini" cx="186.7" cy="201.2" r="29"/><text class="fw-s" x="186.7" y="206.2">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="83.3" cy="201.2" r="29"/><circle class="fw-mini" cx="83.3" cy="201.2" r="29"/><text class="fw-s" x="83.3" y="206.2">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="51.3" cy="102.8" r="29"/><circle class="fw-mini" cx="51.3" cy="102.8" r="29"/><text class="fw-s" x="51.3" y="107.8">成員</text></g><text class="fw-c" x="135" y="138">團隊</text></svg>
-        <h3>團隊飛輪<span class="fw-tag">規劃中</span></h3>
-        <p>概念一樣：每個成員的知識庫自己先轉，成員之間再互相連結，織成一張網，帶動整個團隊的大飛輪。接下來想往這裡走：成員和各自的 AI 一起轉，有人願意分享，經本人同意，就把做法整理成更新版給大家用。分享完全自願，只來學、只來用，也是團隊的一份子。</p>
+        <div class="fw-wheel"><svg viewBox="0 0 270 260" role="img" aria-label="全體團隊飛輪：每個成員的知識庫是一個小飛輪，成員彼此互相連結成一張網，帶動整個團隊的大飛輪"><circle class="fw-ring" cx="135" cy="130" r="88"/><line class="fw-net" style="--d:0s" x1="135.0" y1="42.0" x2="218.7" y2="102.8"/><line class="fw-net" style="--d:-.7s" x1="135.0" y1="42.0" x2="186.7" y2="201.2"/><line class="fw-net" style="--d:-.3s" x1="135.0" y1="42.0" x2="83.3" y2="201.2"/><line class="fw-net" style="--d:-1.1s" x1="135.0" y1="42.0" x2="51.3" y2="102.8"/><line class="fw-net" style="--d:-.5s" x1="218.7" y1="102.8" x2="186.7" y2="201.2"/><line class="fw-net" style="--d:-1.4s" x1="218.7" y1="102.8" x2="83.3" y2="201.2"/><line class="fw-net" style="--d:-.2s" x1="218.7" y1="102.8" x2="51.3" y2="102.8"/><line class="fw-net" style="--d:-.9s" x1="186.7" y1="201.2" x2="83.3" y2="201.2"/><line class="fw-net" style="--d:-1.2s" x1="186.7" y1="201.2" x2="51.3" y2="102.8"/><line class="fw-net" style="--d:-.6s" x1="83.3" y1="201.2" x2="51.3" y2="102.8"/><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="135.0" cy="42.0" r="29"/><text class="fw-s" x="135.0" y="47.0">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="218.7" cy="102.8" r="29"/><text class="fw-s" x="218.7" y="107.8">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="186.7" cy="201.2" r="29"/><text class="fw-s" x="186.7" y="206.2">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="83.3" cy="201.2" r="29"/><text class="fw-s" x="83.3" y="206.2">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="51.3" cy="102.8" r="29"/><text class="fw-s" x="51.3" y="107.8">成員</text></g><text class="fw-c" x="135" y="138">團隊</text></svg><i class="fw-flow fw-dot" style="left:37.04%;top:2.69%;animation-delay:-1.5s"></i><i class="fw-flow fw-dot" style="left:68.04%;top:26.08%;animation-delay:-9.2s"></i><i class="fw-flow fw-dot" style="left:56.19%;top:63.92%;animation-delay:-4.6s"></i><i class="fw-flow fw-dot" style="left:17.89%;top:63.92%;animation-delay:-12.3s"></i><i class="fw-flow fw-dot" style="left:6.04%;top:26.08%;animation-delay:-6.8s"></i></div>
+        <h3>全體團隊飛輪<span class="fw-tag">規劃中</span></h3>
+        <p>好幾個人的個人知識庫，再組成一個團隊：我、所有會員，和大家的 AI。每個人先把自己的知識庫跑順，要不要分享由你決定。願意分享的做法，經過你同意，就整理好給大家用，成員之間就這樣彼此連起來。只來學、只來用，一樣是團隊的一份子。這一圈還在規劃，是接下來想走的方向。</p>
       </div>
     </div>
   </div>
+  <script>
+  /* 2026-12-23 江江：轉完一圈就縮小搬到旁邊，看得出第一個藍圈＝第二個裡的小藍圈、整個知識庫＝團隊裡的一個成員 */
+  (function(){
+    var sec=document.getElementById('flywheels'), grid=sec.querySelector('.fw-grid'), items=sec.querySelectorAll('.fw-item');
+    if(!grid.animate||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var skill=items[0].querySelector('svg'), kb=items[1].querySelector('.fw-wheel'), team=items[2].querySelector('.fw-wheel');
+    var run=skill.querySelector('.fw-run'), REST=5000, FLY=1000, LAP=(REST+FLY)*2, /* 停 5 秒、飛 1 秒；藍圈 6 秒一圈，所以每次都是剛轉完一圈才飛 */ seen=false, timer=0, turn=0;
+    function box(el){var r=el.getBoundingClientRect(),g=grid.getBoundingClientRect();return {x:r.left-g.left,y:r.top-g.top,w:r.width,h:r.height,cx:r.left-g.left+r.width/2,cy:r.top-g.top+r.height/2};}
+    function copy(src){
+      var c=src.cloneNode(true),b=box(src);
+      c.classList.add('fw-ghost'); c.setAttribute('aria-hidden','true'); c.removeAttribute('role'); c.removeAttribute('aria-label');
+      c.style.left=b.x+'px'; c.style.top=b.y+'px'; c.style.width=b.w+'px'; c.style.height=b.h+'px';
+      src.closest('.fw-item').appendChild(c);
+      var a=src.querySelectorAll('*'),d=c.querySelectorAll('*');
+      a.forEach(function(e,k){var m=e.getAnimations(),n=d[k].getAnimations();m.forEach(function(x,q){if(n[q])n[q].currentTime=x.currentTime;});});
+      return c;
+    }
+    function fly(src,node,extra){
+      var ring=box(src.querySelector('.fw-ring')),hub=box(node.querySelector('.fw-hub')),b=box(src),g=copy(src);
+      var k=hub.w/ring.w,dx=hub.cx-ring.cx,dy=hub.cy-ring.cy;
+      g.style.transformOrigin=(ring.cx-b.x)+'px '+(ring.cy-b.y)+'px';
+      g.style.setProperty('--c',getComputedStyle(src).getPropertyValue('--c'));
+      g.querySelectorAll('rect,text:not(.fw-c)').forEach(function(e){e.animate([{opacity:1},{opacity:0}],{duration:FLY*.4,fill:'forwards'});});
+      src.animate([{opacity:1},{opacity:.18,offset:.2},{opacity:.18,offset:.7},{opacity:1}],{duration:FLY*1.5,easing:'ease-in-out'});
+      g.animate([
+        {transform:'translate(0,0) scale(1)',opacity:1,easing:'ease-in-out'},
+        {transform:'translate(0,0) scale('+(k+.12)+')',opacity:1,offset:.4,easing:'ease-in-out'},
+        {transform:'translate('+dx+'px,'+dy+'px) scale('+k+')',opacity:1,offset:.88},
+        {transform:'translate('+dx+'px,'+dy+'px) scale('+k+')',opacity:0}
+      ],{duration:FLY}).onfinish=function(){g.remove();};
+      [node].concat(extra||[]).forEach(function(e){e.animate([{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'scale(1)'}],{duration:800,delay:FLY*.85,easing:'ease-out',composite:e.tagName==='I'?'add':'replace'});});
+    }
+    function loop(){
+      if(!seen||document.hidden){timer=0;return;}
+      var n=turn%5, m=(turn+4)%5; turn++;
+      fly(skill,kb.querySelectorAll('g')[n]);
+      timer=setTimeout(function(){
+        if(seen&&!document.hidden) fly(kb,team.querySelectorAll('g')[m],[team.querySelectorAll('.fw-dot')[m]]);
+        timer=setTimeout(loop,left());
+      },REST+FLY);
+    }
+    function left(){var a=run.getAnimations()[0];return a?LAP-(a.currentTime||0)%LAP:REST+FLY;}
+    function start(){
+      if(timer||!seen||document.hidden) return;
+      var a=run.getAnimations()[0]; if(a) a.currentTime=LAP-REST;
+      timer=setTimeout(loop,REST);
+    }
+    new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;start();},{threshold:.1}).observe(grid);
+    document.addEventListener('visibilitychange',start);
+  })();
+  </script>
 </section>
 
 <section class="fouro-section" id="fouro" aria-label="本站的人與 AI 雙讀者優化（4O）" style="padding:72px 0; background:var(--bg-soft);">
