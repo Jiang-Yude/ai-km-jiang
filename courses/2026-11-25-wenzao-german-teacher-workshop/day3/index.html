@@ -61,9 +61,46 @@ video{background:#000}
 .classroom-detail{border-left:6px solid var(--coral)}
 .classroom-detail p{margin:0 0 10px}
 @media(max-width:640px){.three{grid-template-columns:minmax(0,1fr)}}
+  .sh-nav{position:sticky;top:0;z-index:190;background:rgba(245,237,231,0.90);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(78,52,46,0.12);}
+  .sh-nav-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:11px 32px;}
+  .sh-brand{display:flex;align-items:center;flex-shrink:0;transition:opacity .2s;}
+  .sh-brand:hover{opacity:.8;}
+  .sh-brand img{height:40px;width:auto;display:block;}
+  .sh-menu{display:flex;align-items:center;gap:22px;list-style:none;margin:0;padding:0;}
+  .sh-menu a{color:#5D4037;font-size:1rem;font-weight:500;text-decoration:none;white-space:nowrap;transition:color .2s;}
+  .sh-menu a:hover{color:#D88C3A;}
+  .sh-menu a.sh-en{border:1px solid rgba(78,52,46,0.25);border-radius:999px;padding:3px 12px;font-weight:600;}
+  .sh-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative;}
+  .sh-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:#4E342E;border-radius:2px;transition:transform .25s,opacity .25s,top .25s;}
+  .sh-toggle span:nth-child(1){top:11px;} .sh-toggle span:nth-child(2){top:17px;} .sh-toggle span:nth-child(3){top:23px;}
+  .sh-toggle.open span:nth-child(1){top:17px;transform:rotate(45deg);}
+  .sh-toggle.open span:nth-child(2){opacity:0;}
+  .sh-toggle.open span:nth-child(3){top:17px;transform:rotate(-45deg);}
+@media(max-width:900px){
+    .sh-toggle{display:block;}
+    .sh-menu{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:rgba(245,237,231,0.98);border-bottom:1px solid rgba(78,52,46,0.12);padding:6px 0;box-shadow:0 10px 24px rgba(62,39,35,0.10);}
+    .sh-menu.open{display:flex;}
+}
+.sh-toggle{margin:0;min-height:36px}
+header.sh-nav{max-width:none;padding:0}
+body.deck .classroom-detail{display:none}
+@media(max-width:640px){.sh-nav-in{padding:9px 16px}}
 </style>
 </head>
 <body>
+<header class="sh-nav"><div class="sh-nav-in">
+    <a class="sh-brand" href="https://jiangyude.com/"><img src="https://jiangyude.com/images/footer-signature.png" alt="江江教練 | 江昱德"></a>
+    <button class="sh-toggle" type="button" aria-label="開關選單"><span></span><span></span><span></span></button>
+    <ul class="sh-menu">
+      <li><a href="https://jiangyude.com/courses.html" class="active">課程</a></li>
+      <li><a href="https://jiangyude.com/offers.html">服務</a></li>
+      <li><a href="https://jiangyude.com/social-marketing.html">行銷</a></li>
+      <li><a href="https://jiangyude.com/articles.html">文章</a></li>
+      <li><a href="https://jiangyude.com/skills.html">免費資源</a></li>
+      <li><a href="/members/" rel="nofollow" class="nav-member">會員</a></li>
+    </ul>
+</div></header>
+<script>(function(){var t=document.querySelector('.sh-toggle'),m=document.querySelector('.sh-menu');if(t&&m){t.addEventListener('click',function(){t.classList.toggle('open');m.classList.toggle('open')});}})();</script>
 <header>
 <span class="kick">文藻大學 教師 AI 工作坊 · 第三堂 成果發表</span>
 <blockquote class="slogan"><span>自從有了 AI、有了 Agent 之後，</span><span>看到很棒的文章，我都不是點讚收藏，</span><strong>是點讚應用。</strong><cite>江江教練 江昱德</cite></blockquote>
