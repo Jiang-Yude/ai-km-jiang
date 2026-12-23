@@ -80,6 +80,44 @@ window.ARTICLES = [
   },
 
   {
+    id: "ai-editor-thinking-engine",
+    url: "articles/ai-editor-thinking-engine/",
+    date: "2026-12-22",
+    updated: "2026-12-23",
+    title: "AI 又硬套規則？在規則檔補上這三句｜把「看情況」寫成條文：怎麼挑、怎麼問、怎麼寫、怎麼驗收、怎麼維護",
+    problem: "教過 AI 規則，換個情況它又不會了，得重教一次。答案是規則檔要有兩層：每次都一樣的寫成固定規則，會變的寫成看情況的規則。",
+    audience: "AI 用了一陣子，同一類的事還是要一直糾正，想把自己看情況的判斷教給 AI 的人。",
+    summary: "付費會員限定。用挑、問、寫、測、養五步，把你糾正 AI 時講過的判斷寫成條文，讓它知道什麼時候可以破例、什麼時候先問你。附提示詞、空白範本、三道驗收題、客服與老師與接案的例子，和完整的 AI 總編技能 Skills。公開段有什麼是規則檔的說明圖與 AI 前後回答的對照。",
+    tags: {
+      topic: ["隱性知識", "技能包設計", "AI員工"],
+      level: ["進階"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["my-ai-editor-skill-basic", "ai-only-small-tasks", "ai-prompt-to-partner-five-stages", "ai-rule-file-two-layers"],
+    cover: { wide: "images/articles/ai-editor-thinking-engine-cover.jpg" }
+  },
+
+  {
+    id: "my-ai-editor-skill-basic",
+    url: "articles/my-ai-editor-skill-basic/",
+    date: "2026-12-22",
+    updated: "2026-12-23",
+    title: "怎麼做一個幫我寫文章的 AI 總編？｜一份技能 Skills 就能開始，附可以直接複製的基礎版",
+    problem: "每次請 AI 寫文章，都要重講一次我是誰、寫給誰看、語氣要像我。",
+    audience: "用 ChatGPT、Claude、Gemini 寫文章或貼文，想要一個固定幫忙寫稿、順稿、檢查的 AI 的人。",
+    summary: "把「我是誰、寫給誰、哪些事不能做」寫成一份技能 Skills，AI 動筆前自己先讀。附可以整份複製的 AI 總編基礎版、四句指令、退稿補規則的做法，和規則越補越打架時怎麼看出問題在哪。",
+    tags: {
+      topic: ["技能包設計", "AI員工", "內容策略"],
+      level: ["入門"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-editor-thinking-engine", "claude-skills-knowledge-assets", "train-your-ai-agent-editor", "ai-prompt-to-partner-five-stages"],
+    cover: { wide: "images/articles/my-ai-editor-skill-basic-cover.jpg" }
+  },
+
+  {
     id: "five-loops-content-line",
     url: "articles/five-loops-content-line/",
     date: "2026-09-01",
@@ -133,44 +171,6 @@ window.ARTICLES = [
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
     related: ["ai-loop-safety-recovery", "my-three-loops", "what-is-loop-engineering", "long-task-completion-rate", "free-deploy-three-boundaries", "meeting-mic-rescue-on-mac", "ai-safety-rules-file"]
-  },
-
-  {
-    id: "ai-editor-thinking-engine",
-    url: "articles/ai-editor-thinking-engine/",
-    date: "2026-12-22",
-    updated: "2026-12-22",
-    title: "AI 又硬套規則？在規則檔補上這三句｜把「看情況」寫成條文：怎麼挑、怎麼問、怎麼寫、怎麼驗收、怎麼維護",
-    problem: "教過 AI 規則，換個情況它又不會了，得重教一次。答案是規則檔要有兩層：每次都一樣的寫成固定規則，會變的寫成看情況的規則。",
-    audience: "AI 用了一陣子，同一類的事還是要一直糾正，想把自己看情況的判斷教給 AI 的人。",
-    summary: "付費會員限定。用挑、問、寫、測、養五步，把你糾正 AI 時講過的判斷寫成條文，讓它知道什麼時候可以破例、什麼時候先問你。附提示詞、空白範本、三道驗收題、客服與老師與接案的例子，和完整的 AI 總編技能 Skills。公開段有什麼是規則檔的說明圖與 AI 前後回答的對照。",
-    tags: {
-      topic: ["隱性知識", "技能包設計", "AI員工"],
-      level: ["進階"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["my-ai-editor-skill-basic", "ai-only-small-tasks", "ai-prompt-to-partner-five-stages", "ai-rule-file-two-layers"],
-    cover: { wide: "images/articles/ai-editor-thinking-engine-cover.jpg" }
-  },
-
-  {
-    id: "my-ai-editor-skill-basic",
-    url: "articles/my-ai-editor-skill-basic/",
-    date: "2026-12-22",
-    updated: "2026-12-22",
-    title: "怎麼做一個幫我寫文章的 AI 總編？｜一份技能 Skills 就能開始，附可以直接複製的基礎版",
-    problem: "每次請 AI 寫文章，都要重講一次我是誰、寫給誰看、語氣要像我。",
-    audience: "用 ChatGPT、Claude、Gemini 寫文章或貼文，想要一個固定幫忙寫稿、順稿、檢查的 AI 的人。",
-    summary: "把「我是誰、寫給誰、哪些事不能做」寫成一份技能 Skills，AI 動筆前自己先讀。附可以整份複製的 AI 總編基礎版、四句指令、退稿補規則的做法，和規則越補越打架時怎麼看出問題在哪。",
-    tags: {
-      topic: ["技能包設計", "AI員工", "內容策略"],
-      level: ["入門"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["ai-editor-thinking-engine", "claude-skills-knowledge-assets", "train-your-ai-agent-editor", "ai-prompt-to-partner-five-stages"],
-    cover: { wide: "images/articles/my-ai-editor-skill-basic-cover.jpg" }
   },
 
   {
