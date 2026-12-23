@@ -419,8 +419,10 @@
 .fw-plan .fw-ring{stroke-dasharray:10 9;opacity:.5}
 .fw-item svg rect{fill:var(--paper);stroke:var(--c);stroke-width:1.5}
 .fw-item svg text{font-family:'Noto Sans TC',sans-serif;font-size:15px;font-weight:700;fill:var(--ink);text-anchor:middle}
-.fw-item svg .fw-c{font-size:23px}
+.fw-item svg .fw-c{font-size:23px;paint-order:stroke;stroke:var(--bg);stroke-width:9px;stroke-linejoin:round}
 .fw-item svg .fw-s{font-size:14px}
+.fw-net{stroke:var(--c);stroke-width:2;stroke-dasharray:5 5;opacity:.75;animation:fwFlow 1.6s linear infinite}
+@keyframes fwFlow{to{stroke-dashoffset:-20}}
 .fw-hub{fill:var(--paper);stroke:var(--c);stroke-width:5;stroke-opacity:.3}
 .fw-mini{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;stroke-dasharray:44 138.2;transform-box:fill-box;transform-origin:center;animation:fwSpin 5s linear infinite}
 .fw-item h3{font-size:1.35rem;margin:0 0 8px;color:var(--ink)}
@@ -429,7 +431,7 @@
 .fw-ar{padding-top:114px;text-align:center;font-size:26px;font-weight:800;color:var(--c-sand)}
 @keyframes fwSpin{to{transform:rotate(360deg)}}
 @media (max-width:860px){.fw-grid{grid-template-columns:minmax(0,1fr)}.fw-ar{padding:18px 0;transform:rotate(90deg)}.fw-item p{max-width:460px}}
-@media (prefers-reduced-motion:reduce){.fw-run,.fw-mini{animation:none}}
+@media (prefers-reduced-motion:reduce){.fw-run,.fw-mini,.fw-net{animation:none}}
 </style>
 <section class="fw-section" id="flywheels">
   <div class="container">
@@ -452,9 +454,9 @@
       </div>
       <div class="fw-ar" aria-hidden="true">→</div>
       <div class="fw-item fw-plan" style="--c:var(--c-sage)">
-        <svg viewBox="0 0 270 260" role="img" aria-label="團隊飛輪：每個成員的知識庫是一個小飛輪，串成整個團隊的大飛輪"><circle class="fw-ring" cx="135" cy="130" r="88"/><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="135.0" cy="42.0" r="29"/><circle class="fw-mini" cx="135.0" cy="42.0" r="29"/><text class="fw-s" x="135.0" y="47.0">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="218.7" cy="102.8" r="29"/><circle class="fw-mini" cx="218.7" cy="102.8" r="29"/><text class="fw-s" x="218.7" y="107.8">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="186.7" cy="201.2" r="29"/><circle class="fw-mini" cx="186.7" cy="201.2" r="29"/><text class="fw-s" x="186.7" y="206.2">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="83.3" cy="201.2" r="29"/><circle class="fw-mini" cx="83.3" cy="201.2" r="29"/><text class="fw-s" x="83.3" y="206.2">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="51.3" cy="102.8" r="29"/><circle class="fw-mini" cx="51.3" cy="102.8" r="29"/><text class="fw-s" x="51.3" y="107.8">成員</text></g><text class="fw-c" x="135" y="138">團隊</text></svg>
+        <svg viewBox="0 0 270 260" role="img" aria-label="團隊飛輪：每個成員的知識庫是一個小飛輪，成員彼此互相連結成一張網，帶動整個團隊的大飛輪"><circle class="fw-ring" cx="135" cy="130" r="88"/><line class="fw-net" x1="135.0" y1="42.0" x2="218.7" y2="102.8"/><line class="fw-net" x1="135.0" y1="42.0" x2="186.7" y2="201.2"/><line class="fw-net" x1="135.0" y1="42.0" x2="83.3" y2="201.2"/><line class="fw-net" x1="135.0" y1="42.0" x2="51.3" y2="102.8"/><line class="fw-net" x1="218.7" y1="102.8" x2="186.7" y2="201.2"/><line class="fw-net" x1="218.7" y1="102.8" x2="83.3" y2="201.2"/><line class="fw-net" x1="218.7" y1="102.8" x2="51.3" y2="102.8"/><line class="fw-net" x1="186.7" y1="201.2" x2="83.3" y2="201.2"/><line class="fw-net" x1="186.7" y1="201.2" x2="51.3" y2="102.8"/><line class="fw-net" x1="83.3" y1="201.2" x2="51.3" y2="102.8"/><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="135.0" cy="42.0" r="29"/><circle class="fw-mini" cx="135.0" cy="42.0" r="29"/><text class="fw-s" x="135.0" y="47.0">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="218.7" cy="102.8" r="29"/><circle class="fw-mini" cx="218.7" cy="102.8" r="29"/><text class="fw-s" x="218.7" y="107.8">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="186.7" cy="201.2" r="29"/><circle class="fw-mini" cx="186.7" cy="201.2" r="29"/><text class="fw-s" x="186.7" y="206.2">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="83.3" cy="201.2" r="29"/><circle class="fw-mini" cx="83.3" cy="201.2" r="29"/><text class="fw-s" x="83.3" y="206.2">成員</text></g><g style="--c:var(--c-coral)"><circle class="fw-hub" cx="51.3" cy="102.8" r="29"/><circle class="fw-mini" cx="51.3" cy="102.8" r="29"/><text class="fw-s" x="51.3" y="107.8">成員</text></g><text class="fw-c" x="135" y="138">團隊</text></svg>
         <h3>團隊飛輪<span class="fw-tag">規劃中</span></h3>
-        <p>概念一樣：每個成員的知識庫自己先轉，再串成整個團隊的大飛輪。接下來想往這裡走：成員和各自的 AI 一起轉，有人願意分享，經本人同意，就把做法整理成更新版給大家用。分享完全自願，只來學、只來用，也是團隊的一份子。</p>
+        <p>概念一樣：每個成員的知識庫自己先轉，成員之間再互相連結，織成一張網，帶動整個團隊的大飛輪。接下來想往這裡走：成員和各自的 AI 一起轉，有人願意分享，經本人同意，就把做法整理成更新版給大家用。分享完全自願，只來學、只來用，也是團隊的一份子。</p>
       </div>
     </div>
   </div>
