@@ -23,6 +23,119 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-safety-rules-file",
+    url: "articles/ai-safety-rules-file/",
+    date: "2026-12-23",
+    updated: "2026-12-23",
+    title: "怎麼讓 AI 改檔前先備份，改壞了退得回去？｜一份 AI 安全規則檔，附判級表、還原單、派工單、複驗提示詞與退回演練",
+    problem: "請 AI 大量改檔案，每次都要提醒它先備份、先試兩個，忘了講就直接改下去。",
+    audience: "請 AI 改檔案、改網站、整理資料，怕改壞退不回去的人。",
+    summary: "付費會員限定。把「小心一點」寫成一份 AI 動手前會先讀的安全規則檔：先判斷大小、先備份、先試一兩個，再換另一個 AI 查。附規則檔、備份還原單、派工單、複驗提示詞、切換登記單與收工單。公開段有分類表與四格圖。",
+    tags: {
+      topic: ["AI工作流", "系統設計"],
+      level: ["進階"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["recovery-over-perfection", "content-loop-playbook"],
+    cover: { wide: "images/articles/ai-safety-rules-file-cover.jpg" }
+  },
+
+  {
+    id: "content-loop-playbook",
+    url: "articles/content-loop-playbook/",
+    date: "2026-12-23",
+    updated: "2026-12-23",
+    title: "怎麼給一個連結和想法，讓 AI 做完圖文並自己檢查？｜五個小迴圈的完整指令，加一張共用進度表",
+    problem: "看到好影片想寫心得，逐字稿、圖卡、短文、長文、上網站每一步都要盯，錯一個地方就整包重來。",
+    audience: "想用一個連結加自己的想法，讓 AI 做完圖文並自己檢查的內容創作者。",
+    summary: "付費會員限定。給 AI 一個連結和你的想法，五個小迴圈各自做、各自檢查，沒過只重做那一塊。附開工指令、共用進度表、五個迴圈的指令、三道審稿與收尾提示詞。公開段講為什麼要切成小迴圈。",
+    tags: {
+      topic: ["迴圈工程", "AI工作流", "內容策略"],
+      level: ["進階"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["five-loops-content-line", "recovery-over-perfection", "ai-safety-rules-file"],
+    cover: { wide: "images/articles/content-loop-playbook-cover.jpg" }
+  },
+
+  {
+    id: "website-moving-checklist",
+    url: "articles/website-moving-checklist/",
+    date: "2026-12-23",
+    updated: "2026-12-23",
+    title: "舊網站要搬家，怎麼確定沒有漏東西？｜六張派工單，從盤點、搬圖、轉址到退回，照著交給 AI 做",
+    problem: "舊網站搬完打開都正常，舊方案到期那天才發現漏圖、斷連結、表單沒反應。",
+    audience: "要把 Webnode、Wix、WordPress 這類舊網站搬家，或替客戶搬站的人。",
+    summary: "付費會員限定。六張派工單：盤點、抓取、整理、轉址、切換、觀察，每張都寫要交出什麼證據、什麼時候停。附網址對照表、退回單與給客戶的交付清單。公開段講搬家最容易漏的三類東西。",
+    tags: {
+      topic: ["網頁設計", "AI工作流"],
+      level: ["進階"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["webnode-to-cloudflare-pages", "recovery-over-perfection", "ai-safety-rules-file"],
+    cover: { wide: "images/articles/website-moving-checklist-cover.jpg" }
+  },
+
+  {
+    id: "five-loops-content-line",
+    url: "articles/five-loops-content-line/",
+    date: "2026-09-01",
+    updated: "2026-12-23",
+    title: "哪些事可以交給 AI 自己跑完？｜我把內容產線拆成五個小迴圈",
+    problem: "同樣的流程重複做過幾百次，想交給 AI 又不知道哪些交得出去；交出去之後還要整個重看一遍，等於沒省到。",
+    audience: "試過把工作交給 AI，卻沒省到力氣的人。",
+    summary: "把我實際在跑的內容產線整條攤開：一個連結進來，怎麼變成脆文、圖卡、官網文章，最後上線。核心是一條兩層判準，先問能不能用客觀標準驗出對錯，再問錯了可不可逆，兩層都過才交給 AI 自己跑完。五個小迴圈逐一拆解，每個都附回頭條件與實際踩過的坑，包含抓逐字稿的三條換路順序、圖卡生成的四項自我檢查、Threads 發布媒體參數只吃公開網址所以要架固定中繼站、文章審查三道關卡、部署的掛牌與同步順序。文末給四個步驟，讓你拿自己的流程對一次。",
+    tags: {
+      topic: ["AI工作流", "系統設計", "AI應用"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["what-is-loop-engineering", "what-is-graph-engineering", "ai-era-websites-for-agents", "inspiration-production-system", "ai-employee-ask-before-act", "content-loop-playbook"],
+    cover: { tall: "images/articles/five-loops-content-line-card-01.jpg" }
+  },
+
+  {
+    id: "webnode-to-cloudflare-pages",
+    url: "articles/webnode-to-cloudflare-pages/",
+    date: "2026-08-23",
+    updated: "2026-12-23",
+    title: "官網搬家一個月零元：把攝影網站從 Webnode 整站搬到 Cloudflare Pages",
+    problem: "網站放在建站平台上，每年付幾千塊，方案到期還可能被綁住。想搬走又不確定抓不抓得完整，尤其是相簿裡那幾千張照片。",
+    audience: "還在付 Webnode、Wix 月費的小工作室與個人品牌。",
+    summary: "一個 161 頁、14,495 個檔案、2.5 GB 的攝影公司網站，2026 年 8 月從 Webnode 整站搬到 Cloudflare Pages，掛自己的網域，畫面一比一還原，每月零元。文章分三段：先是台幣價格對照，同樣三個條件（自己的網域、拿掉平台商標、頻寬不設限）在 Webnode 一年 8,744 元、Cloudflare Pages 0 元；再來是比錢更重要的網域歸屬，平台子網域設不了 301 轉址、搬家時搜尋訊號帶不走；最後是搬站五步驟與整篇最重要的第三步，相簿圖的網址寫在 HTML 內嵌的 JSON 裡、抓站工具不解析，同一個站被抓過三次前兩次都漏了 9,080 張（佔全站 65%），而且平台還活著時本地打開一切正常。附兩種假驗收的說明與六項真驗收清單，整套流程做成免費技能包。",
+    tags: {
+      topic: ["網頁設計", "差異比較", "工具操作", "風險或成本評估"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["github-vercel-cloudflare-compare", "who-can-see-your-site", "parallel-site-editing", "hosting-platform-decision-tree", "cloudflare-service-map", "ai-customer-service-api-cost", "domain-and-account-ownership", "website-moving-checklist"],
+    cover: { wide: "images/articles/webnode-to-cloudflare-pages-cover.jpg" }
+  },
+
+  {
+    id: "recovery-over-perfection",
+    url: "articles/recovery-over-perfection/",
+    date: "2026-07-02",
+    updated: "2026-12-23",
+    title: "AI 自動跑出錯了怎麼收拾？：設計能容錯的 Loop",
+    problem: "讓 AI 自動跑比較大的任務時，最怕出錯又不知道從哪裡開始收拾。",
+    audience: "把檔案整理、批次修改交給 AI 執行，想要具體步驟的人。",
+    summary: "AI 一定會出錯，人也會下錯指令，設計不會犯錯的系統不可能。這篇整理容錯 Loop 六步：分大小、留後路、先小試、分批留痕、換腦驗收、寫收工筆記，每步都有完成條件與常見的坑，附一個 300 份檔案改名的完整示範，以及出錯之後的五個標準動作。",
+    tags: {
+      topic: ["AI工作流", "工作流程", "AIAgent"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
+    related: ["ai-loop-safety-recovery", "my-three-loops", "what-is-loop-engineering", "long-task-completion-rate", "free-deploy-three-boundaries", "meeting-mic-rescue-on-mac", "ai-safety-rules-file"]
+  },
+
+  {
     id: "ai-editor-thinking-engine",
     url: "articles/ai-editor-thinking-engine/",
     date: "2026-12-22",
@@ -3113,25 +3226,6 @@ window.ARTICLES = [
   },
 
   {
-    id: "five-loops-content-line",
-    url: "articles/five-loops-content-line/",
-    date: "2026-09-01",
-    updated: "2026-09-01",
-    title: "哪些事可以交給 AI 自己跑完？｜我把內容產線拆成五個小迴圈",
-    problem: "同樣的流程重複做過幾百次，想交給 AI 又不知道哪些交得出去；交出去之後還要整個重看一遍，等於沒省到。",
-    audience: "試過把工作交給 AI，卻沒省到力氣的人。",
-    summary: "把我實際在跑的內容產線整條攤開：一個連結進來，怎麼變成脆文、圖卡、官網文章，最後上線。核心是一條兩層判準，先問能不能用客觀標準驗出對錯，再問錯了可不可逆，兩層都過才交給 AI 自己跑完。五個小迴圈逐一拆解，每個都附回頭條件與實際踩過的坑，包含抓逐字稿的三條換路順序、圖卡生成的四項自我檢查、Threads 發布媒體參數只吃公開網址所以要架固定中繼站、文章審查三道關卡、部署的掛牌與同步順序。文末給四個步驟，讓你拿自己的流程對一次。",
-    tags: {
-      topic: ["AI工作流", "系統設計", "AI應用"],
-      level: ["基礎"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["what-is-loop-engineering", "what-is-graph-engineering", "ai-era-websites-for-agents", "inspiration-production-system", "ai-employee-ask-before-act"],
-    cover: { tall: "images/articles/five-loops-content-line-card-01.jpg" }
-  },
-
-  {
     id: "harness-to-loop",
     url: "articles/harness-to-loop/",
     date: "2026-09-01",
@@ -3300,25 +3394,6 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["meta-prompt-thirty-versions", "parenting-story-ai-family-dialogue", "mika-to-laika-product-character-design", "ai-that-knows-you"],
     cover: { tall: "images/courses/danhai-sample-vicky-designsheet.jpg" }
-  },
-
-  {
-    id: "webnode-to-cloudflare-pages",
-    url: "articles/webnode-to-cloudflare-pages/",
-    date: "2026-08-23",
-    updated: "2026-08-23",
-    title: "官網搬家一個月零元：把攝影網站從 Webnode 整站搬到 Cloudflare Pages",
-    problem: "網站放在建站平台上，每年付幾千塊，方案到期還可能被綁住。想搬走又不確定抓不抓得完整，尤其是相簿裡那幾千張照片。",
-    audience: "還在付 Webnode、Wix 月費的小工作室與個人品牌。",
-    summary: "一個 161 頁、14,495 個檔案、2.5 GB 的攝影公司網站，2026 年 8 月從 Webnode 整站搬到 Cloudflare Pages，掛自己的網域，畫面一比一還原，每月零元。文章分三段：先是台幣價格對照，同樣三個條件（自己的網域、拿掉平台商標、頻寬不設限）在 Webnode 一年 8,744 元、Cloudflare Pages 0 元；再來是比錢更重要的網域歸屬，平台子網域設不了 301 轉址、搬家時搜尋訊號帶不走；最後是搬站五步驟與整篇最重要的第三步，相簿圖的網址寫在 HTML 內嵌的 JSON 裡、抓站工具不解析，同一個站被抓過三次前兩次都漏了 9,080 張（佔全站 65%），而且平台還活著時本地打開一切正常。附兩種假驗收的說明與六項真驗收清單，整套流程做成免費技能包。",
-    tags: {
-      topic: ["網頁設計", "差異比較", "工具操作", "風險或成本評估"],
-      level: ["基礎"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["github-vercel-cloudflare-compare", "who-can-see-your-site", "parallel-site-editing", "hosting-platform-decision-tree", "cloudflare-service-map", "ai-customer-service-api-cost", "domain-and-account-ownership"],
-    cover: { wide: "images/articles/webnode-to-cloudflare-pages-cover.jpg" }
   },
 
   {
@@ -4637,24 +4712,6 @@ window.ARTICLES = [
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
     related: ["intent-first-prompting", "harness-mindset-for-bosses", "old-prompts-intent-first-loop-engineering", "one-on-one-questions", "eight-ai-system-concepts-2026"]
-  },
-
-  {
-    id: "recovery-over-perfection",
-    url: "articles/recovery-over-perfection/",
-    date: "2026-07-02",
-    updated: "2026-07-02",
-    title: "AI 自動跑出錯了怎麼收拾？：設計能容錯的 Loop",
-    problem: "讓 AI 自動跑比較大的任務時，最怕出錯又不知道從哪裡開始收拾。",
-    audience: "把檔案整理、批次修改交給 AI 執行，想要具體步驟的人。",
-    summary: "AI 一定會出錯，人也會下錯指令，設計不會犯錯的系統不可能。這篇整理容錯 Loop 六步：分大小、留後路、先小試、分批留痕、換腦驗收、寫收工筆記，每步都有完成條件與常見的坑，附一個 300 份檔案改名的完整示範，以及出錯之後的五個標準動作。",
-    tags: {
-      topic: ["AI工作流", "工作流程", "AIAgent"],
-      level: ["基礎"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["ai-loop-safety-recovery", "my-three-loops", "what-is-loop-engineering", "long-task-completion-rate", "free-deploy-three-boundaries", "meeting-mic-rescue-on-mac"]
   },
 
   {

@@ -230,6 +230,9 @@ const guideHtml = (old = '', own = false) => `${oldStudent(old, own)}
 const PAID_TAG = 'role:member:p3000';
 // 付費會員看得到的進階文章，新的放最上面；tests/member-access 會比對 functions/articles 的閘門，漏列就測試不過
 export const PAID_ARTICLES = [
+  ['/articles/ai-safety-rules-file/', "怎麼讓 AI 改檔前先備份，改壞了退得回去？｜一份 AI 安全規則檔，附判級表、還原單、派工單、複驗提示詞與退回演練"],
+  ['/articles/content-loop-playbook/', "怎麼給一個連結和想法，讓 AI 做完圖文並自己檢查？｜五個小迴圈的完整指令，加一張共用進度表"],
+  ['/articles/website-moving-checklist/', "舊網站要搬家，怎麼確定沒有漏東西？｜六張派工單，從盤點、搬圖、轉址到退回，照著交給 AI 做"],
   ['/articles/ai-editor-thinking-engine/', "AI 又硬套規則？在規則檔補上這三句｜把「看情況」寫成條文：怎麼挑、怎麼問、怎麼寫、怎麼驗收、怎麼維護"],
   ['/articles/orca-learn-mechanism-not-install/', "好幾家 AI 一起做事，交件怎麼不打架？｜一張看板、三條規則、五步交件流程，附貼給 AI 就能用的設定"],
   ['/articles/storybook-storyboard-station/', "同一個主角，畫成一整本連續故事繪本｜分鏡台做法：總設定、一頁一幕、四選一，附動態繪本流程（打造中）與貼給 AI 就能用的技能 Skills"],
