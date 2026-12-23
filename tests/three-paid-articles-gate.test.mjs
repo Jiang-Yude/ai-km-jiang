@@ -2,7 +2,7 @@
 // 公開頁用 repo 真檔；會員版用假 R2。確認沒登入、免費會員、別門課、到期都只看到公開段，付費會員看到全文。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-const SECRET = { 'ai-safety-rules-file': ['【切換登記單】', '【收工單】', '請看我列的這些工作'], 'content-loop-playbook': ['【進度表】主題', '請當審稿的人', '我要開始一篇新內容'], 'website-moving-checklist': ['【派工單一：盤點】', '【退回單】', '我要把一個舊網站搬到新的地方'] };
+const SECRET = { 'ai-safety-rules-file': ['【切換登記單】', '【收工單】', '請看我列的這些工作'], 'content-loop-playbook': ['【進度表】主題', '請當審稿的人', '我要開始一篇新內容'], 'aut-walkthrough-playbook': ['先不要開始測', '現在請你當挑錯的人', '你要扮演使用者'], 'website-moving-checklist': ['【派工單一：盤點】', '【退回單】', '我要把一個舊網站搬到新的地方'] };
 for (const SLUG of Object.keys(SECRET)) {
 const { onRequest } = await import(`../functions/articles/${SLUG}/[[path]].js`);
 const P = `/articles/${SLUG}/`, R = `members/articles/${SLUG}/`;
