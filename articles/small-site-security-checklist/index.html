@@ -19,7 +19,7 @@
 <meta name="twitter:title" content="自己架的網站被攻擊怎麼辦？｜上線前照網站類型勾完資安檢查表，出事時先止血再查原因（Cloudflare Pages 適用）｜江江教練">
 <meta name="twitter:image" content="https://jiangyude.com/images/og/small-site-security-checklist.jpg">
 <meta name="twitter:description" content="用 AI 或自己架的小網站，上線前要檢查哪些資安項目？照網站類型分三段勾：純靜態、有表單 API、有付費 AI 登入金流。含 Turnstile 後端驗證、pages.dev 繞過 WAF、舊部署網址、花費上限、付款通知驗簽，以及被攻擊時先止血再查原因的六步順序，附一段請 AI 檢查網站的提示詞與純清單版。">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"自己架的網站被攻擊怎麼辦？｜上線前照網站類型勾完資安檢查表，出事時先止血再查原因（Cloudflare Pages 適用）","description":"用 AI 或自己架的小網站，上線前要檢查哪些資安項目？照網站類型分三段勾：純靜態、有表單 API、有付費 AI 登入金流。含 Turnstile 後端驗證、pages.dev 繞過 WAF、舊部署網址、花費上限、付款通知驗簽，以及被攻擊時先止血再查原因的六步順序，附一段請 AI 檢查網站的提示詞與純清單版。","datePublished":"2026-11-22","dateModified":"2026-11-22","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@aipkmcc","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/articles/small-site-security-checklist/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"自己架的網站被攻擊怎麼辦？｜上線前照網站類型勾完資安檢查表，出事時先止血再查原因（Cloudflare Pages 適用）","description":"用 AI 或自己架的小網站，上線前要檢查哪些資安項目？照網站類型分三段勾：純靜態、有表單 API、有付費 AI 登入金流。含 Turnstile 後端驗證、pages.dev 繞過 WAF、舊部署網址、花費上限、付款通知驗簽，以及被攻擊時先止血再查原因的六步順序，附一段請 AI 檢查網站的提示詞與純清單版。","datePublished":"2026-11-22","dateModified":"2026-12-24","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@aipkmcc","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/articles/small-site-security-checklist/"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -184,6 +184,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
     <div class="kicker">網頁部署 / 資訊安全</div>
     <h1>自己架的網站被攻擊怎麼辦？｜上線前照網站類型勾完資安檢查表，出事時先止血再查原因（Cloudflare Pages 適用）</h1>
     <p>從一篇被攻擊 13 小時的創業貼文開始，後來我自己又查閱了很多資料。先看你的站是哪一種，勾對應的段落；出事時照六步處理。</p>
+    <p class="article-date" style="margin:10px 0 0;font-size:16px;line-height:1.6;color:#6a635a;">發佈 2026-11-22 ｜ 最後更新 2026-12-24</p>
   </div>
   <figure class="hero-figure">
     <img src="../../images/articles/small-site-security-checklist-cover.jpg" alt="封面：自己架的網站被攻擊了怎麼辦？朵拉撐著盾牌擋住大量攻擊箭頭，咪卡拿著資安檢查表打勾" loading="lazy">
@@ -194,6 +195,8 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 <main>
 <section class="section" id="start"><div class="inner">
 <h2>這篇在講什麼</h2>
+
+<p class="lead">自己架的網站被攻擊時，我建議先收緊請求次數上限，必要時暫時關掉會花錢或寫資料的入口。舊部署網址也要一起處理，懷疑金鑰外洩就到供應商後台停用那把金鑰。先止血，再照第七節的順序查原因，不用先確定是不是有人針對你。</p>
 <p class="lead">用 AI 做網站越來越快，上線之後會不會被攻擊、被攻擊要怎麼辦，多數人沒想過。這篇從一位一人開發者被連續攻擊 13 小時的貼文開始，整理成一張照網站類型分段勾的資安檢查表。純展示的網站只要勾第一段；有表單、登入、付費 AI 或金流的站，再往下多勾幾段。表的後面有一段可以請 AI 照表檢查的提示詞，再來是正在被攻擊時，照什麼順序處理。</p>
 <div class="duo stack">
 <div class="card a"><b>適合誰</b><ul>
