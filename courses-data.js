@@ -59,6 +59,27 @@
 
 window.COURSES = [
   {
+    id: "2026-12-27-muse-ai-lecture",
+    date: "2026-12-27",
+    time: "20:00",
+    duration_min: 90,
+    title: "Muse AI 可以用嗎？先想清楚你拿什麼去換",
+    type_label: "免費線上講座",
+    image: "images/courses/2026-12-27-muse-ai-lecture.jpg",
+    venue_mode: "online",
+    venue_label: "線上",
+    host: "江江教練",
+    tags: ["Muse AI", "Meta", "資訊安全", "個資", "Agent"],
+    summary: "想用 Muse AI，但是又擔心的人，可以聽完這場講座再決定要不要用，以及可以怎麼用。內容、個資、隱私、互動模式、操作權限五件事分開看，江江再打開 Muse，帶你看五個設定。",
+    registration: {
+      status: "open",
+      url: "https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ",
+      label: "加入 LINE 社群參加 ↗",
+      note: "免費。上課連結課前半小時公布在江江的 LINE 社群"
+    },
+    materials: []
+  },
+  {
     id: "2026-12-20-membership-2027",
     date: "2026-12-20",
     time: "20:00",
