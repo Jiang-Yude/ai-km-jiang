@@ -62,7 +62,7 @@ window.COURSES = [
     id: "2026-12-27-muse-ai-lecture",
     date: "2026-12-27",
     time: "20:00",
-    duration_min: 90,
+    duration_min: 60,
     title: "Muse AI 可以用嗎？先想清楚你拿什麼去換",
     type_label: "免費線上講座",
     image: "images/courses/2026-12-27-muse-ai-lecture.jpg",
