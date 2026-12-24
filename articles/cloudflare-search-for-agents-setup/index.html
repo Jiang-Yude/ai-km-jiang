@@ -19,7 +19,7 @@
 <meta name="twitter:title" content="讓別人的 AI 直接搜你網站的文章，要怎麼開？｜Cloudflare Search for Agents 三步開通，三個預設設定要先改｜江江教練">
 <meta name="twitter:image" content="https://jiangyude.com/images/og/cloudflare-search-for-agents-setup.jpg">
 <meta name="twitter:description" content="Cloudflare 在 2026 年 12 月 11 日開放 Search for Agents（beta），網站開了以後，支援的 AI agent 丟一句問題到 /.well-known/search，就能拿到網站最相關的幾段原文。這篇照實測順序講三步開通、三個要先改的預設設定（路徑過濾、中文搜尋、快取）、費用怎麼算、開完怎麼檢查。">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"讓別人的 AI 直接搜你網站的文章，要怎麼開？｜Cloudflare Search for Agents 三步開通，三個預設設定要先改","description":"Cloudflare 在 2026 年 12 月 11 日開放 Search for Agents（beta），網站開了以後，支援的 AI agent 丟一句問題到 /.well-known/search，就能拿到網站最相關的幾段原文。這篇照實測順序講三步開通、三個要先改的預設設定（路徑過濾、中文搜尋、快取）、費用怎麼算、開完怎麼檢查。","datePublished":"2026-12-14","dateModified":"2026-12-14","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@aipkmcc","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/articles/cloudflare-search-for-agents-setup/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"讓別人的 AI 直接搜你網站的文章，要怎麼開？｜Cloudflare Search for Agents 三步開通，三個預設設定要先改","description":"Cloudflare 在 2026 年 12 月 11 日開放 Search for Agents（beta），網站開了以後，支援的 AI agent 丟一句問題到 /.well-known/search，就能拿到網站最相關的幾段原文。這篇照實測順序講三步開通、三個要先改的預設設定（路徑過濾、中文搜尋、快取）、費用怎麼算、開完怎麼檢查。","datePublished":"2026-12-14","dateModified":"2026-12-24","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@aipkmcc","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/articles/cloudflare-search-for-agents-setup/"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -210,6 +210,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
     <div class="kicker">AXO / 網站設定教學</div>
     <h1>讓別人的 AI 直接搜你網站的文章，要怎麼開？｜Cloudflare Search for Agents 三步開通，三個預設設定要先改</h1>
     <p>Cloudflare 在 2026 年 12 月 11 日開放 Search for Agents（beta）。網站開了以後，支援的 AI agent 丟一句問題進來，就能拿到你網站最相關的幾段原文。開關只要點三下，但有三個預設設定要先改。</p>
+    <p class="article-date" style="margin:10px 0 0;font-size:16px;line-height:1.6;color:#6a635a;">發佈 2026-12-14 ｜ 最後更新 2026-12-24</p>
   </div>
   <figure class="hero-figure">
     <img src="../../images/articles/cloudflare-search-for-agents-setup-cover.jpg" alt="封面：讓別人的 AI 直接搜你網站的文章，要怎麼開？咪卡在網站旁的閘門把文章頁送進去、把圖片和壓縮檔擋到旁邊，朵拉拿著放大鏡在 /.well-known/search 窗口接過一張文章頁" width="1280" height="720">
@@ -220,6 +221,8 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 <main>
 
 <section class="section" id="start"><div class="inner">
+
+<p class="lead">我在後台選網域、打開 Cloudflare Search for Agents，再按 Enable。開之前先確認網站流量有走 Cloudflare 代理，開完立刻設路徑過濾、調中文搜尋、清快取，再試搜並核對索引清單。這是測試版，要來查的 AI 有支援才用得到。</p>
 <p class="lead">Cloudflare 在 2026 年 12 月 11 日開放 Search for Agents（beta）。網站開了以後，會多一個網址 <code>/.well-known/search</code>，支援這個網址的 AI agent 丟一句問題進來，就能拿到你網站最相關的幾段原文，不用一頁一頁爬。</p>
 <p class="lead">我 12 月 14 日幫自己的官網 jiangyude.com 開了。開關只要點三下，但預設設定有三個地方，會讓你多用建索引額度、讓中文問句搜不到、或讓不想公開的檔案被搜出來。這篇照我實測的順序，講怎麼開、三個設定怎麼改、費用怎麼算、開完怎麼檢查。</p>
 <div class="duo stack">

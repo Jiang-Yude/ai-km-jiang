@@ -23,6 +23,234 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-editor-thinking-engine",
+    url: "articles/ai-editor-thinking-engine/",
+    date: "2026-12-22",
+    updated: "2026-12-24",
+    title: "AI 又硬套規則？在規則檔補上這三句｜把「看情況」寫成條文：怎麼挑、怎麼問、怎麼寫、怎麼驗收、怎麼維護",
+    problem: "教過 AI 規則，換個情況它又不會了，得重教一次。答案是規則檔要有兩層：每次都一樣的寫成固定規則，會變的寫成看情況的規則。",
+    audience: "AI 用了一陣子，同一類的事還是要一直糾正，想把自己看情況的判斷教給 AI 的人。",
+    summary: "付費會員限定。用挑、問、寫、測、養五步，把你糾正 AI 時講過的判斷寫成條文，讓它知道什麼時候可以破例、什麼時候先問你。附提示詞、空白範本、三道驗收題、客服與老師與接案的例子，和完整的 AI 總編技能 Skills。公開段有什麼是規則檔的說明圖與 AI 前後回答的對照。",
+    tags: {
+      topic: ["隱性知識", "技能包設計", "AI員工"],
+      level: ["進階"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["my-ai-editor-skill-basic", "ai-only-small-tasks", "ai-prompt-to-partner-five-stages", "ai-rule-file-two-layers"],
+    cover: { wide: "images/articles/ai-editor-thinking-engine-cover.jpg" }
+  },
+
+  {
+    id: "ai-organizational-context-write-down-judgment",
+    url: "articles/ai-organizational-context-write-down-judgment/",
+    date: "2026-12-20",
+    updated: "2026-12-24",
+    title: "員工用 AI 變快了，公司卻沒留下東西？｜把做事的判斷寫下來，換人換模型都帶得走",
+    problem: "員工用 AI 做事變快了，公司卻沒有因此留下什麼；做事的判斷還只在人的腦袋裡。",
+    audience: "幫員工開了 AI 帳號的老闆、常要問老鳥才知道怎麼做的主管、想讓 AI 做出像自己公司東西的人。",
+    summary: "整理哈佛商業評論〈當AI模型不再稀缺〉：每家公司都用得到同樣的模型，拉開差距的是組織脈絡。講脈絡的五個組成、通用模型為什麼會抹平差異、作者建議的脈絡層，加上台灣微軟總經理節目裡的三個觀察；再用一家公司的陪跑現場，看小團隊怎麼盤點現況、定唯一存放處、把資料提煉成脈絡。附三個起步步驟。",
+    tags: {
+      topic: ["知識管理", "隱性知識", "AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["team-ai-plan-hook", "ai-define-beautiful-reusable-assets"],
+    cover: { wide: "images/articles/ai-organizational-context-write-down-judgment-cover.jpg" }
+  },
+
+  {
+    id: "knowledge-system-three-layers",
+    url: "articles/knowledge-system-three-layers/",
+    date: "2026-12-15",
+    updated: "2026-12-24",
+    title: "資料越堆越多，AI 怎麼知道該先讀哪一份？｜我的知識庫分三層：線上工作台、控制層、內容層",
+    problem: "規則檔、技能包、資料夾、看板越來越多，AI 不知道該先讀哪一份，自己也記不得哪個放哪裡。",
+    audience: "已經開始用 AI 整理資料、規則和檔案越寫越多的人。",
+    summary: "把知識庫分成三層：線上工作台（Trello、Slack）、控制層（規則主檔每次讀、情境卡聊到才讀、技能包做到才讀，有些技能包加靈魂檔長成 AI 角色）、內容層（資料庫、知識庫、規則庫）。附一條新規則怎麼從討論走進控制層的實例，以及四個起步動作。",
+    tags: {
+      topic: ["知識管理", "AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-prompt-to-partner-five-stages", "tag-wiki-method", "ai-rule-file-two-layers", "diary-driven-agent-3x4-v2", "ai-workbench-claude-code"],
+    cover: { wide: "images/articles/knowledge-system-three-layers-cover.jpg" }
+  },
+
+  {
+    id: "multi-ai-review-six-modes",
+    url: "articles/multi-ai-review-six-modes/",
+    date: "2026-12-15",
+    updated: "2026-12-24",
+    title: "讓幾家 AI 一起審，要找幾家、誰先誰後？｜我現在用的六種多 AI 互相檢查模式，從單軌互審到兩家挑刺",
+    problem: "想讓幾家 AI 互相檢查，卻每次都在猶豫要找幾家、誰先誰後、要不要多找一家專門唱反調。",
+    audience: "已經會叫兩個 AI 互相檢查，但每次都在猶豫要找幾家的人。",
+    summary: "同一件事要讓幾家 AI 一起看，我分成六種做法：單軌互審、雙軌互審、三家兩投、一家挑刺、三家一刺、兩家挑刺，從最省排到最重。每種寫清楚誰出方案、誰挑刺、誰拍板、用幾個模型、什麼時候用，並附可以一步一步播放的流程圖。也講專門挑刺的那一家要多聰明，以及挑出問題才回頭看那一家過程的省力做法。文末有挑刺提示詞可以直接複製。",
+    tags: {
+      topic: ["AI工作流", "輔助決策"],
+      level: ["進階"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["let-ai-review-itself", "one-sentence-video-to-deep-article", "three-levels-of-cross-review", "dual-track-planning-loop", "openrouter-nvidia-nemotron-free"],
+    cover: { wide: "images/articles/multi-ai-review-six-modes-summary.jpg" }
+  },
+
+  {
+    id: "cloudflare-search-for-agents-setup",
+    url: "articles/cloudflare-search-for-agents-setup/",
+    date: "2026-12-14",
+    updated: "2026-12-24",
+    title: "讓別人的 AI 直接搜你網站的文章，要怎麼開？｜Cloudflare Search for Agents 三步開通，三個預設設定要先改",
+    problem: "網站放在 Cloudflare 上，看到 Search for Agents 的新聞想開，但怕開了被收費、開了沒用，或把不該公開的東西也公開了。",
+    audience: "網站已經放在 Cloudflare 上，想讓 ChatGPT、Claude 這類 AI 更容易讀到自己文章的人。",
+    summary: "Cloudflare 在 2026 年 12 月 11 日開放 Search for Agents（beta）。網站開了以後會多一個網址 /.well-known/search，支援這個網址的 AI agent 丟一句問題進來，就能拿到網站最相關的幾段原文，不用一頁一頁爬。開關只要點三下，但預設設定有三個地方，會讓你多用建索引額度、讓中文問句搜不到、或讓不想公開的檔案被搜出來。這篇照江江幫官網實測的順序，講怎麼開、三個設定怎麼改、費用怎麼算、開完怎麼檢查。",
+    tags: {
+      topic: ["工具操作", "AI工作流", "AI趨勢"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["five-o-website-optimization", "cloudflare-service-map", "interoperable-context-rules-as-files", "ai-retrieval-pages-backlinks"],
+    cover: { wide: "images/articles/cloudflare-search-for-agents-setup-cover.jpg" }
+  },
+
+  {
+    id: "muse-ai-privacy-permissions",
+    url: "articles/muse-ai-privacy-permissions/",
+    date: "2026-12-11",
+    updated: "2026-12-24",
+    title: "用 Muse AI 要注意哪些隱私？｜三種權限分開看，官方說法、外媒調查、過去紀錄一次整理",
+    problem: "個人 AI Agent 是現在的趨勢，Muse 給的額度又很多，很多人都想試試看。但也有不少人有些擔心和疑慮：用 Muse 這件事，到底要注意哪些事？",
+    audience: "很多人都想試試看 Muse，也有不少人有些擔心和疑慮。",
+    summary: "Meta 的 AI 助理 Muse 這幾天在台灣開放。用 Muse 會碰到三種不同的權限，要分開看。這篇把官方說法、媒體報導、過去紀錄和網友的不同意見整理在一起，官方說法與媒體報導都附出處，網友的說法會標明是網友說的。看完再決定要不要用、要開到什麼程度。",
+    tags: {
+      topic: ["AIAgent", "工具操作", "AI應用"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["muse-ai-taiwan-secretary-tips", "make-your-ai-secretary"],
+    cover: { wide: "images/articles/muse-ai-privacy-permissions-cover.jpg" }
+  },
+
+  {
+    id: "muse-ai-taiwan-secretary-tips",
+    url: "articles/muse-ai-taiwan-secretary-tips/",
+    date: "2026-12-10",
+    updated: "2026-12-24",
+    title: "Muse AI 來台灣了：當小秘書、讓它秒懂你的幾個小技巧",
+    problem: "Muse AI 來台灣了，想知道怎麼當小秘書用，以及已經在用 ChatGPT 的人要不要搬家。",
+    audience: "想用 AI 個人助理管行事曆與信件的人，已經在用 ChatGPT、想讓 Muse 也立刻懂自己的人。",
+    summary: "Muse AI 是 Meta 推出的 AI 個人助理，這週正式來台灣。這篇講我對這波趨勢的看法、我用小秘書的方式、Muse 能怎麼用，以及不用搬家、用兩段指令讓 Muse 懂你的做法，並說明資安上可以怎麼設定。",
+    tags: {
+      topic: ["AI工作流", "工具操作"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["muse-ai-privacy-permissions", "make-your-ai-secretary", "ai-employee-24h-division", "ai-memory-not-shared-agents-md", "claude-or-chatgpt-rules-first", "my-2026-ai-tools-one-agent"],
+    cover: { wide: "images/articles/muse-ai-taiwan-secretary-tips-cover.jpg" }
+  },
+
+  {
+    id: "line-web-agent-risk",
+    url: "articles/line-web-agent-risk/",
+    date: "2026-12-01",
+    updated: "2026-12-24",
+    title: "用 AI 操作 LINE 會被停權嗎？｜Chrome 版 LINE 2027/1/26 結束服務，先看條款禁止哪三件事",
+    problem: "想讓 AI Agent 幫忙操作 LINE，又怕被當成機器人停權；聽說網頁版也要收掉了。",
+    audience: "已經或打算讓 AI 幫自己、公司或客戶操作 LINE 的人。",
+    summary: "LINE 官方公告 Chrome 版 LINE 2027 年 1 月 26 日結束服務。朋友問我用 AI Agent 透過網頁版操作 LINE，會不會被當成電腦操作停權。這篇翻出官方公告與使用條款：條款明寫禁止的三件事、違反的處置、我只走官方網頁版的做法，以及條款沒講清楚的灰色地帶。",
+    tags: {
+      topic: ["AIAgent", "AI工作流", "工具操作"],
+      level: ["基礎"],
+      content_type: ["案例文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-checks-line-oa-inbox", "claude-in-chrome-upload-video", "line-backup-who-can-see-it", "line-group-ai-workflow", "ai-employee-24h-division"],
+    cover: { wide: "images/articles/line-web-agent-risk/hero-16x9.jpg" }
+  },
+
+  {
+    id: "small-site-security-checklist",
+    url: "articles/small-site-security-checklist/",
+    date: "2026-11-22",
+    updated: "2026-12-24",
+    title: "自己架的網站被攻擊怎麼辦？｜上線前照網站類型勾完資安檢查表，出事時先止血再查原因（Cloudflare Pages 適用）",
+    problem: "用 AI 或自己架了小網站，看到別人被攻擊，不知道自己的站要做到哪些資安檢查、被攻擊時先做什麼。",
+    audience: "用 AI 做網站的非工程師、網站有表單或付費 AI 的站長，以及要跟客戶交代資安範圍的接案者。",
+    summary: "從一篇被連續攻擊 13 小時的創業貼文與 62 則留言出發，整理成照網站類型分段勾的資安檢查表：純靜態、有表單 API、有付費 AI 或登入金流。每一條標明交給 AI 改還是要自己去後台設，包含 Turnstile 要在後端驗、綁了自己網域後 pages.dev 會繞過 WAF、舊部署網址還在跑、供應商花費上限、付款通知驗簽回查。被攻擊時先止血再判斷是不是被針對，附一段請 AI 檢查網站的提示詞與可貼進驗收文件的純清單版。",
+    tags: {
+      topic: ["AI應用", "工具操作"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["hosting-platform-decision-tree", "free-deploy-three-boundaries", "api-key-dont-paste-to-ai", "cloudflare-free-plan-limits", "cloudflare-service-map"],
+    cover: { wide: "images/og/small-site-security-checklist.jpg" }
+  },
+
+  {
+    id: "tacit-knowledge-to-your-own-ai",
+    url: "articles/tacit-knowledge-to-your-own-ai/",
+    date: "2026-11-20",
+    updated: "2026-12-24",
+    title: "不管在職場還是在找工作，AI 時代我們該怎麼做？｜我看完兩份研究資料：史丹佛就業研究與美國入學統計，分享一下",
+    problem: "AI 越來越會做事，不管在職場還是正在找工作，都不確定接下來該怎麼做、現在該學什麼。",
+    audience: "在職場裡想知道該怎麼做的人、正在找工作不確定該學什麼的人，以及要帶新人的主管。",
+    summary: "我讀了史丹佛 Digital Economy Lab 的就業研究與美國 2026 秋季入學初步統計：22 到 25 歲在最容易受 AI 影響的職業，就業比受影響較少的同齡人低 19%（相對落差，作者說不能當因果）。整理兩份資料寫了什麼、沒說什麼，再講我的兩個提醒：別再鑽 AI 很容易學走的東西，把正在做、正在學的隱性知識提煉出來，給自己的 AI 做。",
+    tags: {
+      topic: ["AI趨勢", "隱性知識", "技能包設計"],
+      level: ["基礎"],
+      content_type: ["趨勢文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-adoption-start-with-one-workflow", "intangible-assets-grow-by-sharing", "claude-skills-knowledge-assets", "ai-hell-15-years-taiwan", "ai-delegators-optimism", "ai-employee-experienced-managers", "ai-mvp-validation-before-product", "event-photos-ai-dedupe"],
+    cover: { wide: "images/articles/tacit-knowledge-to-your-own-ai-cover-v2.jpg" }
+  },
+
+  {
+    id: "ai-hell-15-years-taiwan",
+    url: "articles/ai-hell-15-years-taiwan/",
+    date: "2026-11-15",
+    updated: "2026-12-24",
+    title: "老闆想用 AI 取代員工，員工怎麼辦？｜前 Google X 高管說的 15 年 AI 動盪期，放到台灣來看：彈性就業能力與一人公司",
+    problem: "老闆會想用 AI 取代員工，那員工怎麼辦？",
+    audience: "擔心公司導入 AI 之後自己位置的上班族、正在考慮自己出來做的人、已經在做一人公司的人。",
+    summary: "前 Google X 首席商務官 Mo Gawdat 上了 Podcast《The Diary of a CEO》，他說人類接下來會經過大約 12 到 15 年的動盪期。這篇只整理跟「工作」有關的部分，再接到台灣現在的情況，最後講我的看法：老闆會想用 AI 取代員工，員工也可以用 AI 取代老闆。",
+    tags: {
+      topic: ["AI趨勢", "一人公司", "AI應用"],
+      level: ["基礎"],
+      content_type: ["趨勢文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-delegators-optimism", "ai-employee-experienced-managers", "tacit-knowledge-to-your-own-ai"],
+    cover: { wide: "images/articles/ai-hell-15-years-taiwan-doac-cover.jpg" }
+  },
+
+  {
+    id: "pstack-knowledge-workflow",
+    url: "articles/pstack-knowledge-workflow/",
+    date: "2026-11-01",
+    updated: "2026-12-24",
+    title: "AI 做的東西要怎麼確認，才敢放手讓它自己做？｜從 Lauren Tan 的 pstack，學知識工作也用得上的三件事",
+    problem: "看到工程師讓 AI 半夜自己把工作做完，不確定那套是不是只有寫程式的人用得上，自己寫文章、做企劃、整理資料時還是得盯著 AI 一句一句改。",
+    audience: "不寫程式、想讓 AI 少讓自己盯一點的知識工作者，以及要幫客戶導入 AI 的顧問。",
+    summary: "把 Lauren Tan 的開源工作流 pstack 和我的知識工作流逐項對照。pstack 驗的是程式會不會動，對錯可以交給機器判；知識工作驗的是內容對不對、有沒有加油添醋，更依賴另一家 AI 審和人的最後一眼。兩邊共通的是三件事：交件附證據、錯誤做成擋得住的規則、信任一階一階放。附影片六步過關標準的知識工作版，與記糾正、附證據、換家挑錯三段可複製提示詞。",
+    tags: {
+      topic: ["AI工作流", "差異比較", "工作流程", "AIAgent"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["how-to-verify-ai-rule-changes", "caught-ai-slacking-into-rules", "cross-ai-review-both-wrong", "dual-track-planning-loop", "what-is-loop-engineering", "ai-loop-safety-recovery", "codex-only-auto-worklog", "harness-mindset-for-bosses", "ai-memory-retirement-five-layers"],
+    cover: { wide: "images/articles/pstack-knowledge-workflow-cover.jpg" }
+  },
+
+  {
     id: "ai-safety-rules-file",
     url: "articles/ai-safety-rules-file/",
     date: "2026-12-23",
@@ -115,25 +343,6 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["webnode-to-cloudflare-pages", "recovery-over-perfection", "ai-safety-rules-file"],
     cover: { wide: "images/articles/website-moving-checklist-cover.jpg" }
-  },
-
-  {
-    id: "ai-editor-thinking-engine",
-    url: "articles/ai-editor-thinking-engine/",
-    date: "2026-12-22",
-    updated: "2026-12-23",
-    title: "AI 又硬套規則？在規則檔補上這三句｜把「看情況」寫成條文：怎麼挑、怎麼問、怎麼寫、怎麼驗收、怎麼維護",
-    problem: "教過 AI 規則，換個情況它又不會了，得重教一次。答案是規則檔要有兩層：每次都一樣的寫成固定規則，會變的寫成看情況的規則。",
-    audience: "AI 用了一陣子，同一類的事還是要一直糾正，想把自己看情況的判斷教給 AI 的人。",
-    summary: "付費會員限定。用挑、問、寫、測、養五步，把你糾正 AI 時講過的判斷寫成條文，讓它知道什麼時候可以破例、什麼時候先問你。附提示詞、空白範本、三道驗收題、客服與老師與接案的例子，和完整的 AI 總編技能 Skills。公開段有什麼是規則檔的說明圖與 AI 前後回答的對照。",
-    tags: {
-      topic: ["隱性知識", "技能包設計", "AI員工"],
-      level: ["進階"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["my-ai-editor-skill-basic", "ai-only-small-tasks", "ai-prompt-to-partner-five-stages", "ai-rule-file-two-layers"],
-    cover: { wide: "images/articles/ai-editor-thinking-engine-cover.jpg" }
   },
 
   {
@@ -250,25 +459,6 @@ window.ARTICLES = [
   },
 
   {
-    id: "ai-organizational-context-write-down-judgment",
-    url: "articles/ai-organizational-context-write-down-judgment/",
-    date: "2026-12-20",
-    updated: "2026-12-20",
-    title: "員工用 AI 變快了，公司卻沒留下東西？｜把做事的判斷寫下來，換人換模型都帶得走",
-    problem: "員工用 AI 做事變快了，公司卻沒有因此留下什麼；做事的判斷還只在人的腦袋裡。",
-    audience: "幫員工開了 AI 帳號的老闆、常要問老鳥才知道怎麼做的主管、想讓 AI 做出像自己公司東西的人。",
-    summary: "整理哈佛商業評論〈當AI模型不再稀缺〉：每家公司都用得到同樣的模型，拉開差距的是組織脈絡。講脈絡的五個組成、通用模型為什麼會抹平差異、作者建議的脈絡層，加上台灣微軟總經理節目裡的三個觀察；再用一家公司的陪跑現場，看小團隊怎麼盤點現況、定唯一存放處、把資料提煉成脈絡。附三個起步步驟。",
-    tags: {
-      topic: ["知識管理", "隱性知識", "AI工作流"],
-      level: ["基礎"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["team-ai-plan-hook", "ai-define-beautiful-reusable-assets"],
-    cover: { wide: "images/articles/ai-organizational-context-write-down-judgment-cover.jpg" }
-  },
-
-  {
     id: "learn-mechanism-not-tools",
     url: "articles/learn-mechanism-not-tools/",
     date: "2026-12-20",
@@ -363,44 +553,6 @@ window.ARTICLES = [
   },
 
   {
-    id: "knowledge-system-three-layers",
-    url: "articles/knowledge-system-three-layers/",
-    date: "2026-12-15",
-    updated: "2026-12-15",
-    title: "資料越堆越多，AI 怎麼知道該先讀哪一份？｜我的知識庫分三層：線上工作台、控制層、內容層",
-    problem: "規則檔、技能包、資料夾、看板越來越多，AI 不知道該先讀哪一份，自己也記不得哪個放哪裡。",
-    audience: "已經開始用 AI 整理資料、規則和檔案越寫越多的人。",
-    summary: "把知識庫分成三層：線上工作台（Trello、Slack）、控制層（規則主檔每次讀、情境卡聊到才讀、技能包做到才讀，有些技能包加靈魂檔長成 AI 角色）、內容層（資料庫、知識庫、規則庫）。附一條新規則怎麼從討論走進控制層的實例，以及四個起步動作。",
-    tags: {
-      topic: ["知識管理", "AI工作流"],
-      level: ["基礎"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["ai-prompt-to-partner-five-stages", "tag-wiki-method", "ai-rule-file-two-layers", "diary-driven-agent-3x4-v2", "ai-workbench-claude-code"],
-    cover: { wide: "images/articles/knowledge-system-three-layers-cover.jpg" }
-  },
-
-  {
-    id: "multi-ai-review-six-modes",
-    url: "articles/multi-ai-review-six-modes/",
-    date: "2026-12-15",
-    updated: "2026-12-15",
-    title: "讓幾家 AI 一起審，要找幾家、誰先誰後？｜我現在用的六種多 AI 互相檢查模式，從單軌互審到兩家挑刺",
-    problem: "想讓幾家 AI 互相檢查，卻每次都在猶豫要找幾家、誰先誰後、要不要多找一家專門唱反調。",
-    audience: "已經會叫兩個 AI 互相檢查，但每次都在猶豫要找幾家的人。",
-    summary: "同一件事要讓幾家 AI 一起看，我分成六種做法：單軌互審、雙軌互審、三家兩投、一家挑刺、三家一刺、兩家挑刺，從最省排到最重。每種寫清楚誰出方案、誰挑刺、誰拍板、用幾個模型、什麼時候用，並附可以一步一步播放的流程圖。也講專門挑刺的那一家要多聰明，以及挑出問題才回頭看那一家過程的省力做法。文末有挑刺提示詞可以直接複製。",
-    tags: {
-      topic: ["AI工作流", "輔助決策"],
-      level: ["進階"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["let-ai-review-itself", "one-sentence-video-to-deep-article", "three-levels-of-cross-review", "dual-track-planning-loop", "openrouter-nvidia-nemotron-free"],
-    cover: { wide: "images/articles/multi-ai-review-six-modes-summary.jpg" }
-  },
-
-  {
     id: "ai-define-beautiful-reusable-assets",
     url: "articles/ai-define-beautiful-reusable-assets/",
     date: "2026-12-14",
@@ -439,25 +591,6 @@ window.ARTICLES = [
   },
 
   {
-    id: "cloudflare-search-for-agents-setup",
-    url: "articles/cloudflare-search-for-agents-setup/",
-    date: "2026-12-14",
-    updated: "2026-12-14",
-    title: "讓別人的 AI 直接搜你網站的文章，要怎麼開？｜Cloudflare Search for Agents 三步開通，三個預設設定要先改",
-    problem: "網站放在 Cloudflare 上，看到 Search for Agents 的新聞想開，但怕開了被收費、開了沒用，或把不該公開的東西也公開了。",
-    audience: "網站已經放在 Cloudflare 上，想讓 ChatGPT、Claude 這類 AI 更容易讀到自己文章的人。",
-    summary: "Cloudflare 在 2026 年 12 月 11 日開放 Search for Agents（beta）。網站開了以後會多一個網址 /.well-known/search，支援這個網址的 AI agent 丟一句問題進來，就能拿到網站最相關的幾段原文，不用一頁一頁爬。開關只要點三下，但預設設定有三個地方，會讓你多用建索引額度、讓中文問句搜不到、或讓不想公開的檔案被搜出來。這篇照江江幫官網實測的順序，講怎麼開、三個設定怎麼改、費用怎麼算、開完怎麼檢查。",
-    tags: {
-      topic: ["工具操作", "AI工作流", "AI趨勢"],
-      level: ["基礎"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["five-o-website-optimization", "cloudflare-service-map", "interoperable-context-rules-as-files", "ai-retrieval-pages-backlinks"],
-    cover: { wide: "images/articles/cloudflare-search-for-agents-setup-cover.jpg" }
-  },
-
-  {
     id: "interoperable-context-rules-as-files",
     url: "articles/interoperable-context-rules-as-files/",
     date: "2026-12-14",
@@ -493,25 +626,6 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["ai-era-websites-for-agents", "five-o-website-optimization", "muse-ai-privacy-permissions", "one-sentence-ai-website-workflow"],
     cover: { wide: "images/articles/ai-refused-my-slides-rewrite-for-agents-cover.jpg" }
-  },
-
-  {
-    id: "muse-ai-privacy-permissions",
-    url: "articles/muse-ai-privacy-permissions/",
-    date: "2026-12-11",
-    updated: "2026-12-11",
-    title: "用 Muse AI 要注意哪些隱私？｜三種權限分開看，官方說法、外媒調查、過去紀錄一次整理",
-    problem: "個人 AI Agent 是現在的趨勢，Muse 給的額度又很多，很多人都想試試看。但也有不少人有些擔心和疑慮：用 Muse 這件事，到底要注意哪些事？",
-    audience: "很多人都想試試看 Muse，也有不少人有些擔心和疑慮。",
-    summary: "Meta 的 AI 助理 Muse 這幾天在台灣開放。用 Muse 會碰到三種不同的權限，要分開看。這篇把官方說法、媒體報導、過去紀錄和網友的不同意見整理在一起，官方說法與媒體報導都附出處，網友的說法會標明是網友說的。看完再決定要不要用、要開到什麼程度。",
-    tags: {
-      topic: ["AIAgent", "工具操作", "AI應用"],
-      level: ["基礎"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["muse-ai-taiwan-secretary-tips", "make-your-ai-secretary"],
-    cover: { wide: "images/articles/muse-ai-privacy-permissions-cover.jpg" }
   },
 
   {
@@ -569,25 +683,6 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["market-to-ai", "webmcp-day-one", "ai-era-websites-for-agents"],
     cover: { wide: "images/articles/five-o-website-optimization-cover.jpg" }
-  },
-
-  {
-    id: "muse-ai-taiwan-secretary-tips",
-    url: "articles/muse-ai-taiwan-secretary-tips/",
-    date: "2026-12-10",
-    updated: "2026-12-10",
-    title: "Muse AI 來台灣了：當小秘書、讓它秒懂你的幾個小技巧",
-    problem: "Muse AI 來台灣了，想知道怎麼當小秘書用，以及已經在用 ChatGPT 的人要不要搬家。",
-    audience: "想用 AI 個人助理管行事曆與信件的人，已經在用 ChatGPT、想讓 Muse 也立刻懂自己的人。",
-    summary: "Muse AI 是 Meta 推出的 AI 個人助理，這週正式來台灣。這篇講我對這波趨勢的看法、我用小秘書的方式、Muse 能怎麼用，以及不用搬家、用兩段指令讓 Muse 懂你的做法，並說明資安上可以怎麼設定。",
-    tags: {
-      topic: ["AI工作流", "工具操作"],
-      level: ["基礎"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["muse-ai-privacy-permissions", "make-your-ai-secretary", "ai-employee-24h-division", "ai-memory-not-shared-agents-md", "claude-or-chatgpt-rules-first", "my-2026-ai-tools-one-agent"],
-    cover: { wide: "images/articles/muse-ai-taiwan-secretary-tips-cover.jpg" }
   },
 
   {
@@ -951,25 +1046,6 @@ window.ARTICLES = [
   },
 
   {
-    id: "line-web-agent-risk",
-    url: "articles/line-web-agent-risk/",
-    date: "2026-12-01",
-    updated: "2026-12-01",
-    title: "用 AI 操作 LINE 會被停權嗎？｜Chrome 版 LINE 2027/1/26 結束服務，先看條款禁止哪三件事",
-    problem: "想讓 AI Agent 幫忙操作 LINE，又怕被當成機器人停權；聽說網頁版也要收掉了。",
-    audience: "已經或打算讓 AI 幫自己、公司或客戶操作 LINE 的人。",
-    summary: "LINE 官方公告 Chrome 版 LINE 2027 年 1 月 26 日結束服務。朋友問我用 AI Agent 透過網頁版操作 LINE，會不會被當成電腦操作停權。這篇翻出官方公告與使用條款：條款明寫禁止的三件事、違反的處置、我只走官方網頁版的做法，以及條款沒講清楚的灰色地帶。",
-    tags: {
-      topic: ["AIAgent", "AI工作流", "工具操作"],
-      level: ["基礎"],
-      content_type: ["案例文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["ai-checks-line-oa-inbox", "claude-in-chrome-upload-video", "line-backup-who-can-see-it", "line-group-ai-workflow", "ai-employee-24h-division"],
-    cover: { wide: "images/articles/line-web-agent-risk/hero-16x9.jpg" }
-  },
-
-  {
     id: "team-codex-quota-allocation",
     url: "articles/team-codex-quota-allocation/",
     date: "2026-12-01",
@@ -1291,25 +1367,6 @@ window.ARTICLES = [
   },
 
   {
-    id: "small-site-security-checklist",
-    url: "articles/small-site-security-checklist/",
-    date: "2026-11-22",
-    updated: "2026-11-22",
-    title: "自己架的網站被攻擊怎麼辦？｜上線前照網站類型勾完資安檢查表，出事時先止血再查原因（Cloudflare Pages 適用）",
-    problem: "用 AI 或自己架了小網站，看到別人被攻擊，不知道自己的站要做到哪些資安檢查、被攻擊時先做什麼。",
-    audience: "用 AI 做網站的非工程師、網站有表單或付費 AI 的站長，以及要跟客戶交代資安範圍的接案者。",
-    summary: "從一篇被連續攻擊 13 小時的創業貼文與 62 則留言出發，整理成照網站類型分段勾的資安檢查表：純靜態、有表單 API、有付費 AI 或登入金流。每一條標明交給 AI 改還是要自己去後台設，包含 Turnstile 要在後端驗、綁了自己網域後 pages.dev 會繞過 WAF、舊部署網址還在跑、供應商花費上限、付款通知驗簽回查。被攻擊時先止血再判斷是不是被針對，附一段請 AI 檢查網站的提示詞與可貼進驗收文件的純清單版。",
-    tags: {
-      topic: ["AI應用", "工具操作"],
-      level: ["基礎"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["hosting-platform-decision-tree", "free-deploy-three-boundaries", "api-key-dont-paste-to-ai", "cloudflare-free-plan-limits", "cloudflare-service-map"],
-    cover: { wide: "images/og/small-site-security-checklist.jpg" }
-  },
-
-  {
     id: "youtube-english-dub-own-voice",
     url: "articles/youtube-english-dub-own-voice/",
     date: "2026-11-22",
@@ -1381,25 +1438,6 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["google-ai-pro-colab-flow-short-video", "claude-beat-synced-video", "ai-voice-clone-taiwan-accent", "debate-summary-video-prompts", "character-costume-sheet-three-views", "one-sentence-video-to-deep-article", "ai-short-drama-vexilla", "ai-avatar-three-layers"],
     cover: { wide: "images/articles/ai-video-more-ways-cover.jpg" }
-  },
-
-  {
-    id: "tacit-knowledge-to-your-own-ai",
-    url: "articles/tacit-knowledge-to-your-own-ai/",
-    date: "2026-11-20",
-    updated: "2026-11-20",
-    title: "不管在職場還是在找工作，AI 時代我們該怎麼做？｜我看完兩份研究資料：史丹佛就業研究與美國入學統計，分享一下",
-    problem: "AI 越來越會做事，不管在職場還是正在找工作，都不確定接下來該怎麼做、現在該學什麼。",
-    audience: "在職場裡想知道該怎麼做的人、正在找工作不確定該學什麼的人，以及要帶新人的主管。",
-    summary: "我讀了史丹佛 Digital Economy Lab 的就業研究與美國 2026 秋季入學初步統計：22 到 25 歲在最容易受 AI 影響的職業，就業比受影響較少的同齡人低 19%（相對落差，作者說不能當因果）。整理兩份資料寫了什麼、沒說什麼，再講我的兩個提醒：別再鑽 AI 很容易學走的東西，把正在做、正在學的隱性知識提煉出來，給自己的 AI 做。",
-    tags: {
-      topic: ["AI趨勢", "隱性知識", "技能包設計"],
-      level: ["基礎"],
-      content_type: ["趨勢文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["ai-adoption-start-with-one-workflow", "intangible-assets-grow-by-sharing", "claude-skills-knowledge-assets", "ai-hell-15-years-taiwan", "ai-delegators-optimism", "ai-employee-experienced-managers", "ai-mvp-validation-before-product", "event-photos-ai-dedupe"],
-    cover: { wide: "images/articles/tacit-knowledge-to-your-own-ai-cover-v2.jpg" }
   },
 
   {
@@ -1533,25 +1571,6 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["new-models-retest-dispatch", "fixed-test-set-for-ai", "reevaluate-models-same-test", "opus-luna-model-division", "ai-model-token-efficiency", "ai-customer-service-model-retest"],
     cover: { wide: "images/articles/doc-analysis-model-test-cover.jpg" }
-  },
-
-  {
-    id: "ai-hell-15-years-taiwan",
-    url: "articles/ai-hell-15-years-taiwan/",
-    date: "2026-11-15",
-    updated: "2026-11-15",
-    title: "老闆想用 AI 取代員工，員工怎麼辦？｜前 Google X 高管說的 15 年 AI 動盪期，放到台灣來看：彈性就業能力與一人公司",
-    problem: "老闆會想用 AI 取代員工，那員工怎麼辦？",
-    audience: "擔心公司導入 AI 之後自己位置的上班族、正在考慮自己出來做的人、已經在做一人公司的人。",
-    summary: "前 Google X 首席商務官 Mo Gawdat 上了 Podcast《The Diary of a CEO》，他說人類接下來會經過大約 12 到 15 年的動盪期。這篇只整理跟「工作」有關的部分，再接到台灣現在的情況，最後講我的看法：老闆會想用 AI 取代員工，員工也可以用 AI 取代老闆。",
-    tags: {
-      topic: ["AI趨勢", "一人公司", "AI應用"],
-      level: ["基礎"],
-      content_type: ["趨勢文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["ai-delegators-optimism", "ai-employee-experienced-managers", "tacit-knowledge-to-your-own-ai"],
-    cover: { wide: "images/articles/ai-hell-15-years-taiwan-doac-cover.jpg" }
   },
 
   {
@@ -1950,25 +1969,6 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["ai-video-more-ways", "ai-said-it-watched-the-video", "three-levels-of-cross-review", "youtube-to-opinion-report-workflow", "one-sentence-video-to-deep-article", "claude-beat-synced-video", "ai-voice-clone-taiwan-accent", "google-ai-pro-colab-flow-short-video"],
     cover: { wide: "images/articles/debate-summary-video-prompts-cover.jpg" }
-  },
-
-  {
-    id: "pstack-knowledge-workflow",
-    url: "articles/pstack-knowledge-workflow/",
-    date: "2026-11-01",
-    updated: "2026-11-01",
-    title: "AI 做的東西要怎麼確認，才敢放手讓它自己做？｜從 Lauren Tan 的 pstack，學知識工作也用得上的三件事",
-    problem: "看到工程師讓 AI 半夜自己把工作做完，不確定那套是不是只有寫程式的人用得上，自己寫文章、做企劃、整理資料時還是得盯著 AI 一句一句改。",
-    audience: "不寫程式、想讓 AI 少讓自己盯一點的知識工作者，以及要幫客戶導入 AI 的顧問。",
-    summary: "把 Lauren Tan 的開源工作流 pstack 和我的知識工作流逐項對照。pstack 驗的是程式會不會動，對錯可以交給機器判；知識工作驗的是內容對不對、有沒有加油添醋，更依賴另一家 AI 審和人的最後一眼。兩邊共通的是三件事：交件附證據、錯誤做成擋得住的規則、信任一階一階放。附影片六步過關標準的知識工作版，與記糾正、附證據、換家挑錯三段可複製提示詞。",
-    tags: {
-      topic: ["AI工作流", "差異比較", "工作流程", "AIAgent"],
-      level: ["基礎"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["how-to-verify-ai-rule-changes", "caught-ai-slacking-into-rules", "cross-ai-review-both-wrong", "dual-track-planning-loop", "what-is-loop-engineering", "ai-loop-safety-recovery", "codex-only-auto-worklog", "harness-mindset-for-bosses", "ai-memory-retirement-five-layers"],
-    cover: { wide: "images/articles/pstack-knowledge-workflow-cover.jpg" }
   },
 
   {
