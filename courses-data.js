@@ -65,7 +65,7 @@ window.COURSES = [
     duration_min: 60,
     title: "Muse AI 可以用嗎？先想清楚你拿什麼去換",
     type_label: "免費線上講座",
-    image: "images/courses/2026-12-27-muse-ai-lecture.jpg",
+    image: "images/courses/2026-12-27-muse-ai-lecture-youtube.jpg",
     venue_mode: "online",
     venue_label: "線上",
     host: "江江教練",
@@ -74,9 +74,10 @@ window.COURSES = [
     registration: {
       status: "open",
       url: "https://www.youtube.com/watch?v=7BYWt6PIpxw",
-      label: "看 YouTube 直播 ↗",
-      note: "免費，不用報名。12/27 晚上 8 點在 YouTube 直接看"
+      label: "YouTube 看直播 ↗",
+      note: "免費。時間到直接點進去看，不用加入社群"
     },
+    calendar: { location: "https://www.youtube.com/watch?v=7BYWt6PIpxw" },
     materials: []
   },
   {
