@@ -112,7 +112,7 @@ window.COURSES = [
     venue_mode: "online",
     venue_label: "線上（YouTube 直播）",
     host: "江江教練",
-    tags: ["Claude", "Claude Academy", "Claude Cowork", "Claude Code", "讀書會", "AI工作流"],
+    tags: ["Claude", "Claude Academy", "AI 流暢度", "Claude Code", "讀書會", "AI工作流"],
     summary: "江江的直播讀書會，一起讀 Anthropic 在 Claude Academy 上的官方免費課，通過測驗拿完課徽章。適合想用 Claude 做 AI 工作流、知識工作流的人，免費帳號就能跟",
     pinned: true,
     banner: {
@@ -121,7 +121,7 @@ window.COURSES = [
       lead: "官方認證個人報不了名，那就先把官方免費課讀完。我讀書，你們來陪讀。",
       points: [
         "讀 Anthropic 在 Claude Academy 上的官方免費課，免費帳號就能上",
-        "Claude 101 → Claude Cowork 入門 → Claude Code 101",
+        "Claude 101 → AI 流暢度：框架與基礎 → Claude Code 101",
         "通過每門課的測驗，拿官方完課徽章"
       ],
       buy_label: "訂閱 YouTube 開小鈴鐺 ↗",
@@ -134,9 +134,9 @@ window.COURSES = [
         { date: "2026-12-10", title: "Claude 101：認識 Claude、怎麼問得更好" },
         { date: "2026-12-17", title: "Claude 101：用專案、技能包整理工作與知識" },
         { date: "2026-12-24", title: "Claude 101：連接工具、深度研究＋測驗" },
-        { date: "2026-12-31", title: "Claude Cowork 入門：認識 Cowork，交辦第一個任務" },
-        { date: "2027-01-07", title: "Claude Cowork 入門：全域指示、技能包，照你的方式做" },
-        { date: "2027-01-14", title: "Claude Cowork 入門：串接 Chrome、Office＋測驗" },
+        { date: "2026-12-31", title: "AI 流暢度：為什麼需要 AI 流暢度、4D 框架" },
+        { date: "2027-01-07", title: "AI 流暢度：委派與描述，把任務交代清楚" },
+        { date: "2027-01-14", title: "AI 流暢度：辨識與盡責＋測驗" },
         { date: "2027-01-21", title: "Claude Code 101：安裝、日常流程、上下文管理" },
         { date: "2027-01-28", title: "Claude Code 101：CLAUDE.md、技能包、Hook＋測驗" }
       ]
