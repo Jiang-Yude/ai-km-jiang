@@ -1032,6 +1032,14 @@ details.home-teach-orgs{margin:14px 0 0}details.home-teach-orgs summary{cursor:p
 .case-way2 .mk-mini-title{margin-bottom:6px}
 @media(max-width:640px){.mk-mini-card{flex-wrap:wrap}.mk-mini-card .mkqr-side{display:none}}
 .case-axo{margin:0 0 18px}
+/* 2026-12-25 直播連結條 */
+.live-strip{position:relative;z-index:3;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;width:fit-content;max-width:100%;margin:0 0 28px;padding:12px 14px 12px 20px;background:#fff;border:1.5px solid #d9483d;border-radius:20px;color:var(--ink,#1a1612);text-decoration:none;box-shadow:0 8px 22px rgba(110,80,40,.1)}
+.live-strip:hover{background:#fff7f4}
+.live-strip:focus-visible{outline:3px solid #8b6a43;outline-offset:3px}
+.live-when{color:#c23a30;font-weight:700}
+.live-title{font-weight:700}
+.live-go{background:#c23a30;color:#fff;font-weight:700;border-radius:999px;padding:7px 16px}
+@media(max-width:640px){.live-strip{flex-direction:column;align-items:flex-start;width:100%;padding:16px 18px;margin-bottom:22px}}
 /* 2026-12-06 培訓你的 AI 員工：標題左、短影音右 */
 .aiw-head{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:56px;align-items:center;max-width:920px;margin:0 auto 56px;position:relative;z-index:2}
 .aiw-copy .section-title{text-align:left;margin-bottom:10px}
@@ -1080,6 +1088,13 @@ details.home-teach-orgs{margin:14px 0 0}details.home-teach-orgs summary{cursor:p
   <div class="watercolor wc-peach" data-px="-0.25"></div>
   <div class="watercolor wc-sand" data-px="0.2"></div>
   <div class="container">
+    <!-- 2026-12-25 江江：希望大家更好找到直播連結。12/27 22:00 後自動不顯示，之後可整段刪除 -->
+    <a class="live-strip" id="liveStrip" href="https://www.youtube.com/watch?v=7BYWt6PIpxw" target="_blank" rel="noopener">
+      <span class="live-when">12/27（日）晚上 8 點</span>
+      <span class="live-title">免費直播：Muse AI 可以用嗎？</span>
+      <span class="live-go">YouTube 看直播 ↗</span>
+    </a>
+    <script>if(Date.now()>Date.parse("2026-12-27T22:00:00+08:00"))document.getElementById("liveStrip").remove();</script>
     <div class="hero-duo">
       <div class="hero-copy">
         <div class="eyebrow">江昱德 · 江江教練｜AI 應用、陪跑、知識庫建立</div>
