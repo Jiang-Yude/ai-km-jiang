@@ -90,6 +90,12 @@ if node scripts/check-image-ratio.mjs; then
 else
   bad "圖片比例未過：見上方清單。重生該張圖，或在 image-ratio-ignore.json 寫明這篇為什麼不套"
 fi
+# 簽名檔（2026-12-27 江江：簽名檔一改，全部頁面都改）：正本 signature.json，漏跑同步就擋。
+if node scripts/sync-signature.mjs --check; then
+  ok "簽名檔（全站跟 signature.json 一致）"
+else
+  bad "簽名檔沒同步：跑 node scripts/sync-signature.mjs 再提交"
+fi
 # 列表封面欄位（2026-10-09 立，事故驅動）：文章頁有 hero 封面、article.json 卻沒 cover，文章列表卡片就沒封面，
 # 之前沒有任何檢查擋。只驗本次變更的文章；舊文用 --all 列清單不擋。
 if node scripts/check-article-cover.mjs; then
