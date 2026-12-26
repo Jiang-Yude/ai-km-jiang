@@ -5,7 +5,7 @@
    載入：由 member-comments.js 帶進來（每篇文章都已載入它），不逐篇改 HTML；新文章自動適用。
    分類：看 articles-data.js 該篇的主題標籤與標題，規則在 classify()；個別要改就寫進 FORCE。
    位置：頁尾 footer 之前、留言區之前（留言區由 member-comments.js 之後插在 footer 前，所以會排在本區塊下面）。
-   作者介紹（2026-12-27 江江選「AI 教練，帶你培訓自己的 AI 員工」）：文字只改這裡的 INTRO；文章裡已經有手寫自我介紹的不重複放。 */
+   作者介紹（2026-12-27 江江選「AI 教練，帶你培訓自己的 AI 員工」）：正本是 signature.json，改完跑 scripts/sync-signature.mjs，不要直接改下面三行；文章裡已經有手寫自我介紹的不重複放。 */
 (function () {
   'use strict';
   var m = location.pathname.match(/^\/(articles|ai-trends)\/([a-z0-9][a-z0-9-]*)\/$/);
@@ -18,6 +18,7 @@
   var LECTURES = '/courses.html';
   var INTRO_TITLE = '我是江江教練｜AI 教練';
   var INTRO = '我帶你培訓自己的 AI 員工，把你的工作經驗和做事方法整理清楚，讓 AI 照著做。';
+  var INVITE = '想跟著學，歡迎加入我的 LINE 社群，每個月有兩場免費線上講座。';
 
   /* 個別指定（slug: 'service' 或 'tool'），優先於下面的規則 */
   /* 2026-11-19 三家投票（Fable、阿港 Gemini 4 Argon、CX gpt-6-astra）兩票以上通過的改類 */
@@ -76,10 +77,10 @@
     var links = document.querySelectorAll('a[href*="ti/g2/V63_43ngbs"]'), hasCommunity = false;
     for (var i = 0; i < links.length; i++) if (!links[i].closest('footer,nav')) hasCommunity = true;
     var bands = document.querySelectorAll('.cta-band'), hasIntro = false;
-    for (var k = 0; k < bands.length; k++) if (/我是江江教練|帶你培訓自己的 AI 員工/.test(bands[k].textContent)) hasIntro = true;
+    for (var k = 0; k < bands.length; k++) if (bands[k].querySelector('[data-sign]') || /我是江江教練/.test(bands[k].textContent)) hasIntro = true;
     if (!hasIntro) {
       box.appendChild(el('h2', '', INTRO_TITLE));
-      box.appendChild(el('p', '', INTRO + (kind === 'service' ? '' : hasCommunity ? '想跟著學，每個月有兩場免費線上講座。' : '想跟著學，歡迎加入我的 LINE 社群，每個月有兩場免費線上講座。')));
+      box.appendChild(el('p', '', INTRO + (kind === 'service' ? '' : INVITE)));
     }
     if (kind === 'service') {
       box.appendChild(el(hasIntro ? 'h2' : 'h3', '', '想把這套用在你的工作上？'));
