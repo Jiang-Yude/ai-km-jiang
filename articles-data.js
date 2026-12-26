@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "map-polaroid-editing-station",
+    url: "articles/map-polaroid-editing-station/",
+    date: "2026-12-20",
+    updated: "2026-12-27",
+    title: "旅遊照片變成地圖上的拍立得短片｜照片丟給手機上的 Muse AI，三步驟做一支",
+    problem: "手機裡一堆旅遊照片，拍完就一直放著，想做成短片但不會剪。",
+    audience: "有一堆旅遊照片不知道怎麼整理的人、想用手機做短片但不會剪片的人。",
+    summary: "把旅遊照片交給手機上的 Muse AI，三個步驟做成地圖拍立得短片：準備照片、地點和一句話，貼上一段可以直接複製的提示詞，看完第一版再一段一段說哪裡要改。附 51 秒成品影片和實際花費的時間。",
+    tags: {
+      topic: ["AI應用", "AI工作流", "工具操作"],
+      level: ["零基礎入門"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["storybook-storyboard-station", "how-i-teach-ai-to-edit-video", "ai-video-more-ways", "muse-ai-taiwan-secretary-tips"],
+    cover: { wide: "images/articles/map-polaroid-editing-station-cover.jpg" }
+  },
+
+  {
     id: "ai-editor-thinking-engine",
     url: "articles/ai-editor-thinking-engine/",
     date: "2026-12-22",
@@ -475,24 +494,6 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["ai-employee-tests-new-tools", "learn-obsidian-mechanism", "my-2026-ai-tools-one-agent", "orca-learn-mechanism-not-install"],
     cover: { wide: "images/articles/learn-mechanism-not-tools-cover.jpg" }
-  },
-
-  {
-    id: "map-polaroid-editing-station",
-    url: "articles/map-polaroid-editing-station/",
-    date: "2026-12-20",
-    updated: "2026-12-20",
-    title: "旅遊照片變成地圖上的拍立得短片｜剪輯台是一種概念，你也可以有自己的剪輯台",
-    problem: "有一堆旅遊照片想剪成有故事感的短片，不知道從哪裡開始，也不確定 AI 剪片要用電腦還是手機。",
-    audience: "有一堆旅遊照片想剪成短片的人、想用 AI 剪片的新手、想知道剪輯台能拿來做什麼的人。",
-    summary: "用一支「地圖拍立得」短片說明剪輯台是什麼：同一個效果，電腦上用剪輯台做到第 9 版，手機上只給 Muse AI 一份做法和照片，約 25 分鐘做出第一版。兩支影片直接看，附手機上自己試的三個步驟，最後介紹正在打造、專門做 AI 繪本與動態繪本的分鏡台。",
-    tags: {
-      topic: ["AI應用", "AI工作流", "工具操作"],
-      level: ["零基礎入門"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["storybook-storyboard-station", "how-i-teach-ai-to-edit-video", "ai-video-more-ways", "muse-ai-taiwan-secretary-tips"]
   },
 
   {
