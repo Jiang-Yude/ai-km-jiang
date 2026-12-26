@@ -4,7 +4,8 @@
    - 工具類（其餘）：免費線上講座或 LINE 社群＋官方 LINE，另留一行小字連到預約表單。
    載入：由 member-comments.js 帶進來（每篇文章都已載入它），不逐篇改 HTML；新文章自動適用。
    分類：看 articles-data.js 該篇的主題標籤與標題，規則在 classify()；個別要改就寫進 FORCE。
-   位置：頁尾 footer 之前、留言區之前（留言區由 member-comments.js 之後插在 footer 前，所以會排在本區塊下面）。 */
+   位置：頁尾 footer 之前、留言區之前（留言區由 member-comments.js 之後插在 footer 前，所以會排在本區塊下面）。
+   作者介紹（2026-12-27 江江選「AI 教練，帶你培訓自己的 AI 員工」）：文字只改這裡的 INTRO；文章裡已經有手寫自我介紹的不重複放。 */
 (function () {
   'use strict';
   var m = location.pathname.match(/^\/(articles|ai-trends)\/([a-z0-9][a-z0-9-]*)\/$/);
@@ -15,6 +16,8 @@
   var OA = 'https://line.me/R/ti/p/@713kczfc';
   var COMMUNITY = 'https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ';
   var LECTURES = '/courses.html';
+  var INTRO_TITLE = '我是江江教練｜AI 教練';
+  var INTRO = '我帶你培訓自己的 AI 員工，把你的工作經驗和做事方法整理清楚，讓 AI 照著做。';
 
   /* 個別指定（slug: 'service' 或 'tool'），優先於下面的規則 */
   /* 2026-11-19 三家投票（Fable、阿港 Gemini 4 Argon、CX gpt-6-astra）兩票以上通過的改類 */
@@ -54,6 +57,7 @@
     '#jy-article-cta{max-width:760px;margin:48px auto 8px;padding:0 16px;box-sizing:border-box}' +
     '#jy-article-cta .ac-box{background:var(--bg-soft,#faf5ec);border:1px solid var(--line,#e8dfc9);border-radius:18px;padding:24px 22px}' +
     '#jy-article-cta h2{font-size:1.4rem;line-height:1.5;margin:0 0 8px}' +
+    '#jy-article-cta h3{font-size:1.2rem;line-height:1.5;margin:0 0 6px}' +
     '#jy-article-cta p{font-size:18px;line-height:1.8;margin:0 0 16px;color:var(--ink-soft,#635c53)}' +
     '#jy-article-cta .ac-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}' +
     '#jy-article-cta .ac-main{display:inline-block;font-size:18px;font-weight:700;padding:13px 26px;border-radius:999px;background:var(--c-coral,#e85a4f);color:#fff;text-decoration:none}' +
@@ -68,17 +72,27 @@
     var sec = el('section'); sec.id = 'jy-article-cta'; sec.setAttribute('data-kind', kind);
     sec.setAttribute('aria-label', '下一步');
     var box = el('div', 'ac-box'), row = el('div', 'ac-row');
+    /* 只看文章本文，不算頁尾那條 LINE 社群連結 */
+    var links = document.querySelectorAll('a[href*="ti/g2/V63_43ngbs"]'), hasCommunity = false;
+    for (var i = 0; i < links.length; i++) if (!links[i].closest('footer,nav')) hasCommunity = true;
+    var bands = document.querySelectorAll('.cta-band'), hasIntro = false;
+    for (var k = 0; k < bands.length; k++) if (/我是江江教練|帶你培訓自己的 AI 員工/.test(bands[k].textContent)) hasIntro = true;
+    if (!hasIntro) {
+      box.appendChild(el('h2', '', INTRO_TITLE));
+      box.appendChild(el('p', '', INTRO + (kind === 'service' ? '' : hasCommunity ? '想跟著學，每個月有兩場免費線上講座。' : '想跟著學，歡迎加入我的 LINE 社群，每個月有兩場免費線上講座。')));
+    }
     if (kind === 'service') {
-      box.appendChild(el('h2', '', '想把這套用在你的工作上？'));
+      box.appendChild(el(hasIntro ? 'h2' : 'h3', '', '想把這套用在你的工作上？'));
       box.appendChild(el('p', '', '先填表。我看過後，合適的話約免費 20 分鐘評估，只談適不適合、該選哪個方案。'));
       row.appendChild(link(FORM, 'ac-main form', '預約免費 20 分鐘評估'));
       row.appendChild(link(OA, 'ac-sub oa', '加官方 LINE 詢問'));
       box.appendChild(row);
     } else {
       /* 文章內原本的 cta-band 已經放了 LINE 社群，就改給免費講座，不重複 */
-      var hasCommunity = !!document.querySelector('a[href*="ti/g2/V63_43ngbs"]');
-      box.appendChild(el('h2', '', '想跟著一起學？'));
-      box.appendChild(el('p', '', '我每個月有兩場免費線上講座，資訊都在 LINE 社群裡。'));
+      if (hasIntro) {
+        box.appendChild(el('h2', '', '想跟著一起學？'));
+        box.appendChild(el('p', '', '我每個月有兩場免費線上講座，資訊都在 LINE 社群裡。'));
+      }
       row.appendChild(hasCommunity ? link(LECTURES, 'ac-main lectures', '看免費線上講座') : link(COMMUNITY, 'ac-main community', '加入 LINE 社群'));
       row.appendChild(link(OA, 'ac-sub oa', '加官方 LINE 詢問'));
       box.appendChild(row);
