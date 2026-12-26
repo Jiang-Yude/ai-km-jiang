@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-photo-denoise-resize",
+    url: "articles/ai-photo-denoise-resize/",
+    date: "2026-12-27",
+    updated: "2026-12-27",
+    title: "相機照片太大又有雜訊，怎麼請 AI 去雜訊、縮檔案，臉又不會像塑膠？｜四張 JPG 照片實測，該存多大、減多少雜訊",
+    problem: "相機照片一張就 10 MB 上下，又有雜訊，想縮小檔案，又怕臉變成塑膠。",
+    audience: "照片很多、想請 AI 整批去雜訊縮檔，又怕畫質壞掉的人。",
+    summary: "付費會員限定，前半公開。公開段有照片該存多大的兩個標準、四張照片在四種強度下的對照與檔案大小、怎麼選強度。付費段附兩段可以複製給 AI 的提示詞、檢查清單與授權提醒。",
+    tags: {
+      topic: ["AI應用", "AI工作流"],
+      level: ["進階"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["web-chat-ai-vs-desktop-agent", "ai-vs-script-four-situations", "ai-safety-rules-file"],
+    cover: { wide: "images/articles/ai-photo-denoise-resize/cover.jpg" }
+  },
+
+  {
     id: "map-polaroid-editing-station",
     url: "articles/map-polaroid-editing-station/",
     date: "2026-12-20",
