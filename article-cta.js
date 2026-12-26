@@ -17,7 +17,7 @@
   var COMMUNITY = 'https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ';
   var LECTURES = '/courses.html';
   var INTRO_TITLE = '我是江江教練｜AI 教練';
-  var INTRO = '我帶你培訓自己的 AI 員工，把你的工作經驗和做事方法整理清楚，讓 AI 照著做。';
+  var INTRO = '我協助企業主管、小團隊和一人公司，把工作經驗整理成知識庫，培訓自己的 AI 員工，讓 AI 照你的標準做事。服務有企業內訓、AI 導入和企業陪跑。';
   var INVITE = '想跟著學，歡迎加入我的 LINE 社群，每個月有兩場免費線上講座。';
 
   /* 個別指定（slug: 'service' 或 'tool'），優先於下面的規則 */
