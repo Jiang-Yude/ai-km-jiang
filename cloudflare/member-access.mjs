@@ -93,13 +93,13 @@ details.fold{background:#fff;border:1px solid #e8dfc9;border-radius:16px;padding
 .empty{color:#6a635a;font-size:16px;margin:0}.tag{display:inline-block;font-size:13px;font-weight:700;color:#a08144;border:1px solid #e8dfc9;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:2px}
 .h3s{margin:18px 0 4px}.sub3{margin:0 0 10px;color:#6a635a;font-size:16px}.now{margin:0 0 22px}.now>h2{margin:0 0 4px;font-size:clamp(22px,5vw,28px)}.now>p.sub{margin:0 0 12px;color:#6a635a;font-size:16px}.nowgrid{display:grid;gap:14px}.nowcard{display:block;background:#fff;border:2px solid #e85a4f;border-radius:20px;padding:20px 22px;text-decoration:none;color:#1a1612;box-shadow:0 4px 14px rgba(26,22,18,.08);min-width:0}.nowcard:hover{background:#fffaf3}.nowcard b{display:block;font-size:clamp(22px,4.6vw,28px);line-height:1.3;margin:4px 0 6px;overflow-wrap:anywhere}.nowcard .st{display:inline-block;background:#fdeceb;color:#c2453b;border-radius:99px;padding:2px 12px;font-size:15px;font-weight:700}.nowcard .pg{display:block;margin-top:10px;font-weight:700}.nowcard .bar{height:10px}.nowcard small{display:block;margin-top:6px;font-size:16px}.nowcard .go{display:table;margin-top:14px;background:#e85a4f;color:#fff;padding:10px 22px;border-radius:12px;font-weight:700}
 @media(min-width:900px){.hero{grid-template-columns:1.05fr 1fr;align-items:center;padding:40px 36px}.nowgrid{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}}`;
-function page(title, body, status = 200, extra = {}) {
+export function page(title, body, status = 200, extra = {}) {
   const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light"><title>${esc(title)}</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:1040px;margin:0 auto;padding:32px 16px 56px}h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin-top:28px}a{color:#5689b8}.btn{display:inline-block;background:#e85a4f;color:#fff;padding:10px 18px;border-radius:12px;text-decoration:none}li{margin:6px 0}.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;box-sizing:border-box;background:#fff;color:#1a1612;border:1px solid #d9cfbb;border-radius:999px;padding:10px 26px;font-weight:700;text-decoration:none;box-shadow:0 2px 6px rgba(26,22,18,.08)}.gbtn:hover{background:#faf5ec}small{color:#6a635a}${DASH_CSS}${NAV_CSS}</style></head><body>${SITE_NAV}<main>${body}</main></body></html>`;
   return new Response(html, { status, headers: secureHeaders({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': HTML_CSP, ...extra }) });
 }
 const denied = () => page('沒有權限', '<h1>這頁你目前沒有權限看</h1><p>如果你覺得應該看得到，請直接聯絡江江。</p><p><a href="/members/">回會員專區</a></p>', 403);
 const loginHref = ret => '/member/login?return=' + encodeURIComponent(ret);
-const gBtn = (ret, text = '使用 Google 登入') => `<a class="gbtn" href="${loginHref(ret)}">${GOOGLE_G}${text}</a>`;
+export const gBtn = (ret, text = '使用 Google 登入') => `<a class="gbtn" href="${loginHref(ret)}">${GOOGLE_G}${text}</a>`;
 const PRIVACY_LI = `<li>用 Google 帳號登入，不用另外註冊或設密碼。</li>
 <li>不公開你的 email，留言只顯示暱稱與頭像。</li>
 <li>想清掉紀錄，在任何一篇文章底下按「清除我的紀錄」就全部清掉（留言不會被刪）。詳細寫在<a href="/privacy/">隱私說明</a>。</li>`;
@@ -240,7 +240,11 @@ export const PAID_ARTICLES = [
   ['/articles/orca-learn-mechanism-not-install/', "好幾家 AI 一起做事，交件怎麼不打架？｜一張看板、三條規則、五步交件流程，附貼給 AI 就能用的設定"],
   ['/articles/storybook-storyboard-station/', "同一個主角，畫成一整本連續故事繪本｜分鏡台做法：總設定、一頁一幕、四選一，附動態繪本流程（打造中）與貼給 AI 就能用的技能 Skills"],
 ];
-const paidHtml = () => `<section class="sec"><h2>付費會員的內容</h2><h3 class="h3s">進階文章</h3>${cap(PAID_ARTICLES.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`), 5)}</section>`;
+// 會員專屬影片（2026-12-28 江江：免費講座的回放給付費會員看）：檔案只在 R2，播放頁與登入檢查在 cloudflare/member-video.mjs
+export const PAID_VIDEOS = [
+  ['/members/videos/muse-1227/', 'Muse AI 可以用嗎？先想清楚，你拿什麼去換｜2026/12/27 講座，分四段看'],
+];
+const paidHtml = () => `<section class="sec"><h2>付費會員的內容</h2><h3 class="h3s">會員專屬影片</h3>${cap(PAID_VIDEOS.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`), 5)}<h3 class="h3s">進階文章</h3>${cap(PAID_ARTICLES.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`), 5)}</section>`;
 function showcasePage(show) {
   const demo = `<div class="demo" aria-label="會員首頁示意畫面"><span class="demo-tag">示意畫面｜數字與文章都是示意</span>
 <div class="me"><span style="${AV_CSS};margin-right:0;width:44px;height:44px;font-size:22px" aria-hidden="true">🦊</span><div class="who"><b>你的暱稱</b><small>暱稱、頭像可以自己換</small></div></div>

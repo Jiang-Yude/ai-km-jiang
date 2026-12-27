@@ -39,7 +39,7 @@ function parseRange(header, size) {
 }
 
 // 氖哥 2026-12-08 審：HEAD 不讀內容、不吃 Range；一般 GET 直接 get 用物件本身的大小；Range 用 etag 鎖同一版本
-async function serveR2(files, key, request) {
+export async function serveR2(files, key, request) {
   const ext = (key.split('.').pop() || '').toLowerCase();
   const type = TYPES[ext];
   if (!type) return null;
