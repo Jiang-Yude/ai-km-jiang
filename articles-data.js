@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-five-ways-camera",
+    url: "articles/ai-five-ways-camera/",
+    date: "2026-12-27",
+    updated: "2026-12-27",
+    title: "想讓公司用 AI，要請人做、買系統還是自己學？｜用相機分清楚五種買法",
+    problem: "想讓公司用 AI，請人做、買系統、自己學聽起來都像導入 AI，要的東西卻不一樣，跟對方講不清楚自己要什麼。",
+    audience: "想讓公司用 AI 的老闆與主管，還有要找 AI 顧問、講師或外包的人。",
+    summary: "用相機當比喻，把找人用 AI 幫忙分成五種：買照片、請人拍、租相機、買相機、學會蓋相機工廠。每一種寫清楚拿到什麼、之後誰來操作，附三個問題判斷自己要哪一種，和五句可以直接開口的話。",
+    tags: {
+      topic: ["AI應用", "陪跑", "企業"],
+      level: ["基礎"],
+      content_type: ["觀點文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-adoption-start-with-one-workflow", "start-from-one-persons-problem", "sme-ai-companion-cases"],
+    cover: { wide: "images/articles/ai-five-ways-camera/cover.jpg" }
+  },
+
+  {
     id: "ai-photo-denoise-resize",
     url: "articles/ai-photo-denoise-resize/",
     date: "2026-12-27",
@@ -1023,7 +1042,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["goh-social-worker-ai-training", "thu-usr-teacher-ai-agent-workshop", "chiayi-youth-startup-ai-course", "senior-ai-course-for-community"],
+    related: ["goh-social-worker-ai-training", "thu-usr-teacher-ai-agent-workshop", "chiayi-youth-startup-ai-course", "senior-ai-course-for-community", "ai-five-ways-camera"],
     cover: { wide: "images/articles/sme-ai-companion-cases-cover.jpg" }
   },
 
@@ -2728,7 +2747,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["vibe-coding-ten-half-products", "ai-mvp-validation-before-product", "how-to-train-your-ai-employee", "dont-learn-ai-tools", "company-shape-is-the-moat", "first-principles-money-soup"],
+    related: ["vibe-coding-ten-half-products", "ai-mvp-validation-before-product", "how-to-train-your-ai-employee", "dont-learn-ai-tools", "company-shape-is-the-moat", "first-principles-money-soup", "ai-five-ways-camera"],
     cover: { wide: "images/articles/start-from-one-persons-problem-cover.jpg" }
   },
 
@@ -2804,7 +2823,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["delete-before-automate", "ai-vs-script-four-situations", "manage-ai-with-management-knowledge", "ai-employee-four-levels", "claude-skills-knowledge-assets", "harness-mindset-for-bosses", "ai-adoption-raise-not-install", "ai-employee-experienced-managers", "tacit-knowledge-to-your-own-ai"],
+    related: ["delete-before-automate", "ai-vs-script-four-situations", "manage-ai-with-management-knowledge", "ai-employee-four-levels", "claude-skills-knowledge-assets", "harness-mindset-for-bosses", "ai-adoption-raise-not-install", "ai-employee-experienced-managers", "tacit-knowledge-to-your-own-ai", "ai-five-ways-camera"],
     cover: { wide: "images/articles/ai-adoption-start-with-one-workflow-cover.jpg" }
   },
 
