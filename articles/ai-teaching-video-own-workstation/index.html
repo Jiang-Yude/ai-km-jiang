@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>叫 AI 做教學影片，角色一直變、外語混在一起，怎麼辦？｜不用到處學工具，叫 AI 做一個你自己的分鏡腳本工作站</title>
+<meta name="description" content="用 Muse AI 做外語教學影片，角色會變、腔調會混、額度會用完。三個問題各有解法，再叫 AI 把解法做成一個你自己的分鏡腳本工作站。">
+<link rel="canonical" href="https://jiangyude.com/articles/ai-teaching-video-own-workstation/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="叫 AI 做教學影片，角色一直變、外語混在一起，怎麼辦？｜不用到處學工具，叫 AI 做一個你自己的分鏡腳本工作站｜江江教練">
+<!-- 分享封面：hero 文字填好後在 repo 根目錄跑 `node scripts/og-shot.mjs ai-teaching-video-own-workstation` 自動截 1200×630 到 images/og/ai-teaching-video-own-workstation.jpg（見 README「文章分享封面（OG 圖）機制」）。別退回 intro-jiang.png 直式人像，會被裁成只剩脖子。 -->
+<meta property="og:image" content="https://jiangyude.com/images/og/ai-teaching-video-own-workstation.jpg">
+<meta property="og:description" content="用 Muse AI 做外語教學影片，角色會變、腔調會混、額度會用完。三個問題各有解法，再叫 AI 把解法做成一個你自己的分鏡腳本工作站。">
+<meta property="og:url" content="https://jiangyude.com/articles/ai-teaching-video-own-workstation/">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="江江教練｜AI 教練・企業陪跑・知識管理">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="叫 AI 做教學影片，角色一直變、外語混在一起，怎麼辦？｜不用到處學工具，叫 AI 做一個你自己的分鏡腳本工作站｜江江教練">
+<meta name="twitter:image" content="https://jiangyude.com/images/og/ai-teaching-video-own-workstation.jpg">
+<meta name="twitter:description" content="用 Muse AI 做外語教學影片，角色會變、腔調會混、額度會用完。三個問題各有解法，再叫 AI 把解法做成一個你自己的分鏡腳本工作站。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"叫 AI 做教學影片，角色一直變、外語混在一起，怎麼辦？｜不用到處學工具，叫 AI 做一個你自己的分鏡腳本工作站","description":"用 Muse AI 做外語教學影片，角色會變、腔調會混、額度會用完。三個問題各有解法，再叫 AI 把解法做成一個你自己的分鏡腳本工作站。","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@aipkmcc","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/articles/ai-teaching-video-own-workstation/","isAccessibleForFree":false,"hasPart":{"@type":"WebPageElement","isAccessibleForFree":false,"cssSelector":".lockbox"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--ink:#1a1612;--paper:#fefcf8;--muted:#6a635a;--line:#d8cdb8;--green:#5f7553;--blue:#5689b8;--orange:#e85a4f;--soft:#faf5ec;--dark:#2a2018;--shadow:0 18px 45px rgba(107,74,42,.14);--sp-shadow:hsla(35,50%,60%,.15);--sp-shadow-edge:hsla(35,50%,68%,.03);--sp-radius:400px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Segoe UI",sans-serif}
+a{color:inherit}
+/* 官網共用導航列 nav.top（與首頁/文章總站同一條） */
+nav.top{position:sticky;top:0;background:rgba(254,252,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #d8cdb8;z-index:100}
+nav.top .container{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;padding:14px 32px}
+.nav-brand-img{justify-self:start;display:flex;align-items:center;text-decoration:none;flex-shrink:0;transition:opacity .2s}
+.nav-brand-img:hover{opacity:.8}.nav-brand-img img{height:40px;width:auto;display:block}
+nav.top ul.nav-menu{justify-self:end;display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:.95rem;white-space:nowrap}
+nav.top ul.nav-menu a{color:#3a342d;text-decoration:none;transition:color .2s;font-weight:500;white-space:nowrap}
+nav.top ul.nav-menu a:hover{color:#1a1612}nav.top ul.nav-menu a.active{color:#1a1612;font-weight:700}
+.nav-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative}
+.nav-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:#1a1612;border-radius:2px;transition:transform .25s,opacity .25s,top .25s}
+.nav-toggle span:nth-child(1){top:11px}.nav-toggle span:nth-child(2){top:17px}.nav-toggle span:nth-child(3){top:23px}
+.nav-toggle.open span:nth-child(1){top:17px;transform:rotate(45deg)}.nav-toggle.open span:nth-child(2){opacity:0}.nav-toggle.open span:nth-child(3){top:17px;transform:rotate(-45deg)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:22px 0;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.tablewrap table{border-collapse:collapse;width:100%;min-width:600px;font-size:18px;line-height:1.65}
+.tablewrap .zh{display:block;margin-top:5px;font-size:16px;line-height:1.55;color:var(--muted);font-weight:400}
+.tablewrap th,.tablewrap td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;color:#3a342d}
+.tablewrap thead th{background:var(--soft);font-weight:900;font-size:18px;color:#1a1612;white-space:nowrap}
+.tablewrap tbody tr:last-child td{border-bottom:none}
+.tablewrap td code,.section code{background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font:500 15px/1.5 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.inline-figure.wide{max-width:1000px}
+.inline-figure.portrait{max-width:430px}
+.toc{margin:26px 0 0;padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.toc>b{display:block;font-size:15px;letter-spacing:.05em;color:var(--green);margin-bottom:10px}
+.toc ol{margin:0;padding-left:1.35em;font-size:18px;line-height:1.7}
+.toc li{margin-bottom:7px;color:#3a342d}
+.toc a{color:var(--blue);font-weight:700;text-decoration:none}.toc a:hover{text-decoration:underline}
+.toc-hint{margin:12px 0 0!important;font-size:18px!important;color:var(--muted)!important;border-top:1px solid var(--line);padding-top:12px}
+.readmore{margin-top:24px;padding:20px 22px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.readmore.near{margin:26px 0 6px;background:rgba(86,137,184,.07);border-color:#bcd0e2}
+.readmore.near b{color:var(--blue);font-size:18px}
+.readmore.near li{font-size:17px;line-height:1.7;margin-bottom:10px}
+.readmore b{display:block;margin-bottom:10px;font-size:19px}
+.readmore ul{margin:0;padding-left:1.25em}
+.readmore a{color:var(--blue);font-weight:700;text-decoration:none}
+.readmore a:hover{text-decoration:underline}
+@media(max-width:820px){.tablewrap table{min-width:560px;font-size:18px}.tablewrap{position:relative}.tablewrap::after{content:"表格可左右滑動 →";position:sticky;left:0;display:block;font-size:15px;color:var(--muted);background:var(--soft);border-top:1px solid var(--line);padding:7px 12px;width:100%}}
+@media(max-width:860px){
+ nav.top .container{grid-template-columns:auto 1fr auto;padding:10px 16px;gap:12px}
+ .nav-brand-img img{height:32px}
+ .nav-toggle{display:block;justify-self:end}
+ nav.top ul.nav-menu{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(254,252,248,.98);backdrop-filter:blur(14px);border-bottom:1px solid #d8cdb8;flex-direction:column;gap:0;padding:8px 0;box-shadow:0 10px 24px rgba(107,74,42,.08)}
+ nav.top ul.nav-menu.open{display:flex}
+ nav.top ul.nav-menu li{border-bottom:1px solid #e8dfc9}
+ nav.top ul.nav-menu li:last-child{border-bottom:none}
+ nav.top ul.nav-menu a{display:block;padding:14px 20px;font-size:1.06rem}
+}
+/* 滑鼠暖光暈（與首頁同一支 spotlight.js） */
+body.spotlight::after{content:'';position:fixed;inset:0;background:radial-gradient(var(--sp-radius) circle at var(--mx,50%) var(--my,50%),var(--sp-shadow) 0%,var(--sp-shadow-edge) 45%,transparent 75%);pointer-events:none;z-index:9999;mix-blend-mode:multiply;transition:background .06s linear}
+.hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:72px;padding:96px clamp(20px,6vw,88px) 80px;background:linear-gradient(180deg,#fffcf0 0%,#f9e9d2 100%);color:#1a1612;border-bottom:1px solid #d8cdb8}
+.hero .wc{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}
+.hero .wc1{width:420px;height:360px;top:-120px;right:-80px;background:#e8884b;opacity:.15}
+.hero .wc2{width:360px;height:300px;bottom:-110px;left:-70px;background:#5f7553;opacity:.13}
+.hero .wc3{width:280px;height:260px;top:34%;left:14%;background:#a08144;opacity:.10}
+.hero>div{flex:none;width:860px;max-width:100%;position:relative;z-index:2}
+.hero-figure{margin:0;width:620px;flex:none;position:relative;z-index:2}
+.hero-figure img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid #d8cdb8;box-shadow:0 18px 45px rgba(107,74,42,.16);cursor:zoom-in}
+.hero-figure figcaption{margin-top:10px;font-size:14px;line-height:1.6;color:#6a635a}
+.inline-figure{margin:30px auto 8px;max-width:820px}
+.inline-figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff;cursor:zoom-in}
+.inline-figure figcaption{font-size:14px;line-height:1.6;color:var(--muted);margin-top:10px}
+.lightbox{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:56px 16px 14px;background:#111;touch-action:pan-x pinch-zoom;overscroll-behavior:contain}
+.lightbox.open{display:flex}
+.lightbox #lightbox-img{max-width:min(96vw,1400px);max-height:calc(100vh - 160px);max-height:calc(100svh - 160px);object-fit:contain;border-radius:10px}
+.lightbox.single #lightbox-img{max-height:calc(100vh - 90px);max-height:calc(100svh - 90px)}
+.lightbox button{border:none;color:#fff;cursor:pointer;font-family:inherit;line-height:1}
+.lightbox-close{position:fixed;top:14px;right:18px;background:none;font-size:34px;font-weight:700;opacity:.85;padding:4px 10px}
+.lb-count{position:fixed;top:22px;left:24px;color:#ddd;font-size:18px}
+.lb-nav{position:fixed;top:45%;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.6);font-size:34px}
+.lb-nav.prev{left:10px}.lb-nav.next{right:10px}
+.lb-thumbs{display:flex;flex:none;gap:8px;max-width:100%;overflow-x:auto;padding:4px}
+.lightbox .lb-thumbs img{width:76px;height:54px;flex:none;object-fit:cover;border-radius:4px;border:2px solid transparent;opacity:.5;cursor:pointer}
+.lightbox .lb-thumbs img.on{opacity:1;border-color:#f2b24c}
+.lightbox.single .lb-nav,.lightbox.single .lb-count,.lightbox.single .lb-thumbs{display:none}
+.kicker{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.55rem;color:#7a5c3a;font-weight:500}
+.hero h1{max-width:none;margin:16px 0 18px;font-size:clamp(36px,6vw,72px);line-height:1.08;overflow-wrap:anywhere}
+.hero p{max-width:none;font-size:clamp(18px,2vw,23px);line-height:1.62;color:#3a342d}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.cta a{display:inline-flex;align-items:center;text-decoration:none;border-radius:8px;padding:12px 16px;font-weight:900}
+.cta .primary{background:#fff;color:#1a1612}.cta .ghost{border:1px solid rgba(255,255,255,.32);color:#fff;background:rgba(255,255,255,.08)}
+.section{padding:54px clamp(20px,6vw,88px);border-top:1px solid var(--line)}
+.inner{width:min(1000px,100%);margin:0 auto}
+.section h2{font-size:clamp(26px,4.2vw,48px);line-height:1.12;margin:0 0 18px}
+.section h3{font-size:clamp(21px,3vw,30px);line-height:1.2;margin:30px 0 12px}
+.lead{font-size:clamp(18px,1.6vw,22px);line-height:1.7;color:#3a342d;max-width:900px}
+.section p{font-size:18px;line-height:1.74;color:#3a342d}.section p+p{margin-top:14px}
+.section ul,.section ol{padding-left:1.4em;font-size:18px;line-height:1.74;color:#3a342d}.section li{margin-bottom:8px}
+.meaning{margin:22px 0;padding:16px 18px;border-left:5px solid var(--blue);background:rgba(86,137,184,.12);border-radius:6px;line-height:1.7;font-size:19px}
+.meaning b{display:block;color:var(--blue);margin-bottom:4px}
+.caveat{margin:0 0 8px;padding:16px 18px;border-left:5px solid var(--orange);background:rgba(232,90,79,.1);border-radius:6px;line-height:1.7;font-size:18px;color:#3a342d}
+.caveat b{display:block;color:var(--orange);margin-bottom:4px}
+.infocard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 24px 22px;box-shadow:0 8px 22px rgba(107,74,42,.08);margin-top:8px}
+.infocard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.info-item{padding:18px 14px 0}
+.info-item b{display:block;font-size:14px;font-weight:900;letter-spacing:.04em;margin-bottom:7px;text-transform:uppercase}
+.info-item:nth-child(1) b{color:var(--green)}.info-item:nth-child(2) b{color:var(--orange)}.info-item:nth-child(3) b{color:var(--blue)}
+.info-item p{margin:0;font-size:17px;line-height:1.6;color:#3a342d}
+.tagrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.tag{font-size:14px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.duo.stack{grid-template-columns:1fr}
+.duo .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.duo .card.a{border-color:var(--orange)}.duo .card.b{border-color:var(--green);box-shadow:0 8px 24px rgba(95,117,83,.16)}
+.duo .card small{display:block;font:900 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;margin-bottom:9px}
+.duo .card.a small{color:var(--orange)}.duo .card.b small{color:var(--green)}
+.duo .card b{display:block;font-size:22px;line-height:1.3;margin-bottom:12px}.duo .card.a b{color:#c0512f}.duo .card.b b{color:#4a7a59}
+.duo .card p{margin:0;color:#3a342d;line-height:1.75;font-size:18px}
+.workflow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.workflow-step{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.workflow-step small{display:block;color:var(--orange);font:900 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:9px}
+.workflow-step b{display:block;font-size:18px;line-height:1.3;margin-bottom:9px}
+.workflow-step p{margin:0;color:#3a342d;line-height:1.6;font-size:16px}
+.codeblock{background:var(--dark);color:#f3ead9;border-radius:8px;padding:18px 20px;font:500 14px/1.65 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:pre-wrap;margin:20px 0;box-shadow:0 8px 22px rgba(107,74,42,.12)}
+.codeblock .c{color:#f6d7a6;font-weight:600}
+.skillcard{background:#fff;border:1px solid var(--green);border-radius:12px;padding:24px;box-shadow:0 10px 26px rgba(95,117,83,.16);margin-top:8px}
+.skillcard b{display:block;font-size:21px;margin-bottom:8px}
+.skillcard p{margin:0 0 16px;font-size:17px;line-height:1.65;color:#3a342d}
+.cta-band{background:#e6f0e5;color:#3a342d}.cta-band .section{border-top:none}
+.cta-band .inner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:26px;align-items:start}
+.cta-band h2{font-size:clamp(26px,4vw,44px);margin:0 0 16px}.cta-band p,.cta-band .lead{color:rgba(58,52,45,.9);font-size:18px;line-height:1.72}
+.cta-card{border:1px solid #cfe0d2;background:#fbfdfa;border-radius:8px;padding:22px}
+.cta-card b{display:block;color:#48b178;margin-bottom:10px;font-size:18px}.cta-card p{margin:0 0 14px}
+.footer{padding:30px clamp(20px,6vw,88px);font-size:14px;color:var(--muted);background:#fff;border-top:1px solid var(--line)}
+.footer-inner{width:min(1000px,100%);margin:0 auto}
+.footer-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:14px}.footer-links a{color:var(--blue);font-weight:900;text-decoration:none;font-size:14px}
+.footer-brand{font-weight:900;font-size:15px;margin-bottom:10px}.footer-note{font-size:13px;line-height:1.6}
+@media(max-width:820px){.inline-figure.portrait{max-width:340px}.infocard-grid{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.workflow-grid{grid-template-columns:1fr}.cta-band .inner{grid-template-columns:1fr}.section{padding:40px 20px}.hero{min-height:52vh;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:24px}.hero>div{width:100%}.hero-figure{width:100%;max-width:560px}}
+@media(max-width:820px){html,body{overflow-x:hidden}.hero h1{word-break:break-word}}
+/* 直式圖左右排（02-design-system「直式圖在桌機的左右排版」）：輪播卡上官網預設用 .media-row，圖左圖右看段落交替；連續兩張用 .figure-pair */
+.figure-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:30px auto 8px;max-width:820px}.figure-pair .inline-figure{margin:0;max-width:none}@media(max-width:640px){.figure-pair{grid-template-columns:1fr}.figure-pair .inline-figure{max-width:340px;margin:0 auto}}
+.media-row{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:36px;align-items:center;margin:28px 0}.media-row.img-right{grid-template-columns:minmax(0,1fr) minmax(0,340px)}.media-row .inline-figure{margin:0;max-width:none}.media-row .media-text>*:first-child{margin-top:0}.media-row .media-text>*:last-child{margin-bottom:0}@media(max-width:820px){.media-row,.media-row.img-right{grid-template-columns:1fr;gap:18px}.media-row.img-right .media-fig{order:-1}.media-row .inline-figure{max-width:340px;margin:0 auto}}
+/* 導覽列 A 版會員鈕（2026-12-05） */
+nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px solid #e0d6c3;padding:5px 14px 5px 10px;border-radius:999px;font-weight:600}nav.top ul.nav-menu a.nav-member:hover{color:#1a1612;border-color:#a08144;opacity:1}nav.top ul.nav-menu a.nav-member::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z'/%3E%3Cpath fill='%23FBBC05' d='M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z'/%3E%3C/svg%3E") center/16px no-repeat}@media(max-width:860px){nav.top ul.nav-menu a.nav-member{display:inline-block;margin:10px 20px;padding:8px 18px}}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0}.trio .inline-figure{margin:0}.trio img{aspect-ratio:1;object-fit:contain;background:#f3e2c7}
+blockquote.meaning{margin:22px 0}.hero h1{font-size:clamp(34px,5vw,58px)}.copybox button{min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--green);color:#fff;font:700 17px/1.4 inherit;font-family:inherit;cursor:pointer}.copybox .codeblock{font-size:17px;font-family:inherit;margin-top:10px}
+@media(max-width:820px){.tablewrap::after{display:none}.tablewrap table{min-width:0;font-size:16px}.tablewrap th,.tablewrap td{padding:9px 7px}.tablewrap thead th{font-size:16px;white-space:normal}.trio{gap:8px}}
+.muse-live{margin:28px auto 30px;text-align:center}.muse-live video{display:block;width:min(300px,72vw);aspect-ratio:1;margin:0 auto;border-radius:50%;object-fit:cover;background:#000;box-shadow:var(--shadow)}.muse-live figcaption{margin-top:12px;font-size:16px;color:var(--muted)}
+mark{background:#fff0a6;color:inherit}
+.pbtn{display:inline-block;padding:12px 24px;border-radius:999px;background:#b5481f;color:#fff;font-weight:800;text-decoration:none}.pbtn.alt{background:#4a7a59}.promo{margin:24px 0;padding:28px 24px;border:2px solid #c0512f;border-radius:16px;background:#fff6ec}.promo p{margin:0 0 10px}.promo .pk{display:inline-block;padding:5px 14px;border-radius:999px;background:#c0512f;color:#fff;font-size:16px;font-weight:800}.promo .ph{font-size:clamp(24px,3vw,32px);font-weight:900;line-height:1.35}.promo .ps{font-size:19px;font-weight:700;color:#7a3a1f}.promo .pt{margin-top:20px;font-weight:800}.promo .ctr{text-align:center}.promo .ctr{margin:22px 0 10px}.promo .rn{font-size:16px;color:#5a534a;text-align:center}.vf{margin:0}.vf video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#000}.vf figcaption,.au figcaption{margin-top:8px;font-size:16px;color:var(--muted)}.v2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0}.vf:not(.v2 *){margin:24px 0}.au{margin:20px 0}.au audio{width:100%;max-width:520px}.yt{margin-top:30px}
+.video-embed{position:relative;width:100%;aspect-ratio:16/9;margin:14px 0 8px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}.video-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.promo .pt{font-size:26px;font-weight:900;margin:10px 0}.promo .ps{font-size:16px;color:var(--muted);margin-bottom:0}.section h3{margin-top:44px}.lockbox h3{margin-top:18px}
+@media(max-width:700px){.v2{grid-template-columns:1fr}}
+.keyfig{margin:34px 0 0}.kp{display:grid;grid-template-columns:1fr 1fr;gap:14px}.kp .inline-figure{margin:0;max-width:none}.kp b{display:block;margin-top:8px;font-size:19px}.keyfig figcaption{margin-top:8px;font-size:16px;color:var(--muted)}
+@media(min-width:821px){.hero{flex-wrap:nowrap;gap:48px}.hero>div:not(.wc){flex:1 1 0;width:auto;max-width:600px}.hero .hero-figure{flex:0 1 620px;width:48%}}blockquote.meaning p{margin:0}.hero h1{font-size:clamp(32px,3.4vw,48px);line-height:1.22;text-wrap:balance}.hero-figure figcaption{font-size:16px}
+.section ul,.section ol{margin:14px 0}.pbtn{color:#fff!important}
+.lockbox{border:3px solid #C4552D;background:#fff4ea;box-shadow:0 10px 30px rgba(196,85,45,.16);border-radius:18px;overflow:hidden;margin:22px 0 8px}.lockbox .fh{display:flex;justify-content:flex-end;background:#b84a24;padding:14px 20px}.lockbox button{font:inherit;font-weight:900;cursor:pointer;border-radius:999px;min-height:48px;padding:10px 26px;border:0}.lockbox .fh button{background:#fff;color:#a63f1b;font-size:20px}.lockbox .in{background:#C4552D;color:#fff;font-size:18px}.lockbox button:focus-visible{outline:3px solid #1a1612;outline-offset:3px}.lockbox .bd{padding:24px 22px 26px}.lockbox .t{margin:0 0 6px;text-align:center;font-size:25px;font-weight:900;color:#8a3c1a}.lockbox .s{margin:0 0 20px;text-align:center;font-size:18px}.lockbox h3{margin:0 0 10px;font-size:20px}.lockbox ul{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:8px}.lockbox li{margin:0;padding:12px 16px;background:#fffdf9;border:1px solid #ecd3b8;border-radius:12px}.lockbox li b{display:block;font-size:18px;color:#1a1612}.lockbox li span{font-size:16px;color:#6a5a4c}.lockbox .c{text-align:center;margin:0 0 26px}.lockbox .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lockbox .two>div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 14px;background:#fff;border:2px solid #e3b48f;border-radius:14px;text-align:center}.lockbox .two b{font-size:20px;color:#1a1612}.lockbox .two span{font-size:16px;color:#6a5a4c;margin-bottom:8px}.lockbox .two button,.lockbox .join{box-sizing:border-box;width:100%;margin-top:auto}.lockbox .join{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 20px;border:2px solid #C4552D;border-radius:999px;background:#fff;color:#a63f1b!important;font-size:18px;font-weight:900;text-decoration:none}.lockbox .join:focus-visible{outline:3px solid #1a1612;outline-offset:3px}@media(max-width:560px){.lockbox .fh button,.lockbox .in{width:100%}.lockbox .bd{padding:20px 14px}.lockbox .t{font-size:21px;white-space:nowrap}.lockbox .two{grid-template-columns:1fr}}.lockbox .fh a,.lockbox a.in{display:inline-flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;padding:10px 26px;border-radius:999px;font-weight:900;text-decoration:none}.lockbox .fh a{background:#fff;color:#a63f1b;font-size:20px}.lockbox a.in{background:#C4552D;color:#fff!important;font-size:18px}.lockbox .two a.in{width:100%;margin-top:auto}.lockbox a:focus-visible{outline:3px solid #1a1612;outline-offset:3px}@media(max-width:560px){.lockbox .fh a,.lockbox a.in{width:100%}}
+@media(max-width:820px){.kp{gap:8px}.kp b{font-size:16px}.t6{overflow-x:auto}.t6 table{min-width:640px}.tablewrap.t6::after{display:block}}
+</style>
+</head>
+<body class="spotlight">
+<!-- 官網共用導航列 nav.top：與首頁/總站同一條，文章不要自己另做極簡 topbar（江江 2026-06-25：要同一個框架、同一條導航列）。把對應頁面的 class="active" 標在自己那欄。
+     ⚠️ 下面 ul.nav-menu 整塊由 preflight 第 5 關 check-bilingual-nav.mjs 做「逐字比對」，
+        塞任何註解、多一個空白、換行位置不同都會被判導航不一致而擋下發布。要說明就寫在 <ul> 外面（像這裡）。
+        2026-08-16 修：原本的 EN 那行說明註解就夾在 <ul> 裡面，導致照範本起手的新文章一律卡第 5 關
+        （llm-rag-agent-mcp 與 rag-three-retrieval-modes 兩篇同時中招）。註解已移出來，<ul> 內保持乾淨。
+        萬一還是被擋，直接跑：node scripts/check-bilingual-nav.mjs --write --only=<你的檔案路徑> -->
+<nav class="top">
+  <div class="container">
+    <a class="nav-brand-img" href="../../index.html"><img src="../../images/footer-signature.png" alt="江江教練 | 江昱德"></a>
+    <button class="nav-toggle" aria-label="選單"><span></span><span></span><span></span></button>
+    <ul class="nav-menu">
+      <li><a href="../../courses.html">課程</a></li>
+      <li><a href="../../offers.html">服務</a></li>
+      <li><a href="../../social-marketing.html">行銷</a></li>
+      <li><a href="../../articles.html" class="active">文章</a></li>
+      <li><a href="../../skills.html">免費資源</a></li>
+      <li><a href="/members/" rel="nofollow" class="nav-member">會員</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wc wc1"></div>
+  <div class="wc wc2"></div>
+  <div class="wc wc3"></div>
+  <div>
+    <div class="kicker">AI 應用 / 教學影片</div>
+    <h1>叫 AI 做教學影片，角色一直變、外語混在一起，怎麼辦？</h1>
+    <p>不用到處學工具，叫 AI 做一個你自己的分鏡腳本工作站</p>
+  </div>
+  <figure class="hero-figure"><img src="../../images/articles/ai-teaching-video-own-workstation/cover.jpg" alt="叫 Muse AI 生成影片，還設計出分鏡腳本工作站"></figure>
+</section>
+
+<main>
+<section class="section" id="start"><div class="inner"><p class="lead">我跟 Muse AI 說了一段話，它就做出一支有配音、有字幕的德文教學影片。可是影片一多，角色會變、腔調會混、額度也會用完。這篇講我怎麼把這三個問題，放進一個自己的工作站裡解決。</p><div class="duo stack"><div class="card a"><b>適合誰</b><ul>
+<li>想用 AI 做教學影片的老師、講師，外語課特別適合。</li>
+<li>做過 AI 影片，後面幾段角色就變成另一個人的你。</li>
+<li>新工具一直出，學到有點累的你。</li>
+<li>要做產品介紹、員工訓練影片的你，也會遇到一樣的問題。</li>
+</ul></div><div class="card b"><b>你可以帶走什麼</b><ul>
+<li>請 AI 做影片時，提示詞要寫清楚的七件事</li>
+<li>角色跑掉、腔調混在一起、額度用完，各有一個解法</li>
+<li>分鏡腳本工作站和剪輯台，每一區的實際畫面和操作影片</li>
+<li>付費會員（預計 2027 年 1 月開放）：打開就能用的分鏡腳本工作站、整套技能包下載、七段可以複製的提示詞</li>
+</ul></div></div><div class="yt"><p>這篇也有影片版，6 分 24 秒，下面的成品和解法都聽得到。</p><div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/x3qbKVPxyDg" title="叫 Muse AI 生成影片，還設計出分鏡腳本工作站" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div></div></section>
+<section class="section" id="s1"><div class="inner"><h2>用說的，Muse AI 就做出這兩支德文影片</h2>
+<div class="v2"><figure class="vf"><video controls playsinline preload="none" poster="../../images/articles/ai-teaching-video-own-workstation/cafe-real.jpg" src="../../images/articles/ai-teaching-video-own-workstation/cafe-real.mp4"></video><figcaption>真人版，10 秒，人物是 AI 生成的</figcaption></figure><figure class="vf"><video controls playsinline preload="none" poster="../../images/articles/ai-teaching-video-own-workstation/cafe-move.jpg" src="../../images/articles/ai-teaching-video-own-workstation/cafe-move.mp4"></video><figcaption>漫畫版，30 秒，角色會動</figcaption></figure></div>
+<p>同一個主題「在咖啡店點餐」，左邊是真人版，右邊是漫畫版。角色、動作、配音、字幕，都是 Muse AI 做的。Muse AI 是 Meta 的 AI 助理，打字就能請它畫圖、配音、做影片，也能做網頁。</p>
+<p>這是我在大學老師的 AI 培訓課上做的示範。漫畫版要先畫好兩個角色，再讓他們動起來，大約等了 10 分鐘。</p>
+<blockquote class="meaning">
+<p>我們可以不會做，但 AI 會做就行了。</p>
+</blockquote>
+<p>不用會剪輯，也不用會畫圖。那老師要做什麼？把自己想教的內容，跟 AI 講清楚。</p></div></section>
+<section class="section" id="s2"><div class="inner"><h2>要跟 AI 講清楚哪幾件事？</h2>
+<figure class="vf"><video controls playsinline preload="none" poster="../../images/articles/ai-teaching-video-own-workstation/v-say.jpg" src="../../images/articles/ai-teaching-video-own-workstation/v-say.mp4"></video><figcaption>影片 0:31：我怎麼跟 Muse AI 說，它怎麼做</figcaption></figure>
+<p>漫畫版那支，我們寫了這七件事：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>要寫的</th>
+<th>德文那支怎麼寫</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>語言</td>
+<td>德文</td>
+</tr>
+<tr>
+<td>學生程度</td>
+<td>初學</td>
+</tr>
+<tr>
+<td>主題</td>
+<td>在咖啡店點餐</td>
+</tr>
+<tr>
+<td>內容</td>
+<td>兩個角色對話，4 到 6 句，全長 30 秒左右</td>
+</tr>
+<tr>
+<td>畫面</td>
+<td>插畫風，橫式。先畫好兩個角色，再讓他們動起來</td>
+</tr>
+<tr>
+<td>聲音和字幕</td>
+<td>兩個角色用不同的聲音，唸慢一點；每句都有外語和中文字幕</td>
+</tr>
+<tr>
+<td>交件前檢查</td>
+<td>外語有沒有寫錯、聲音和字幕有沒有對上、角色有沒有變成別人</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一版出來，通常還不是你要的。那就看過再改，每次只說哪裡不對。課堂上改真人版的時候，我是這樣跟它說的：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>看到什麼</th>
+<th>我怎麼說</th>
+<th>改完的結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一版，一人一句像在念台詞</td>
+<td>「他們兩個要互看。」</td>
+<td>說話自然多了，但是一直在笑</td>
+</tr>
+<tr>
+<td>第二版，每一句都在笑</td>
+<td>「不要一直傻笑好不好？」</td>
+<td>笑容收住了，<strong>但是人物換了</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>笑容改好了，主角卻變成另一個人。做一支短的，重來一次就好；想做成一整套教材，問題就從這裡開始。</p></div></section>
+<section class="section" id="s3"><div class="inner"><h2>影片一多，就會遇到這三個問題</h2>
+<h3>問題一：做到後面，角色變成另一個人</h3>
+<blockquote class="meaning">
+<p>我就只有第一個分鏡有角色，然後我做四五個分鏡，做到最後面，最後一個就不像了。</p>
+</blockquote>
+<figure class="vf"><video controls playsinline preload="none" poster="../../images/articles/ai-teaching-video-own-workstation/v-drift.jpg" src="../../images/articles/ai-teaching-video-own-workstation/v-drift.mp4"></video><figcaption>影片 3:15：為什麼做到後面，角色會跑掉</figcaption></figure>
+<p>第一段它記得，後面沒有提醒，它很容易就忘記或搞混。</p>
+<p><strong>解法：每一段開始前，都重新給它同一組角色和場景。</strong></p>
+<h3>問題二：中文和外語放在同一段，腔調混在一起</h3>
+<p>外語課還會多遇到一個。這是有老師用 AI 做的日文發音影片，先聽第一句，再聽後面兩句中文：</p>
+<figure class="vf"><video controls playsinline preload="none" poster="../../images/articles/ai-teaching-video-own-workstation/jp-mixed.jpg" src="../../images/articles/ai-teaching-video-own-workstation/jp-mixed.mp4"></video><figcaption>老師原本做的影片，剪成 8 秒。第一句是一開始，後面兩句是講完日文之後</figcaption></figure>
+<p>一開始是中文腔。講完日文之後，後面的中文也變成日文腔了。一段影片裡講兩種語言，目前很容易這樣。</p>
+<p><strong>解法：一段只講一種語言。</strong> 中文說明一段、日文示範一段，分開做，最後再接起來。</p>
+<figure class="inline-figure wide"><img src="../../images/articles/ai-teaching-video-own-workstation/jp-split.jpg" alt="上排：中文和日文放在同一段，最後混在一起；下排：中文、日文、中文、日文四段分開，每段都對照角色、台詞、腔調" loading="lazy"><figcaption>上面是放在同一段，下面是四段分開做，再接起來</figcaption></figure>
+<p>照這個方法重做一次，你再聽聽看：</p>
+<figure class="vf"><video controls playsinline preload="none" poster="../../images/articles/ai-teaching-video-own-workstation/jp-case.jpg" src="../../images/articles/ai-teaching-video-own-workstation/jp-case.mp4"></video><figcaption>照這個方法重做的日文清音，23 秒，四段分開生成再接起來</figcaption></figure>
+<p>注意聽 0:15「最後，請跟我讀一次」。一樣是中文接在日文後面，這次沒有再變成日文腔。</p>
+<p>只是這樣一來，角色要重給、語言要拆開，要做的段數變多，馬上就碰到第三個問題。</p>
+<h3>問題三：還沒做到滿意，額度就用完了</h3>
+<p>Muse AI 免費就可以生成影片，但是額度有限。</p>
+<blockquote class="meaning">
+<p>草稿的部分就叫 AI 直接生成影片看草稿，這很奢侈。</p>
+</blockquote>
+<p><strong>解法：先用電腦機械音，把台詞聽一遍。</strong> 對話順了，再生成影片。</p>
+<figure class="vf"><video controls playsinline preload="none" poster="../../images/articles/ai-teaching-video-own-workstation/v-robot.jpg" src="../../images/articles/ai-teaching-video-own-workstation/v-robot.mp4"></video><figcaption>影片 5:13：先用電腦機械音，把台詞聽一遍</figcaption></figure>
+<p>聲音不自然沒關係，這一步只是先聽對話順不順。順了，才值得花額度。</p></div></section>
+<section class="section" id="s4"><div class="inner"><h2>三個解法，我放進同一個工作站</h2>
+<p>三個解法都不難，麻煩的是每做一段都要記得：角色要重給、語言要拆開、台詞要先聽。所以我想要一個地方，在生成之前就全部排好。</p>
+<p>Google Flow 是 Google 的 AI 影片工具，它就是把角色、場景、分鏡分開放。這個做法很好，但我不想再從頭摸一套新工具。</p>
+<blockquote class="meaning">
+<p>我與其叫 Muse AI 去操作別的工具，其實我可以叫 Muse AI 直接打造出符合我的使用習慣的工具。</p>
+</blockquote>
+<figure class="vf"><video controls playsinline preload="none" poster="../../images/articles/ai-teaching-video-own-workstation/v-why.jpg" src="../../images/articles/ai-teaching-video-own-workstation/v-why.mp4"></video><figcaption>影片 1:32：為什麼不去學新工具，叫 AI 做一個自己的</figcaption></figure>
+<p>所以我叫 Muse AI 去查 Google Flow 是怎麼做的，然後在它自己的空間裡，做一個給我用。大約 6 分鐘，它做出了這個分鏡腳本工作站。</p>
+<h3>先看我在課堂上操作一遍</h3>
+<figure class="vf"><video controls playsinline preload="none" poster="../../images/articles/ai-teaching-video-own-workstation/v-bench.jpg" src="../../images/articles/ai-teaching-video-own-workstation/v-bench.mp4"></video><figcaption>影片 2:17：打開工作站，加角色、加場景、改台詞、播放預覽</figcaption></figure>
+<p>畫面上方寫的「教學影片工作台」，就是這個工作站。它有四區，下面一區一區看。</p>
+<h3>第一區：角色，放一次就好</h3>
+<figure class="inline-figure wide"><img src="../../images/articles/ai-teaching-video-own-workstation/s-roles.jpg" alt="工作站的角色分頁：Anna 和 Lukas 兩張角色卡，各有圖片、名字、角色說明、說話的聲音和試聽按鈕" loading="lazy"><figcaption>角色分頁：圖片、名字、說明、聲音</figcaption></figure>
+<p>一個角色一張卡：圖片、名字、角色說明，還有說話的聲音。聲音可以按「試聽」，音高和語速也可以調。範例裡有兩個人：客人 Anna、咖啡店店員 Lukas。</p>
+<p>分鏡只從這裡選角色，所以每一格的長相和聲音，用的都是同一份。</p>
+<h3>第二區：場景，背景也只放一次</h3>
+<figure class="inline-figure wide"><img src="../../images/articles/ai-teaching-video-own-workstation/s-scenes.jpg" alt="工作站的場景分頁：一張咖啡店背景圖，下面是場景名字和場景說明" loading="lazy"><figcaption>場景分頁：背景圖、名字、說明</figcaption></figure>
+<p>一個場景一張卡：背景圖、場景名字、場景說明。分鏡選了「咖啡店」，就會用同一張背景。</p>
+<h3>第三區：分鏡，一格一格排</h3>
+<figure class="inline-figure wide"><img src="../../images/articles/ai-teaching-video-own-workstation/s-shots.jpg" alt="工作站的分鏡分頁：四格分鏡，每格有說話角色、場景、德文台詞、中文翻譯、動作說明和鏡頭" loading="lazy"><figcaption>分鏡分頁：一格一句台詞</figcaption></figure>
+<p>每一格要填的：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>範例第 1 格</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>說話角色</td>
+<td>Lukas</td>
+</tr>
+<tr>
+<td>場景</td>
+<td>咖啡店</td>
+</tr>
+<tr>
+<td>德文台詞</td>
+<td>Guten Tag! Was darf es sein?</td>
+</tr>
+<tr>
+<td>中文翻譯（字幕）</td>
+<td>您好！您需要什麼？</td>
+</tr>
+<tr>
+<td>動作說明</td>
+<td>Lukas 站在櫃檯後微笑招呼，Anna 走近櫃檯</td>
+</tr>
+<tr>
+<td>鏡頭</td>
+<td>固定鏡頭</td>
+</tr>
+</tbody>
+</table></div>
+<p>每一格下面有「從這格播放」「上移」「下移」「複製」「刪除」。做好的那一格，左上角會標「已做成影片」。</p>
+<blockquote class="meaning">
+<p>重點是，我可以很精細調整我每一個詞。</p>
+</blockquote>
+<h3>第四區：預覽，先聽一遍再說</h3>
+<figure class="inline-figure wide"><img src="../../images/articles/ai-teaching-video-own-workstation/s-preview.jpg" alt="工作站的預覽區：咖啡店背景上有店員 Lukas 的頭像、德文台詞和中文字幕，下面是播放預覽按鈕" loading="lazy"><figcaption>預覽區：照順序播放，有台詞和字幕</figcaption></figure>
+<p>按「播放預覽」，它會照分鏡順序一格一格播：誰在說話、外語台詞、中文字幕都會出現。預覽用的是你裝置內建的聲音，裝置沒有那個語言的聲音時，就只會照字幕的時間往下走。</p>
+<p>這一步不花生成影片的額度。台詞不順，回第三區改字就好。</p>
+<h3>排好了，回去跟它說一句</h3>
+<p>排好之後，回到對話貼這一句：「照工作台做成影片」。它會自己讀工作站裡的角色、場景、台詞，一格一格做，再接成一支。</p>
+<p>我們試的那次，它讀到 4 格，做成一支 17 秒的影片。第一版它自己檢查時發現，畫面上店員和客人的性別跟工作站設定的相反，就自己重做了一次。最後配音和字幕都對，但角色沒有動，要另外寫明才會動。</p>
+<p>剛才的三個問題，在這裡各有一個位置：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>剛才的問題</th>
+<th>工作站怎麼處理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>角色變成另一個人</td>
+<td>角色、場景各放一份，每一格都從這裡選</td>
+</tr>
+<tr>
+<td>腔調混在一起</td>
+<td>台詞一格一格填，一格只放一種語言</td>
+</tr>
+<tr>
+<td>額度用完</td>
+<td>先按預覽，聽聲音、看字幕，順了才生成影片</td>
+</tr>
+</tbody>
+</table></div>
+<p>這個是初版，之後可以自己一直改，改成符合你課程的樣子。</p>
+<blockquote class="meaning">
+<p>我本來預計大概能夠生成影片就還不錯了，沒想到他都直接把工作台給做好了。</p>
+</blockquote></div></section>
+<section class="section" id="s5"><div class="inner"><h2>怎麼做一個你自己的工作站？</h2>
+<p>從最簡單的開始：先請 AI 做一支給你看，再請它做一個你自己的工作站，台詞改好先聽一遍，最後才生成影片。</p>
+<p>我把這條路整理成七段可以直接貼給 AI 的提示詞。做影片、做工作站、拆開兩種語言這三段，都是實際跑出成品的；其他幾段照課堂做法整理，裡面也標清楚了。</p>
+<p>不想從頭做，也可以直接下載技能包。裡面有一個打開就能用的分鏡腳本工作站，還有一份給 AI 讀的做法，傳給你的 AI，它就知道怎麼幫你做。</p>
+<div data-free><div class="lockbox"><div class="fh"><a href="#join">複製這段給 AI</a></div><div class="bd"><p class="t">以下為付費會員內容，請登入</p><p class="s">付費會員登入後，就能下載技能包、複製提示詞，下面的段落也會全部解鎖。</p><p class="c top"><a class="in" href="/member/login?return=%2Farticles%2Fai-teaching-video-own-workstation%2F" rel="nofollow">用 Google 登入</a></p><h3>付費後，這篇文章會解鎖這些段落，共 8 段可以直接複製給 AI，加 1 個技能包可以下載</h3><ul><li><b>分鏡腳本工作站技能包，直接下載</b><span>打開就能用的工作站網頁，加上給 AI 讀的做法</span></li><li><b>先做一支給你看</b><span>整段貼上，大約 10 分鐘拿到一支有配音、有字幕的影片</span></li><li><b>做出你自己的分鏡腳本工作站</b><span>角色、場景、分鏡、預覽四區，還有怎麼改成你的課</span></li><li><b>台詞先用機械音聽一遍</b><span>確定對話順了，才花額度</span></li><li><b>照工作站做成影片</b><span>每一格先對照角色，只改一格就只重做那一格</span></li><li><b>一格只講一種語言</b><span>上面那支日文影片，就是用這段做的</span></li><li><b>演得像在念台詞，先列動作表</b><span>真人版一人一句、一直笑的時候用</span></li><li><b>做完整理成步驟表</b><span>把你和 AI 的對話，變成可以教別人的教材</span></li><li><b>三張隨手查的表</b><span>給學生看之前檢查哪七處、卡住時回哪一句、哪些一定要你決定</span></li></ul><div class="two" id="join"><div><b>已經是付費會員？</b><span>登入後，這一頁會整篇展開。</span><a class="in" href="/member/login?return=%2Farticles%2Fai-teaching-video-own-workstation%2F" rel="nofollow">請登入</a></div><div><b>還不是付費會員？</b><span>預計 2027 年 1 月開放加入。</span><a class="join" href="/members/" rel="nofollow">請加入付費會員</a></div></div></div></div></div>
+</div></section>
+<section class="section" id="s6"><div class="inner"><h2>影片做好之後：剪輯台</h2>
+<p>影片做出來之後，還會想切掉一段、換個順序、補上字幕。Muse AI 有配一台雲端電腦，所以它不只能生成影片，要它剪輯影片也可以。</p>
+<figure class="vf"><video controls playsinline preload="none" poster="../../images/articles/ai-teaching-video-own-workstation/v-editor.jpg" src="../../images/articles/ai-teaching-video-own-workstation/v-editor.mp4"></video><figcaption>影片 5:40：我叫 Muse AI 做的剪輯台</figcaption></figure>
+<p>這個剪輯台在大家的 Muse AI 裡找不到，它不是內建功能，一樣是我叫 Muse AI 做出來的。現在是基礎版。</p>
+<h3>第一步：把影片放進來</h3>
+<figure class="inline-figure wide"><img src="../../images/articles/ai-teaching-video-own-workstation/e-empty.jpg" alt="剪輯台剛打開的樣子：左邊是加照片、影片的區域，右邊是整支影片的設定和存成影片" loading="lazy"><figcaption>剪輯台剛打開：先把影片放進來</figcaption></figure>
+<p>按「加照片、影片」，把做好的影片放進來。畫面上寫著：素材只留在你的手機，不會上傳。</p>
+<p>右邊「整支影片」可以先選：影片形狀（例如直式 9:16）、字幕位置、換段的方式、配樂和配樂音量。</p>
+<h3>第二步：切開、排順序、調每一段</h3>
+<figure class="inline-figure wide"><img src="../../images/articles/ai-teaching-video-own-workstation/e-cut.jpg" alt="剪輯台放進影片之後：左邊播放和從這裡切開，下面三段小圖，右邊可以調這一段的開始、結束和聲音" loading="lazy"><figcaption>放進影片之後：切成三段，一段一段調</figcaption></figure>
+<p>播到想切的地方，按「從這裡切開」。切好的每一段會變成下面的小圖，寫著第幾段、幾秒。</p>
+<p>點其中一段，右邊「這一段」可以調：</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>可以調的</th>
+<th>做什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>往前、往後</td>
+<td>換這一段的順序</td>
+</tr>
+<tr>
+<td>複製、刪除、復原</td>
+<td>多一段、拿掉一段、做錯了退回去</td>
+</tr>
+<tr>
+<td>從第幾秒開始、到第幾秒結束</td>
+<td>把頭尾多的修掉</td>
+</tr>
+<tr>
+<td>原本的聲音</td>
+<td>這一段的音量</td>
+</tr>
+<tr>
+<td>標題、字小一點、字大一點</td>
+<td>這一段上面要不要放字</td>
+</tr>
+</tbody>
+</table></div>
+<h3>第三步：存成影片</h3>
+<p>右下角可以選畫質（例如 1080p），再按「存成影片」，也可以另外「存字幕檔」。畫面上有提醒：影片多長就要錄多久，錄的時候不要切到別的畫面。</p>
+<p>工作站管影片怎麼做出來，剪輯台管做好之後怎麼剪。概念跟這篇一樣：不用到處學工具，叫 AI 做一個適合你的版本。</p>
+<div class="promo"><span class="pk">籌備中</span><p class="pt">Muse AI 影片生成跟剪輯工作坊</p><p>這篇看完，你可以自己先試一支。想跟我一起，把你自己的課做成影片、把工作站和剪輯台做成你習慣的樣子，可以等這個工作坊。時間和內容確定後，會在官網和 LINE 社群公布。</p><p><a class="pbtn" href="https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ" target="_blank" rel="noopener">加入 LINE 社群等通知</a></p><p class="ps">社群裡每個月也有固定的免費講座。</p></div></div></section>
+<section class="section" id="s7"><div class="inner"><h2>延伸閱讀</h2>
+<div class="readmore"><ul>
+<li><a href="https://jiangyude.com/articles/google-flow-free-ai-video/">免費用 AI 做短影片：Google Flow 每天送 50 點，網頁版就能做</a>　想先看 Google Flow 本來怎麼用，從這篇開始</li>
+<li><a href="https://jiangyude.com/articles/storybook-storyboard-station/">同一個主角，畫成一整本連續故事繪本</a>　付費會員文章（預計 2027 年 1 月開放），同一個主角連續出場的繪本做法</li>
+<li><a href="https://jiangyude.com/articles/how-i-teach-ai-to-edit-video/">怎麼教 AI 剪影片？</a>　影片做好之後，怎麼教 AI 剪</li>
+<li><a href="https://jiangyude.com/articles/muse-ai-privacy-permissions/">用 Muse AI 要注意哪些隱私？</a>　用 Muse AI 之前，先想清楚哪些資料要給它</li>
+</ul></div></div></section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">江江教練｜AI 教練・企業陪跑・知識管理</div>
+    <div class="footer-links">
+      <a href="../../articles.html">← 回深度文章總站</a>
+      <a href="../../index.html">首頁</a>
+      <a href="../../learn.html">自學資源</a>
+      <a href="../../skills.html">小工具</a>
+      <a href="https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ" target="_blank" rel="noopener">LINE 社群 ↗</a>
+      <a href="https://www.threads.com/@jiang_yude_coach" target="_blank" rel="noopener">Threads ↗</a>
+      <a href="https://vocus.cc/salon/Jiang_Coach" target="_blank" rel="noopener">方格子 ↗</a>
+    </div>
+    <div class="footer-note">這篇前半公開、後半是付費會員內容。時間與結果是 2026 年 12 月用 Muse AI 實作的紀錄，工具會改版，你做出來的畫面也會不同。</div>
+  </div>
+</footer>
+
+<!-- 點圖放大相簿（hero 與內文圖通用，已內建，不用每篇重加）：深色底、左右鍵與手機左右滑、下方小縮圖、第幾張；全頁只有一張圖時只做放大 -->
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="看圖片">
+  <button type="button" class="lightbox-close" aria-label="關閉">×</button>
+  <span class="lb-count" aria-live="polite"></span>
+  <button type="button" class="lb-nav prev" aria-label="上一張">‹</button>
+  <img id="lightbox-img" alt="放大檢視">
+  <button type="button" class="lb-nav next" aria-label="下一張">›</button>
+  <div class="lb-thumbs"></div>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('lightbox'),boxImg=document.getElementById('lightbox-img'),
+      count=box.querySelector('.lb-count'),thumbs=box.querySelector('.lb-thumbs'),
+      set=[].slice.call(document.querySelectorAll('.hero-figure img,.inline-figure img')),
+      many=set.length>1,idx=0,x0=null,y0=null,pageOverflow='';
+  box.classList.toggle('single',!many);
+  function show(i){
+    idx=(i+set.length)%set.length;
+    var img=set[idx];boxImg.src=img.currentSrc||img.src;boxImg.alt=img.alt||'放大檢視';
+    count.textContent=(idx+1)+' / '+set.length;
+    [].forEach.call(thumbs.children,function(t,k){t.classList.toggle('on',k===idx);});
+    var on=thumbs.children[idx];
+    if(on)thumbs.scrollLeft=on.offsetLeft-thumbs.offsetLeft-(thumbs.clientWidth-on.offsetWidth)/2;
+  }
+  // 縮圖第一次打開才建，不影響頁面的圖片延後載入
+  function buildThumbs(){
+    if(!many||thumbs.children.length)return;
+    set.forEach(function(img,k){
+      var t=document.createElement('img');t.src=img.currentSrc||img.src;t.alt='第 '+(k+1)+' 張';
+      t.addEventListener('click',function(){show(k);});thumbs.appendChild(t);
+    });
+  }
+  set.forEach(function(img,k){
+    img.addEventListener('click',function(){buildThumbs();open();show(k);});
+  });
+  // 打開時鎖住背後文章的捲動，關閉後讀者停在原位置
+  function open(){
+    if(box.classList.contains('open'))return;
+    pageOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+    box.classList.add('open');box.setAttribute('aria-hidden','false');
+  }
+  function close(){
+    if(!box.classList.contains('open'))return;
+    if(box.contains(document.activeElement))document.activeElement.blur();
+    box.classList.remove('open');box.setAttribute('aria-hidden','true');boxImg.removeAttribute('src');
+    document.documentElement.style.overflow=pageOverflow;
+  }
+  box.querySelector('.lightbox-close').addEventListener('click',close);
+  box.querySelector('.prev').addEventListener('click',function(){show(idx-1);});
+  box.querySelector('.next').addEventListener('click',function(){show(idx+1);});
+  box.addEventListener('click',function(e){if(e.target===box)close();});
+  box.addEventListener('touchstart',function(e){
+    // 兩指縮放、滑縮圖列都不算換張
+    var ok=e.touches.length===1&&!thumbs.contains(e.target);
+    x0=ok?e.touches[0].clientX:null;y0=ok?e.touches[0].clientY:null;
+  },{passive:true});
+  box.addEventListener('touchcancel',function(){x0=null;},{passive:true});
+  box.addEventListener('touchend',function(e){
+    if(x0===null||!many)return;
+    var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(window.visualViewport&&window.visualViewport.scale>1.05)return;  // 放大看細節時拖曳是在移動畫面
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))show(idx+(dx<0?1:-1));
+  },{passive:true});
+  document.addEventListener('keydown',function(e){
+    if(!box.classList.contains('open'))return;
+    if(e.key==='Escape')close();
+    else if(many&&e.key==='ArrowLeft')show(idx-1);
+    else if(many&&e.key==='ArrowRight')show(idx+1);
+  });
+})();
+</script>
+
+<script>document.querySelectorAll('[data-cp]').forEach(c=>c.onclick=async()=>{const p=c.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);c.textContent='已複製'}catch(e){getSelection().selectAllChildren(p);c.textContent='已選取，請按複製'}})</script>
+
+<script src="../../image-interactions.js"></script>
+
+<!-- 官網共用：滑鼠暖光暈 + 導航列漢堡選單 -->
+<script src="../../spotlight.js"></script>
+
+<!-- 文章自動互聯（相關文章）：兩支已內建，順序不可顛倒，不用再另外加 -->
+<script src="../../articles-data.js"></script>
+<script src="../../related-render.js"></script>
+  <script src="/mika-chat-widget.js" defer></script>
+  <script src="/member-comments.js" defer></script>
+<!-- tracking:cloudflare -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3e3c857121d416ab405270557d017d3"}'></script>
+<!-- tracking:views-counter -->
+<script src="/views.js"></script>
+</body>
+</html>
