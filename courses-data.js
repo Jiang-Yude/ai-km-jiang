@@ -71,14 +71,10 @@ window.COURSES = [
     host: "江江教練",
     tags: ["Muse AI", "Meta", "資訊安全", "個資", "Agent"],
     summary: "想用 Muse AI，但是又擔心的人，可以聽完這場講座再決定要不要用，以及可以怎麼用。內容、個資、隱私、互動模式、操作權限五件事分開看，江江再打開 Muse，帶你看五個設定。",
-    registration: {
-      status: "open",
-      url: "https://www.youtube.com/watch?v=7BYWt6PIpxw",
-      label: "YouTube 看直播 ↗",
-      note: "免費。時間到直接點進去看，不用加入社群"
-    },
-    calendar: { location: "https://www.youtube.com/watch?v=7BYWt6PIpxw" },
-    materials: []
+    registration: { status: "ended", note: "已結束，簡報與課後資料可以看" },
+    materials: [
+      { label: "講座簡報與課後資料｜Muse AI 可以用嗎 ↗", url: "https://muse-ai-1227-bptt3d.pages.dev/" }
+    ]
   },
   {
     id: "2026-12-20-membership-2027",
