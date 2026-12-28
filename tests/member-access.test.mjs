@@ -433,6 +433,10 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
   const ar = await get('/members/about/'); assert.equal(ar.status, 200); assert.equal((await get('/members/about')).status, 301);
   const about = await ar.text();
   for (const h of [free, paid]) assert.ok(!h.includes('id="guide"') && h.includes('href="/members/about/"'));
+  // 2026-12-28 登出入口：免費、付費會員首頁都有登出連結；暱稱頭像頁帶新版腳本與提示
+  assert.ok(paid.includes('href="/members/profile/#jy-logout">登出</a>'));
+  const prof = await (await get('/members/profile/', { cookie: paidC })).text();
+  assert.ok(prof.includes('/member-comments.js?v=20261228') && prof.includes('按暱稱旁邊的「登出」'));
   for (const h of [about, guest]) assert.equal(h.split('id="guide"').length, 2);
   for (const raw of [guest]) {
     // 總表的說明浮層（2026-12-21 江江）：先驗每個虛線字都有說明，再去掉浮層比對表格本身
