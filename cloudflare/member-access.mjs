@@ -459,7 +459,7 @@ function profileHtml(u) {
   const face = d.picture ? `<img src="${esc(d.picture)}" alt="" width="56" height="56" style="${AV_CSS};margin-right:0;object-fit:cover" referrerpolicy="no-referrer">`
     : `<span style="${AV_CSS};margin-right:0" aria-hidden="true">${esc(d.emoji || [...String(d.name || '讀')][0])}</span>`;
   return `<div class="me">${face}<div class="who"><span class="eyebrow">我的資料</span><br><b>${esc(d.name)}</b>${u.nick ? '' : '<small>還沒取暱稱，先用 Google 名稱</small>'}</div>`
-    + '<a class="gbtn" style="min-height:40px;padding:6px 18px;margin-left:auto" href="/members/profile/">改暱稱與頭像</a></div><p style="margin:8px 0 0"><small>你留言時大家看到的樣子，不會顯示 email。上課拿到通關密語？<a href="/members/join/">在這裡輸入</a></small></p>';
+    + '<a class="gbtn" style="min-height:40px;padding:6px 18px;margin-left:auto" href="/members/profile/">改暱稱與頭像</a><a class="gbtn" style="min-height:40px;padding:6px 18px" href="/members/profile/#jy-logout">登出</a></div><p style="margin:8px 0 0"><small>你留言時大家看到的樣子，不會顯示 email。上課拿到通關密語？<a href="/members/join/">在這裡輸入</a></small></p>';
 }
 // 會員專區第一區塊「你正在進行的」（2026-12-20）：status 寫「陪跑中／進行中」或 current:true 的項目做成大卡，
 // 再加買過的線上課；都沒有就整段不出現。進度只顯示 manifest 有填的，沒填不編數字
@@ -758,7 +758,7 @@ export async function handleMembers(context, deps = {}) {
     if (parsed.rel === 'profile' || parsed.rel === 'profile/') {
       if (parsed.rel === 'profile') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/profile/' }) });
       if (!id.user) return loginPage('/members/profile/');
-      return page('暱稱與頭像', '<h1>我的資料</h1><div id="jy-profile"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-comments.js" defer></script>',
+      return page('暱稱與頭像', '<h1>我的資料</h1><p><small>要換帳號，按暱稱旁邊的「登出」。</small></p><div id="jy-profile"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-comments.js?v=20261228" defer></script>',
         200, { 'Content-Security-Policy': PROFILE_CSP });
     }
     if (parsed.rel === 'join') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/join/' + url.search }) });
