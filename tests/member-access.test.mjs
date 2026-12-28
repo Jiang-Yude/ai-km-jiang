@@ -422,7 +422,7 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
   const { cookie: freeC } = await person('guide-free@example.com');
   const free = own(await (await get('/members/', { cookie: freeC })).text());
   assert.ok(free.includes('你現在是免費會員'));
-  assert.ok(free.includes('歡迎回來') && free.includes('改暱稱與頭像') && free.includes('以前上過江江的課？先把紀錄接回來') && !free.includes('你以前上過的課，都接上了嗎？'));
+  assert.ok(free.includes('歡迎回來') && free.includes('改暱稱與頭像') && free.includes('href="/members/profile/#jy-logout">登出</a>') && free.includes('以前上過江江的課？先把紀錄接回來') && !free.includes('你以前上過的課，都接上了嗎？'));
   const { cookie: paidC } = await person('guide-paid@example.com', ['role:member:p3000']);
   const paid = own(await (await get('/members/', { cookie: paidC })).text());
   assert.ok(paid.includes('你是付費會員') && paid.includes('你以前上過的課，都接上了嗎？') && !paid.includes('以前上過江江的課？先把紀錄接回來') && !paid.includes('你上過的課都在上面'));

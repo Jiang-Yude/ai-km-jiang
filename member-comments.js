@@ -213,7 +213,17 @@
       me.appendChild(editBtn);
       box.appendChild(me);
       editBtn.addEventListener('click', function () { openEditor(); });
-      if (PROFILE) { openEditor(); return; }
+      if (PROFILE) {
+        /* 2026-12-28 星星測試回報：會員專區找不到登出。會員首頁不跑 JS，登出放在這一頁，登出後回會員專區 */
+        var pout = el('button', 'jc-ghost', '登出'); pout.type = 'button'; pout.id = 'jy-logout';
+        me.appendChild(pout);
+        pout.addEventListener('click', function () {
+          pout.disabled = true;
+          api('/member/logout', { method: 'POST', body: {} }).then(function () { location.href = '/members/'; })
+            .catch(function () { pout.disabled = false; });
+        });
+        openEditor(); return;
+      }
       var ta = el('textarea'); ta.maxLength = MAX * 2; ta.placeholder = '想說什麼？';
       ta.setAttribute('aria-label', '留言內容');
       var row = el('div', 'jc-row');
