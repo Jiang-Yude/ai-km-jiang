@@ -17,7 +17,7 @@ let down = false;
 const fetchImpl = async (u, o) => down ? new Response('x', { status: 500 }) : Response.json(JSON.parse(o.body).map(c => ({ result: run(c) })));
 const env = { MEMBER_ENABLED: '1', GOOGLE_CLIENT_ID: 'c', GOOGLE_CLIENT_SECRET: 's', UPSTASH_REDIS_REST_URL: 'https://redis.test', UPSTASH_REDIS_REST_TOKEN: 't',
   CF_SITE_MODE: 'production', CF_PROD_KEYS: 'original', MEMBER_ADMIN_EMAILS: 'boss@example.com', MEMBERS_AREA_ENABLED: '1', ACCESS_SECRET: 'x'.repeat(40), MEMBER_FILES: r2 };
-const T0 = Date.parse('2026-12-21T09:00:00+08:00'); let n = 0;
+const T0 = Date.parse('2027-01-07T09:00:00+08:00'); /* 相機去雜訊文限時開放（到 2027-01-05）結束之後；開放期間另測 tests/denoise-open-week.test.mjs */ let n = 0;
 async function person(email, ptags) {
   const sub = 'u' + (++n), sid = 'S'.repeat(40) + String(n).padStart(3, '0');
   const eh = Buffer.from(await crypto.subtle.digest('SHA-256', enc('jy-member:' + email))).toString('base64url');
