@@ -118,7 +118,7 @@
         card.textContent = '';
         card.style.borderColor = m.status === 'new' ? '#e85a4f' : '#e6dccb';
         card.appendChild(el('b', m.name + '（' + m.kind + '）'));
-        card.appendChild(el('small', '　' + fmt(m.ts) + '｜' + m.topic + '｜' + (STATUS[m.status] || m.status) + (m.status === 'done' && m.doneBy ? '（' + m.doneBy + '）' : '') + (m.trello === 'fail' ? '｜Trello 沒送到' : '')));
+        card.appendChild(el('small', '　' + fmt(m.ts) + '｜' + m.topic + '｜' + (STATUS[m.status] || m.status) + (m.status === 'done' && m.doneBy ? '（' + m.doneBy + '）' : '') + (m.trello === 'fail' ? '｜Trello 沒送到' : '') + (m.slack === 'fail' ? '｜安妮卡沒送到' : '')));
         card.appendChild(el('p', m.body, BODY));
         if (m.reply) {
           var r = el('div', null, 'border-left:4px solid #e85a4f;padding:4px 0 4px 14px;margin:10px 0');

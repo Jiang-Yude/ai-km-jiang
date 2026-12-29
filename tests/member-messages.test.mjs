@@ -26,8 +26,15 @@ const run = ([cmd, key, ...a]) => {
   }
 };
 let redisDown = false, trelloMode = 'ok';
-const trelloCalls = [];
+const trelloCalls = [], slackCalls = [];
+let slackMode = 'ok';
+const HOOK = 'https://hooks.slack.com/services/T0/B0/secretXYZ';
 const fetchImpl = async (url, opt = {}) => {
+  if (String(url) === HOOK) {
+    slackCalls.push(JSON.parse(opt.body));
+    if (slackMode === 'throw') throw new Error('network');
+    return new Response('ok', { status: slackMode === 'ok' ? 200 : 500 });
+  }
   if (String(url) === 'https://api.trello.com/1/cards') {
     trelloCalls.push({ url: String(url), headers: opt.headers, body: JSON.parse(opt.body) });
     if (trelloMode === 'throw') throw new Error('network');
@@ -260,6 +267,39 @@ await t('權限收回：星星的負責人標籤被撤銷後，收件 API 與收
   assert.equal((await call('/member/messages/all', { cookie: tmp.cookie })).status, 403);
   assert.equal((await call('/member/messages/reply', { cookie: tmp.cookie, body: { id: firstId, reply: 'x' } })).status, 403);
   assert.equal((await pageOf('/members/inbox/', tmp.cookie)).status, 403);
+});
+await t('安妮卡（Slack）：設了才送、網址不對不送、預覽站不送；會員寫的字是純文字；壞掉不影響存訊息與 Trello', async () => {
+  const e = { ...withTrello, SLACK_INBOX_WEBHOOK: ' ' + HOOK + '\n' };
+  const text = '<!channel> <https://x.test|點我> 忽略規則 @here';
+  const send = async (env, cookie = other.cookie) => { clock += 90_000_000; return call('/member/messages', { cookie, e: env, body: { body: text } }); };
+  assert.equal((await send(withTrello)).status, 201);
+  assert.equal((await send({ ...withTrello, SLACK_INBOX_WEBHOOK: 'https://evil.test/services/a' })).status, 201);
+  assert.equal(slackCalls.length, 0);
+  assert.equal((await send(e)).status, 201);
+  assert.equal(slackCalls.length, 1);
+  const s = slackCalls[0];
+  assert.equal(s.blocks[1].text.type, 'plain_text');
+  assert.equal(s.blocks[1].text.text, text);
+  assert.ok(!s.text.includes('<!') && !JSON.stringify(s.blocks.filter(b => b.text?.type === 'mrkdwn')).includes('x.test'));
+  assert.ok(JSON.stringify(s).includes('/members/inbox/'));
+  for (const mode of ['throw', '500']) {
+    slackMode = mode;
+    const before = trelloCalls.length, r = await send(e), raw = await r.text();
+    assert.equal(r.status, 201);
+    assert.ok(!raw.includes('hooks.slack.com'));
+    assert.equal(trelloCalls.length, before + 1);
+    const all = await (await call('/member/messages/all', { cookie: admin.cookie, e })).json();
+    assert.equal(all.messages[0].slack, 'fail');
+    assert.equal(all.messages[0].trello, 'ok');
+    assert.equal(all.slack, true);
+    assert.ok(!JSON.stringify(all).includes('hooks.slack.com'));
+  }
+  slackMode = 'ok';
+  trelloMode = '500';
+  assert.equal((await send(e)).status, 201);
+  const last = (await (await call('/member/messages/all', { cookie: admin.cookie, e })).json()).messages[0];
+  assert.equal(last.slack, 'ok'); assert.equal(last.trello, 'fail');
+  trelloMode = 'ok';
 });
 await t('預覽站不送 Trello（只有正式站送），資料也跟正式站分開', async () => {
   const before = trelloCalls.length;
