@@ -11,7 +11,8 @@
 // 讓「刻意排除」留在程式碼裡看得見，不再只活在 commit 訊息。
 
 import {readFileSync} from 'node:fs';
-import {execSync} from 'node:child_process';
+import {execSync, execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 
 // 精確標籤且每頁恰好一個（2026-08-30 跨家審 Codex 抓到：includes 會被註解或錯誤路徑
 // 誤放行，也不擋重複掛載；全站 290 頁實測只有這一種寫法，直接鎖死）。
@@ -67,4 +68,9 @@ if (fail) {
   console.error(`共 ${fail} 頁缺掛載（檢查 ${checked} 頁）。新頁請照模板；刻意不掛請進本檔 EXEMPT 附原因。`);
   process.exit(1);
 }
+// 全站開關前後端要一致（2026-12-29 加）：只關前端，後端還在花模型費；只關後端，訪客會看到壞掉的聊天視窗。
+try { execFileSync(process.execPath, [fileURLToPath(new URL('./mika-switch.mjs', import.meta.url)), 'status'], {stdio: ['ignore', 'pipe', 'inherit']}); }
+catch (e) { console.error('✗ 咪卡開關檢查沒過：' + (e.status ? '見上面的訊息' : e.message)); process.exit(1); }
+try { execFileSync(process.execPath, [fileURLToPath(new URL('../tests/mika-switch.test.mjs', import.meta.url))], {stdio: ['ignore', 'pipe', 'inherit']}); }
+catch (e) { console.error('✗ 咪卡開關測試沒過（tests/mika-switch.test.mjs）：' + (e.status ? '見上面的訊息' : e.message)); process.exit(1); }
 console.log(`咪卡 widget 覆蓋：${checked} 頁全數掛載`);
