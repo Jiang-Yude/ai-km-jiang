@@ -7,6 +7,12 @@
    本檔管的是「訪客看到的第一句話」（GREETING 與標題列），api/mika-chat.js 管的是
    送出訊息之後的模型回答，兩支都是同一份人設的下游副本，改一支要記得改另一支。
    2026-08-26 補這段版本標記：在那之前整支檔零標記，所以自介停在舊講法沒人發現。 */
+/* 右上角會員鈕的登入狀態（2026-12-29）：這支每頁都有載，所以由它帶入 /member-nav.js。跟咪卡客服開關無關，開關關著也要留。 */
+(function () {
+  if (window.jyNav || document.querySelector('script[data-jy-nav]')) return;
+  var s = document.createElement('script'); s.src = '/member-nav.js?v=20261229'; s.async = true; s.setAttribute('data-jy-nav', '');
+  document.head.appendChild(s);
+})();
 (function () {
   'use strict';
   if (document.getElementById('mkw-root')) return;

@@ -28,7 +28,7 @@ if (!MIKA_CHAT_ON) {
   let made = 0;
   const g = globalThis;
   g.document = {getElementById: () => null, createElement: () => { made++; return {}; }, head: {appendChild() { made++; }}, currentScript: null};
-  g.window = {}; g.location = {protocol: 'https:'}; g.localStorage = {getItem: () => null, setItem() {}};
+  g.window = {jyNav() {}}; /* 同檔開頭的會員登入鈕載入器視為已載入，這裡只驗咪卡 */ g.location = {protocol: 'https:'}; g.localStorage = {getItem: () => null, setItem() {}};
   createRequire(import.meta.url)('../mika-chat-widget.js');
   assert.equal(made, 0); console.log('  ✅ 關著：小視窗不建任何元素');
 }

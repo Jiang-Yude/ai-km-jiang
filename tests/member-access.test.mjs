@@ -1,7 +1,7 @@
 // 會員區權限層測試：假 Upstash（記憶體）＋假 R2＋直接塞 session（登入流程本身由 member.test.mjs 驗）
 // 用法：node tests/member-access.test.mjs
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { PAID_ARTICLES, handleMembers, handleMy, validateManifest, parseMemberPath, findItem, tagMatches, sha256 } from '../cloudflare/member-access.mjs';
 import { accessKey } from '../cloudflare/member.mjs';
 
@@ -159,7 +159,7 @@ await t('主管標籤只管自己組織', async () => {
 await t('沒登入：首頁給公開預覽（示意畫面＋Google 登入）、私密 HTML 給登入頁、圖片 PDF 回 401', async () => {
   const r = await get('/members/'); assert.equal(r.status, 200);
   const pub = await r.text();
-  assert.match(pub, /使用 Google 登入/); assert.match(pub, /示意畫面｜數字與文章都是示意/); assert.match(pub, /class="nav-member"[^>]*><span class="g"><svg/);
+  assert.match(pub, /使用 Google 登入/); assert.match(pub, /示意畫面｜數字與文章都是示意/); assert.match(pub, /class="nav-member"[^>]*><!--jy-nav--><span class="g"><svg.*?會員登入/s);
   // 會員頁只准跑「複製私訊範本」那一段：CSP 用雜湊放行，內容跟雜湊要對得上，仍不准連線
   const { COPY_JS, COPY_HASH } = await import('../cloudflare/member-access.mjs');
   const { createHash } = await import('node:crypto');
@@ -204,6 +204,15 @@ await t('學員：看得到課程與推薦，看不到夥伴頁', async () => {
   assert.deepEqual(my.items.recommend.map(x => x.href), ['/articles/hello/']);
   assert.equal(my.items.notice.length + my.items.todo.length, 0);
   assert.ok(!JSON.stringify(my).includes('s@gmail.com'));
+});
+await t('右上角會員鈕：沒登入寫會員登入，登入後換成暱稱與已登入，暱稱有跳脫', async () => {
+  const nav = h => /<nav class="top">.*?<\/nav>/s.exec(h)[0];
+  const out = nav(await (await get('/members/')).text()); assert.ok(out.includes('會員登入') && !out.includes('已登入'));
+  const c = await person('nav@example.com', null, { nick: '江江<b>' }), on = nav(await (await get('/members/', { cookie: c.cookie })).text());
+  assert.ok(on.includes('nav-member jy-in') && on.includes('江江&lt;b&gt;') && on.includes('已登入') && !on.includes('會員登入') && !on.includes('江江<b>'));
+  for (const p of ['/members/about/', '/members/plus/']) assert.ok(nav(await (await get(p, { cookie: c.cookie })).text()).includes('已登入'), p);
+  const js = readFileSync(new URL('../member-nav.js', import.meta.url), 'utf8'); // 兩份文字要一致
+  assert.ok(js.includes("out: '會員登入', on: '已登入'")); assert.match(readFileSync(new URL('../mika-chat-widget.js', import.meta.url), 'utf8'), /member-nav\.js/);
 });
 await t('管理員首頁跟一般人同版型、多最高管理者專區，?as 模擬學員與夥伴；非管理員帶 ?as 沒用', async () => {
   const home = own(await (await get('/members/', { cookie: admin.cookie })).text());
@@ -450,7 +459,7 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
   // 2026-12-28 登出入口：免費、付費會員首頁都有登出連結；暱稱頭像頁帶新版腳本與提示
   assert.ok(paid.includes('href="/members/profile/#jy-logout">登出</a>'));
   const prof = await (await get('/members/profile/', { cookie: paidC })).text();
-  assert.ok(prof.includes('/member-comments.js?v=20261228') && prof.includes('按暱稱旁邊的「登出」'));
+  assert.ok(prof.includes('/member-comments.js?v=20261229') && prof.includes('按暱稱旁邊的「登出」'));
   for (const h of [about, guest]) assert.equal(h.split('id="guide"').length, 2);
   for (const raw of [guest]) {
     // 總表的說明浮層（2026-12-21 江江）：先驗每個虛線字都有說明，再去掉浮層比對表格本身

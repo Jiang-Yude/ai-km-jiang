@@ -105,6 +105,9 @@ export function readCookie(request, name) {
 }
 const oauthCookie = (state, maxAge) => `${oauthName(state)}=${maxAge ? state : ''}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 const sessionCookie = (sid, maxAge) => `${COOKIE}=${sid}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+// 登入狀態的記號：登入、登出、改暱稱頭像時換新，/member-nav.js 看它有沒有變來決定要不要重問。只有時間戳，不含個資，也不能拿來登入。
+// /member/me 只讀不寫這個 cookie：查詢回應若也會改它，慢回來的舊答案就可能蓋掉剛登入的新狀態
+const markCookie = now => `jy_in=${now.toString(36)}; Path=/; Secure; SameSite=Lax; Max-Age=${SESSION_TTL}`;
 
 // 內建瀏覽器登入說明頁：不建登入狀態，只給步驟和可以長按複製的網址
 function inAppPage(link) {
@@ -329,12 +332,13 @@ export async function handleMember(context, deps = {}) {
       const h = new Headers({ ...headersBase(), Location: saved.ret });
       h.append('Set-Cookie', sessionCookie(sid, SESSION_TTL));
       h.append('Set-Cookie', oauthCookie(state, 0));
+      h.append('Set-Cookie', markCookie(now));
       return new Response(null, { status: 302, headers: h });
     }
 
     if (path === '/member/me' && method === 'GET') {
       const u = await currentUser(request, redis);
-      return json({ user: await publicUser(u, cfg) });
+      return json({ user: await publicUser(u, cfg), mark: readCookie(request, 'jy_in') }); // mark：這份答案對應哪個記號，前端用它核對
     }
 
     const avatarMatch = path.match(/^\/member\/avatar\/([A-Za-z0-9_-]{12})$/);
@@ -374,7 +378,7 @@ export async function handleMember(context, deps = {}) {
       const pid = PID_RE.test(base.pid || '') ? base.pid : randomId(9);
       const next = { ...base, pid, av: now.toString(36), avatar: 'upload' };
       await redis(['SET', 'member:avatar:' + pid, JSON.stringify({ d: m[2], ts: now })], ['SET', 'member:user:' + u.sub, JSON.stringify(next)]);
-      return json({ user: await publicUser(next, cfg) });
+      return json({ user: await publicUser(next, cfg) }, 200, { 'Set-Cookie': markCookie(now) });
     }
 
     if (path === '/member/comments/reset-avatar' && method === 'POST') {
@@ -418,14 +422,16 @@ export async function handleMember(context, deps = {}) {
       const { sid, ...stored } = u;
       const next = { ...stored, nick, avatar };
       await redis(['SET', 'member:user:' + u.sub, JSON.stringify(next)]);
-      return json({ user: await publicUser(next, cfg) });
+      return json({ user: await publicUser(next, cfg) }, 200, { 'Set-Cookie': markCookie(now) });
     }
 
     if (path === '/member/logout' && method === 'POST') {
       if (writeGuard(request, url)) return json({ error: 'forbidden' }, 403);
       const sid = readCookie(request, COOKIE);
       if (/^[A-Za-z0-9_-]{40,64}$/.test(sid)) await redis(['DEL', 'member:sess:' + sid]);
-      return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0) });
+      const out = json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0) });
+      out.headers.append('Set-Cookie', markCookie(now));
+      return out;
     }
 
     if (path === '/member/comments' && method === 'GET') {

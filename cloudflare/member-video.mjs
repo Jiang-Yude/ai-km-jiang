@@ -6,7 +6,7 @@
 //   - 每個請求（含拖拉進度的每一段）都重新檢查身分；只認登入會員身上的標籤與管理員，不認專屬連結
 //   - 畫面疊「會員名稱＋短代碼」：代碼由 Google sub 算出，不放 email；不另存觀看紀錄（隱私說明承諾可全部清除）
 //   - 擋不住會員自己下載、螢幕錄影、共用帳號
-import { LINE_LINK, PAID_VIDEOS, endZh, areaConfig, resolveIdentity, secureHeaders, sha256, page, gBtn } from './member-access.mjs';
+import { LINE_LINK, PAID_VIDEOS, endZh, areaConfig, resolveIdentity, secureHeaders, sha256, page, gBtn, withNav } from './member-access.mjs';
 import { redisClient } from './member.mjs';
 import { serveR2 } from './gated-course.mjs';
 
@@ -30,7 +30,8 @@ const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;'
 const FS_JS = "(()=>{const b=document.getElementById('fs'),w=document.getElementById('vw');if(!w||!w.requestFullscreen)return;b.hidden=false;b.onclick=()=>document.fullscreenElement?document.exitFullscreen():w.requestFullscreen().catch(()=>{})})()";
 const CSS = `.vw{position:relative;aspect-ratio:16/9;background:#1a1612;border-radius:16px;overflow:hidden}.vw:fullscreen{border-radius:0;aspect-ratio:auto}.vw video{width:100%;height:100%;display:block}.wm{position:absolute;pointer-events:none;color:rgba(255,255,255,.42);text-shadow:0 0 3px rgba(0,0,0,.7);font-size:clamp(12px,1.6vw,18px);white-space:nowrap;animation:wm 48s steps(1) infinite}@keyframes wm{0%{left:4%;top:8%}25%{left:58%;top:14%}50%{left:30%;top:46%}75%{left:8%;top:72%}}.ol{padding-left:1.3em;margin:8px 0 18px}.deck{width:100%;aspect-ratio:16/9;border:1px solid #e8dfc9;border-radius:16px;background:#fff;display:block;margin-bottom:14px}.vip{background:#fff;border:1px solid #e8dfc9;border-top:6px solid #a08144;border-radius:20px;padding:20px 22px 24px;margin-top:34px}.vip h2{margin:0 0 6px}.open{background:#fff4f1;border:1px solid #e85a4f;border-radius:14px;padding:12px 16px;margin:12px 0}.chs{list-style:none;padding:0;margin:14px 0 0}.chs>li{scroll-margin-top:84px;margin:0;border-top:1px solid #e8dfc9;padding:14px 0}.ch{display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-items:center;color:#1a1612;text-decoration:none}.ch .no{font-weight:700;color:#a08144;white-space:nowrap}.ch b{display:block;font-size:20px}.ch small{display:block}.ch .go{white-space:nowrap;border:1px solid #e85a4f;color:#c23c31;border-radius:99px;padding:6px 16px;font-size:16px}.ch[aria-current] .go{background:#e85a4f;color:#fff}.pl{margin-top:14px}@media(max-width:760px){.vip{padding:16px 14px 18px}.ch{grid-template-columns:1fr auto}.ch .no{grid-column:1/-1}.deck{display:none}}.vbtn{font:inherit;font-size:16px;margin-top:10px;padding:8px 18px;border-radius:99px;border:1px solid #a08144;background:#fff;color:#1a1612;cursor:pointer}`;
 
-export async function handleVideo(context, deps = {}) {
+export const handleVideo = async (context, deps = {}) => withNav(context.request, await videoInner(context, deps));
+async function videoInner(context, deps) {
   const { request, env } = context;
   const url = new URL(request.url);
   const plain = (body, status, extra = {}) => new Response(body, { status, headers: secureHeaders({ 'Content-Type': 'text/plain; charset=utf-8', ...extra }) });
