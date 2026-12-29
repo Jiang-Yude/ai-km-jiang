@@ -2,8 +2,8 @@
    search.js · 全站搜尋頁邏輯
    ------------------------------------------------------------
    fetch /site-index.json，讀 URL 參數 q（關鍵字）與 type（類型篩選），
-   對 title / summary / problem / audience / tags / id 做不分大小寫子字串
-   比對，即時輸入即過濾。索引本身由 scripts/build-site-index.mjs 產生，
+   用 site-find.js 比對（整句問題也找得到），即時輸入即過濾。
+   價錢、時間、聯絡這類問題，最上面先放固定答案。付費文章照列，標「付費會員」。索引本身由 scripts/build-site-index.mjs 產生，
    本檔只負責讀取與渲染，不做任何資料生成。
    ============================================================ */
 (function () {
@@ -17,6 +17,7 @@
     case: "合作案例",
     page: "網站頁面",
     tool: "工具",
+    offer: "服務",
   };
 
   var input = document.getElementById("site-search-input");
@@ -25,7 +26,10 @@
   var statusEl = document.getElementById("search-status");
   var emptyEl = document.getElementById("search-empty");
 
+  var answerEl = document.getElementById("search-answer");
+
   var allItems = [];
+  var docs = [];
   var activeType = "all";
 
   function getParam(name) {
@@ -81,24 +85,21 @@
     }, 1200);
   }
 
-  function matchesQuery(item, query) {
-    if (!query) return true;
-    var haystack = [
-      item.title,
-      item.summary,
-      item.problem,
-      item.audience,
-      item.id,
-    ]
-      .concat(flattenTags(item.tags))
-      .concat(aliasesFor(item.id))
-      .join(" ")
-      .toLowerCase();
-    // 空格分詞 AND 比對：每個詞都命中才算符合（「角色設定 三視圖」= 兩詞都要有）
-    var tokens = query.split(/\s+/).filter(Boolean);
-    return tokens.every(function (token) {
-      return haystack.indexOf(token) !== -1;
-    });
+  // 比對方法在 site-find.js（文章頁、課程頁共用同一份）
+  function docOf(item) {
+    return {
+      title: item.title,
+      tags: flattenTags(item.tags).concat(aliasesFor(item.id)).join(" "),
+      text: [item.summary, item.problem, item.audience, item.id].join(" "),
+    };
+  }
+
+  function renderAnswer(query) {
+    var c = window.jyFind.card(query);
+    answerEl.hidden = !c;
+    if (!c) { answerEl.innerHTML = ""; return; }
+    function link(u, b) { return '<a href="' + escapeHtml(u) + '"' + (/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : "") + ">" + escapeHtml(b) + "</a>"; }
+    answerEl.innerHTML = "<h2>" + escapeHtml(c.t) + "</h2><p>" + escapeHtml(c.d) + "</p>" + link(c.u, c.b) + (c.u2 ? link(c.u2, c.b2) : "");
   }
 
   function renderCard(item) {
@@ -122,6 +123,7 @@
       '<span class="search-card-badge">' +
       escapeHtml(badge) +
       "</span>" +
+      (item.paid ? '<span class="search-card-badge paid">付費會員</span>' : "") +
       "<h3>" +
       escapeHtml(item.title) +
       "</h3>" +
@@ -135,13 +137,15 @@
 
   function render() {
     var query = (input.value || "").trim().toLowerCase();
-    var matched = allItems.filter(function (item) {
-      var typeMatch = activeType === "all" || item.type === activeType;
-      return typeMatch && matchesQuery(item, query);
-    });
+    var found = window.jyFind.rank(docs, query);
+    var list = found ? found.hits.map(function (n) { return allItems[n]; }) : allItems;
+    var matched = list.filter(function (item) { return activeType === "all" || item.type === activeType; });
 
+    renderAnswer(query);
     resultsEl.innerHTML = matched.map(renderCard).join("");
-    statusEl.innerHTML = "符合 <b>" + matched.length + "</b> 項";
+    statusEl.innerHTML = "找到 <b>" + matched.length + "</b> 筆" +
+      (found && !found.exact && matched.length ? "，沒有字完全一樣的，先列最接近的" : "") +
+      (activeType !== "all" && list.length > matched.length ? '，現在只看「' + TYPE_LABELS[activeType] + '」 <button type="button" id="search-all">看全部 ' + list.length + " 筆</button>" : "");
     emptyEl.classList.toggle("show", matched.length === 0);
     queueQueryLog(query, matched.length);
   }
@@ -171,6 +175,13 @@
     });
 
     input.addEventListener("input", render);
+    statusEl.addEventListener("click", function (e) {
+      if (e.target.id !== "search-all") return;
+      setActiveType("all");
+      render();
+      input.focus();
+    });
+    if (!initialQuery) input.focus();
 
     resultsEl.addEventListener("click", function (e) {
       var card = e.target.closest("a.search-card");
@@ -187,6 +198,7 @@
       })
       .then(function (data) {
         allItems = Array.isArray(data.items) ? data.items : [];
+        docs = allItems.map(docOf);
         render();
       })
       .catch(function (err) {

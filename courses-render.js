@@ -469,7 +469,10 @@
     if (!target) return;
     const F = _mFilter;
     const q = (F.q || '').toLowerCase();
-    const hitQ = (parts) => !q || parts.join(' ').toLowerCase().includes(q);
+    // 比對方法在 site-find.js（全站搜尋、文章頁共用同一份）
+    const pick = (list, parts) => { const r = q && window.jyFind.rank(list.map(x => ({ title: x.title, tags: (x.tags || []).join(' '), text: parts(x).join(' ') })), q); return r ? new Set(r.hits.map(n => list[n])) : null; };
+    const okC = pick(COURSES, c => [c.summary || '', c.type_label || '']), okO = pick(window.PAID_OFFERS || [], o => [o.brief, o.level]);
+    const hitC = c => !okC || okC.has(c), hitO = o => !okO || okO.has(o);
     const hitVenue = (v) => F.venue === 'all' || (v || '') === F.venue;
     const grid = (items) => `<div class="list-grid cols-3">${items.join('')}</div>`;
     const header = (t, n, intro) => `<div class="group-header"><h2>${t}</h2><span class="group-count">${n} 項</span></div>` + (intro ? `<p class="group-intro">${intro}</p>` : '');
@@ -479,7 +482,7 @@
     // 籌備中區已移除：日期未定的課不上頁面（2026-08-24 江江指示），資料層 phase: incubating 只當隱藏標記
     if (F.type === 'all') {
       const soon = COURSES
-        .filter(c => isUpcoming(c) && !isIncubating(c) && !inBanner(c) && hitVenue(c.venue_mode) && hitQ([c.title, c.summary || '', (c.tags || []).join(' '), c.type_label || '']))
+        .filter(c => isUpcoming(c) && !isIncubating(c) && !inBanner(c) && hitVenue(c.venue_mode) && hitC(c))
         .sort(byPinnedThenDate);
       if (soon.length) {
         html += header('近期課程', soon.length, '最近要上的課排最前面；免費課、付費課、邀約課看卡片上的標籤。');
@@ -489,8 +492,8 @@
 
     // 收費課程（常設 offers + 有日期的付費場次）：只在「收費課」篩選下顯示，全部視圖交給近期課程區
     if (F.type === 'paid') {
-      const offers = (window.PAID_OFFERS || []).filter(o => hitVenue(o.venue_mode) && hitQ([o.title, o.brief, o.level, (o.tags||[]).join(' ')]));
-      const paidRuns = COURSES.filter(c => inferType(c) === 'paid' && !isIncubating(c) && !inBanner(c) && hitVenue(c.venue_mode) && hitQ([c.title, c.summary||'', (c.tags||[]).join(' ')]));
+      const offers = (window.PAID_OFFERS || []).filter(o => hitVenue(o.venue_mode) && hitO(o));
+      const paidRuns = COURSES.filter(c => inferType(c) === 'paid' && !isIncubating(c) && !inBanner(c) && hitVenue(c.venue_mode) && hitC(c));
       if (offers.length + paidRuns.length) {
         html += header('收費課程', offers.length + paidRuns.length, '');
         html += grid(offers.map(paidCardHTML).concat(paidRuns.map(cardHTML)));
@@ -499,13 +502,13 @@
     // 免費講座（只放未來場次；過去場次統一進下方「過去目錄」，2026-08-24 江江指示）
     const isInvited = (c) => inferType(c) === 'external' || inferType(c) === 'podcast' || (inferType(c) === 'other' && (c.registration || {}).status === 'private');
     if (F.type === 'free') {
-      const up = COURSES.filter(c => inferType(c) === 'free' && isUpcoming(c) && hitVenue(c.venue_mode) && hitQ([c.title, c.summary||'', (c.tags||[]).join(' ')]))
+      const up = COURSES.filter(c => inferType(c) === 'free' && isUpcoming(c) && hitVenue(c.venue_mode) && hitC(c))
         .sort(byPinnedThenDate);
       if (up.length) { html += header('免費講座 · 近期', up.length); html += grid(up.map(cardHTML)); }
     }
     // 邀約授課（只放未來場次）
     if (F.type === 'invited') {
-      const up = COURSES.filter(c => isInvited(c) && isUpcoming(c) && hitVenue(c.venue_mode) && hitQ([c.title, c.summary||'', (c.tags||[]).join(' ')]))
+      const up = COURSES.filter(c => isInvited(c) && isUpcoming(c) && hitVenue(c.venue_mode) && hitC(c))
         .sort(byPinnedThenDate);
       if (up.length) { html += header('邀約授課 · 近期受邀', up.length); html += grid(up.map(cardHTML)); }
     }
@@ -515,12 +518,13 @@
         || (F.type === 'free' && inferType(c) === 'free')
         || (F.type === 'paid' && inferType(c) === 'paid')
         || (F.type === 'invited' && isInvited(c));
-      const past = COURSES.filter(c => isPast(c) && typeHit(c) && hitVenue(c.venue_mode) && hitQ([c.title, c.summary||'', (c.tags||[]).join(' '), c.type_label||'']))
+      const past = COURSES.filter(c => isPast(c) && typeHit(c) && hitVenue(c.venue_mode) && hitC(c))
         .sort((a,b)=>parseDate(b.date)-parseDate(a.date));
       if (past.length) { html += header('過去目錄', past.length, '已上過的場次照時間排，免費課、邀約課、付費課看卡片標籤；含簡報或回放的可補看。'); html += grid(past.map(cardHTML)); }
     }
 
     if (!html) html = `<p style="text-align:center;color:var(--ink-faint);padding:48px;">沒有符合條件的課程，換個篩選或關鍵字試試。</p>`;
+    if (q) html = `<p style="margin:0 0 20px;font-size:17px;">現在只看課程。<a href="/search.html?q=${encodeURIComponent(F.q)}" style="font-weight:700;">改搜全站 →</a></p>` + html;
     target.innerHTML = html;
     initCalendar();
     if (window.attachLocalSpotlight) target.querySelectorAll('.list-card').forEach(window.attachLocalSpotlight);

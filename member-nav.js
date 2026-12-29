@@ -9,7 +9,8 @@
   var KEY = 'jyNav.v1', MAX_AGE = 30 * 60 * 1000;
   var cur, tries = 0, busy = null, again = false; // cur：目前顯示的人（undefined＝還不知道）
   var TEXT = { out: '會員登入', on: '已登入' };
-  var CSS = 'a.nav-member.jy-in,a.jy-m{display:inline-flex!important;align-items:center;gap:7px;white-space:nowrap}' +
+  var CSS = 'nav.top a.jy-find{display:inline-flex!important;align-items:center;gap:5px;white-space:nowrap}.jy-mw{margin-left:auto;justify-self:end;display:inline-flex;align-items:center;gap:2px}.jy-mw[hidden]{display:none!important}nav.top .container:has(>.jy-mw:not([hidden])){grid-template-columns:auto 1fr auto!important}a.jy-fm{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:#3a342d}' +
+    'a.nav-member.jy-in,a.jy-m{display:inline-flex!important;align-items:center;gap:7px;white-space:nowrap}' +
     'nav.top a.nav-member.jy-in{background:#eef7f1!important;border-color:#4f9a72!important;color:#1a1612!important;padding:4px 12px 4px 5px!important;vertical-align:middle;margin-block:-6px}' +
     'nav.top ul.nav-menu a.nav-member.jy-in::before{display:none!important}' +
     '.jy-av{width:26px;height:26px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none;font-size:16px;line-height:1}' +
@@ -35,9 +36,21 @@
   function mobile() {
     // 手機版選單收在漢堡裡，狀態會看不到：在漢堡旁邊多放一顆
     document.querySelectorAll('nav.top .nav-toggle').forEach(function (t) {
-      var m = t.previousElementSibling;
-      if (!m || !m.classList.contains('jy-m')) { m = document.createElement('a'); m.className = 'jy-m'; m.href = '/members/'; m.rel = 'nofollow'; t.parentNode.insertBefore(m, t); if (cur === undefined) m.textContent = '會員'; else fill(m, cur); }
-      m.hidden = getComputedStyle(t).display === 'none';
+      // 導覽列在手機是固定格數，放大鏡和會員鈕要包在同一格，漢堡才不會被擠到下一行
+      var box = t.previousElementSibling, m;
+      if (!box || !box.classList.contains('jy-mw')) { box = document.createElement('span'); box.className = 'jy-mw'; box.appendChild(glass('jy-fm', false)); t.parentNode.insertBefore(box, t); }
+      m = box.querySelector('a.jy-m');
+      if (!m) { m = document.createElement('a'); m.className = 'jy-m'; m.href = '/members/'; m.rel = 'nofollow'; box.appendChild(m); if (cur === undefined) m.textContent = '會員'; else fill(m, cur); }
+      box.hidden = m.hidden = getComputedStyle(t).display === 'none';
+    });
+  }
+  // 全站搜尋入口（2026-12-29 江江：「導覽列上面要有全站搜尋」）：桌機寫「搜尋」，手機只放放大鏡；會員區那份在 member-access.mjs
+  var GLASS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
+  function glass(cls, word) { var a = document.createElement('a'); a.className = cls; a.href = '/search.html'; a.setAttribute('aria-label', '搜尋全站'); a.innerHTML = GLASS + (word ? '<span>搜尋</span>' : ''); return a; }
+  function finder() {
+    document.querySelectorAll('nav.top a.nav-member').forEach(function (a) {
+      var li = a.closest('li'); if (!li || li.parentNode.querySelector('.jy-find,a[href="/search.html"]')) return;
+      var n = document.createElement('li'); n.appendChild(glass('jy-find', true)); li.parentNode.insertBefore(n, li);
     });
   }
   function render(u) { cur = u; mobile(); document.querySelectorAll('nav.top a.nav-member,nav.top a.jy-m').forEach(function (a) { fill(a, u); }); }
@@ -66,6 +79,7 @@
   function start() {
     if (!document.querySelector('nav.top a.nav-member')) return;
     var s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s);
+    finder(); mobile(); // 先放好放大鏡，不等登入狀態回來
     go();
     window.addEventListener('resize', mobile);
     window.addEventListener('pageshow', function (e) { if (e.persisted) go(); });

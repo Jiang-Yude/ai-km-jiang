@@ -68,7 +68,7 @@
 <meta name="twitter:title" content="小工具 · 江江教練｜AI 教練・企業陪跑・知識管理">
 <meta name="twitter:description" content="免費技能包直接帶走，付費工作流陸續上架：小編圖文、文書資料處理、講師備課、受眾調研機。">
 <meta name="twitter:image" content="https://jiangyude.com/images/intro-jiang.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"小工具 · 江江教練｜AI 教練・企業陪跑・知識管理","description":"免費技能包直接帶走：技能包大師、納瓦爾、馬斯克分身、人格思維提煉、問題拆解、整站搬離建站平台、YouTube 變網頁報告。網頁小工具點開就能用。陪跑客戶專區的技能包隨陪跑交付，也可以單買。","url":"https://jiangyude.com/skills.html","inLanguage":"zh-Hant","isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@aipkmcc","https://www.instagram.com/jiang_yude_coach/"]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"小工具 · 江江教練｜AI 教練・企業陪跑・知識管理","description":"免費技能包直接帶走：技能包大師、納瓦爾、馬斯克分身、人格思維提煉、問題拆解、整站搬離建站平台、YouTube 變網頁報告。網頁小工具點開就能用。陪跑客戶專區的技能包隨陪跑交付，也可以單買。","url":"https://jiangyude.com/skills.html","inLanguage":"zh-Hant","isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@jiangyude","https://www.instagram.com/jiang_yude_coach/"]}}</script>
 <style>
 .mk-demo-section{padding:0 0 64px;background:var(--bg)}
 .mk-demo{margin-top:18px;background:#fff;border:1px solid rgba(160,129,68,.25);border-radius:18px;padding:26px 28px}
@@ -172,9 +172,8 @@
     <a class="nav-brand-img" href="index.html"><img src="images/footer-signature.png" alt="江江教練 | 江昱德" /></a>
     <button class="nav-toggle" aria-label="選單"><span></span><span></span><span></span></button>
     <ul class="nav-menu">
-      <li><a href="courses.html">課程</a></li>
       <li><a href="offers.html">服務</a></li>
-      <li><a href="social-marketing.html">行銷</a></li>
+      <li><a href="courses.html">課程</a></li>
       <li><a href="articles.html">文章</a></li>
       <li><a href="skills.html" class="active">免費資源</a></li>
       <li><a href="/members/" rel="nofollow" class="nav-member">會員</a></li>
@@ -193,9 +192,51 @@
 </div>
 
 <style>
+  /* 講座和文章怎麼看（2026-12-29 江江定三塊順序與顏色，並指定放免費資源頁）；會員頁只留連結，規則只寫在這裡 */
+  .hw{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  .hw>div{border-radius:18px;padding:18px 20px;border-top:6px solid;min-width:0}
+  .hw b{display:block;font-size:20px;line-height:1.4;margin-bottom:6px}
+  .hw p{margin:0;font-size:17px;line-height:1.6;color:#3a342d}
+  .hw small{display:block;margin-top:8px;font-size:16px;line-height:1.6;color:#3a342d}
+  .hw .h-g{background:#e6f2ec;border-color:#2f7359}.hw .h-g b{color:#24594a}
+  .hw .h-b{background:#e6eff7;border-color:#2f6a9e}.hw .h-b b{color:#24547d}
+  .hw .h-r{background:#fdeae7;border-color:#c8402f}.hw .h-r b{color:#a83224}
+  .hwn{margin-top:14px;background:#fff;border:2px solid #c8402f;border-radius:18px;padding:16px 20px;font-size:17px;line-height:1.7}
+  #how-to-watch[hidden],#how-to-watch [hidden]{display:none!important}.hwn h3{margin:0 0 6px;font-size:20px;color:#a83224}.hwn p{margin:0;color:#3a342d}.hwn a{color:#24547d;text-decoration:underline;text-underline-offset:4px}
+  @media(max-width:700px){.hw{grid-template-columns:1fr}}
 </style>
 <section>
   <div class="container">
+
+    <!-- 講座和文章怎麼看：限時免費那塊預設隱藏，時間內才打開，過期自動不出現；網址與截止時間要跟 cloudflare/member-access.mjs 的 PAID_VIDEOS 一致（tests/member-access 會比對） -->
+    <div class="skill-section" id="how-to-watch">
+      <div class="skill-section-head"><h2>講座和文章怎麼看</h2></div>
+      <div class="hw"><div class="h-g"><b>講座當天：免費</b><p>免費講座，現場來聽都不用錢。</p></div><div class="h-b"><b>講座結束後：付費會員專屬</b><p>想看回放，要加入付費會員。</p><small>付費會員預計 2027 年 1 月開放，現在還不能加入。</small></div><div class="h-r"><b>有時候：限時免費</b><p>部分回放和付費文章，會免費開放幾天。</p></div></div>
+      <div class="hwn" data-until="2027-01-06T00:00:00+08:00" hidden><h3>現在限時免費中</h3><p><a href="/members/videos/muse-1227/">Muse AI 可以用嗎？先想清楚，你拿什麼去換｜2026/12/27 講座，影片分四章</a><br>看到 2027 年 1 月 5 日 23:59（台灣時間），用 Google 登入就能看。</p></div>
+      <p id="hw-paid" style="font-size:17px" hidden>你是付費會員，講座回放和付費文章都看得到，不用管限時免費。</p>
+      <script>
+      (function(){
+        // 付費會員不用看這一區（2026-12-29 江江）；有登入才問伺服器，問不到就照常顯示。回到這頁（上一頁、切回分頁）會重新核對，換帳號或過期不會留著舊畫面
+        var box=document.getElementById('how-to-watch'),note=document.getElementById('hw-paid'),n=0,first=true;
+        function draw(paid){
+          var here=location.hash==='#how-to-watch';
+          box.hidden=paid&&!here;note.hidden=!paid;
+          box.querySelectorAll('.hw,.skill-section-head').forEach(function(e){e.hidden=paid});
+          box.querySelectorAll('.hwn[data-until]').forEach(function(e){e.hidden=paid||!(Date.now()<Date.parse(e.dataset.until))});
+          if(first&&here)box.scrollIntoView();first=false;
+        }
+        function check(){
+          var k=++n;
+          if(!/(?:^|;\s*)jy_in=/.test(document.cookie))return draw(false);
+          if(first)box.hidden=true;
+          fetch('/members/me.json',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(d){if(k===n)draw(!!d.paid)}).catch(function(){if(k===n)draw(false)});
+        }
+        check();
+        addEventListener('pageshow',function(e){if(e.persisted)check()});
+        document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+      })();
+      </script>
+    </div>
 
     <!-- ========== 網頁小工具（2026-09-30 江江：小工具放在技能包上面，戰力大樓併進來） ========== -->
     <div class="skill-section" id="web-tools">
@@ -588,7 +629,7 @@
       <a href="https://www.threads.com/@jiang_yude_coach" target="_blank" rel="noopener">Threads ↗</a>
       <a href="https://vocus.cc/salon/Jiang_Coach" target="_blank" rel="noopener">方格子 ↗</a>
       <a href="https://www.instagram.com/jiang_yude_coach/" target="_blank" rel="noopener">IG ↗</a>
-      <a href="https://www.youtube.com/@aipkmcc" target="_blank" rel="noopener">YouTube ↗</a>
+      <a href="https://www.youtube.com/@jiangyude" target="_blank" rel="noopener">YouTube ↗</a>
       <a href="https://github.com/Jiang-Yude" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
     <div class="foot-meta">免費小工具與技能包 · 陪跑客戶專區只展示不下載</div>

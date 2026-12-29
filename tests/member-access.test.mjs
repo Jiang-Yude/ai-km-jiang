@@ -464,12 +464,12 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
   for (const raw of [guest]) {
     // 總表的說明浮層（2026-12-21 江江）：先驗每個虛線字都有說明，再去掉浮層比對表格本身
     const h = raw, tips = [...raw.matchAll(/<span class="tip" role="button" tabindex="0" aria-expanded="false">/g)].length;
-    assert.equal(tips, 4 + 12 + 11); assert.equal(raw.split('<span class="tb').length - 1, tips); assert.ok(raw.includes('滑鼠移到有虛線的字上面，就有詳細說明。用手機的話，點一下。'));
+    assert.equal(tips, 4 + 12 + 14); assert.equal(raw.split('<span class="tb').length - 1, tips); assert.ok(raw.includes('滑鼠移到有虛線的字上面，就有詳細說明。用手機的話，點一下。'));
     const table = raw.slice(raw.indexOf('<table class="wide">'), raw.indexOf('</table>'));
     const plain = table.replace(/<span class="tb(?: big)?">[\s\S]*?<\/span><\/span>(?=<\/t[hd]>)/g, '').replace(/<span class="tip"[^>]*>/g, '');
     const wide = plain + '</tbody></table>';
     assert.deepEqual([...wide.slice(0, wide.indexOf('</thead>')).matchAll(/<th scope="col">(.*?)<\/th>/g)].map(m => m[1].replace('<wbr>', '')), ['內容', '免費會員', '付費會員', '單買課程', '陪跑客戶']);
-    for (const x of [about, guest]) assert.ok(!/講座回放|講座整理|看錄影|電子報|每週挑三篇|每週為你挑|每兩週/.test(x)); // 江江 2026-12-21：不賣回放、不做電子報
+    for (const x of [about, guest]) assert.ok(!/講座整理|看錄影|電子報|每週挑三篇|每週為你挑|每兩週/.test(x)); // 江江 2026-12-21：不做電子報；2026-12-29 起講座回放的規則寫在「講座和文章怎麼看」
     assert.ok(!about.includes('id="preview"')); // 說明頁不再放一份預覽
     assert.ok(!about.includes('合作夥伴') && !guest.includes('合作夥伴') && !guest.includes('只有你和江江') && !free.includes('只有你和江江')); // 江江 2026-12-21：介紹頁不放合作夥伴，紀錄那段拿掉
     const row = wide.slice(wide.indexOf('<th scope="row">會員專屬影片')); // 只有付費會員與陪跑客戶有
@@ -486,7 +486,7 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     }
     assert.ok(plain.includes('<td>✅ 該系列</td>') && plain.includes('<td>✅ 該課程</td>') && plain.includes('<span class="sr">沒有</span>'));
     // 順序：Hero → 找回舊課 → 總表 → 常見問題 → 其他區塊
-    const order = ['class="hero"', 'id="old-courses"><h2>', 'id="guide"><h2>2027 年新的會員制度：四種會員差在哪</h2>', 'id="guide-faq"><h2>常見問題</h2>', '為什麼要加入會員', '隱私說明</a></p>'].map(k => h.indexOf(k));
+    const order = ['class="hero"', 'id="old-courses"', 'id="guide"><h2>2027 年新的會員制度：四種會員差在哪</h2>', 'id="guide-faq"><h2>常見問題</h2>', '為什麼要加入會員', '隱私說明</a></p>'].map(k => h.indexOf(k));
     assert.ok(order[0] > 0 && order.every((v, k) => k === 0 || v > order[k - 1]), order.join());
     assert.equal(h.split('id="old-courses"').length, 2);
     assert.ok(!h.includes('id="notes"') && !h.includes('href="#notes"') && !h.includes('id="guide-kinds"') && !h.includes('註記') && !h.includes('對照表怎麼看')); // 江江 2026-12-21：都整合到總表，滑鼠移上去就有
@@ -499,7 +499,7 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.ok(faq.includes('付費會員怎麼加入？在哪裡付款？') && faq.includes('現在還不能加入，也還沒有付款的地方') && !faq.includes('自動扣'));
     assert.ok(![sec(1), faq].some(x => x.includes('<details class="fold" open'))); // 全部預設收合
     // 精簡後規則一條都不能掉，而且整頁只寫一次
-    for (const k of ['技能包和會員專屬影片，有更新就放。進階文章每月 4 篇、線上讀書會每月 1 場（分享這個月 AI 的機制與概念，也可以帶問題來問）。另外有付費會員群，可以在裡面聊天，每月 1 號和 15 號更新（準備中）。先從這些開始，之後慢慢追加。',
+    for (const k of ['技能包和會員專屬影片，有更新就放。進階文章每月 4 篇、線上讀書會每月 1 場（分享這個月 AI 的機制與概念，也可以帶問題來問）。另外有付費會員群，可以在裡面聊天，內容隨時更新，每月 1 號和 16 號出一份 AI 雙週看，群裡會貼一句重點和連結，通知你回來看（準備中）。先從這些開始，之後慢慢追加。',
       '其他身分是往上加的', '只有<b>你買的那個系列</b>用的技能包。', '你拿到的是<b>平常工作用得到的技能包</b>，不用買課就有。', '第一批開放哪幾個，定了會列在這裡。', '是陪跑期間的權限',
       '用公開技能包、參加免費講座直播、加入免費 LINE 群。留言、收藏、閱讀紀錄都能用。', '不含系列課程，課程要另外買。', '到期前會提醒你，不會自動扣款。', '開放前不收錢', '費用和加入方式定了，會寫在',
       '還有這堂課的專案討論群', '部分課程會附相關的進階文章，例如剪輯課。', '買了課程，不等於加入付費會員。', '<b>買進階版，簡易版也能用</b>', '用 Muse AI，NT$1,200', '上架，價格也寫在那裡。',
@@ -522,6 +522,37 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.ok(/class="gbtn linebtn" href="https:\/\/line\.me\/R\/ti\/p\/@713kczfc"[^>]*>私訊江江官方 LINE（@713kczfc）/.test(h));
     assert.ok(h.includes('只拿 Email、名字和 Google 頭像') && h.includes('有付費會員身分才看得到全文') && !h.includes('登入之後才看得到'));
   }
+});
+await t('講座和文章怎麼看：規則只寫在免費資源頁，會員頁留連結；限時免費的網址與截止時間跟 PAID_VIDEOS 一致', async () => {
+  const { PAID_VIDEOS, endZh } = await import('../cloudflare/member-access.mjs');
+  const { readFileSync } = await import('node:fs');
+  const sk = readFileSync(new URL('../skills.html', import.meta.url), 'utf8');
+  const k = ['id="how-to-watch"', '<b>講座當天：免費</b>', '<b>講座結束後：付費會員專屬</b>', '<b>有時候：限時免費</b>', 'id="web-tools"'].map(x => sk.indexOf(x));
+  assert.ok(k[0] > 0 && k.every((v, i) => !i || v > k[i - 1]), k.join());
+  const boxes = [...sk.matchAll(/<div class="hwn" data-until="([^"]+)" hidden>.*?href="([^"]+)">([^<]+)<\/a><br>看到 ([^（]+)（/g)];
+  const lim = PAID_VIDEOS.filter(v => v[2]);
+  assert.deepEqual(boxes.map(b => [b[2], b[3], Date.parse(b[1]), b[4]]), lim.map(([h, x, u]) => [h, x, u, endZh(u - 60e3)]));
+  for (const path of ['/members/', '/members/about/']) {
+    const h = await (await get(path)).text();
+    assert.ok(h.includes('href="/skills#how-to-watch"') && !h.includes('<b>講座當天：免費</b>'), path);
+    assert.ok(h.includes('不會，只有標「限時免費」的例外。') && h.includes('到期後會變成付費會員專屬') && h.includes('限時免費時<wbr>可看'));
+  }
+});
+await t('快訊認身分：沒登入與免費看限時免費，付費不看；剪輯課排最前；管理者全看；更新紀錄自動產生、不含未來日期', async () => {
+  const on = Date.parse('2026-12-30T12:00:00+08:00'), off = Date.parse('2027-01-06T00:00:00+08:00');
+  const items = [['article', '/articles/a/', '新文章甲｜副標', '2026-12-28'], ['article', '/articles/ai-teaching-video-own-workstation/', '付費乙', '2026-12-20'], ['skill', '/skills#x', '技能丙', '2026-10-01'], ['article', '/articles/f/', '未來丁', '2027-03-01'], ['article', '/articles/o/', '太舊戊', '2026-01-01'], ['course', '/courses/c/', '課程己', '2026-12-29'], ['article', '//evil.example/', '壞網址', '2026-12-29']]
+    .map(([type, url, title, date]) => ({ type, url, title, date }));
+  const e = { ...env, ASSETS: { fetch: async () => new Response(JSON.stringify({ items })) } };
+  const news = async (cookie, now, path = '/members/') => { const h = await (await handleMembers({ request: new Request(ORIGIN + path, { headers: { 'CF-Connecting-IP': '1.1.1.1', ...(cookie ? { Cookie: cookie } : {}) } }), env: e }, { fetch: fetchImpl, now: () => now })).text(); const i = h.indexOf('id="news"'); return path === '/members/' ? h.slice(i, h.indexOf('</section>', i)) : h; };
+  const free = await person('news-free@example.com'), paid = await person('news-paid@example.com', ['role:member:p3000']), cut = await person('news-cut@example.com', ['course:ai-editing-desk']), boss = await person('boss@example.com');
+  for (const c of ['', free.cookie]) { const n = await news(c, on); assert.ok(n.includes('>限時免費<') && n.includes('12/31（四）晚上 8 點') && n.includes('新文章甲') && n.includes('最近三十天更新了 2 篇') && !n.includes('>進階文章<') && !n.includes('>剪輯課<')); assert.equal(n.split('<small>').length, 4); }
+  assert.ok(!(await news(free.cookie, off)).includes('>限時免費<') && (await news(free.cookie, off)).includes('1/7（四）'));
+  const p = await news(paid.cookie, on); assert.ok(!p.includes('>限時免費<') && p.includes('>進階文章<'));
+  const k = await news(cut.cookie, on); assert.ok(k.indexOf('>剪輯課<') > 0 && k.indexOf('>剪輯課<') < k.indexOf('>限時免費<') && !k.includes('>進階文章<'));
+  const b = await news(boss.cookie, on); for (const x of ['>剪輯課<', '>限時免費<', '>進階文章<', '>接下來上課<']) assert.ok(b.includes(x), x);
+  const u = await news('', on); assert.ok(!['技能丙', '未來丁', '太舊戊', '課程己', 'evil'].some(x => u.includes(x))); // 三十天外、未來、課程、站外網址都不列
+  const me = async c => JSON.parse(await news(c, on, '/members/me.json')).paid;
+  assert.deepEqual([await me(''), await me(free.cookie), await me(paid.cookie), await me(boss.cookie)], [false, false, true, false]);
 });
 await t('會員機制介紹：只有購課紀錄、沒有標籤的人先看到自己的課；密語開通的付費會員也算付費會員', async () => {
   const b = await person('guide-buyer@example.com');
