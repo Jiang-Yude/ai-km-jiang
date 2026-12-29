@@ -39,7 +39,9 @@
     var headers = { 'Accept': 'application/json' };
     if (opt.body) { headers['Content-Type'] = 'application/json'; headers['X-JY-Member'] = '1'; }
     return fetch(path, { method: opt.method || 'GET', headers: headers, body: opt.body ? JSON.stringify(opt.body) : undefined, credentials: 'same-origin' })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d._status = r.status; return d; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d._status = r.status;
+        if (r.ok && /^\/member\/(profile|avatar|logout)$/.test(path) && window.jyNav) window.jyNav(); // 改暱稱、換頭像、登出後，右上角跟著變
+        return d; }); });
   }
   function fmt(ts) {
     try { return new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(ts)); }

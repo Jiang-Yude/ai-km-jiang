@@ -1,6 +1,7 @@
 // 會員登入與留言板的端到端測試：假 Google（自己產 RSA 金鑰簽 id_token）＋假 Upstash（記憶體）
 // 用法：node tests/member.test.mjs
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { handleMember, verifyIdToken } from '../cloudflare/member.mjs';
 
 const enc = new TextEncoder();
@@ -153,6 +154,13 @@ await t('App 內建瀏覽器登入：LINE 自動轉外部瀏覽器一次，轉�
   assert.equal(new URL((await call('/member/login?return=//evil.com', { headers: line })).headers.get('Location'), ORIGIN).searchParams.get('return'), '/');
   assert.equal(states(), n0);
   assert.match((await call('/member/login', { headers: { 'User-Agent': 'Mozilla/5.0 Chrome/140 Safari/537' } })).headers.get('Location'), /^https:\/\/accounts\.google\.com\//);
+});
+await t('登入狀態記號 jy_in：登入、登出會換新，內容只有時間戳；/member/me 只回報不改寫', async () => {
+  const c = await login({ sub: 'mark', name: '記號', email: 'mark@example.com' });
+  const me = await call('/member/me', { cookie: c.cookie + '; jy_in=abc' }); assert.equal(me.headers.get('Set-Cookie'), null);
+  const d = await me.json(); assert.equal(d.mark, 'abc'); assert.equal(d.user.name, '記號');
+  const g = await call('/member/me'); assert.equal(g.headers.get('Set-Cookie'), null); assert.deepEqual(await g.json(), { user: null, mark: '' });
+  const src = readFileSync(new URL('../cloudflare/member.mjs', import.meta.url), 'utf8'); assert.equal(src.split('markCookie(now)').length - 1, 4); // 登入、頭像、暱稱、登出
 });
 await t('重新登入：留住通關密語開通的權限、暱稱，不留舊的 ak', async () => {
   const claims = { sub: 'relogin', name: '重登', email: 'relogin@example.com' };
