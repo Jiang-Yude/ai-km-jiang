@@ -33,7 +33,7 @@ const PAID_TAG = 'role:member:p3000';
 const ID_RE = /^[a-z0-9]{6,12}-[A-Za-z0-9_-]{6,12}$/;
 export const TOPICS = ['帳號與登入', '課程與購買紀錄', '付費會員', '文章內容', '其他'];
 // 開場與送出後都講同一件事（江江 2026-12-29 原話整理，不寫多久會回）
-export const NOTICE = '這裡的訊息會通知江江教練，由江江教練本人處理，請稍等一下。';
+export const NOTICE = '這裡的訊息會通知江江教練，由江江教練或官網管理員星星處理，請稍等一下。';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...headersBase(), 'Content-Type': 'application/json; charset=utf-8' } });
 const randomId = (n = 6) => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -55,9 +55,13 @@ const sha16 = async s => Array.from(new Uint8Array(await crypto.subtle.digest('S
 
 export const isStaff = id => !!(id && id.user && (id.admin || id.tags.includes(MANAGER_TAG)));
 const kindOf = id => id.admin ? '管理員' : id.tags.includes(PAID_TAG) ? '付費會員' : id.tags.length ? '課程或陪跑會員' : '免費會員';
+// 人類回覆（江江 2026-12-29：「只要经过我确认的，都算我说的，不管是 AI 拟稿还是我自己手打」「这是谁的意志」）：
+// 從這條路送出的，都是本人登入後自己按的，一律 human。以後咪卡不經人確認直接回基本問題，要另開一條路、存 'ai'、署名咪卡，不准走這裡。
+// 署名（江江 2026-12-29）：江江＝創辦人，星星＝官網管理員。沒設暱稱就不露出 Google 本名
+const signOf = id => id.admin ? '江江教練（創辦人）' : id.user.nick ? `${id.user.nick}（官網管理員）` : '官網管理員';
 const nameOf = u => (memberDisplay(u) || { name: '讀者' }).name;
 // 給留訊息的本人看的：不帶 sub、不帶是誰回的帳號資訊，只帶內容
-const forOwner = m => ({ id: m.id, topic: m.topic, body: m.body, ts: m.ts, status: m.status, reply: m.reply || '', replyBy: m.replyBy || '', replyTs: m.replyTs || 0 });
+const forOwner = m => ({ id: m.id, topic: m.topic, body: m.body, ts: m.ts, status: m.status, reply: m.reply || '', replyBy: m.replyBy || '', replyKind: m.replyKind || '', replyTs: m.replyTs || 0 });
 const forStaff = (m, trello, slack) => ({ ...forOwner(m), name: m.name, kind: m.kind, trello: trello || 'off', slack: slack || 'off', doneBy: m.doneBy || '' });
 
 const trelloCfg = env => ({ key: String(env.TRELLO_KEY || '').trim(), token: String(env.TRELLO_TOKEN || '').trim(), list: String(env.TRELLO_INBOX_LIST_ID || '').trim() });
@@ -200,13 +204,13 @@ export async function handleMessages(context, deps = {}) {
       const [raw] = await redis(['HGET', 'msg:h', mid]);
       if (!raw) return json({ error: '找不到這則訊息' }, 404);
       const m = JSON.parse(raw);
-      const who = id.admin ? '江江教練' : nameOf(u);
+      const who = signOf(id);
       const hasReply = input.reply !== undefined && input.reply !== null && input.reply !== '';
       if (!hasReply && typeof input.done !== 'boolean') return json({ error: '沒有要改的內容' }, 400);
       if (hasReply) {
         const reply = clean(input.reply, MAX_REPLY);
         if (!reply) return json({ error: `回覆要 1 到 ${MAX_REPLY} 字` }, 400);
-        m.reply = reply; m.replyBy = who; m.replyTs = now; m.status = 'replied'; delete m.doneBy;
+        m.reply = reply; m.replyBy = who; m.replyKind = 'human'; m.replyTs = now; m.status = 'replied'; delete m.doneBy;
       }
       if (input.done === true) { m.status = 'done'; m.doneBy = who; }
       else if (input.done === false) { m.status = m.reply ? 'replied' : 'new'; delete m.doneBy; }

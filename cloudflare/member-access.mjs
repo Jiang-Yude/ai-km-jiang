@@ -247,7 +247,7 @@ const PAID_TAG = 'role:member:p3000';
 // 會員機制負責人（星星）：可以進會員訊息收件頁；跟 member-messages.mjs 的 MANAGER_TAG 同一個字串
 const MANAGER_TAG = 'role:member:manager';
 // 留訊息頁開場那句；跟 member-messages.mjs 的 NOTICE 同一句（那邊 import 本檔，這裡不能反過來 import，tests/member-messages 會比對兩邊一致）
-export const MSG_NOTICE = '這裡的訊息會通知江江教練，由江江教練本人處理，請稍等一下。';
+export const MSG_NOTICE = '這裡的訊息會通知江江教練，由江江教練或官網管理員星星處理，請稍等一下。';
 // 付費會員看得到的進階文章，新的放最上面；tests/member-access 會比對 functions/articles 的閘門，漏列就測試不過
 export const PAID_ARTICLES = [
   ['/articles/muse-ai-connect-claude/', "Muse AI 跟 Claude 怎麼連？｜三種方式，不用另外買 API 金鑰"],

@@ -29,7 +29,11 @@
   var BTN = 'font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:10px 20px;background:#e85a4f;color:#fff';
   var BTN2 = 'font:inherit;cursor:pointer;border:1px solid #d9cfbb;border-radius:12px;padding:8px 16px;background:#fff;color:#1a1612';
   var BODY = 'white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0';
-  var STATUS = { 'new': '等江江處理', replied: '已回覆', done: '已處理完' };
+  var STATUS = { 'new': '等待處理', replied: '已回覆', done: '已處理完' };
+
+  // 江江 2026-12-29：「人類回覆跟 AI 回覆的價值是有差的」，兩種一定分開標；舊的沒記到就不亂標
+  var KIND = { human: '人類回覆', ai: 'AI 回覆' };
+  function replyLine(m) { return (m.replyBy || '江江教練') + '｜' + (KIND[m.replyKind] || '回覆') + '｜' + fmt(m.replyTs); }
 
   function messageCard(m) {
     var card = el('div', null, CARD);
@@ -37,7 +41,7 @@
     card.appendChild(el('p', m.body, BODY));
     if (m.reply) {
       var r = el('div', null, 'border-left:4px solid #e85a4f;padding:4px 0 4px 14px;margin-top:10px');
-      r.appendChild(el('small', (m.replyBy || '江江教練') + ' 回覆｜' + fmt(m.replyTs)));
+      r.appendChild(el('small', replyLine(m)));
       r.appendChild(el('p', m.reply, BODY));
       card.appendChild(r);
     }
@@ -122,7 +126,7 @@
         card.appendChild(el('p', m.body, BODY));
         if (m.reply) {
           var r = el('div', null, 'border-left:4px solid #e85a4f;padding:4px 0 4px 14px;margin:10px 0');
-          r.appendChild(el('small', (m.replyBy || '') + ' 回覆｜' + fmt(m.replyTs)));
+          r.appendChild(el('small', replyLine(m)));
           r.appendChild(el('p', m.reply, BODY));
           card.appendChild(r);
         }
