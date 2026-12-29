@@ -4,7 +4,7 @@
 //   - 每個請求（含拖拉進度的每一段）都重新檢查身分；只認登入會員身上的標籤與管理員，不認專屬連結
 //   - 畫面疊「會員名稱＋短代碼」：代碼由 Google sub 算出，不放 email；不另存觀看紀錄（隱私說明承諾可全部清除）
 //   - 擋不住會員自己下載、螢幕錄影、共用帳號
-import { areaConfig, resolveIdentity, tagMatches, secureHeaders, sha256, page, gBtn } from './member-access.mjs';
+import { LINE_LINK, areaConfig, resolveIdentity, tagMatches, secureHeaders, sha256, page, gBtn } from './member-access.mjs';
 import { redisClient } from './member.mjs';
 import { serveR2 } from './gated-course.mjs';
 
@@ -50,7 +50,7 @@ export async function handleVideo(context, deps = {}) {
   if (!ok) {
     if (file) return plain('forbidden', id.user ? 403 : 401);
     return id.user
-      ? page(v.title, `<h1>${esc(v.title)}</h1><p>這是付費會員的專屬影片，你目前的帳號還看不到。</p><p>已經是付費會員，可能是用了另一個 Google 帳號登入。</p><p><a href="/members/">看看會員制度</a></p>`, 403)
+      ? page(v.title, `<h1>${esc(v.title)}</h1><p>這是付費會員的專屬影片，你目前的帳號還看不到。</p><p>已經是付費會員，可能是用了另一個 Google 帳號登入。還是看不到，就${LINE_LINK}，附上你登入用的 Email。</p><p><a href="/members/">看看會員制度</a></p>`, 403)
       : page(v.title, `<h1>${esc(v.title)}</h1><p>這是付費會員的專屬影片，請先登入。</p>${inLine ? '<p><b>你現在是用 LINE 開的，這裡不能登入 Google。</b>點右上角或右下角的選單，選「用預設瀏覽器開啟」，再登入。</p>' : `<p>${gBtn(home)}</p>`}<p><a href="/members/">看看會員制度</a></p>`, 401);
   }
   if (file) {

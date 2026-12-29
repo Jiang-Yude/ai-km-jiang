@@ -97,7 +97,7 @@ export function page(title, body, status = 200, extra = {}) {
   const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light"><title>${esc(title)}</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:1040px;margin:0 auto;padding:32px 16px 56px}h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin-top:28px}a{color:#5689b8}.btn{display:inline-block;background:#e85a4f;color:#fff;padding:10px 18px;border-radius:12px;text-decoration:none}li{margin:6px 0}.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;box-sizing:border-box;background:#fff;color:#1a1612;border:1px solid #d9cfbb;border-radius:999px;padding:10px 26px;font-weight:700;text-decoration:none;box-shadow:0 2px 6px rgba(26,22,18,.08)}.gbtn:hover{background:#faf5ec}small{color:#6a635a}${DASH_CSS}${NAV_CSS}</style></head><body>${SITE_NAV}<main>${body}</main></body></html>`;
   return new Response(html, { status, headers: secureHeaders({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': HTML_CSP, ...extra }) });
 }
-const denied = () => page('沒有權限', '<h1>這頁你目前沒有權限看</h1><p>如果你覺得應該看得到，請直接聯絡江江。</p><p><a href="/members/">回會員專區</a></p>', 403);
+const denied = () => page('沒有權限', `<h1>這頁你目前沒有權限看</h1><p>如果你覺得應該看得到，${LINE_LINK}，附上這頁的網址和你登入用的 Email。</p><p><a href="/members/">回會員專區</a></p>`, 403);
 const loginHref = ret => '/member/login?return=' + encodeURIComponent(ret);
 export const gBtn = (ret, text = '使用 Google 登入') => `<a class="gbtn" href="${loginHref(ret)}">${GOOGLE_G}${text}</a>`;
 const PRIVACY_LI = `<li>用 Google 帳號登入，不用另外註冊或設密碼。</li>
@@ -161,7 +161,7 @@ const guideTable = () => {
   return `<p class="how">滑鼠移到有虛線的字上面，就有詳細說明。用手機的話，點一下。</p><p class="sub3 swipe">左右滑可以看其他身分。</p><div class="gt" tabindex="0" role="region" aria-label="四種會員對照表"><table class="wide"><thead><tr><th scope="col">內容</th>${guideWho().filter((_, i) => i !== P).map(([n, d]) => `<th scope="col">${tip(n, d, true)}</th>`).join('')}</tr></thead><tbody>${GUIDE_ROWS
     .map(([h, d, ...c]) => `<tr><th scope="row">${tip(small(h.replace('專案頁', '陪跑頁')), d)}</th>${c.filter((_, i) => i !== P).map(x => `<td>${v(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 };
-const LINE_LINK = `<a class="lk" href="${LINE_OA}" rel="noopener">私訊江江官方 LINE（@713kczfc）</a>`;
+export const LINE_LINK = `<a class="lk" href="${LINE_OA}" rel="noopener">私訊江江官方 LINE（@713kczfc）</a>`;
 const SHOP = 'https://link.jiangyude.com';
 // 傳送門一律寫「傳送門 Portaly」（2026-12-21 江江要加英文名與網址）；網址包 nowrap，手機換行不拆開。常見問題的標題只寫名稱，連結放展開後的內文，免得想展開卻點到連結
 const shopLink = name => `<a class="lk" href="${SHOP}" rel="noopener">${name}<span style="white-space:nowrap">（link.jiangyude.com）</span></a>`;
