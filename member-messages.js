@@ -29,17 +29,32 @@
   var BTN = 'font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:10px 20px;background:#e85a4f;color:#fff';
   var BTN2 = 'font:inherit;cursor:pointer;border:1px solid #d9cfbb;border-radius:12px;padding:8px 16px;background:#fff;color:#1a1612';
   var BODY = 'white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0';
-  var STATUS = { 'new': '等江江處理', replied: '已回覆', done: '已處理完' };
+  var STATUS = { 'new': '等待處理', replied: '已回覆', done: '已處理完' };
+
+  // 江江 2026-12-29：「人類回覆跟 AI 回覆的價值是有差的」，人類或 AI 直接寫在署名括號裡（伺服器給的），這裡不再加字
+
+  function replyBox(m, margin) {
+    var r = el('div', null, 'border-left:4px solid #e85a4f;padding:4px 0 4px 14px;' + margin);
+    var top = el('div', null, 'display:flex;align-items:center;gap:12px');
+    if (m.replyPic) {
+      var pic = el('img', null, 'width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none');
+      pic.width = pic.height = 52; pic.alt = ''; pic.src = m.replyPic;
+      top.appendChild(pic);
+    }
+    var who = el('div', null, 'min-width:0;overflow-wrap:anywhere;line-height:1.5');
+    who.appendChild(el('b', m.replyBy || '回覆', 'display:block'));
+    who.appendChild(el('small', fmt(m.replyTs)));
+    top.appendChild(who); r.appendChild(top);
+    r.appendChild(el('p', m.reply, BODY));
+    return r;
+  }
 
   function messageCard(m) {
     var card = el('div', null, CARD);
     card.appendChild(el('small', fmt(m.ts) + '｜' + m.topic + '｜' + (STATUS[m.status] || m.status)));
     card.appendChild(el('p', m.body, BODY));
     if (m.reply) {
-      var r = el('div', null, 'border-left:4px solid #e85a4f;padding:4px 0 4px 14px;margin-top:10px');
-      r.appendChild(el('small', (m.replyBy || '江江教練') + ' 回覆｜' + fmt(m.replyTs)));
-      r.appendChild(el('p', m.reply, BODY));
-      card.appendChild(r);
+      card.appendChild(replyBox(m, 'margin-top:10px'));
     }
     return card;
   }
@@ -118,13 +133,10 @@
         card.textContent = '';
         card.style.borderColor = m.status === 'new' ? '#e85a4f' : '#e6dccb';
         card.appendChild(el('b', m.name + '（' + m.kind + '）'));
-        card.appendChild(el('small', '　' + fmt(m.ts) + '｜' + m.topic + '｜' + (STATUS[m.status] || m.status) + (m.status === 'done' && m.doneBy ? '（' + m.doneBy + '）' : '') + (m.trello === 'fail' ? '｜Trello 沒送到' : '')));
+        card.appendChild(el('small', '　' + fmt(m.ts) + '｜' + m.topic + '｜' + (STATUS[m.status] || m.status) + (m.status === 'done' && m.doneBy ? '（' + m.doneBy + '）' : '') + (m.trello === 'fail' ? '｜Trello 沒送到' : '') + (m.slack === 'fail' ? '｜安妮卡沒送到' : '')));
         card.appendChild(el('p', m.body, BODY));
         if (m.reply) {
-          var r = el('div', null, 'border-left:4px solid #e85a4f;padding:4px 0 4px 14px;margin:10px 0');
-          r.appendChild(el('small', (m.replyBy || '') + ' 回覆｜' + fmt(m.replyTs)));
-          r.appendChild(el('p', m.reply, BODY));
-          card.appendChild(r);
+          card.appendChild(replyBox(m, 'margin:10px 0'));
         }
         var ta = el('textarea', null, FIELD + ';min-height:90px;resize:vertical;margin-top:8px');
         var maxReply = d.maxReply || 2000;

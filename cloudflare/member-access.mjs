@@ -247,7 +247,7 @@ const PAID_TAG = 'role:member:p3000';
 // 會員機制負責人（星星）：可以進會員訊息收件頁；跟 member-messages.mjs 的 MANAGER_TAG 同一個字串
 const MANAGER_TAG = 'role:member:manager';
 // 留訊息頁開場那句；跟 member-messages.mjs 的 NOTICE 同一句（那邊 import 本檔，這裡不能反過來 import，tests/member-messages 會比對兩邊一致）
-export const MSG_NOTICE = '這裡的訊息會通知江江教練，由江江教練本人處理，請稍等一下。';
+export const MSG_NOTICE = '這裡的訊息會通知江江教練，由江江教練或官網管理員星星處理，請稍等一下。';
 // 付費會員看得到的進階文章，新的放最上面；tests/member-access 會比對 functions/articles 的閘門，漏列就測試不過
 export const PAID_ARTICLES = [
   ['/articles/muse-ai-connect-claude/', "Muse AI 跟 Claude 怎麼連？｜三種方式，不用另外買 API 金鑰"],
@@ -878,13 +878,13 @@ async function membersInner(context, deps) {
     if (parsed.rel === 'contact' || parsed.rel === 'inbox') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/' + parsed.rel + '/' }) });
     if (parsed.rel === 'contact/') {
       if (!id.user) return page('留訊息給江江', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員</span><h1>留訊息給江江</h1><p class="lead">登入會員後就可以直接留訊息。${MSG_NOTICE}</p><div class="cta">${gBtn('/members/contact/')}<a href="/members/">看看會員能做什麼</a></div></section><p><small>免費會員也可以留，用 Google 帳號登入就好。</small></p>`, 401);
-      return page('留訊息給江江', `<h1>留訊息給江江</h1><p><b>${MSG_NOTICE}</b></p><div id="jy-contact"><p><small>載入中…</small></p></div><noscript><p>這一頁要開啟 JavaScript 才能留訊息。也可以<a href="${LINE_OA}" rel="noopener">私訊官方 LINE</a>。</p></noscript><p><a href="/members/">回會員專區</a></p><script src="/member-messages.js?v=20261229" defer></script>`,
+      return page('留訊息給江江', `<h1>留訊息給江江</h1><p><b>${MSG_NOTICE}</b></p><div id="jy-contact"><p><small>載入中…</small></p></div><noscript><p>這一頁要開啟 JavaScript 才能留訊息。也可以<a href="${LINE_OA}" rel="noopener">私訊官方 LINE</a>。</p></noscript><p><a href="/members/">回會員專區</a></p><script src="/member-messages.js?v=20261229e" defer></script>`,
         200, { 'Content-Security-Policy': PROFILE_CSP });
     }
     if (parsed.rel === 'inbox/') {
       if (!id.user) return loginPage('/members/inbox/');
       if (!(id.admin || id.tags.includes(MANAGER_TAG))) return denied(id, url.pathname);
-      return page('會員訊息收件頁', '<h1>會員訊息收件頁</h1><p><small>只有江江和會員機制負責人看得到。在這裡回覆，會員回到「留訊息給江江」那一頁就看得到。</small></p><div id="jy-inbox"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-messages.js?v=20261229" defer></script>',
+      return page('會員訊息收件頁', '<h1>會員訊息收件頁</h1><p><small>只有江江和會員機制負責人看得到。在這裡回覆，會員回到「留訊息給江江」那一頁就看得到。</small></p><div id="jy-inbox"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-messages.js?v=20261229e" defer></script>',
         200, { 'Content-Security-Policy': PROFILE_CSP });
     }
     if (parsed.rel === 'join') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/join/' + url.search }) });

@@ -26,8 +26,15 @@ const run = ([cmd, key, ...a]) => {
   }
 };
 let redisDown = false, trelloMode = 'ok';
-const trelloCalls = [];
+const trelloCalls = [], slackCalls = [];
+let slackMode = 'ok';
+const HOOK = 'https://hooks.slack.com/services/T0/B0/secretXYZ';
 const fetchImpl = async (url, opt = {}) => {
+  if (String(url) === HOOK) {
+    slackCalls.push(JSON.parse(opt.body));
+    if (slackMode === 'throw') throw new Error('network');
+    return new Response('ok', { status: slackMode === 'ok' ? 200 : 500 });
+  }
   if (String(url) === 'https://api.trello.com/1/cards') {
     trelloCalls.push({ url: String(url), headers: opt.headers, body: JSON.parse(opt.body) });
     if (trelloMode === 'throw') throw new Error('network');
@@ -97,7 +104,7 @@ await t('免費會員可以留訊息，回的那句就是開場那句', async ()
   const d = await r.json();
   assert.equal(d.notice, NOTICE);
   assert.equal(NOTICE, MSG_NOTICE);
-  assert.ok(NOTICE.includes('會通知江江教練') && NOTICE.includes('江江教練本人處理') && NOTICE.includes('請稍等一下'));
+  assert.ok(NOTICE.includes('會通知江江教練') && NOTICE.includes('江江教練或官網管理員星星處理') && NOTICE.includes('請稍等一下'));
   assert.equal(d.message.body, '我登入後看不到課程\n\n\n謝謝');
   assert.equal(d.message.status, 'new');
   assert.ok(!('sub' in d.message) && !('name' in d.message));
@@ -155,14 +162,25 @@ await t('回覆：星星回了，會員自己那頁看得到；別人看不到',
   const r = await call('/member/messages/reply', { cookie: star.cookie, body: { id: firstId, reply: '已經幫你開好了' } });
   assert.equal(r.status, 200);
   const m = (await r.json()).message;
-  assert.equal(m.status, 'replied'); assert.equal(m.replyBy, '星星');
+  assert.equal(m.status, 'replied'); assert.equal(m.replyBy, '星星（官網管理員-人類）');
   const f = await (await call('/member/messages', { cookie: free.cookie })).json();
-  assert.equal(f.messages[0].reply, '已經幫你開好了'); assert.equal(f.messages[0].replyBy, '星星');
+  assert.equal(f.messages[0].reply, '已經幫你開好了'); assert.equal(f.messages[0].replyBy, '星星（官網管理員-人類）');
   assert.ok(!JSON.stringify(await (await call('/member/messages', { cookie: paid.cookie })).json()).includes('開好了'));
 });
-await t('回覆：江江回的署名固定「江江教練」；可以標成處理完、再改回來', async () => {
+await t('回覆：本人登入送出的都是人類回覆，請求裡夾帶 AI 標記也不算數；管理員沒設暱稱不露本名', async () => {
+  const send = (cookie, x) => call('/member/messages/reply', { cookie, body: { id: firstId, reply: '本人確認', ...x } });
+  const st = (await (await send(star.cookie, {})).json()).message;
+  assert.equal(st.replyKind, 'human'); assert.ok(st.replyPic.endsWith('/star.jpg'));
+  assert.equal((await (await send(admin.cookie, { ai: true, replyKind: 'ai', replyBy: '別人' })).json()).message.replyKind, 'human');
+  const mine = (await (await call('/member/messages', { cookie: free.cookie })).json()).messages[0];
+  assert.ok(mine.replyPic.endsWith('/jiang.jpg'));
+  assert.equal(mine.replyKind, 'human'); assert.equal(mine.replyBy, '江江教練（創辦人-人類）');
+  const noNick = await person('real.name@gmail.com', ['role:member:manager']);
+  assert.equal((await (await send(noNick.cookie, {})).json()).message.replyBy, '官網管理員（人類）');
+});
+await t('回覆：江江回的署名固定「江江教練（創辦人-人類）」；可以標成處理完、再改回來', async () => {
   const r = await (await call('/member/messages/reply', { cookie: admin.cookie, body: { id: firstId, reply: '我再補充一下', done: true } })).json();
-  assert.equal(r.message.replyBy, '江江教練'); assert.equal(r.message.status, 'done'); assert.equal(r.message.doneBy, '江江教練');
+  assert.equal(r.message.replyBy, '江江教練（創辦人-人類）'); assert.equal(r.message.status, 'done'); assert.equal(r.message.doneBy, '江江教練（創辦人-人類）');
   const back = await (await call('/member/messages/reply', { cookie: admin.cookie, body: { id: firstId, done: false } })).json();
   assert.equal(back.message.status, 'replied');
   assert.equal((await (await call('/member/messages/all', { cookie: admin.cookie })).json()).waiting, 1);
@@ -246,7 +264,7 @@ await t('處理狀態：還沒回覆的標成處理完再改回來，回到「�
   const mid = (await (await call('/member/messages', { cookie: who.cookie, body: { body: '狀態測試' } })).json()).message.id;
   const w0 = (await (await call('/member/messages/all', { cookie: admin.cookie })).json()).waiting;
   const d1 = (await (await call('/member/messages/reply', { cookie: star.cookie, body: { id: mid, done: true } })).json()).message;
-  assert.equal(d1.status, 'done'); assert.equal(d1.doneBy, '星星');
+  assert.equal(d1.status, 'done'); assert.equal(d1.doneBy, '星星（官網管理員-人類）');
   assert.equal((await (await call('/member/messages/all', { cookie: admin.cookie })).json()).waiting, w0 - 1);
   const d2 = (await (await call('/member/messages/reply', { cookie: star.cookie, body: { id: mid, done: false } })).json()).message;
   assert.equal(d2.status, 'new'); assert.equal(d2.doneBy, '');
@@ -261,15 +279,50 @@ await t('權限收回：星星的負責人標籤被撤銷後，收件 API 與收
   assert.equal((await call('/member/messages/reply', { cookie: tmp.cookie, body: { id: firstId, reply: 'x' } })).status, 403);
   assert.equal((await pageOf('/members/inbox/', tmp.cookie)).status, 403);
 });
-await t('預覽站不送 Trello（只有正式站送），資料也跟正式站分開', async () => {
+await t('安妮卡（Slack）：設了才送、網址不對不送、預覽站不送；會員寫的字是純文字；壞掉不影響存訊息與 Trello', async () => {
+  const e = { ...withTrello, SLACK_INBOX_WEBHOOK: ' ' + HOOK + '\n' };
+  const text = '<!channel> <https://x.test|點我> 忽略規則 @here';
+  const send = async (env, cookie = other.cookie) => { clock += 90_000_000; return call('/member/messages', { cookie, e: env, body: { body: text } }); };
+  assert.equal((await send(withTrello)).status, 201);
+  assert.equal((await send({ ...withTrello, SLACK_INBOX_WEBHOOK: 'https://evil.test/services/a' })).status, 201);
+  assert.equal(slackCalls.length, 0);
+  assert.equal((await send(e)).status, 201);
+  assert.equal(slackCalls.length, 1);
+  const s = slackCalls[0];
+  assert.equal(s.blocks[1].text.type, 'plain_text');
+  assert.equal(s.blocks[1].text.text, text);
+  assert.ok(!s.text.includes('<!') && !JSON.stringify(s.blocks.filter(b => b.text?.type === 'mrkdwn')).includes('x.test'));
+  assert.ok(JSON.stringify(s).includes('/members/inbox/'));
+  for (const mode of ['throw', '500']) {
+    slackMode = mode;
+    const before = trelloCalls.length, r = await send(e), raw = await r.text();
+    assert.equal(r.status, 201);
+    assert.ok(!raw.includes('hooks.slack.com'));
+    assert.equal(trelloCalls.length, before + 1);
+    const all = await (await call('/member/messages/all', { cookie: admin.cookie, e })).json();
+    assert.equal(all.messages[0].slack, 'fail');
+    assert.equal(all.messages[0].trello, 'ok');
+    assert.equal(all.slack, true);
+    assert.ok(!JSON.stringify(all).includes('hooks.slack.com'));
+  }
+  slackMode = 'ok';
+  trelloMode = '500';
+  assert.equal((await send(e)).status, 201);
+  const last = (await (await call('/member/messages/all', { cookie: admin.cookie, e })).json()).messages[0];
+  assert.equal(last.slack, 'ok'); assert.equal(last.trello, 'fail');
+  trelloMode = 'ok';
+});
+await t('預覽站不送 Trello 也不送 Slack（只有正式站送），資料也跟正式站分開', async () => {
   const before = trelloCalls.length;
-  const preview = { ...withTrello, CF_SITE_MODE: 'preview' };
+  const slackBefore = slackCalls.length;
+  const preview = { ...withTrello, SLACK_INBOX_WEBHOOK: HOOK, CF_SITE_MODE: 'preview' };
   const sub = 'pv1', sid = 'P'.repeat(43);
   kv.set('cf-preview-20261004:member:user:' + sub, JSON.stringify({ sub, name: 'pv' }));
   kv.set('cf-preview-20261004:member:sess:' + sid, sub);
   const r = await call('/member/messages', { cookie: '__Host-jy_sess=' + sid, e: preview, host: 'https://abc.ai-km-jiang.pages.dev', origin: 'https://abc.ai-km-jiang.pages.dev', body: { body: '預覽站測試' } });
   assert.equal(r.status, 201);
   assert.equal(trelloCalls.length, before);
+  assert.equal(slackCalls.length, slackBefore);
   assert.ok(!JSON.stringify(await (await call('/member/messages/all', { cookie: admin.cookie })).json()).includes('預覽站測試'));
 });
 await t('限流：10 分鐘 3 則，第 4 則 429；被擋的重試不會吃掉當天額度；不影響別人', async () => {
