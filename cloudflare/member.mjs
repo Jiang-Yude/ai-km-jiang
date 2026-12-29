@@ -520,6 +520,7 @@ export async function handleMember(context, deps = {}) {
 
     return json({ error: 'not found' }, 404);
   } catch (e) {
+    if (path === '/member/callback') { console.error('member_callback_failed', String(e && e.message || e).slice(0, 200)); return loginFailPage(); }
     return json({ error: 'service temporarily unavailable' }, 503);
   }
 }

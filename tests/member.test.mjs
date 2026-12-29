@@ -120,6 +120,10 @@ await t('Google 登入成功、state 只能用一次', async () => {
   assert.equal(again.status, 400); assert.equal(again.headers.get('Set-Cookie'), null);
   const back = await call(`/member/callback?state=${alice.state}&code=good-code`, { cookie: alice.cookie });
   assert.equal(back.headers.get('Location'), '/members/'); // 已登入的人按上一頁
+  // Google 那邊出錯（連線失敗、憑證驗不過）也給說明頁，不建登入狀態
+  const lg = await call('/member/login'), st = new URL(lg.headers.get('Location')).searchParams.get('state');
+  const boom = await call(`/member/callback?state=${st}&code=boom`, { cookie: lg.headers.get('Set-Cookie').split(';')[0] });
+  assert.equal(boom.status, 400); assert.equal(boom.headers.get('Set-Cookie'), null); assert.ok((await boom.text()).includes('登入沒有完成'));
 });
 await t('/member/me 回公開欄位、不含 email', async () => {
   const me = await (await call('/member/me', { cookie: alice.cookie })).json();
