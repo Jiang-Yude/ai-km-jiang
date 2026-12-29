@@ -91,7 +91,8 @@ async function login(claims) {
   const oc = r.headers.get('Set-Cookie');
   assert.match(oc, /^__Host-jy_oauth_[A-Za-z0-9_-]{16}=[A-Za-z0-9_-]{20,64}; Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=600$/);
   const noBind = await call(`/member/callback?state=${loc.searchParams.get('state')}&code=good-code`);
-  assert.equal(noBind.headers.get('Location'), '/?login=failed', '沒有發起瀏覽器的 cookie 不能完成登入');
+  assert.ok(noBind.status === 400 && !noBind.headers.get('Set-Cookie') && !noBind.headers.get('Location'), '沒有發起瀏覽器的 cookie 不能完成登入');
+  const why = await noBind.text(); assert.ok(why.includes('Cookie') && why.includes('無痕') && why.includes('line.me'));
   const cb = await call(`/member/callback?state=${loc.searchParams.get('state')}&code=good-code`, { cookie: oc.split(';')[0] });
   assert.equal(cb.status, 302); assert.equal(cb.headers.get('Location'), '/articles/hello/');
   assert.match(cb.headers.get('Set-Cookie'), /__Host-jy_oauth_[A-Za-z0-9_-]{16}=; Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=0/);
@@ -116,7 +117,9 @@ await t('啟用：config 回 enabled:true', async () => assert.deepEqual(await (
 const alice = await login({ sub: 'alice', name: '愛麗絲', email: 'Alice@example.com', picture: 'https://lh3.googleusercontent.com/a/x' });
 await t('Google 登入成功、state 只能用一次', async () => {
   const again = await call(`/member/callback?state=${alice.state}&code=good-code`, { cookie: alice.oauth });
-  assert.equal(again.headers.get('Location'), '/?login=expired');
+  assert.equal(again.status, 400); assert.equal(again.headers.get('Set-Cookie'), null);
+  const back = await call(`/member/callback?state=${alice.state}&code=good-code`, { cookie: alice.oauth + '; ' + alice.cookie });
+  assert.equal(back.headers.get('Location'), '/members/'); // 已登入的人按上一頁
 });
 await t('/member/me 回公開欄位、不含 email', async () => {
   const me = await (await call('/member/me', { cookie: alice.cookie })).json();
