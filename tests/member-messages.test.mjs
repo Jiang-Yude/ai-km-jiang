@@ -169,9 +169,11 @@ await t('回覆：星星回了，會員自己那頁看得到；別人看不到',
 });
 await t('回覆：本人登入送出的都是人類回覆，請求裡夾帶 AI 標記也不算數；管理員沒設暱稱不露本名', async () => {
   const send = (cookie, x) => call('/member/messages/reply', { cookie, body: { id: firstId, reply: '本人確認', ...x } });
-  assert.equal((await (await send(star.cookie, {})).json()).message.replyKind, 'human');
+  const st = (await (await send(star.cookie, {})).json()).message;
+  assert.equal(st.replyKind, 'human'); assert.ok(st.replyPic.endsWith('/star.jpg'));
   assert.equal((await (await send(admin.cookie, { ai: true, replyKind: 'ai', replyBy: '別人' })).json()).message.replyKind, 'human');
   const mine = (await (await call('/member/messages', { cookie: free.cookie })).json()).messages[0];
+  assert.ok(mine.replyPic.endsWith('/jiang.jpg'));
   assert.equal(mine.replyKind, 'human'); assert.equal(mine.replyBy, '江江教練（創辦人-人類）');
   const noNick = await person('real.name@gmail.com', ['role:member:manager']);
   assert.equal((await (await send(noNick.cookie, {})).json()).message.replyBy, '官網管理員（人類）');

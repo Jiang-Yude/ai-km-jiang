@@ -32,17 +32,29 @@
   var STATUS = { 'new': '等待處理', replied: '已回覆', done: '已處理完' };
 
   // 江江 2026-12-29：「人類回覆跟 AI 回覆的價值是有差的」，人類或 AI 直接寫在署名括號裡（伺服器給的），這裡不再加字
-  function replyLine(m) { return (m.replyBy || '江江教練') + '｜' + fmt(m.replyTs); }
+
+  function replyBox(m, margin) {
+    var r = el('div', null, 'border-left:4px solid #e85a4f;padding:4px 0 4px 14px;' + margin);
+    var top = el('div', null, 'display:flex;align-items:center;gap:12px');
+    if (m.replyPic) {
+      var pic = el('img', null, 'width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none');
+      pic.width = pic.height = 52; pic.alt = ''; pic.src = m.replyPic;
+      top.appendChild(pic);
+    }
+    var who = el('div', null, 'min-width:0;overflow-wrap:anywhere;line-height:1.5');
+    who.appendChild(el('b', m.replyBy || '回覆', 'display:block'));
+    who.appendChild(el('small', fmt(m.replyTs)));
+    top.appendChild(who); r.appendChild(top);
+    r.appendChild(el('p', m.reply, BODY));
+    return r;
+  }
 
   function messageCard(m) {
     var card = el('div', null, CARD);
     card.appendChild(el('small', fmt(m.ts) + '｜' + m.topic + '｜' + (STATUS[m.status] || m.status)));
     card.appendChild(el('p', m.body, BODY));
     if (m.reply) {
-      var r = el('div', null, 'border-left:4px solid #e85a4f;padding:4px 0 4px 14px;margin-top:10px');
-      r.appendChild(el('small', replyLine(m)));
-      r.appendChild(el('p', m.reply, BODY));
-      card.appendChild(r);
+      card.appendChild(replyBox(m, 'margin-top:10px'));
     }
     return card;
   }
@@ -124,10 +136,7 @@
         card.appendChild(el('small', '　' + fmt(m.ts) + '｜' + m.topic + '｜' + (STATUS[m.status] || m.status) + (m.status === 'done' && m.doneBy ? '（' + m.doneBy + '）' : '') + (m.trello === 'fail' ? '｜Trello 沒送到' : '') + (m.slack === 'fail' ? '｜安妮卡沒送到' : '')));
         card.appendChild(el('p', m.body, BODY));
         if (m.reply) {
-          var r = el('div', null, 'border-left:4px solid #e85a4f;padding:4px 0 4px 14px;margin:10px 0');
-          r.appendChild(el('small', replyLine(m)));
-          r.appendChild(el('p', m.reply, BODY));
-          card.appendChild(r);
+          card.appendChild(replyBox(m, 'margin:10px 0'));
         }
         var ta = el('textarea', null, FIELD + ';min-height:90px;resize:vertical;margin-top:8px');
         var maxReply = d.maxReply || 2000;

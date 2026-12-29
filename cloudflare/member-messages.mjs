@@ -59,9 +59,12 @@ const kindOf = id => id.admin ? '管理員' : id.tags.includes(PAID_TAG) ? '付�
 // 從這條路送出的，都是本人登入後自己按的，一律 human。以後咪卡不經人確認直接回基本問題，要另開一條路、存 'ai'、署名咪卡，不准走這裡。
 // 署名（江江 2026-12-29）：江江＝創辦人，星星＝官網管理員，身分跟「人類」放同一個括號，中間一個橫槓。沒設暱稱就不露出 Google 本名
 const signOf = id => id.admin ? '江江教練（創辦人-人類）' : id.user.nick ? `${id.user.nick}（官網管理員-人類）` : '官網管理員（人類）';
+// 回覆旁邊的頭貼（江江 2026-12-29：「前面這個回覆可以都用我們的頭貼，會比較親切」）：江江用他現在的會員頭貼，星星用官網上已公開的照片
+const PICS = { jiang: '/images/members/jiang.jpg', star: '/images/members/star.jpg' };
+const picOf = id => id.admin ? 'jiang' : id.user.nick === '星星' ? 'star' : '';
 const nameOf = u => (memberDisplay(u) || { name: '讀者' }).name;
 // 給留訊息的本人看的：不帶 sub、不帶是誰回的帳號資訊，只帶內容
-const forOwner = m => ({ id: m.id, topic: m.topic, body: m.body, ts: m.ts, status: m.status, reply: m.reply || '', replyBy: m.replyBy || '', replyKind: m.replyKind || '', replyTs: m.replyTs || 0 });
+const forOwner = m => ({ id: m.id, topic: m.topic, body: m.body, ts: m.ts, status: m.status, reply: m.reply || '', replyBy: m.replyBy || '', replyKind: m.replyKind || '', replyPic: PICS[m.replyPic] || '', replyTs: m.replyTs || 0 });
 const forStaff = (m, trello, slack) => ({ ...forOwner(m), name: m.name, kind: m.kind, trello: trello || 'off', slack: slack || 'off', doneBy: m.doneBy || '' });
 
 const trelloCfg = env => ({ key: String(env.TRELLO_KEY || '').trim(), token: String(env.TRELLO_TOKEN || '').trim(), list: String(env.TRELLO_INBOX_LIST_ID || '').trim() });
@@ -210,7 +213,7 @@ export async function handleMessages(context, deps = {}) {
       if (hasReply) {
         const reply = clean(input.reply, MAX_REPLY);
         if (!reply) return json({ error: `回覆要 1 到 ${MAX_REPLY} 字` }, 400);
-        m.reply = reply; m.replyBy = who; m.replyKind = 'human'; m.replyTs = now; m.status = 'replied'; delete m.doneBy;
+        m.reply = reply; m.replyBy = who; m.replyKind = 'human'; m.replyPic = picOf(id); m.replyTs = now; m.status = 'replied'; delete m.doneBy;
       }
       if (input.done === true) { m.status = 'done'; m.doneBy = who; }
       else if (input.done === false) { m.status = m.reply ? 'replied' : 'new'; delete m.doneBy; }
