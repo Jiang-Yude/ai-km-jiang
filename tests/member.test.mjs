@@ -140,6 +140,27 @@ await t('return 參數不能跳去別的網站（對照 CVE-2026-63094 開放轉
     assert.ok(ret === '/' || (ret.startsWith('/') && !ret.startsWith('//') && !/[\r\n\\]/.test(ret)), bad + ' -> ' + ret);
   }
 });
+await t('App 內建瀏覽器登入：LINE 自動轉外部瀏覽器一次，轉不出去或 FB、IG 給說明頁，不建登入狀態', async () => {
+  const line = { 'User-Agent': 'Mozilla/5.0 (iPhone) Safari Line/14.1.0' }, states = () => [...db.kv.keys()].filter(k => k.startsWith('member:oauth:')).length, n0 = states();
+  const r = await call('/member/login?return=' + encodeURIComponent('/articles/hello/?a=1&b=2'), { headers: line });
+  assert.equal(r.status, 302); const loc = new URL(r.headers.get('Location'), ORIGIN);
+  assert.ok(loc.pathname === '/member/login' && loc.searchParams.get('openExternalBrowser') === '1' && loc.searchParams.get('return') === '/articles/hello/?a=1&b=2');
+  const again = await call(loc.pathname + loc.search, { headers: line }); assert.equal(again.status, 200); // 不會一直轉
+  for (const ua of ['x [FBAN/FBIOS;FBAV/400]', 'x Instagram 300.0']) {
+    const h = await (await call('/member/login?return=' + encodeURIComponent('/a"><script>'), { headers: { 'User-Agent': ua } })).text();
+    assert.ok(h.includes('請用 Safari 或 Chrome 登入') && !h.includes('<script'));
+  }
+  assert.equal(new URL((await call('/member/login?return=//evil.com', { headers: line })).headers.get('Location'), ORIGIN).searchParams.get('return'), '/');
+  assert.equal(states(), n0);
+  assert.match((await call('/member/login', { headers: { 'User-Agent': 'Mozilla/5.0 Chrome/140 Safari/537' } })).headers.get('Location'), /^https:\/\/accounts\.google\.com\//);
+});
+await t('重新登入：留住通關密語開通的權限、暱稱，不留舊的 ak', async () => {
+  const claims = { sub: 'relogin', name: '重登', email: 'relogin@example.com' };
+  await login(claims); const k = 'member:user:relogin', exp = Date.now() + 9e8;
+  db.kv.set(k, JSON.stringify({ ...JSON.parse(db.kv.get(k)), nick: '小測', ptags: [{ t: 'role:member:p3000', exp }], ak: 'old' }));
+  await login(claims); const u = JSON.parse(db.kv.get(k));
+  assert.deepEqual(u.ptags, [{ t: 'role:member:p3000', exp }]); assert.equal(u.nick, '小測'); assert.equal(u.ak, undefined);
+});
 await t('資料庫裡不存 email 明文', async () => {
   const raw = db.kv.get('member:user:alice');
   assert.ok(!/example\.com/i.test(raw) && JSON.parse(raw).eh);

@@ -112,7 +112,7 @@ await t('為什麼做會員制度放最前面；五分鐘說明網頁下架，�
     const m = await (await get('/members/', { cookie })).text();
     assert.ok(!m.includes('/members/guide') && !m.includes('五分鐘看懂'));
     const w = m.indexOf('id="why-system"');
-    if (cookie !== '') assert.ok(w < 0 && !m.includes('id="guide"') && !m.includes('id="guide-faq"') && (cookie === admin.cookie || m.includes('href="/members/about/"'))); // 登入後不放整段介紹
+    if (cookie !== '') assert.ok(w < 0 && !m.includes('id="guide"') && !m.includes('id="guide-faq"') && m.includes('href="/members/about/"')); // 登入後不放整段介紹
     else assert.ok(w > 0 && w < m.indexOf('id="old-courses"') && w < m.indexOf('id="guide"') && m.includes('客製化的會員是什麼意思？') && m.includes('href="/articles/your-own-ai-learning-map/"'));
   }
 });
@@ -152,6 +152,8 @@ await t('前綴比對以資料夾為界：aibi 不會吃到 aibi-boss', async ()
 await t('主管標籤只管自己組織', async () => {
   assert.ok(tagMatches(['role:aibi:manager'], ['org:aibi']));
   assert.ok(!tagMatches(['role:aibi:manager'], ['org:meihua']));
+  assert.ok(!tagMatches(['role:member:manager'], ['role:member:p3000']));
+  assert.ok(tagMatches(['role:member:manager', 'role:member:p3000'], ['role:member:p3000']));
   assert.ok(!tagMatches(['role:aibi:manager'], ['role:meihua:manager']));
 });
 await t('沒登入：首頁給公開預覽（示意畫面＋Google 登入）、私密 HTML 給登入頁、圖片 PDF 回 401', async () => {
@@ -173,7 +175,7 @@ await t('沒登入：首頁給公開預覽（示意畫面＋Google 登入）、�
   assert.equal((await get('/member/my')).status, 401);
 });
 await t('登入但沒授權：當成沒身分', async () => {
-  assert.equal((await get('/members/partners/aibi/', { cookie: nobody.cookie })).status, 401);
+  assert.equal((await get('/members/partners/aibi/', { cookie: nobody.cookie })).status, 403);
 });
 await t('艾筆成員：看得到艾筆（含圖片、PDF），看不到主管頁、美華、合約', async () => {
   const r = await get('/members/partners/aibi/', { cookie: aibi.cookie });
@@ -203,13 +205,26 @@ await t('學員：看得到課程與推薦，看不到夥伴頁', async () => {
   assert.equal(my.items.notice.length + my.items.todo.length, 0);
   assert.ok(!JSON.stringify(my).includes('s@gmail.com'));
 });
-await t('管理員首頁三大區，?as 模擬學員與夥伴；非管理員帶 ?as 沒用', async () => {
+await t('管理員首頁跟一般人同版型、多最高管理者專區，?as 模擬學員與夥伴；非管理員帶 ?as 沒用', async () => {
   const home = own(await (await get('/members/', { cookie: admin.cookie })).text());
-  assert.match(home, /1\. 學員看到的樣子[\s\S]*2\. 工作夥伴看到的樣子[\s\S]*3\. 江江後台/);
+  const heads = h => [...h.matchAll(/<section class="sec blk b-(\w+)">/g)].map(m => m[1]);
+  assert.deepEqual(heads(home), ['top', 'manager', 'coach', 'partner', 'course', 'paid', 'free']);
+  assert.ok(home.includes('<b>最高權限</b>') && home.includes('歡迎你回來，') && home.includes('>改暱稱與頭像</a>') && home.includes('>登出</a>') && home.includes('<title>會員專區</title>'));
+  // 每種身分只看到自己的區塊，江江與管理者那兩塊不外流
+  const see = async (...tags) => heads(own(await (await get('/members/', { cookie: (await person('blk' + n + '@example.com', tags.length ? tags : null)).cookie })).text()));
+  assert.deepEqual(await see(), ['free']);
+  assert.deepEqual(await see('role:member:p3000'), ['paid', 'free']);
+  assert.deepEqual(await see('role:member:manager'), ['manager', 'free']);
+  assert.deepEqual(await see('role:aibi:manager'), ['partner', 'free']);
+  assert.deepEqual(await see('org:tang'), ['coach', 'free']);
+  assert.deepEqual(await see('org:nothing'), ['partner', 'free']);
+  assert.deepEqual(await see('role:nothing:staff'), ['partner', 'free']);
+  assert.deepEqual(await see('role:member:p3000', 'org:aibi', 'org:tang', 'course:goh-20261106'), ['coach', 'partner', 'course', 'paid', 'free']);
+  for (const c of [nobody, aibi, student, tang]) { const h = own(await (await get('/members/?reader=u1&as=org:aibi', { cookie: c.cookie })).text()); assert.ok(!/最高|blk b-top|blk b-manager|讀者閱讀紀錄|\/members\/inbox\//.test(h)); }
   assert.match(home, /\/stats\.html/);
   const simS = await (await get('/members/?as=course:goh-20261106', { cookie: admin.cookie })).text();
   assert.match(simS, /模擬畫面[\s\S]*勵馨課程資料/);
-  assert.ok(!/模擬畫面[\s\S]*艾筆會議報告書[\s\S]*3\. 江江後台/.test(simS));
+  assert.ok(!/模擬畫面[\s\S]*艾筆會議報告書[\s\S]*看合作夥伴、陪跑客戶登入後的樣子/.test(simS));
   const simP = await (await get('/members/?as=org:aibi', { cookie: admin.cookie })).text();
   assert.match(simP, /模擬畫面[\s\S]*艾筆會議報告書/);
   const stu = await (await get('/members/?as=org:aibi', { cookie: student.cookie })).text();
@@ -222,11 +237,11 @@ await t('管理員看全部', async () => {
   assert.equal((await get('/members/contracts/meihua/', { cookie: admin.cookie })).status, 200);
 });
 await t('舊 session 沒有 ak：沒有授權（要重新登入）', async () => {
-  assert.equal((await get('/members/partners/aibi/', { cookie: oldSession.cookie })).status, 401);
+  assert.equal((await get('/members/partners/aibi/', { cookie: oldSession.cookie })).status, 403);
 });
 await t('撤銷授權：下一次請求就擋', async () => {
   grants[aibi.ak].revoked = true; saveGrants();
-  assert.equal((await get('/members/partners/aibi/', { cookie: aibi.cookie })).status, 401);
+  assert.equal((await get('/members/partners/aibi/', { cookie: aibi.cookie })).status, 403);
   grants[aibi.ak].revoked = false; saveGrants();
 });
 await t('安全標頭：no-store、Vary、noindex、no-referrer、HTML 嚴格 CSP 禁腳本與連線', async () => {
@@ -293,7 +308,7 @@ await t('Redis 壞掉：回 503，不放行', async () => {
 });
 await t('授權表用 __proto__ 之類的鍵也不會被當成授權', async () => {
   const fake = await person('p@x.com', null, { ak: '__proto__' });
-  assert.equal((await get('/members/partners/aibi/', { cookie: fake.cookie })).status, 401);
+  assert.equal((await get('/members/partners/aibi/', { cookie: fake.cookie })).status, 403);
 });
 await t('scripts 項目：同站腳本可跑但只能連本站；沒標的照樣禁腳本', async () => {
   const r = await get('/members/companion/tang/', { cookie: tang.cookie });
@@ -358,7 +373,7 @@ await t('舊學員：舊 session 沒有 ak、紀錄檔壞掉，第二區照樣�
   const p = await person('unreadable-paid@example.com', ['role:member:p3000']);
   h = own(await (await get('/members/', { cookie: p.cookie })).text());
   neutral(h);
-  assert.ok(h.includes('你以前上過的課，都接上了嗎？') && h.indexOf('付費會員的內容</h2>') < h.indexOf('id="old-courses"') && !h.includes('<details class="fold" open>'));
+  assert.ok(h.includes('你以前上過的課，都接上了嗎？') && h.indexOf('付費會員專區</h2>') < h.indexOf('id="old-courses"') && !h.includes('<details class="fold" open>'));
   files.set('_system/legacy.json', JSON.stringify({ buyers: { ['__proto__']: { courses: [{ t: 'x', d: '2026-01-01' }] } } }));
   h = own(await (await get('/members/', { cookie: nobody.cookie })).text());
   assert.ok(h.includes('以前上過江江的課？先把紀錄接回來'));
@@ -394,9 +409,8 @@ await t('正在進行：陪跑中的陪跑網站排在會員首頁第一區塊�
   files.set('_system/manifest.json', JSON.stringify(m2));
   const h = own(await (await get('/members/', { cookie: tang.cookie })).text());
   assert.ok(h.includes('<h2>你正在進行的</h2>') && h.includes('進入我的陪跑網站') && h.includes('第 3 次，共 8 次') && h.includes('12/23 第 4 次會議'));
-  assert.ok(h.indexOf('你正在進行的') < h.indexOf('給你的資料'));
   assert.ok(h.indexOf('你正在進行的') < h.indexOf('我的資料'));
-  assert.ok(h.indexOf('已經完成的課程與服務') > h.indexOf('你正在進行的') && !h.split('已經完成的課程與服務')[1].includes('進入我的陪跑網站'));
+  assert.ok(h.indexOf('陪跑專區</h2>') > h.indexOf('你正在進行的') && !h.split('陪跑專區</h2>')[1].includes('進入我的陪跑網站'));
   const other = own(await (await get('/members/', { cookie: aibi.cookie })).text());
   assert.ok(!other.includes('湯老師陪跑') && !other.includes('<h2>你正在進行的</h2>'));
   files.set('_system/manifest.json', JSON.stringify(manifest));
@@ -422,12 +436,12 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
   const { cookie: freeC } = await person('guide-free@example.com');
   const free = own(await (await get('/members/', { cookie: freeC })).text());
   assert.ok(free.includes('你現在是免費會員'));
-  assert.ok(free.includes('歡迎回來') && free.includes('改暱稱與頭像') && free.includes('href="/members/profile/#jy-logout">登出</a>') && free.includes('以前上過江江的課？先把紀錄接回來') && !free.includes('你以前上過的課，都接上了嗎？'));
+  assert.ok(free.includes('歡迎你回來，') && free.includes('改暱稱與頭像') && free.includes('href="/members/profile/#jy-logout">登出</a>') && free.includes('以前上過江江的課？先把紀錄接回來') && !free.includes('你以前上過的課，都接上了嗎？'));
   const { cookie: paidC } = await person('guide-paid@example.com', ['role:member:p3000']);
   const paid = own(await (await get('/members/', { cookie: paidC })).text());
-  assert.ok(paid.includes('你是付費會員') && paid.includes('你以前上過的課，都接上了嗎？') && !paid.includes('以前上過江江的課？先把紀錄接回來') && !paid.includes('你上過的課都在上面'));
-  assert.ok(paid.indexOf('付費會員的內容') > 0 && paid.indexOf('付費會員的內容') < paid.indexOf('你以前上過的課，都接上了嗎？</h2>'));
-  assert.ok(!free.includes('付費會員的內容</h2>'));
+  assert.ok(paid.includes('<b>付費會員</b>') && paid.includes('你以前上過的課，都接上了嗎？') && !paid.includes('以前上過江江的課？先把紀錄接回來') && !paid.includes('你上過的課都在上面'));
+  assert.ok(paid.indexOf('付費會員專區</h2>') > 0 && paid.indexOf('付費會員專區</h2>') < paid.indexOf('你以前上過的課，都接上了嗎？</h2>'));
+  assert.ok(!free.includes('付費會員專區</h2>'));
   const guest = own(await (await get('/members/')).text());
   assert.ok(guest.includes('以前上過江江的課？先把紀錄接回來') && guest.indexOf('使用 Google 登入') < guest.indexOf('以前上過江江的課？先把紀錄接回來') && guest.split('href="/members/plus/"').length === 4 && !/每個月 \d+ 元|年繳|月繳/.test(guest));
   const ar = await get('/members/about/'); assert.equal(ar.status, 200); assert.equal((await get('/members/about')).status, 301);
@@ -505,12 +519,24 @@ await t('會員機制介紹：只有購課紀錄、沒有標籤的人先看到�
   files.set('_system/legacy.json', JSON.stringify({ buyers: { [b.ak]: { courses: [{ t: '介紹順序測試課', d: '2026-02-21' }] } } }));
   const h = own(await (await get('/members/', { cookie: b.cookie })).text());
   assert.ok(h.indexOf('介紹順序測試課') > 0 && h.indexOf('介紹順序測試課') < h.indexOf('你以前上過的課，都接上了嗎？</h2>'));
-  assert.ok(!h.includes('以前上過江江的課？先把紀錄接回來') && !h.includes('付費會員的內容</h2>'));
+  assert.ok(!h.includes('以前上過江江的課？先把紀錄接回來') && !h.includes('付費會員專區</h2>'));
   assert.ok(h.includes('上面少了哪一堂，私訊我') && h.includes('目前還不能在官網重看教材') && h.includes('data-copy hidden') && !h.includes('紀錄已經放進官網') && h.split('你以前上過的課，都接上了嗎？').length === 2);
   files.delete('_system/legacy.json');
   const p = await person('guide-pass@example.com', null, { ptags: [{ t: 'role:member:p3000', exp: Date.now() + 86400000 }] });
   const ph = own(await (await get('/members/', { cookie: p.cookie })).text());
-  assert.ok(ph.includes('你是付費會員') && ph.includes('付費會員的內容</h2>'));
+  assert.ok(ph.includes('<b>付費會員</b>') && ph.includes('付費會員專區</h2>'));
+  const at = Date.UTC(2099, 0, 4, 17); // 台灣時間 1 月 5 日凌晨
+  const lim = await person('guide-until@example.com', null, { ptags: [{ t: 'role:member:p3000', exp: at }, { t: 'course:x-1', exp: at, l: '測試課<' }] });
+  const lh = own(await (await get('/members/', { cookie: lim.cookie })).text());
+  assert.ok(lh.includes('付費會員：2099 年 1 月 5 日 01:00 到期（台灣時間）') && lh.includes('測試課&lt;：2099') && !lh.includes('付費會員看得到的內容'));
+  const both = await person('guide-both@example.com', ['role:member:p3000'], { ptags: [{ t: 'role:member:p3000', exp: at }] });
+  assert.ok(!own(await (await get('/members/', { cookie: both.cookie })).text()).includes('2099 年')); // 有無期限的就不寫到期
+  const fr = own(await (await get('/members/', { cookie: nobody.cookie })).text());
+  assert.ok(fr.includes(`文章 ${PAID_ARTICLES.length} 篇`) && fr.includes('現在還不能加入') && fr.includes('href="/members/videos/muse-1227/"'));
+  const dn = await get('/members/partners/aibi/', { cookie: nobody.cookie }), dt = await dn.text();
+  assert.ok(dn.status === 403 && dt.includes('你現在登入的是') && dt.includes('換一個 Google 帳號登入') && dt.includes('return=%2Fmembers%2Fpartners%2Faibi%2F'));
+  const gone = await (await get('/members/partners/nope/', { cookie: nobody.cookie })).text();
+  assert.equal(gone.replaceAll('nope', 'aibi'), dt); // 存不存在看起來一樣
 });
 await t('付費文章清單：跟 functions/articles 的付費閘門一致', async () => {
   const { readdirSync, readFileSync } = await import('node:fs');
