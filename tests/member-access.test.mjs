@@ -70,11 +70,11 @@ async function person(email, tags, extra = {}) {
   if (tags) { grants[ak] = { label: email.split('@')[0], tags, masked: email[0] + '***@' + email.split('@')[1], revoked: false }; saveGrants(); }
   return { cookie: '__Host-jy_sess=' + sid, ak };
 }
-const get = (path, { cookie = '', e = env, method = 'GET', ip = '1.1.1.1' } = {}) => {
+const get = (path, { cookie = '', e = env, method = 'GET', ip = '1.1.1.1', now } = {}) => {
   const h = new Headers({ 'CF-Connecting-IP': ip }); if (cookie) h.set('Cookie', cookie);
   const req = new Request(ORIGIN + path, { method, headers: h });
   const ctx = { request: req, env: e };
-  return path.startsWith('/member/my') ? handleMy(ctx, { fetch: fetchImpl }) : handleMembers(ctx, { fetch: fetchImpl });
+  return path.startsWith('/member/my') ? handleMy(ctx, { fetch: fetchImpl }) : handleMembers(ctx, { fetch: fetchImpl, ...(now ? { now: () => now } : {}) });
 };
 let pass = 0; const t = async (name, fn) => { await fn(); pass++; console.log('  ✅', name); };
 
@@ -464,12 +464,12 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
   for (const raw of [guest]) {
     // 總表的說明浮層（2026-12-21 江江）：先驗每個虛線字都有說明，再去掉浮層比對表格本身
     const h = raw, tips = [...raw.matchAll(/<span class="tip" role="button" tabindex="0" aria-expanded="false">/g)].length;
-    assert.equal(tips, 4 + 12 + 11); assert.equal(raw.split('<span class="tb').length - 1, tips); assert.ok(raw.includes('滑鼠移到有虛線的字上面，就有詳細說明。用手機的話，點一下。'));
+    assert.equal(tips, 4 + 12 + 14); assert.equal(raw.split('<span class="tb').length - 1, tips); assert.ok(raw.includes('滑鼠移到有虛線的字上面，就有詳細說明。用手機的話，點一下。'));
     const table = raw.slice(raw.indexOf('<table class="wide">'), raw.indexOf('</table>'));
     const plain = table.replace(/<span class="tb(?: big)?">[\s\S]*?<\/span><\/span>(?=<\/t[hd]>)/g, '').replace(/<span class="tip"[^>]*>/g, '');
     const wide = plain + '</tbody></table>';
     assert.deepEqual([...wide.slice(0, wide.indexOf('</thead>')).matchAll(/<th scope="col">(.*?)<\/th>/g)].map(m => m[1].replace('<wbr>', '')), ['內容', '免費會員', '付費會員', '單買課程', '陪跑客戶']);
-    for (const x of [about, guest]) assert.ok(!/講座回放|講座整理|看錄影|電子報|每週挑三篇|每週為你挑|每兩週/.test(x)); // 江江 2026-12-21：不賣回放、不做電子報
+    for (const x of [about, guest]) assert.ok(!/講座整理|看錄影|電子報|每週挑三篇|每週為你挑|每兩週/.test(x)); // 江江 2026-12-21：不做電子報；2026-12-29 起講座回放的規則寫在「講座和文章怎麼看」
     assert.ok(!about.includes('id="preview"')); // 說明頁不再放一份預覽
     assert.ok(!about.includes('合作夥伴') && !guest.includes('合作夥伴') && !guest.includes('只有你和江江') && !free.includes('只有你和江江')); // 江江 2026-12-21：介紹頁不放合作夥伴，紀錄那段拿掉
     const row = wide.slice(wide.indexOf('<th scope="row">會員專屬影片')); // 只有付費會員與陪跑客戶有
@@ -485,16 +485,16 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
       assert.deepEqual([...rw.slice(0, rw.indexOf('</tr>')).matchAll(/<td>(.*?)<\/td>/g)].map(m => m[1].includes('✅')), [false, k0 !== '專案討論群（準備中）', single, true], k);
     }
     assert.ok(plain.includes('<td>✅ 該系列</td>') && plain.includes('<td>✅ 該課程</td>') && plain.includes('<span class="sr">沒有</span>'));
-    // 順序：Hero → 找回舊課 → 總表 → 常見問題 → 其他區塊
-    const order = ['class="hero"', 'id="old-courses"><h2>', 'id="guide"><h2>2027 年新的會員制度：四種會員差在哪</h2>', 'id="guide-faq"><h2>常見問題</h2>', '為什麼要加入會員', '隱私說明</a></p>'].map(k => h.indexOf(k));
+    // 順序：Hero → 找回舊課 → 講座和文章怎麼看 → 總表 → 常見問題 → 其他區塊
+    const order = ['class="hero"', 'id="old-courses"><h2>', 'id="how-to-watch"><h2>講座和文章怎麼看</h2>', 'id="guide"><h2>2027 年新的會員制度：四種會員差在哪</h2>', 'id="guide-faq"><h2>常見問題</h2>', '為什麼要加入會員', '隱私說明</a></p>'].map(k => h.indexOf(k));
     assert.ok(order[0] > 0 && order.every((v, k) => k === 0 || v > order[k - 1]), order.join());
     assert.equal(h.split('id="old-courses"').length, 2);
     assert.ok(!h.includes('id="notes"') && !h.includes('href="#notes"') && !h.includes('id="guide-kinds"') && !h.includes('註記') && !h.includes('對照表怎麼看')); // 江江 2026-12-21：都整合到總表，滑鼠移上去就有
     const sec = k => h.slice(order[k], h.indexOf('</section>', order[k]));
     const heads = [...table.slice(0, table.indexOf('</thead>')).matchAll(/<th scope="col"><span class="tip"[^>]*>(.*?)<span class="tb big"><i><b>(.*?)<\/b>/g)].map(m => [m[1].replace('<wbr>', ''), m[2]]);
     assert.deepEqual(heads, [['免費會員', '登入就是，不用付錢。'], ['付費會員', '還在規劃中，現在還不能加入。'], ['單買課程', '買哪個系列，就拿哪個系列。'], ['陪跑客戶', '陪跑期間，付費會員的內容和系列課程都看得到。']]);
-    const faq = sec(3), notes = table + faq;
-    assert.ok(faq.includes('2027 年起買的課，隔年還看得到嗎？') && !sec(2).includes('class="pick"')); // 江江 2026-12-21：這句放總表上面很怪，移到常見問題
+    const faq = sec(4), notes = table + faq;
+    assert.ok(faq.includes('2027 年起買的課，隔年還看得到嗎？') && !sec(3).includes('class="pick"')); // 江江 2026-12-21：這句放總表上面很怪，移到常見問題
     assert.equal(faq.split('<details class="fold"').length, 10); // 9 題
     assert.ok(faq.includes('付費會員怎麼加入？在哪裡付款？') && faq.includes('現在還不能加入，也還沒有付款的地方') && !faq.includes('自動扣'));
     assert.ok(![sec(1), faq].some(x => x.includes('<details class="fold" open'))); // 全部預設收合
@@ -521,6 +521,18 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.ok(h.includes('官網是<b>認 Email</b> 的') && h.includes('目前先看得到你上過哪些課和購買時間') && h.includes('當初買課的 Email（忘了可以留空）：＿＿＿') && h.includes('你在哪個課程群組'));
     assert.ok(/class="gbtn linebtn" href="https:\/\/line\.me\/R\/ti\/p\/@713kczfc"[^>]*>私訊江江官方 LINE（@713kczfc）/.test(h));
     assert.ok(h.includes('只拿 Email、名字和 Google 頭像') && h.includes('有付費會員身分才看得到全文') && !h.includes('登入之後才看得到'));
+  }
+});
+await t('講座和文章怎麼看：三塊順序、限時免費中到期自動收起來、比較表與常見問題說法一致', async () => {
+  const at = async (path, now) => (await (await get(path, { now })).text());
+  const end = Date.parse('2027-01-06T00:00:00+08:00');
+  for (const path of ['/members/', '/members/about/']) {
+    const on = await at(path, end - 1), off = await at(path, end);
+    const k = ['講座當天：免費', '講座結束後：付費會員專屬', '有時候：限時免費'].map(x => on.indexOf(`<b>${x}</b>`));
+    assert.ok(k[0] > 0 && k[0] < k[1] && k[1] < k[2] && k[2] < on.indexOf('id="guide"'), path);
+    assert.ok(on.includes('現在限時免費中') && on.includes('href="/members/videos/muse-1227/"') && on.includes('看到 2027 年 1 月 5 日 23:59（台灣時間）'));
+    assert.ok(!off.includes('現在限時免費中') && !off.includes('class="hwn"') && !off.includes('看到 2027 年 1 月 5 日') && off.includes('有時候：限時免費')); // 過期不留舊字
+    for (const h of [on, off]) assert.ok(h.includes('付費會員預計 2027 年 1 月開放，現在還不能加入。') && h.includes('不會，只有標「限時免費」的例外。') && h.includes('到期後會變成付費會員專屬') && h.includes('限時免費時<wbr>可看'));
   }
 });
 await t('會員機制介紹：只有購課紀錄、沒有標籤的人先看到自己的課；密語開通的付費會員也算付費會員', async () => {
