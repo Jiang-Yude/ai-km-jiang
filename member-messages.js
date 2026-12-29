@@ -36,11 +36,13 @@
   function replyBox(m, margin) {
     var r = el('div', null, 'border-left:4px solid #e85a4f;padding:4px 0 4px 14px;' + margin);
     var top = el('div', null, 'display:flex;align-items:center;gap:12px');
-    if (m.replyPic) {
-      var pic = el('img', null, 'width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none');
-      pic.width = pic.height = 52; pic.alt = ''; pic.src = m.replyPic;
+    var f = m.face || {}, ROUND = 'width:52px;height:52px;border-radius:50%;flex:none;';
+    if (f.pic) {
+      var pic = el('img', null, ROUND + 'object-fit:cover');
+      pic.width = pic.height = 52; pic.alt = ''; pic.referrerPolicy = 'no-referrer'; pic.src = f.pic;
+      pic.onerror = function () { pic.remove(); };
       top.appendChild(pic);
-    }
+    } else if (f.emoji) top.appendChild(el('span', f.emoji, ROUND + 'display:grid;place-items:center;font-size:28px;background:#faf3e6'));
     var who = el('div', null, 'min-width:0;overflow-wrap:anywhere;line-height:1.5');
     who.appendChild(el('b', m.replyBy || '回覆', 'display:block'));
     who.appendChild(el('small', fmt(m.replyTs)));

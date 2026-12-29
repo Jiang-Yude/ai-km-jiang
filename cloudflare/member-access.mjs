@@ -878,13 +878,13 @@ async function membersInner(context, deps) {
     if (parsed.rel === 'contact' || parsed.rel === 'inbox') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/' + parsed.rel + '/' }) });
     if (parsed.rel === 'contact/') {
       if (!id.user) return page('留訊息給江江', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員</span><h1>留訊息給江江</h1><p class="lead">登入會員後就可以直接留訊息。${MSG_NOTICE}</p><div class="cta">${gBtn('/members/contact/')}<a href="/members/">看看會員能做什麼</a></div></section><p><small>免費會員也可以留，用 Google 帳號登入就好。</small></p>`, 401);
-      return page('留訊息給江江', `<h1>留訊息給江江</h1><p><b>${MSG_NOTICE}</b></p><div id="jy-contact"><p><small>載入中…</small></p></div><noscript><p>這一頁要開啟 JavaScript 才能留訊息。也可以<a href="${LINE_OA}" rel="noopener">私訊官方 LINE</a>。</p></noscript><p><a href="/members/">回會員專區</a></p><script src="/member-messages.js?v=20261229e" defer></script>`,
+      return page('留訊息給江江', `<h1>留訊息給江江</h1><p><b>${MSG_NOTICE}</b></p><div id="jy-contact"><p><small>載入中…</small></p></div><noscript><p>這一頁要開啟 JavaScript 才能留訊息。也可以<a href="${LINE_OA}" rel="noopener">私訊官方 LINE</a>。</p></noscript><p><a href="/members/">回會員專區</a></p><script src="/member-messages.js?v=20261229f" defer></script>`,
         200, { 'Content-Security-Policy': PROFILE_CSP });
     }
     if (parsed.rel === 'inbox/') {
       if (!id.user) return loginPage('/members/inbox/');
       if (!(id.admin || id.tags.includes(MANAGER_TAG))) return denied(id, url.pathname);
-      return page('會員訊息收件頁', '<h1>會員訊息收件頁</h1><p><small>只有江江和會員機制負責人看得到。在這裡回覆，會員回到「留訊息給江江」那一頁就看得到。</small></p><div id="jy-inbox"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-messages.js?v=20261229e" defer></script>',
+      return page('會員訊息收件頁', '<h1>會員訊息收件頁</h1><p><small>只有江江和會員機制負責人看得到。在這裡回覆，會員回到「留訊息給江江」那一頁就看得到。</small></p><div id="jy-inbox"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-messages.js?v=20261229f" defer></script>',
         200, { 'Content-Security-Policy': PROFILE_CSP });
     }
     if (parsed.rel === 'join') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/join/' + url.search }) });
