@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>AI 寫的東西每次都要重改，怎麼讓它下次別再犯？｜一句話請它重做，再存成一條規則，附我自己的五個例子</title>
+<meta name="description" content="AI 寫的公告、會議紀錄、貼文每次都要重改？請它重做時，順便叫它把原因寫成一條規則，下次先貼給它。附一句可複製的話、會議紀錄實測示範，和江江教練自己的五個例子。">
+<link rel="canonical" href="https://jiangyude.com/articles/make-ai-stop-repeating-mistakes/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI 寫的東西每次都要重改，怎麼讓它下次別再犯？｜一句話請它重做，再存成一條規則，附我自己的五個例子｜江江教練">
+<!-- 分享封面：hero 文字填好後在 repo 根目錄跑 `node scripts/og-shot.mjs make-ai-stop-repeating-mistakes` 自動截 1200×630 到 images/og/make-ai-stop-repeating-mistakes.jpg（見 README「文章分享封面（OG 圖）機制」）。別退回 intro-jiang.png 直式人像，會被裁成只剩脖子。 -->
+<meta property="og:image" content="https://jiangyude.com/images/og/make-ai-stop-repeating-mistakes.jpg">
+<meta property="og:description" content="AI 寫的公告、會議紀錄、貼文每次都要重改？請它重做時，順便叫它把原因寫成一條規則，下次先貼給它。附一句可複製的話、會議紀錄實測示範，和江江教練自己的五個例子。">
+<meta property="og:url" content="https://jiangyude.com/articles/make-ai-stop-repeating-mistakes/">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="江江教練｜AI 教練・企業陪跑・知識管理">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI 寫的東西每次都要重改，怎麼讓它下次別再犯？｜一句話請它重做，再存成一條規則，附我自己的五個例子｜江江教練">
+<meta name="twitter:image" content="https://jiangyude.com/images/og/make-ai-stop-repeating-mistakes.jpg">
+<meta name="twitter:description" content="AI 寫的公告、會議紀錄、貼文每次都要重改？請它重做時，順便叫它把原因寫成一條規則，下次先貼給它。附一句可複製的話、會議紀錄實測示範，和江江教練自己的五個例子。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"AI 寫的東西每次都要重改，怎麼讓它下次別再犯？｜一句話請它重做，再存成一條規則，附我自己的五個例子","description":"AI 寫的公告、會議紀錄、貼文每次都要重改？請它重做時，順便叫它把原因寫成一條規則，下次先貼給它。附一句可複製的話、會議紀錄實測示範，和江江教練自己的五個例子。","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@jiangyude","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/articles/make-ai-stop-repeating-mistakes/"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--ink:#1a1612;--paper:#fefcf8;--muted:#6a635a;--line:#d8cdb8;--green:#5f7553;--blue:#5689b8;--orange:#e85a4f;--soft:#faf5ec;--dark:#2a2018;--shadow:0 18px 45px rgba(107,74,42,.14);--sp-shadow:hsla(35,50%,60%,.15);--sp-shadow-edge:hsla(35,50%,68%,.03);--sp-radius:400px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Segoe UI",sans-serif}
+a{color:inherit}
+/* 官網共用導航列 nav.top（與首頁/文章總站同一條） */
+nav.top{position:sticky;top:0;background:rgba(254,252,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #d8cdb8;z-index:100}
+nav.top .container{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;padding:14px 32px}
+.nav-brand-img{justify-self:start;display:flex;align-items:center;text-decoration:none;flex-shrink:0;transition:opacity .2s}
+.nav-brand-img:hover{opacity:.8}.nav-brand-img img{height:40px;width:auto;display:block}
+nav.top ul.nav-menu{justify-self:end;display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:.95rem;white-space:nowrap}
+nav.top ul.nav-menu a{color:#3a342d;text-decoration:none;transition:color .2s;font-weight:500;white-space:nowrap}
+nav.top ul.nav-menu a:hover{color:#1a1612}nav.top ul.nav-menu a.active{color:#1a1612;font-weight:700}
+.nav-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative}
+.nav-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:#1a1612;border-radius:2px;transition:transform .25s,opacity .25s,top .25s}
+.nav-toggle span:nth-child(1){top:11px}.nav-toggle span:nth-child(2){top:17px}.nav-toggle span:nth-child(3){top:23px}
+.nav-toggle.open span:nth-child(1){top:17px;transform:rotate(45deg)}.nav-toggle.open span:nth-child(2){opacity:0}.nav-toggle.open span:nth-child(3){top:17px;transform:rotate(-45deg)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:22px 0;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.tablewrap table{border-collapse:collapse;width:100%;min-width:600px;font-size:18px;line-height:1.65}
+.tablewrap .zh{display:block;margin-top:5px;font-size:16px;line-height:1.55;color:var(--muted);font-weight:400}
+.tablewrap th,.tablewrap td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;color:#3a342d}
+.tablewrap thead th{background:var(--soft);font-weight:900;font-size:18px;color:#1a1612;white-space:nowrap}
+.tablewrap tbody tr:last-child td{border-bottom:none}
+.tablewrap td code,.section code{background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font:500 15px/1.5 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.inline-figure.wide{max-width:1000px}
+.inline-figure.portrait{max-width:430px}
+.toc{margin:26px 0 0;padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.toc>b{display:block;font-size:15px;letter-spacing:.05em;color:var(--green);margin-bottom:10px}
+.toc ol{margin:0;padding-left:1.35em;font-size:18px;line-height:1.7}
+.toc li{margin-bottom:7px;color:#3a342d}
+.toc a{color:var(--blue);font-weight:700;text-decoration:none}.toc a:hover{text-decoration:underline}
+.toc-hint{margin:12px 0 0!important;font-size:18px!important;color:var(--muted)!important;border-top:1px solid var(--line);padding-top:12px}
+.readmore{margin-top:24px;padding:20px 22px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.readmore.near{margin:26px 0 6px;background:rgba(86,137,184,.07);border-color:#bcd0e2}
+.readmore.near b{color:var(--blue);font-size:18px}
+.readmore.near li{font-size:17px;line-height:1.7;margin-bottom:10px}
+.readmore b{display:block;margin-bottom:10px;font-size:19px}
+.readmore ul{margin:0;padding-left:1.25em}
+.readmore a{color:var(--blue);font-weight:700;text-decoration:none}
+.readmore a:hover{text-decoration:underline}
+@media(max-width:820px){.tablewrap table{min-width:560px;font-size:18px}.tablewrap{position:relative}.tablewrap::after{content:"表格可左右滑動 →";position:sticky;left:0;display:block;font-size:15px;color:var(--muted);background:var(--soft);border-top:1px solid var(--line);padding:7px 12px;width:100%}}
+@media(max-width:860px){
+ nav.top .container{grid-template-columns:auto 1fr auto;padding:10px 16px;gap:12px}
+ .nav-brand-img img{height:32px}
+ .nav-toggle{display:block;justify-self:end}
+ nav.top ul.nav-menu{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(254,252,248,.98);backdrop-filter:blur(14px);border-bottom:1px solid #d8cdb8;flex-direction:column;gap:0;padding:8px 0;box-shadow:0 10px 24px rgba(107,74,42,.08)}
+ nav.top ul.nav-menu.open{display:flex}
+ nav.top ul.nav-menu li{border-bottom:1px solid #e8dfc9}
+ nav.top ul.nav-menu li:last-child{border-bottom:none}
+ nav.top ul.nav-menu a{display:block;padding:14px 20px;font-size:1.06rem}
+}
+/* 滑鼠暖光暈（與首頁同一支 spotlight.js） */
+body.spotlight::after{content:'';position:fixed;inset:0;background:radial-gradient(var(--sp-radius) circle at var(--mx,50%) var(--my,50%),var(--sp-shadow) 0%,var(--sp-shadow-edge) 45%,transparent 75%);pointer-events:none;z-index:9999;mix-blend-mode:multiply;transition:background .06s linear}
+.hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:72px;padding:96px clamp(20px,6vw,88px) 80px;background:linear-gradient(180deg,#fffcf0 0%,#f9e9d2 100%);color:#1a1612;border-bottom:1px solid #d8cdb8}
+.hero .wc{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}
+.hero .wc1{width:420px;height:360px;top:-120px;right:-80px;background:#e8884b;opacity:.15}
+.hero .wc2{width:360px;height:300px;bottom:-110px;left:-70px;background:#5f7553;opacity:.13}
+.hero .wc3{width:280px;height:260px;top:34%;left:14%;background:#a08144;opacity:.10}
+.hero>div{flex:none;width:860px;max-width:100%;position:relative;z-index:2}
+.hero-figure{margin:0;width:620px;flex:none;position:relative;z-index:2}
+.hero-figure img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid #d8cdb8;box-shadow:0 18px 45px rgba(107,74,42,.16);cursor:zoom-in}
+.hero-figure figcaption{margin-top:10px;font-size:14px;line-height:1.6;color:#6a635a}
+.inline-figure{margin:30px auto 8px;max-width:820px}
+.inline-figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff;cursor:zoom-in}
+.inline-figure figcaption{font-size:14px;line-height:1.6;color:var(--muted);margin-top:10px}
+.lightbox{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:56px 16px 14px;background:#111;touch-action:pan-x pinch-zoom;overscroll-behavior:contain}
+.lightbox.open{display:flex}
+.lightbox #lightbox-img{max-width:min(96vw,1400px);max-height:calc(100vh - 160px);max-height:calc(100svh - 160px);object-fit:contain;border-radius:10px}
+.lightbox.single #lightbox-img{max-height:calc(100vh - 90px);max-height:calc(100svh - 90px)}
+.lightbox button{border:none;color:#fff;cursor:pointer;font-family:inherit;line-height:1}
+.lightbox-close{position:fixed;top:14px;right:18px;background:none;font-size:34px;font-weight:700;opacity:.85;padding:4px 10px}
+.lb-count{position:fixed;top:22px;left:24px;color:#ddd;font-size:18px}
+.lb-nav{position:fixed;top:45%;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.6);font-size:34px}
+.lb-nav.prev{left:10px}.lb-nav.next{right:10px}
+.lb-thumbs{display:flex;flex:none;gap:8px;max-width:100%;overflow-x:auto;padding:4px}
+.lightbox .lb-thumbs img{width:76px;height:54px;flex:none;object-fit:cover;border-radius:4px;border:2px solid transparent;opacity:.5;cursor:pointer}
+.lightbox .lb-thumbs img.on{opacity:1;border-color:#f2b24c}
+.lightbox.single .lb-nav,.lightbox.single .lb-count,.lightbox.single .lb-thumbs{display:none}
+.kicker{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.55rem;color:#7a5c3a;font-weight:500}
+.hero h1{max-width:none;margin:16px 0 18px;font-size:clamp(36px,6vw,72px);line-height:1.08;overflow-wrap:anywhere}
+.hero p{max-width:none;font-size:clamp(18px,2vw,23px);line-height:1.62;color:#3a342d}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.cta a{display:inline-flex;align-items:center;text-decoration:none;border-radius:8px;padding:12px 16px;font-weight:900}
+.cta .primary{background:#fff;color:#1a1612}.cta .ghost{border:1px solid rgba(255,255,255,.32);color:#fff;background:rgba(255,255,255,.08)}
+.section{padding:54px clamp(20px,6vw,88px);border-top:1px solid var(--line)}
+.inner{width:min(1000px,100%);margin:0 auto}
+.section h2{font-size:clamp(26px,4.2vw,48px);line-height:1.12;margin:0 0 18px}
+.section h3{font-size:clamp(21px,3vw,30px);line-height:1.2;margin:30px 0 12px}
+.lead{font-size:clamp(18px,1.6vw,22px);line-height:1.7;color:#3a342d;max-width:900px}
+.section p{font-size:18px;line-height:1.74;color:#3a342d}.section p+p{margin-top:14px}
+.section ul,.section ol{padding-left:1.4em;font-size:18px;line-height:1.74;color:#3a342d}.section li{margin-bottom:8px}
+.meaning{margin:22px 0;padding:16px 18px;border-left:5px solid var(--blue);background:rgba(86,137,184,.12);border-radius:6px;line-height:1.7;font-size:19px}
+.meaning b{display:block;color:var(--blue);margin-bottom:4px}
+.caveat{margin:0 0 8px;padding:16px 18px;border-left:5px solid var(--orange);background:rgba(232,90,79,.1);border-radius:6px;line-height:1.7;font-size:18px;color:#3a342d}
+.caveat b{display:block;color:var(--orange);margin-bottom:4px}
+.infocard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 24px 22px;box-shadow:0 8px 22px rgba(107,74,42,.08);margin-top:8px}
+.infocard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.info-item{padding:18px 14px 0}
+.info-item b{display:block;font-size:14px;font-weight:900;letter-spacing:.04em;margin-bottom:7px;text-transform:uppercase}
+.info-item:nth-child(1) b{color:var(--green)}.info-item:nth-child(2) b{color:var(--orange)}.info-item:nth-child(3) b{color:var(--blue)}
+.info-item p{margin:0;font-size:17px;line-height:1.6;color:#3a342d}
+.tagrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.tag{font-size:14px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.duo.stack{grid-template-columns:1fr}
+.duo .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.duo .card.a{border-color:var(--orange)}.duo .card.b{border-color:var(--green);box-shadow:0 8px 24px rgba(95,117,83,.16)}
+.duo .card small{display:block;font:900 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;margin-bottom:9px}
+.duo .card.a small{color:var(--orange)}.duo .card.b small{color:var(--green)}
+.duo .card b{display:block;font-size:22px;line-height:1.3;margin-bottom:12px}.duo .card.a b{color:#c0512f}.duo .card.b b{color:#4a7a59}
+.duo .card p{margin:0;color:#3a342d;line-height:1.75;font-size:18px}
+.workflow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.workflow-step{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.workflow-step small{display:block;color:var(--orange);font:900 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:9px}
+.workflow-step b{display:block;font-size:18px;line-height:1.3;margin-bottom:9px}
+.workflow-step p{margin:0;color:#3a342d;line-height:1.6;font-size:16px}
+.codeblock{background:var(--dark);color:#f3ead9;border-radius:8px;padding:18px 20px;font:500 14px/1.65 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:pre-wrap;margin:20px 0;box-shadow:0 8px 22px rgba(107,74,42,.12)}
+.codeblock .c{color:#f6d7a6;font-weight:600}
+.skillcard{background:#fff;border:1px solid var(--green);border-radius:12px;padding:24px;box-shadow:0 10px 26px rgba(95,117,83,.16);margin-top:8px}
+.skillcard b{display:block;font-size:21px;margin-bottom:8px}
+.skillcard p{margin:0 0 16px;font-size:17px;line-height:1.65;color:#3a342d}
+.cta-band{background:#e6f0e5;color:#3a342d}.cta-band .section{border-top:none}
+.cta-band .inner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:26px;align-items:start}
+.cta-band h2{font-size:clamp(26px,4vw,44px);margin:0 0 16px}.cta-band p,.cta-band .lead{color:rgba(58,52,45,.9);font-size:18px;line-height:1.72}
+.cta-card{border:1px solid #cfe0d2;background:#fbfdfa;border-radius:8px;padding:22px}
+.cta-card b{display:block;color:#48b178;margin-bottom:10px;font-size:18px}.cta-card p{margin:0 0 14px}
+.footer{padding:30px clamp(20px,6vw,88px);font-size:14px;color:var(--muted);background:#fff;border-top:1px solid var(--line)}
+.footer-inner{width:min(1000px,100%);margin:0 auto}
+.footer-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:14px}.footer-links a{color:var(--blue);font-weight:900;text-decoration:none;font-size:14px}
+.footer-brand{font-weight:900;font-size:15px;margin-bottom:10px}.footer-note{font-size:13px;line-height:1.6}
+@media(max-width:820px){.inline-figure.portrait{max-width:340px}.infocard-grid{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.workflow-grid{grid-template-columns:1fr}.cta-band .inner{grid-template-columns:1fr}.section{padding:40px 20px}.hero{min-height:52vh;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:24px}.hero>div{width:100%}.hero-figure{width:100%;max-width:560px}}
+@media(max-width:820px){html,body{overflow-x:hidden}.hero h1{word-break:break-word}}
+/* 直式圖左右排（02-design-system「直式圖在桌機的左右排版」）：輪播卡上官網預設用 .media-row，圖左圖右看段落交替；連續兩張用 .figure-pair */
+.figure-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:30px auto 8px;max-width:820px}.figure-pair .inline-figure{margin:0;max-width:none}@media(max-width:640px){.figure-pair{grid-template-columns:1fr}.figure-pair .inline-figure{max-width:340px;margin:0 auto}}
+.media-row{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:36px;align-items:center;margin:28px 0}.media-row.img-right{grid-template-columns:minmax(0,1fr) minmax(0,340px)}.media-row .inline-figure{margin:0;max-width:none}.media-row .media-text>*:first-child{margin-top:0}.media-row .media-text>*:last-child{margin-bottom:0}@media(max-width:820px){.media-row,.media-row.img-right{grid-template-columns:1fr;gap:18px}.media-row.img-right .media-fig{order:-1}.media-row .inline-figure{max-width:340px;margin:0 auto}}
+/* 導覽列 A 版會員鈕（2026-12-05） */
+nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px solid #e0d6c3;padding:5px 14px 5px 10px;border-radius:999px;font-weight:600}nav.top ul.nav-menu a.nav-member:hover{color:#1a1612;border-color:#a08144;opacity:1}nav.top ul.nav-menu a.nav-member::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z'/%3E%3Cpath fill='%23FBBC05' d='M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z'/%3E%3C/svg%3E") center/16px no-repeat}@media(max-width:860px){nav.top ul.nav-menu a.nav-member{display:inline-block;margin:10px 20px;padding:8px 18px}}
+.hero{gap:48px}.hero>div:not(.wc){width:500px}.hero-figure{width:540px}.hero h1{font-size:clamp(30px,3.4vw,46px);line-height:1.2;text-wrap:balance}@media(max-width:820px){.hero>div:not(.wc),.hero-figure{width:100%}}
+.copy-wrap{position:relative;margin:20px 0}.copy-wrap .codeblock{margin:0;padding-top:58px;font:500 18px/1.75 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}.copy-btn{position:absolute;z-index:2;top:10px;right:12px;min-height:40px;border:0;border-radius:999px;background:#f6d7a6;color:#2a2018;padding:8px 20px;font:700 16px/1 -apple-system,"PingFang TC",sans-serif;cursor:pointer}
+.exfig{float:right;width:270px;height:auto;margin:4px 0 14px 28px;background:#fff;border:1px solid var(--line);border-radius:14px;cursor:zoom-in}.section h3{clear:both}@media(max-width:820px){.exfig{float:none;display:block;width:240px;margin:14px auto 18px}}
+.yours{display:flow-root;margin:18px 0 8px;padding:16px 18px;border-left:5px solid var(--green);background:rgba(95,117,83,.12);border-radius:6px;font-size:18px;line-height:1.74;color:#3a342d}.yours b{display:block;color:#4a6340;margin-bottom:4px}
+.tablewrap table.fit{min-width:0}.tablewrap:has(.fit)::after{display:none!important}
+.ba{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;margin-top:30px}.ba .col{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px}.ba .ok{border:2px solid var(--green)}.ba b{font-size:21px}.ba ol{margin:12px 0 0}.ba .hot{color:#c0512f;font-weight:800}.ba .to{font-size:34px;color:var(--muted)}.section p.bacap{font-size:17px;color:var(--muted);margin-top:12px}@media(max-width:820px){.ba{grid-template-columns:1fr;gap:8px}.ba .to{transform:rotate(90deg);text-align:center}}
+</style>
+</head>
+<body class="spotlight">
+<!-- 官網共用導航列 nav.top：與首頁/總站同一條，文章不要自己另做極簡 topbar（江江 2026-06-25：要同一個框架、同一條導航列）。把對應頁面的 class="active" 標在自己那欄。
+     ⚠️ 下面 ul.nav-menu 整塊由 preflight 第 5 關 check-bilingual-nav.mjs 做「逐字比對」，
+        塞任何註解、多一個空白、換行位置不同都會被判導航不一致而擋下發布。要說明就寫在 <ul> 外面（像這裡）。
+        2026-08-16 修：原本的 EN 那行說明註解就夾在 <ul> 裡面，導致照範本起手的新文章一律卡第 5 關
+        （llm-rag-agent-mcp 與 rag-three-retrieval-modes 兩篇同時中招）。註解已移出來，<ul> 內保持乾淨。
+        萬一還是被擋，直接跑：node scripts/check-bilingual-nav.mjs --write --only=<你的檔案路徑> -->
+<nav class="top">
+  <div class="container">
+    <a class="nav-brand-img" href="../../index.html"><img src="../../images/footer-signature.png" alt="江江教練 | 江昱德"></a>
+    <button class="nav-toggle" aria-label="選單"><span></span><span></span><span></span></button>
+    <ul class="nav-menu">
+      <li><a href="../../offers.html">服務</a></li>
+      <li><a href="../../courses.html">課程</a></li>
+      <li><a href="../../articles.html" class="active">文章</a></li>
+      <li><a href="../../skills.html">免費資源</a></li>
+      <li><a href="/members/" rel="nofollow" class="nav-member">會員</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wc wc1"></div>
+  <div class="wc wc2"></div>
+  <div class="wc wc3"></div>
+  <div>
+    <div class="kicker">AI 工作流 / 新手上手</div>
+    <h1>AI 寫的東西每次都要重改，怎麼讓它下次別再犯？</h1>
+    <p>一句話請它重做，再存成一條規則，附我自己的五個例子</p>
+  </div>
+  <!-- 封面圖（建議放）：⚠️ 比例是硬規則，不是美感選擇。
+       封面一律【橫式 16:9】，生成 1600x900、落檔 1400 寬，用預設 .hero-figure{width:620px}，不要加 aspect-ratio。
+       理由：封面真正的工作是分享縮圖（OG 1200x630、Threads 與 FB 連結預覽都是橫的），直式封面塞進去只剩中間一小塊。
+       只有「直接沿用既有 4:5 咪卡輪播卡」這個例外才走直式，那時改 .hero-figure{width:320px} 並加
+       .hero-figure img{aspect-ratio:4/5;object-fit:cover}，而且要在 image-ratio-ignore.json 寫明理由，否則 preflight 會擋。
+       沒有封面圖就整個 <figure> 刪掉，hero 會自動置中只剩文字。封面同時設成上面 og:image / twitter:image。
+       比例表正本與立因 → knowledge-site-manager/references/08-article-visuals-from-source.md 第零節之前。 -->
+  <figure class="hero-figure">
+    <img src="../../images/articles/make-ai-stop-repeating-mistakes-cover.jpg" alt="朵拉抱著一大疊要重改的稿子，咪卡在白板前說明三個步驟" loading="lazy">
+    <figcaption>說出原因、存成規則、下次先貼</figcaption>
+  </figure>
+</section>
+
+<main>
+<section class="section" id="start"><div class="inner"><p class="lead">AI 幫你寫好一份東西，你看到不對，就自己改掉。下次它照樣錯，你又要再改一次。</p><p class="lead">這篇教你一個簡單的做法：請 AI 重做的時候，順便叫它把原因寫成一條規則。你把規則存起來，下次開工先貼給它。</p><p class="lead">只要會用 ChatGPT、Gemini 或 Claude 的聊天視窗就能做，不用寫程式。</p><div class="duo stack"><div class="card a"><b>適合誰</b><ul><li>用 AI 寫公告、會議紀錄、貼文，每次都要大改的人</li><li>同一個毛病，已經跟 AI 講過好幾次的人</li></ul></div><div class="card b"><b>你可以帶走什麼</b><ul><li>一句可以直接複製的話</li><li>一份從頭到尾做給你看的示範</li><li>三個問題，判斷這件事值不值得寫規則</li></ul></div></div><div class="ba" role="group" aria-label="沒貼規則和先貼規則的差別"><div class="col"><b>沒貼規則</b><ol><li>主題與參加的人</li><li>決議</li><li>還沒決定的事</li><li class="hot">誰要做什麼</li></ol></div><div class="to" aria-hidden="true">→</div><div class="col ok"><b>先貼規則</b><ol><li class="hot">誰要做什麼</li><li>決議</li><li>還沒決定的事</li><li>參加的人</li></ol></div></div><p class="bacap">同一段會議內容、兩個新對話。先貼規則，主管要看的「誰要做什麼」就排到最前面。</p></div></section>
+<section class="section" id="s1"><div class="inner"><h2>一、現在就能做的三個步驟</h2><h3>第 1 步：在同一個對話裡，貼這句話</h3><p>AI 交出來的東西你不滿意，先不要自己改。在同一個對話裡貼這段，把括號換成你的話：</p><div class="copy-wrap"><button class="copy-btn" type="button" data-copy-target="p1">複製</button><pre class="codeblock" id="p1">這裡不對：（哪裡不對）
+因為：（為什麼不行）
+請先改好這一份，再把原因整理成一條規則，讓我下次可以直接貼給你。規則不要超過三句。</pre></div><p>「因為」那一行最重要。只寫「不好」，AI 只能猜。</p><h3>第 2 步：把規則存起來</h3><p>用手機備忘錄或電腦記事本都可以。開一則，取名「給 AI 的規則」，把它整理好的規則貼進去。以後有新的，就加在同一則，前面寫上用在哪裡，例如「會議紀錄」「公告」。</p><h3>第 3 步：下次先貼規則，再交代工作</h3><p>開新對話的時候，AI 不一定記得上次講過什麼。所以先貼規則，再說要做什麼。規則變多以後，只貼這次用得到的那幾條：</p><div class="copy-wrap"><button class="copy-btn" type="button" data-copy-target="p2">複製</button><pre class="codeblock" id="p2">請先照這條規則做：
+（貼上你存的規則）
+
+這次要做的是：
+（貼上你的工作內容）</pre></div><div class="readmore near"><b>延伸閱讀</b><ul><li><a href="../ai-memory-not-shared-agents-md/">請 AI 記住的工作規則，換一家 AI 怎麼就不知道了？</a>：前面只講用備忘錄存規則，那篇講同時用好幾家 AI 時，規則要放在哪裡。</li></ul></div></div></section>
+<section class="section" id="s2"><div class="inner"><h2>二、做一次給你看：會議紀錄</h2><p>下面的會議內容是編的，AI 的回答是我們用 Gemini 實際跑出來的。</p><p>AI 第一次整理園遊會的會議紀錄，順序是這樣：</p><div class="meaning">與會人員 → 會議決議 → 討論與保留事項 → 待辦事項</div><p>待辦事項排在最後面。主管打開來，要滑到底才知道誰要做什麼。</p><p>所以貼給它這段：</p><div class="copy-wrap"><button class="copy-btn" type="button" data-copy-target="p3">複製</button><pre class="codeblock" id="p3">這裡不對：待辦事項放在最後面。
+因為：主管只看誰要做什麼，沒有時間讀全部。
+請先改好這一份，再把原因整理成一條規則，讓我下次可以直接貼給你。規則不要超過三句。</pre></div><p>它把待辦事項移到最前面，還整理出這條規則：</p><div class="meaning">整理會議紀錄時，請將「待辦事項」放在最前面（第一項）。因為主管沒有時間讀完整份紀錄，只會快速確認誰要做什麼與期限。其餘決議、討論事項與與會人員依序排在後面即可。</div><p>接著開一個全新的對話，換成另一場員工旅遊的會議，比較有貼規則和沒貼規則：</p><div class="tablewrap"><table class="fit"><thead><tr><th>新對話</th><th>待辦事項排在哪</th></tr></thead><tbody><tr><td>沒貼規則</td><td>最後面</td></tr><tr><td>先貼規則</td><td>最前面，跑兩次都一樣</td></tr></tbody></table></div><p>這只是一個小測試，不保證每次都這麼準。重要的東西，交出去之前還是要自己看一遍。</p></div></section>
+<section class="section" id="s3"><div class="inner"><h2>三、先問三個問題，再決定要不要寫規則</h2><p>不是每件事都值得寫規則。只做一次的事，或只有幾行字的公告，自己改掉比較快。同一個毛病出現第二次，再來寫。</p><p>動手之前，先問自己：</p><ol><li>這件事還需要做嗎？不需要，就停掉。</li><li>需要做，但我是不是檢查太多？是，就只留兩三件重要的事。</li><li>檢查有必要，但 AI 一直漏？寫成規則，下次先貼給它。</li></ol></div></section>
+<section class="section" id="s4"><div class="inner"><h2>四、我自己的五個例子</h2><p>我平常用 AI 做文章、圖片、影片和排貼文。下面五次，都是我喊停或要求改做法，後來變成固定規則。</p><h3>1. 影片版面一直改不對：先給我選，再動手</h3><img class="exfig" src="../../images/articles/make-ai-stop-repeating-mistakes-ex1.jpg" alt="朵拉從六張小縮圖裡挑出一張" width="560" height="560" loading="lazy"><p>我請 AI 調整一支影片的排版。它一次又一次把整支影片做完，每一版都不對。</p><p>我說：「你直接出五六個版本讓我看，我覺得沒問題，你再轉。」「轉」就是把整支影片做出來。</p><p>它改成先給六張圖，我一次就選定了。</p><div class="yours"><b>換成你的工作</b>寫公告或貼文時，先叫 AI 給三個開頭，選一個，再寫全文。</div><h3>2. 封面圖一直重畫：只看三件事</h3><img class="exfig" src="../../images/articles/make-ai-stop-repeating-mistakes-ex2.jpg" alt="咪卡拿放大鏡看封面，旁邊有三個打勾" width="560" height="560" loading="lazy"><p>有一次 AI 做封面，因為規格寫了不要放葉子，它就自己把畫好的圖退掉重畫。</p><p>我說：「葉子可以呀，幹嘛拿掉，又沒有遮到字。」</p><p>後來圖片只檢查三件事：重點大字有沒有出來、圖是不是一看就懂、人物跟原本的設定一不一致。都過了就交件。</p><div class="yours"><b>換成你的工作</b>先寫下你最在意的三件事。例如公告只看日期對不對、對象清不清楚、要大家做什麼。</div><h3>3. 我改過的地方，AI 沒有學到：把原因也告訴它</h3><img class="exfig" src="../../images/articles/make-ai-stop-repeating-mistakes-ex3.jpg" alt="朵拉把改前和改後的兩張紙交給咪卡，咪卡記下來" width="560" height="560" loading="lazy"><p>AI 幫我把資料整理成表格，錯的地方我會自己改。當時 AI 提議：我改過的那一格就鎖起來，它不再去動。</p><p>我說：「我改的東西要變成是他的提示詞。」</p><p>提示詞就是你打給 AI 的那段話。鎖住一格，只有那一格是對的，下一份資料它還是會錯。</p><div class="yours"><b>換成你的工作</b>你自己改完之後，把改前和改後一起貼給 AI，問它：「我改了哪些地方？幫我整理成一條規則。」</div><h3>4. 自動重發舊文：直接停掉</h3><img class="exfig" src="../../images/articles/make-ai-stop-repeating-mistakes-ex4.jpg" alt="咪卡按下停止按鈕，送舊紙的輸送帶停住" width="560" height="560" loading="lazy"><p>我原本讓 AI 在沒有新文章的時候，自動把舊文拿出來重發，也自動寫新草稿給我。看了以後，我覺得那些舊文感覺都很舊，就把兩件事都取消了。</p><p>有些東西怎麼改都不想要，那就不用再教 AI 怎麼做得更好。</p><div class="yours"><b>換成你的工作</b>找一份 AI 每週都在做、你卻很久沒打開的東西，先停一週看看。</div><h3>5. 貼文時間一直撞期：規則不夠，就加一道檢查</h3><img class="exfig" src="../../images/articles/make-ai-stop-repeating-mistakes-ex5.jpg" alt="朵拉在月曆前，柵欄擋住撞期的便利貼" width="560" height="560" loading="lazy"><p>AI 幫我排貼文，排完才發現同一個時間已經有另一篇，五個平台都要重排。</p><p>其實「先查再排」早就寫成規則了，它還是連撞三次。後來我改用一支小程式先檢查，時間撞到就不能排。</p><div class="yours"><b>換成你的工作</b>不會寫程式也沒關係。交件前多問 AI 一句：「請拿我的規則一條一條對照，告訴我哪一條沒做到。」這是提醒，不能保證它不漏，日期、金額、人名還是要自己看。</div><div class="readmore near"><b>延伸閱讀</b><ul><li><a href="../rules-need-an-engine/">寫了一堆規則給 AI，為什麼還是沒人執行？</a>：這一段只講多問一句，那篇講規則怎麼搭配自動檢查。</li></ul></div></div></section>
+<section class="section" id="s5"><div class="inner"><h2>五、這幾件我還是自己來</h2><ul><li>我自己帳號的文章和貼文，定稿前我會看過</li><li>花錢、刪除、正式網站上線，AI 要先問我</li><li>做什麼、不做什麼，由我決定</li></ul></div></section>
+<section class="section" id="s6"><div class="inner"><h2>六、別人也這樣教 AI</h2><p>開發工具 Orca 的執行長梁津晶，在訪談裡也提到，她的 AI 一開始排優先順序很差，全組給回饋才變好。她管的是寫程式的 AI，跟我們的工作差很多，但道理相通：你覺得哪裡不對，要把原因告訴它。</p><p>訪談影片（課代表立正，2026-12-26）：<a href="https://www.youtube.com/watch?v=7Vp_IgXA4QU" target="_blank" rel="noopener">https://www.youtube.com/watch?v=7Vp_IgXA4QU</a></p><p>補充：主持人立正有投資 Orca。</p></div></section>
+<section class="section" id="s7"><div class="inner"><h2>今天就試一次</h2><p>找一份你最近重改過的 AI 稿子，貼第一步那段話，存下第一條規則。</p></div></section>
+<section class="section" id="s8"><div class="inner"><h2>規則寫多了，AI 又開始硬套怎麼辦</h2><p>有些事要看情況，AI 照著規則做反而不對。怎麼把「看情況」也寫清楚，我寫在另一篇付費會員限定的文章裡：<a href="../ai-editor-thinking-engine/">AI 又硬套規則？在規則檔補上這三句</a>。</p></div></section>
+<section class="section" id="readmore"><div class="inner"><div class="readmore"><b>延伸閱讀</b><ul><li><a href="../ai-memory-not-shared-agents-md/">請 AI 記住的工作規則，換一家 AI 怎麼就不知道了？</a>：規則存好以後，想給不同家的 AI 一起用，接著看這篇。</li><li><a href="../rules-need-an-engine/">寫了一堆規則給 AI，為什麼還是沒人執行？</a>：規則一直漏，想讓電腦幫忙檢查，接著看這篇。</li><li><a href="../caught-ai-slacking-into-rules/">AI 寫的東西我怎麼確認它是對的？</a>：這一篇講少犯同樣的錯，那篇講怎麼追問 AI 有沒有真的做。</li><li><a href="../learn-mechanism-not-tools/">AI 工具別急著裝，先學會它解決問題的機制</a>：這一篇講怎麼教 AI，那篇講看到新工具時怎麼判斷要不要裝。</li></ul></div></div></section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">江江教練｜AI 教練・企業陪跑・知識管理</div>
+    <div class="footer-links">
+      <a href="../../articles.html">← 回深度文章總站</a>
+      <a href="../../index.html">首頁</a>
+      <a href="../../learn.html">自學資源</a>
+      <a href="../../skills.html">小工具</a>
+      <a href="https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ" target="_blank" rel="noopener">LINE 社群 ↗</a>
+      <a href="https://www.threads.com/@jiang_yude_coach" target="_blank" rel="noopener">Threads ↗</a>
+      <a href="https://vocus.cc/salon/Jiang_Coach" target="_blank" rel="noopener">方格子 ↗</a>
+    </div>
+    <div class="footer-note">這是一篇教學文章，整理我對「AI 寫的東西每次都要重改，怎麼讓它下次別再犯？｜一句話請它重做，再存成一條規則，附我自己的五個例子」的看法，供你參考。</div>
+  </div>
+</footer>
+
+<!-- 點圖放大相簿（hero 與內文圖通用，已內建，不用每篇重加）：深色底、左右鍵與手機左右滑、下方小縮圖、第幾張；全頁只有一張圖時只做放大 -->
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="看圖片">
+  <button type="button" class="lightbox-close" aria-label="關閉">×</button>
+  <span class="lb-count" aria-live="polite"></span>
+  <button type="button" class="lb-nav prev" aria-label="上一張">‹</button>
+  <img id="lightbox-img" alt="放大檢視">
+  <button type="button" class="lb-nav next" aria-label="下一張">›</button>
+  <div class="lb-thumbs"></div>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('lightbox'),boxImg=document.getElementById('lightbox-img'),
+      count=box.querySelector('.lb-count'),thumbs=box.querySelector('.lb-thumbs'),
+      set=[].slice.call(document.querySelectorAll('.hero-figure img,.inline-figure img,.exfig')),
+      many=set.length>1,idx=0,x0=null,y0=null,pageOverflow='';
+  box.classList.toggle('single',!many);
+  function show(i){
+    idx=(i+set.length)%set.length;
+    var img=set[idx];boxImg.src=img.currentSrc||img.src;boxImg.alt=img.alt||'放大檢視';
+    count.textContent=(idx+1)+' / '+set.length;
+    [].forEach.call(thumbs.children,function(t,k){t.classList.toggle('on',k===idx);});
+    var on=thumbs.children[idx];
+    if(on)thumbs.scrollLeft=on.offsetLeft-thumbs.offsetLeft-(thumbs.clientWidth-on.offsetWidth)/2;
+  }
+  // 縮圖第一次打開才建，不影響頁面的圖片延後載入
+  function buildThumbs(){
+    if(!many||thumbs.children.length)return;
+    set.forEach(function(img,k){
+      var t=document.createElement('img');t.src=img.currentSrc||img.src;t.alt='第 '+(k+1)+' 張';
+      t.addEventListener('click',function(){show(k);});thumbs.appendChild(t);
+    });
+  }
+  set.forEach(function(img,k){
+    img.addEventListener('click',function(){buildThumbs();open();show(k);});
+  });
+  // 打開時鎖住背後文章的捲動，關閉後讀者停在原位置
+  function open(){
+    if(box.classList.contains('open'))return;
+    pageOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+    box.classList.add('open');box.setAttribute('aria-hidden','false');
+  }
+  function close(){
+    if(!box.classList.contains('open'))return;
+    if(box.contains(document.activeElement))document.activeElement.blur();
+    box.classList.remove('open');box.setAttribute('aria-hidden','true');boxImg.removeAttribute('src');
+    document.documentElement.style.overflow=pageOverflow;
+  }
+  box.querySelector('.lightbox-close').addEventListener('click',close);
+  box.querySelector('.prev').addEventListener('click',function(){show(idx-1);});
+  box.querySelector('.next').addEventListener('click',function(){show(idx+1);});
+  box.addEventListener('click',function(e){if(e.target===box)close();});
+  box.addEventListener('touchstart',function(e){
+    // 兩指縮放、滑縮圖列都不算換張
+    var ok=e.touches.length===1&&!thumbs.contains(e.target);
+    x0=ok?e.touches[0].clientX:null;y0=ok?e.touches[0].clientY:null;
+  },{passive:true});
+  box.addEventListener('touchcancel',function(){x0=null;},{passive:true});
+  box.addEventListener('touchend',function(e){
+    if(x0===null||!many)return;
+    var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(window.visualViewport&&window.visualViewport.scale>1.05)return;  // 放大看細節時拖曳是在移動畫面
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))show(idx+(dx<0?1:-1));
+  },{passive:true});
+  document.addEventListener('keydown',function(e){
+    if(!box.classList.contains('open'))return;
+    if(e.key==='Escape')close();
+    else if(many&&e.key==='ArrowLeft')show(idx-1);
+    else if(many&&e.key==='ArrowRight')show(idx+1);
+  });
+})();
+</script>
+
+<script>
+(function(){function old(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=document.execCommand('copy');a.remove();return ok;}
+document.querySelectorAll('[data-copy-target]').forEach(function(b){b.addEventListener('click',async function(){var t=document.getElementById(b.dataset.copyTarget).textContent,ok=true;try{await navigator.clipboard.writeText(t);}catch(e){ok=old(t);}b.textContent=ok?'已複製':'請長按選取';setTimeout(function(){b.textContent='複製';},2000);});});})();
+</script>
+<script src="../../image-interactions.js"></script>
+
+<!-- 官網共用：滑鼠暖光暈 + 導航列漢堡選單 -->
+<script src="../../spotlight.js"></script>
+
+<!-- 文章自動互聯（相關文章）：兩支已內建，順序不可顛倒，不用再另外加 -->
+<script src="../../articles-data.js"></script>
+<script src="../../related-render.js"></script>
+  <script src="/mika-chat-widget.js" defer></script>
+  <script src="/member-comments.js" defer></script>
+<!-- tracking:cloudflare -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3e3c857121d416ab405270557d017d3"}'></script>
+<!-- tracking:views-counter -->
+<script src="/views.js"></script>
+</body>
+</html>
