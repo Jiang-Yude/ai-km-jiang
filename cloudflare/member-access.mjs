@@ -74,7 +74,7 @@ const GOOGLE_G = gSvg(20);
 // 2026-12-05 改成全站 A 版（課程｜服務｜行銷｜文章｜免費資源＋會員鈕；社群行銷獨立成「行銷」），江江：「會員要有 G 的標籤」→ 會員鈕左邊放 Google G；江江同日再改：「不要黑底…淡細細的邊框」。
 // 會員頁不准跑 JS（CSP script-src 'none'），沒有漢堡選單；手機版改成可左右滑的一排。
 const SITE_NAV = `<nav class="top"><div class="wrap"><a class="brand" href="/"><img src="/images/footer-signature.webp" alt="江江教練 | 江昱德" width="400" height="79"></a><ul>
-<li><a href="/courses.html">課程</a></li><li><a href="/offers.html">服務</a></li><li><a href="/social-marketing.html">行銷</a></li><li><a href="/articles.html">文章</a></li><li><a href="/skills.html">免費資源</a></li><li><a href="/search.html">搜尋</a></li><li><a href="/members/" class="nav-member" aria-current="page"><!--jy-nav--><span class="g">${gSvg(16)}</span>會員登入<!--/jy-nav--></a></li></ul></div></nav>`;
+<li><a href="/offers.html">服務</a></li><li><a href="/courses.html">課程</a></li><li><a href="/articles.html">文章</a></li><li><a href="/skills.html">免費資源</a></li><li><a href="/search.html">搜尋</a></li><li><a href="/members/" class="nav-member" aria-current="page"><!--jy-nav--><span class="g">${gSvg(16)}</span>會員登入<!--/jy-nav--></a></li></ul></div></nav>`;
 // 右上角會員鈕：已登入就換成頭像、暱稱、「已登入」。這裡的頁不跑 JS，由伺服器寫好；其他頁用 /member-nav.js，文字要一致
 const navUser = new WeakMap(); // 這次請求是誰（resolveIdentity 記下，withNav 取用，不另外查資料庫）
 export const navMember = u => { const d = memberDisplay(u) || {}; return `<span class="jy-av">${d.picture ? `<img src="${esc(d.picture)}" alt="" referrerpolicy="no-referrer">` : esc(d.emoji || Array.from(d.name || '會')[0])}</span><span class="jy-nm">${esc(d.name)}</span><span class="jy-on">已登入</span>`; };
@@ -854,7 +854,7 @@ async function membersInner(context, deps) {
     if (parsed.rel === 'profile' || parsed.rel === 'profile/') {
       if (parsed.rel === 'profile') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/profile/' }) });
       if (!id.user) return loginPage('/members/profile/');
-      return page('暱稱與頭像', '<h1>我的資料</h1><p><small>要換帳號，按暱稱旁邊的「登出」。</small></p><div id="jy-profile"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-comments.js?v=20261229" defer></script><script src="/member-nav.js?v=20261229" defer></script>',
+      return page('暱稱與頭像', '<h1>我的資料</h1><p><small>要換帳號，按暱稱旁邊的「登出」。</small></p><div id="jy-profile"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-comments.js?v=20261229" defer></script><script src="/member-nav.js?v=20261229b" defer></script>',
         200, { 'Content-Security-Policy': PROFILE_CSP });
     }
     // 留訊息給江江（2026-12-29）：會員登入後留訊息，回覆也在這頁看；收件頁只給處理的人（管理員、會員機制負責人）

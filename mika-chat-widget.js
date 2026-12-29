@@ -10,7 +10,7 @@
 /* 右上角會員鈕的登入狀態（2026-12-29）：這支每頁都有載，所以由它帶入 /member-nav.js。跟咪卡客服開關無關，開關關著也要留。 */
 (function () {
   if (window.jyNav || document.querySelector('script[data-jy-nav]')) return;
-  var s = document.createElement('script'); s.src = '/member-nav.js?v=20261229'; s.async = true; s.setAttribute('data-jy-nav', '');
+  var s = document.createElement('script'); s.src = '/member-nav.js?v=20261229b'; s.async = true; s.setAttribute('data-jy-nav', '');
   document.head.appendChild(s);
 })();
 (function () {

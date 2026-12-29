@@ -9,7 +9,7 @@
   var KEY = 'jyNav.v1', MAX_AGE = 30 * 60 * 1000;
   var cur, tries = 0, busy = null, again = false; // cur：目前顯示的人（undefined＝還不知道）
   var TEXT = { out: '會員登入', on: '已登入' };
-  var CSS = 'nav.top a.jy-find{display:inline-flex!important;align-items:center;gap:5px;white-space:nowrap}.jy-mw{margin-left:auto;justify-self:end;display:inline-flex;align-items:center;gap:2px}.jy-mw[hidden]{display:none!important}a.jy-fm{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:#3a342d}' +
+  var CSS = 'nav.top a.jy-find{display:inline-flex!important;align-items:center;gap:5px;white-space:nowrap}.jy-mw{margin-left:auto;justify-self:end;display:inline-flex;align-items:center;gap:2px}.jy-mw[hidden]{display:none!important}nav.top .container:has(>.jy-mw:not([hidden])){grid-template-columns:auto 1fr auto!important}a.jy-fm{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:#3a342d}' +
     'a.nav-member.jy-in,a.jy-m{display:inline-flex!important;align-items:center;gap:7px;white-space:nowrap}' +
     'nav.top a.nav-member.jy-in{background:#eef7f1!important;border-color:#4f9a72!important;color:#1a1612!important;padding:4px 12px 4px 5px!important;vertical-align:middle;margin-block:-6px}' +
     'nav.top ul.nav-menu a.nav-member.jy-in::before{display:none!important}' +
@@ -49,7 +49,7 @@
   function glass(cls, word) { var a = document.createElement('a'); a.className = cls; a.href = '/search.html'; a.setAttribute('aria-label', '搜尋全站'); a.innerHTML = GLASS + (word ? '<span>搜尋</span>' : ''); return a; }
   function finder() {
     document.querySelectorAll('nav.top a.nav-member').forEach(function (a) {
-      var li = a.closest('li'); if (!li || li.parentNode.querySelector('.jy-find')) return;
+      var li = a.closest('li'); if (!li || li.parentNode.querySelector('.jy-find,a[href="/search.html"]')) return;
       var n = document.createElement('li'); n.appendChild(glass('jy-find', true)); li.parentNode.insertBefore(n, li);
     });
   }
