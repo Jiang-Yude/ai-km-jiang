@@ -250,6 +250,7 @@ const MANAGER_TAG = 'role:member:manager';
 export const MSG_NOTICE = '這裡的訊息會通知江江教練，由江江教練本人處理，請稍等一下。';
 // 付費會員看得到的進階文章，新的放最上面；tests/member-access 會比對 functions/articles 的閘門，漏列就測試不過
 export const PAID_ARTICLES = [
+  ['/articles/muse-ai-connect-claude/', "Muse AI 跟 Claude 怎麼連？｜三種方式，不用另外買 API 金鑰"],
   ['/articles/ai-teaching-video-own-workstation/', "叫 AI 做教學影片，角色一直變、外語混在一起，怎麼辦？｜不用到處學工具，叫 AI 做一個你自己的分鏡腳本工作站"],
   ['/articles/ai-photo-denoise-resize/', "相機照片太大又有雜訊，怎麼請 AI 去雜訊、縮檔案，臉又不會像塑膠？｜四張 JPG 照片實測，該存多大、減多少雜訊"],
   ['/articles/aut-walkthrough-playbook/', "AI 使用者測試的完整流程：兩家 AI 各走一次，再互相挑錯｜AUT 提示詞、報告書範例和技能 Skills"],
