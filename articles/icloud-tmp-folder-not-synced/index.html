@@ -223,7 +223,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 </div></section>
 <section class="section" id="story"><div class="inner"><h2>事情經過</h2>
 <p>2026 年 12 月 28 日上午，我要帶筆電出門開會，請桌機上的 AI 準備一條指令，讓筆電跟桌機的環境對齊。指令本身很快就同步到筆電了。指令要用的安裝包大約 370 MB，放在知識庫的 <code>_agent/tmp/</code> 底下，筆電上完全沒有出現。</p>
-<p>指令到了、包沒到，兩個東西在同一個知識庫、同一個 iCloud 帳號，差別只有資料夾名字。</p>
+<p>指令到了、包沒到，兩個東西在同一個知識庫、同一個 iCloud 帳號。差別除了包比較大，就是放的資料夾名字。後來用小檔案實測，叫 <code>tmp</code> 的一樣被排除。</p>
 <p>回頭翻工作日記，日記裡至少有四天寫到另一台找不到放在 <code>_agent/tmp/</code> 的東西：11 月 6 日、11 月 19 日、11 月 22 日、12 月 28 日。其中 11 月 19 日那次，筆電就查到「<code>_agent/tmp/</code> 不上 iCloud」，當下把檔案改放到另一個資料夾，日記裡也寫了一句「本次未另立規則」。</p>
 <p>所以這個坑早就踩過，當時也查到同一個方向。它會一再發生，是因為那次的發現只留在一篇日記裡，工具的預設位置跟收工檢查都沒改，下一個對話照舊把東西放進 <code>tmp</code>。</p>
 </div></section>
@@ -282,7 +282,8 @@ for a in CommandLine.arguments.dropFirst() {
 <ul>
 <li>已上傳＝是：這台交出去了。</li>
 <li>已上傳＝否、上傳中＝是：還在傳，等一下再看。</li>
-<li>排除同步＝是，或已上傳＝空值：路徑上有 <code>tmp</code> 這類名字就是不會傳，換位置。路徑沒問題、檔案是剛搬過來的，可能是讀數還沒更新，到另一台確認。</li>
+<li>排除同步＝是：路徑上有 <code>tmp</code> 這類名字就是不會傳，換位置。路徑沒問題、檔案是剛搬過來的，可能是讀數還沒更新，到另一台確認。</li>
+<li>四項都是空值：這個檔案不在 iCloud 的同步資料夾裡，先檢查路徑有沒有給錯。</li>
 </ul>
 </div></section>
 <section class="section" id="scope"><div class="inner"><h2>這篇的查證範圍</h2>
