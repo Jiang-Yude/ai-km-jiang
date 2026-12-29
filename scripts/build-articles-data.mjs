@@ -51,7 +51,7 @@ const TAGS_FILE = path.join(ROOT, "articles-tags.json");
 const SOURCE_ROOTS = ["articles", "ai-trends"];
 const SOURCE_NAME = "article.json";
 const TAG_DIMS = ["topic", "level", "content_type"];
-const KEY_ORDER = ["id", "url", "date", "updated", "featured", "title", "problem", "audience", "summary", "tags", "external", "related", "cover"];
+const KEY_ORDER = ["id", "url", "date", "updated", "featured", "title", "problem", "audience", "summary", "tags", "external", "related", "cover", "paid", "free_until"];
 // cover（2026-09-15 江江拍板）：文章封面，wide＝橫式、tall＝直式（常是輪播卡），有幾個存幾個，至少一個。
 // 列表怎麼排版之後再決定，這裡只負責把封面存進資料源。路徑相對 repo 根目錄，檔案必須存在。
 const COVER_KEYS = ["wide", "tall"];
@@ -165,6 +165,9 @@ function validateEntry(o, root, dirName, tags) {
   const expectUrl = `${root}/${dirName}/`;
   if (o.id !== dirName) errs.push(`id「${o.id}」必須等於資料夾名「${dirName}」`);
   if (o.url !== expectUrl) errs.push(`url「${o.url}」必須是「${expectUrl}」`);
+  // 付費會員文章（2026-12-29）：paid 只能是 true；free_until＝限時免費截止，時間到列表自動改標付費會員
+  if ("paid" in o && o.paid !== true) errs.push("paid 只能是 true，免費文章不要寫");
+  if ("free_until" in o && (!o.paid || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$/.test(o.free_until) || Number.isNaN(Date.parse(o.free_until)))) errs.push("free_until 要跟 paid 一起寫，格式 2027-01-06T00:00:00+08:00");
   for (const k of Object.keys(o)) {
     if (!KEY_ORDER.includes(k)) errs.push(`未知欄位「${k}」（允許：${KEY_ORDER.join("、")}）`);
   }

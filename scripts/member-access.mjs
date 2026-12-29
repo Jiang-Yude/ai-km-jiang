@@ -137,10 +137,13 @@ switch (cmd) {
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) die('--email 格式不對');
     if (!label) die('要帶 --label（顯示名稱，例：艾筆窗口）');
     if (!tags.length || !tags.every(t => TAG_RE.test(t))) die('--tags 要用 org:x、role:x:y、course:x，逗號分隔');
+    // --until YYYY-MM-DD：到那天晚上 23:59:59（台灣時間）為止；不帶＝沒有期限
+    const until = opt('until');
+    if (until !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(String(until)) || !(Date.parse(until + 'T23:59:59+08:00') > Date.now()) || new Date(until + 'T00:00:00Z').toISOString().slice(0, 10) !== until)) die('--until 要用 YYYY-MM-DD，而且還沒過期');
     const g = loadGrants(conf);
-    g.grants[accessKey(readSecret(conf), email)] = { label, tags, masked: mask(email), revoked: false, updated: new Date().toISOString() };
+    g.grants[accessKey(readSecret(conf), email)] = { label, tags, masked: mask(email), revoked: false, updated: new Date().toISOString(), ...(until ? { until: until + 'T23:59:59+08:00' } : {}) };
     r2PutJson(conf, '_system/grants.json', g);
-    console.log(`已授權 ${mask(email)}（${label}）：${tags.join('、')}。對方要用這個 Google 帳號重新登入一次。`);
+    console.log(`已授權 ${mask(email)}（${label}）：${tags.join('、')}，${until ? '到 ' + until + ' 為止' : '沒有期限'}。對方要用這個 Google 帳號重新登入一次。`);
     break;
   }
   case 'revoke': {
@@ -217,7 +220,7 @@ switch (cmd) {
     const g = loadGrants(conf), l = loadLinks(conf), pc = loadPasscodes(conf);
     console.log('通關密語：'); for (const [k, v] of Object.entries(pc.codes)) console.log(`  ${v.revoked ? '（已停用）' : ''}${k}「${v.code}」${v.label} → ${v.tags.join('、')}，收到 ${String(v.until).slice(0, 10)}，效期 ${v.days} 天`);
     { const L = loadLegacy(conf); console.log(`舊學員購課紀錄：${Object.keys(L.buyers).length} 個買課 Email、${Object.keys(L.binds).length} 筆手動綁定`); }
-    console.log('授權：'); for (const v of Object.values(g.grants)) console.log(`  ${v.revoked ? '（已撤銷）' : ''}${v.label} ${v.masked} → ${v.tags.join('、')}`);
+    console.log('授權：'); for (const v of Object.values(g.grants)) console.log(`  ${v.revoked ? '（已撤銷）' : v.until && !(Date.parse(v.until) > Date.now()) ? '（已到期）' : ''}${v.label} ${v.masked} → ${v.tags.join('、')}，${v.until ? '到 ' + String(v.until).slice(0, 10) : '沒有期限'}`);
     console.log('專屬連結：'); for (const v of Object.values(l.links)) console.log(`  ${v.revoked ? '（已撤銷）' : v.exp < Date.now() ? '（已過期）' : ''}${v.label} → ${v.items.join('、')}，到 ${new Date(v.exp).toISOString().slice(0, 10)}`);
     break;
   }

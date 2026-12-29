@@ -384,6 +384,8 @@ async function loadManifest(files) {
   return raw ? validateManifest(raw).items : [];
 }
 const own = (o, k) => o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null;
+// 後台直接開的權限可以帶到期日（until，ISO 時間；2026-12-29 補）。沒寫＝沒有期限；寫了但讀不懂就當已到期，不多給
+const grantLive = (g, now) => !!g && !g.revoked && (g.until === undefined || Date.parse(String(g.until)) > now);
 async function findGrant(files, ak) { return own((await loadJson(files, GRANTS_KEY) || {}).grants, ak); }
 async function findLink(files, hash) { return own((await loadJson(files, LINKS_KEY) || {}).links, hash); }
 // 只收課名與日期兩個欄位，長度設上限；格式不對的整筆略過，不擋整頁
@@ -453,7 +455,7 @@ export async function memberTags(files, u, now) {
   let tags = [];
   if (u.ak && files && typeof files.get === 'function') {
     const g = await findGrant(files, u.ak);
-    if (g && !g.revoked && Array.isArray(g.tags)) tags = g.tags.filter(t => TAG_RE.test(t));
+    if (grantLive(g, now) && Array.isArray(g.tags)) tags = g.tags.filter(t => TAG_RE.test(t));
   }
   return [...new Set([...tags, ...livePtags(u, now).map(p => p.t)])];
 }
@@ -465,16 +467,22 @@ export async function resolveIdentity(request, redis, cfg, now) {
   if (u) {
     id.user = u; navUser.set(request, u);
     id.admin = await isAdmin(u, cfg);
+    let grantExp = 0; // 0＝後台開的權限沒有期限
     if (u.ak) {
       const g = await findGrant(files, u.ak);
       if (g) {
-        if (!g.revoked && Array.isArray(g.tags)) { id.tags = g.tags.filter(t => TAG_RE.test(t)); id.label = String(g.label || ''); id.masked = String(g.masked || ''); }
+        if (grantLive(g, now) && Array.isArray(g.tags)) {
+          id.tags = g.tags.filter(t => TAG_RE.test(t)); id.label = String(g.label || ''); id.masked = String(g.masked || '');
+          if (g.until !== undefined) grantExp = Date.parse(g.until);
+        }
       }
     }
     const pt = livePtags(u, now);
+    if (grantExp) id.until = id.tags.map(t => ({ t, exp: grantExp, l: id.label }));
     if (pt.length) {
-      // 有期限的權限：後台直接開通（沒有期限）已經涵蓋的就不列
-      id.until = pt.filter(p => !tagMatches(id.tags, [p.t])).map(p => ({ t: p.t, exp: Number(p.exp), l: String(p.l || '') }));
+      // 有期限的權限：後台直接開通、而且沒有期限或期限更晚的，已經涵蓋就不列
+      const covered = p => tagMatches(id.tags, [p.t]) && (!grantExp || grantExp >= Number(p.exp));
+      id.until = [...id.until, ...pt.filter(p => !covered(p))].map(p => ({ t: p.t, exp: Number(p.exp), l: String(p.l || '') }));
       id.tags = [...new Set([...id.tags, ...pt.map(p => p.t)])];
       if (!id.label) id.label = [...new Set(pt.map(p => String(p.l || '')).filter(Boolean))].join('、');
     }

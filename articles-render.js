@@ -320,6 +320,17 @@
       "</a>";
   }
 
+  // 付費會員文章標出來；限時免費期間標到哪天，時間到自動改回付費會員
+  function paidBadge(a) {
+    if (!a.paid) return "";
+    var end = a.free_until ? Date.parse(a.free_until) : 0;
+    if (end > Date.now()) {
+      var d = new Date(end - 1000 + 8 * 3600000); // 截止前一秒的台灣日期
+      return '<span class="badge limited">限時免費到 ' + (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + "</span>";
+    }
+    return '<span class="badge member">付費會員</span>';
+  }
+
   function cardHTML(a, idx) {
     var type = (a.tags && a.tags.content_type && a.tags.content_type[0]) || "";
     var badge = TYPE_BADGE[type] || "planning";
@@ -335,6 +346,7 @@
         '<div class="card-meta">' +
           '<span class="card-date">' + (a.updated && a.updated !== a.date ? '更新 ' + esc(a.updated) : esc(a.date)) + '</span>' +
           '<span class="badge ' + badge + '">' + esc(type) + '</span>' +
+          paidBadge(a) +
         '</div>' +
         '<h3><a href="' + esc(a.url) + '">' + esc(a.title) + '</a></h3>' +
         line +

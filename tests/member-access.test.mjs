@@ -248,6 +248,30 @@ await t('管理員看全部', async () => {
 await t('舊 session 沒有 ak：沒有授權（要重新登入）', async () => {
   assert.equal((await get('/members/partners/aibi/', { cookie: oldSession.cookie })).status, 403);
 });
+await t('後台開的權限可以有到期日：到期前看得到、寫明日期，到期或日期壞掉就擋；沒寫維持沒有期限', async () => {
+  const ok = async () => (await get('/members/partners/aibi/', { cookie: aibi.cookie })).status;
+  grants[aibi.ak].until = '2099-01-05T23:59:59+08:00'; saveGrants();
+  assert.equal(await ok(), 200);
+  assert.ok((await (await get('/members/', { cookie: aibi.cookie })).text()).includes('2099 年 1 月 5 日'));
+  for (const bad of ['2020-01-01T23:59:59+08:00', '亂寫', '', null]) { grants[aibi.ak].until = bad; saveGrants(); assert.equal(await ok(), 403, String(bad)); }
+  delete grants[aibi.ak].until; saveGrants();
+  assert.equal(await ok(), 200);
+});
+await t('後台權限先到期、密語比較晚：到期日寫比較晚的那個', async () => {
+  const late = Date.UTC(2099, 5, 1), p = await person('grant-late@example.com', ['role:member:p3000'], { ptags: [{ t: 'role:member:p3000', exp: late }] });
+  grants[p.ak].until = '2099-01-05T23:59:59+08:00'; saveGrants();
+  const h = await (await get('/members/', { cookie: p.cookie })).text();
+  assert.ok(h.includes('付費會員：2099 年 6 月 1 日') && !h.includes('2099 年 1 月 5 日'));
+});
+await t('文章列表的付費標記跟真的有上鎖的文章一致，限時免費截止時間也一致', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const rd = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+  const locked = readdirSync(new URL('../functions/articles', import.meta.url), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort();
+  const marked = readdirSync(new URL('../articles', import.meta.url), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).filter(n => { try { return JSON.parse(rd(`articles/${n}/article.json`)).paid === true; } catch { return false; } }).sort();
+  assert.deepEqual(marked, locked);
+  assert.deepEqual(PAID_ARTICLES.map(([h]) => h.split('/')[2]).sort(), locked);
+  for (const n of locked) assert.equal(JSON.parse(rd(`articles/${n}/article.json`)).free_until, (rd(`functions/articles/${n}/[[path]].js`).match(/OPEN_UNTIL = Date\.parse\('([^']+)'\)/) || [])[1], n);
+});
 await t('撤銷授權：下一次請求就擋', async () => {
   grants[aibi.ak].revoked = true; saveGrants();
   assert.equal((await get('/members/partners/aibi/', { cookie: aibi.cookie })).status, 403);
