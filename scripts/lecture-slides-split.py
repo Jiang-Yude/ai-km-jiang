@@ -17,7 +17,7 @@ body>.slide{position:relative;counter-increment:pg;border-bottom:1px solid rgba(
 @media(max-width:820px){:root{--vh:6px}html{font-size:15px!important}body>.slide{padding:32px 18px 44px!important}}</style></head>"""
 FRAME_JS = """<script>{const s=HTMLDialogElement.prototype.showModal;let y=0;addEventListener('pointerdown',e=>y=e.pageY,true);addEventListener('click',e=>{if(e.pageY)y=e.pageY},true);
 HTMLDialogElement.prototype.showModal=function(){const H=document.body.scrollHeight,h=parseFloat(getComputedStyle(this).height)||600;this.style.setProperty('--dy',Math.max(0,Math.min(H-h,y-h/2))+'px');s.call(this)};
-addEventListener('message',e=>{const h=e.data&&e.data.pageHeight;if(e.source===parent&&Number.isFinite(h)&&h>300&&h<3000)document.documentElement.style.setProperty('--vh',h/100+'px')});
+addEventListener('message',e=>{const h=e.data&&e.data.pageHeight;if(e.source===parent&&Number.isFinite(h)&&h>300&&h<3000)document.documentElement.style.setProperty('--vh',h/100+'px');const o=document.getElementById('openNote');if(o&&e.source===parent)o.hidden=e.data.open!==true});
 const send=()=>parent.postMessage({deckHeight:Math.ceil(document.body.getBoundingClientRect().height)},'*');addEventListener('DOMContentLoaded',()=>new ResizeObserver(send).observe(document.body));addEventListener('load',send)}</script>"""
 def inline(h):
     def one(m):
@@ -34,7 +34,7 @@ def inline(h):
 secs = list(re.finditer(r'<section class="slide\b.*?</section>', html, re.S)); total = len(secs)
 if not 0 < a.free < total: raise SystemExit(f'--free 要在 1 到 {total - 1} 之間')
 end = max(m.end() for m in re.finditer(r'</section>', html))
-lock = (f'<section class="slide dark" id="lock"><h2>以下是付費會員內容</h2><p class="lead">後面還有 {total - a.free} 頁，加上課後資料。</p>'
+lock = (f'<section class="slide dark" id="lock"><h2>以下是付費會員內容</h2><p class="lead">後面還有 {total - a.free} 頁，加上課後資料。</p><p class="lead" id="openNote" hidden>現在限時開放，不用付費，<br>用 Google 登入就能看。</p>'
         f'<a class="ribbon" style="background:#F5EDE0;color:#3E2723;text-decoration:none" target="_top" href="{a.page}#videos">看怎麼打開</a></section>')
 html = html.replace('</head>', SLIDE_CSS.replace('TOTAL', str(total)) + FRAME_JS, 1).replace('</style></head>' + FRAME_JS, '</style>' + FRAME_JS + '</head>', 1)
 secs = list(re.finditer(r'<section class="slide\b.*?</section>', html, re.S)); end = max(m.end() for m in re.finditer(r'</section>', html))
