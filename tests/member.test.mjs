@@ -147,7 +147,7 @@ await t('App 內建瀏覽器登入：LINE 自動轉外部瀏覽器一次，轉�
   assert.equal(r.status, 302); const loc = new URL(r.headers.get('Location'), ORIGIN);
   assert.ok(loc.pathname === '/member/login' && loc.searchParams.get('openExternalBrowser') === '1' && loc.searchParams.get('return') === '/articles/hello/?a=1&b=2');
   const again = await call(loc.pathname + loc.search, { headers: line }); assert.equal(again.status, 200); // 不會一直轉
-  for (const ua of ['x [FBAN/FBIOS;FBAV/400]', 'x Instagram 300.0']) {
+  for (const ua of ['x [FBAN/FBIOS;FBAV/400]', 'x Instagram 300.0', 'x Barcelona 410.0.0 (iPhone)', 'x Threads 410.0']) {
     const h = await (await call('/member/login?return=' + encodeURIComponent('/a"><script>'), { headers: { 'User-Agent': ua } })).text();
     assert.ok(h.includes('請用 Safari 或 Chrome 登入') && !h.includes('<script'));
   }
