@@ -6,7 +6,7 @@ let down = false;
 const fetchImpl = async (u, o = {}) => down ? new Response('x', { status: 500 }) : Response.json(JSON.parse(o.body).map(([c, k, v]) => ({ result: c.toUpperCase() === 'GET' ? kv.get(k) ?? null : c.toUpperCase() === 'SET' ? (kv.set(k, v), 'OK') : 1 })));
 const r2 = { head: async k => files.has(k) ? { size: files.get(k).byteLength, etag: 'e' } : null,
   get: async (k, o = {}) => { if (!files.has(k)) return null; let b = files.get(k); if (o.range) b = b.slice(o.range.offset, o.range.offset + o.range.length); return { body: b, size: b.byteLength, text: async () => new TextDecoder().decode(b) }; } };
-for (const f of ['p1.mp4', 'p2.mp4']) files.set('members/videos/muse-1227/' + f, bytes('0123456789'));
+for (const f of ['p1.mp4', 'p2.mp4', 'p1.vtt', 'p2.vtt']) files.set('members/videos/muse-1227/' + f, bytes('0123456789'));
 files.set('members/videos/muse-1227/slides.html', bytes('<p>FULLDECK</p>')); files.set('members/videos/muse-1227/slides-free.html', bytes('<p>FREEDECK</p>'));
 const env = { MEMBER_ENABLED: '1', GOOGLE_CLIENT_ID: 'c', GOOGLE_CLIENT_SECRET: 's', UPSTASH_REDIS_REST_URL: 'https://redis.test', UPSTASH_REDIS_REST_TOKEN: 't',
   CF_SITE_MODE: 'production', CF_PROD_KEYS: 'original', MEMBER_ADMIN_EMAILS: 'boss@example.com', MEMBERS_AREA_ENABLED: '1', ACCESS_SECRET: 'x'.repeat(40), MEMBER_FILES: r2 };
@@ -82,6 +82,11 @@ await t('簡報：沒權限只送免費版，付費會員與開放期間登入�
   for (const c of [paid, boss]) assert.match(await get(c), /FULLDECK/);
   const after = clock; clock = Date.parse('2027-01-02T00:00:00+08:00'); assert.match(await get(free), /FULLDECK/); assert.match(await get(), /FREEDECK/); clock = after;
   for (const p of ['slides.html', 'slides-free.html', 'slides/']) assert.equal((await call(P + p, paid)).status, 404);
+});
+await t('字幕跟影片同一道門：第 1 章免費，其餘沒權限拿不到；播放頁有速度與字幕按鈕', async () => {
+  const r = await call(P + 'p1.vtt'); assert.equal(r.status, 200); assert.match(r.headers.get('Content-Type'), /^text\/vtt/);
+  await none(await call(P + 'p2.vtt'), 401); await none(await call(P + 'p2.vtt', free), 403); assert.equal((await call(P + 'p2.vtt', paid)).status, 200);
+  const x = await (await call(P + '?p=2', paid)).text(); assert.match(x, /<track[^>]*src="p2\.vtt"/); assert.equal(x.split('data-r="').length - 1, 4); assert.match(x, /id="cc"/);
 });
 await t('分段讀取 206、尾段、超界 416', async () => {
   const r = await call(M, paid, { headers: { Range: 'bytes=2-5' } });
