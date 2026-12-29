@@ -118,7 +118,7 @@ const alice = await login({ sub: 'alice', name: '愛麗絲', email: 'Alice@examp
 await t('Google 登入成功、state 只能用一次', async () => {
   const again = await call(`/member/callback?state=${alice.state}&code=good-code`, { cookie: alice.oauth });
   assert.equal(again.status, 400); assert.equal(again.headers.get('Set-Cookie'), null);
-  const back = await call(`/member/callback?state=${alice.state}&code=good-code`, { cookie: alice.oauth + '; ' + alice.cookie });
+  const back = await call(`/member/callback?state=${alice.state}&code=good-code`, { cookie: alice.cookie });
   assert.equal(back.headers.get('Location'), '/members/'); // 已登入的人按上一頁
 });
 await t('/member/me 回公開欄位、不含 email', async () => {
