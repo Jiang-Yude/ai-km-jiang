@@ -57,8 +57,8 @@ export const isStaff = id => !!(id && id.user && (id.admin || id.tags.includes(M
 const kindOf = id => id.admin ? '管理員' : id.tags.includes(PAID_TAG) ? '付費會員' : id.tags.length ? '課程或陪跑會員' : '免費會員';
 // 人類回覆（江江 2026-12-29：「只要经过我确认的，都算我说的，不管是 AI 拟稿还是我自己手打」「这是谁的意志」）：
 // 從這條路送出的，都是本人登入後自己按的，一律 human。以後咪卡不經人確認直接回基本問題，要另開一條路、存 'ai'、署名咪卡，不准走這裡。
-// 署名（江江 2026-12-29）：江江＝創辦人，星星＝官網管理員。沒設暱稱就不露出 Google 本名
-const signOf = id => id.admin ? '江江教練（創辦人）' : id.user.nick ? `${id.user.nick}（官網管理員）` : '官網管理員';
+// 署名（江江 2026-12-29）：江江＝創辦人，星星＝官網管理員，身分跟「人類」放同一個括號，中間一個橫槓。沒設暱稱就不露出 Google 本名
+const signOf = id => id.admin ? '江江教練（創辦人-人類）' : id.user.nick ? `${id.user.nick}（官網管理員-人類）` : '官網管理員（人類）';
 const nameOf = u => (memberDisplay(u) || { name: '讀者' }).name;
 // 給留訊息的本人看的：不帶 sub、不帶是誰回的帳號資訊，只帶內容
 const forOwner = m => ({ id: m.id, topic: m.topic, body: m.body, ts: m.ts, status: m.status, reply: m.reply || '', replyBy: m.replyBy || '', replyKind: m.replyKind || '', replyTs: m.replyTs || 0 });

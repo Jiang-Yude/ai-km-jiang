@@ -162,9 +162,9 @@ await t('回覆：星星回了，會員自己那頁看得到；別人看不到',
   const r = await call('/member/messages/reply', { cookie: star.cookie, body: { id: firstId, reply: '已經幫你開好了' } });
   assert.equal(r.status, 200);
   const m = (await r.json()).message;
-  assert.equal(m.status, 'replied'); assert.equal(m.replyBy, '星星（官網管理員）');
+  assert.equal(m.status, 'replied'); assert.equal(m.replyBy, '星星（官網管理員-人類）');
   const f = await (await call('/member/messages', { cookie: free.cookie })).json();
-  assert.equal(f.messages[0].reply, '已經幫你開好了'); assert.equal(f.messages[0].replyBy, '星星（官網管理員）');
+  assert.equal(f.messages[0].reply, '已經幫你開好了'); assert.equal(f.messages[0].replyBy, '星星（官網管理員-人類）');
   assert.ok(!JSON.stringify(await (await call('/member/messages', { cookie: paid.cookie })).json()).includes('開好了'));
 });
 await t('回覆：本人登入送出的都是人類回覆，請求裡夾帶 AI 標記也不算數；管理員沒設暱稱不露本名', async () => {
@@ -172,13 +172,13 @@ await t('回覆：本人登入送出的都是人類回覆，請求裡夾帶 AI �
   assert.equal((await (await send(star.cookie, {})).json()).message.replyKind, 'human');
   assert.equal((await (await send(admin.cookie, { ai: true, replyKind: 'ai', replyBy: '別人' })).json()).message.replyKind, 'human');
   const mine = (await (await call('/member/messages', { cookie: free.cookie })).json()).messages[0];
-  assert.equal(mine.replyKind, 'human'); assert.equal(mine.replyBy, '江江教練（創辦人）');
+  assert.equal(mine.replyKind, 'human'); assert.equal(mine.replyBy, '江江教練（創辦人-人類）');
   const noNick = await person('real.name@gmail.com', ['role:member:manager']);
-  assert.equal((await (await send(noNick.cookie, {})).json()).message.replyBy, '官網管理員');
+  assert.equal((await (await send(noNick.cookie, {})).json()).message.replyBy, '官網管理員（人類）');
 });
-await t('回覆：江江回的署名固定「江江教練」；可以標成處理完、再改回來', async () => {
+await t('回覆：江江回的署名固定「江江教練（創辦人-人類）」；可以標成處理完、再改回來', async () => {
   const r = await (await call('/member/messages/reply', { cookie: admin.cookie, body: { id: firstId, reply: '我再補充一下', done: true } })).json();
-  assert.equal(r.message.replyBy, '江江教練（創辦人）'); assert.equal(r.message.status, 'done'); assert.equal(r.message.doneBy, '江江教練（創辦人）');
+  assert.equal(r.message.replyBy, '江江教練（創辦人-人類）'); assert.equal(r.message.status, 'done'); assert.equal(r.message.doneBy, '江江教練（創辦人-人類）');
   const back = await (await call('/member/messages/reply', { cookie: admin.cookie, body: { id: firstId, done: false } })).json();
   assert.equal(back.message.status, 'replied');
   assert.equal((await (await call('/member/messages/all', { cookie: admin.cookie })).json()).waiting, 1);
@@ -262,7 +262,7 @@ await t('處理狀態：還沒回覆的標成處理完再改回來，回到「�
   const mid = (await (await call('/member/messages', { cookie: who.cookie, body: { body: '狀態測試' } })).json()).message.id;
   const w0 = (await (await call('/member/messages/all', { cookie: admin.cookie })).json()).waiting;
   const d1 = (await (await call('/member/messages/reply', { cookie: star.cookie, body: { id: mid, done: true } })).json()).message;
-  assert.equal(d1.status, 'done'); assert.equal(d1.doneBy, '星星（官網管理員）');
+  assert.equal(d1.status, 'done'); assert.equal(d1.doneBy, '星星（官網管理員-人類）');
   assert.equal((await (await call('/member/messages/all', { cookie: admin.cookie })).json()).waiting, w0 - 1);
   const d2 = (await (await call('/member/messages/reply', { cookie: star.cookie, body: { id: mid, done: false } })).json()).message;
   assert.equal(d2.status, 'new'); assert.equal(d2.doneBy, '');

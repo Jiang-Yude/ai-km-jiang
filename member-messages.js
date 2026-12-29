@@ -31,9 +31,8 @@
   var BODY = 'white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0';
   var STATUS = { 'new': '等待處理', replied: '已回覆', done: '已處理完' };
 
-  // 江江 2026-12-29：「人類回覆跟 AI 回覆的價值是有差的」，兩種一定分開標；舊的沒記到就不亂標
-  var KIND = { human: '人類回覆', ai: 'AI 回覆' };
-  function replyLine(m) { return (m.replyBy || '江江教練') + '｜' + (KIND[m.replyKind] || '回覆') + '｜' + fmt(m.replyTs); }
+  // 江江 2026-12-29：「人類回覆跟 AI 回覆的價值是有差的」，人類或 AI 直接寫在署名括號裡（伺服器給的），這裡不再加字
+  function replyLine(m) { return (m.replyBy || '江江教練') + '｜' + fmt(m.replyTs); }
 
   function messageCard(m) {
     var card = el('div', null, CARD);
