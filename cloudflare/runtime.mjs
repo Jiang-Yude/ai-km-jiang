@@ -1,5 +1,6 @@
 import {isIP} from 'node:net';
 import {Buffer} from 'node:buffer';
+import {MIKA_CHAT_ON} from './mika-switch.mjs';
 
 export function historyInfo(env, mode) {
   return {storage: 'Upstash Redis', mode, history: mode === 'production' ? 'shared-existing-keys' : 'isolated-preview',
@@ -65,7 +66,7 @@ async function readBody(request) {
   return text ? JSON.parse(text) : {};
 }
 
-export async function serve(name, factory, context, transport = fetch) {
+export async function serve(name, factory, context, transport = fetch, opts = {}) {
   const {request,env} = context; const url = new URL(request.url);
   const officialHost = ['jiangyude.com','www.jiangyude.com'].includes(url.hostname);
   if (officialHost && (env.CF_SITE_MODE !== 'production' || env.CF_PROD_KEYS !== 'original'))
@@ -87,6 +88,8 @@ export async function serve(name, factory, context, transport = fetch) {
   if (!(env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN)) missing.push('KV_REST_API_TOKEN');
   if (name === 'mika-chat' && !env.MIKA_LLM_API_KEY) missing.push('MIKA_LLM_API_KEY');
   if (missing.length) return reply({error:'configuration required',missing,history:historyInfo(env,mode)},503);
+  // 咪卡客服全站開關：關著就不讀內容、不呼叫模型。回 403 不回 5xx：部署驗收把 5xx 當成壞掉。opts.mikaOn 只有測試直接呼叫 serve() 時帶得進來，正式路徑（functions/api/mika-chat.js）只傳三個參數，訪客與環境變數都改不到。
+  if (name === 'mika-chat' && !MIKA_CHAT_ON && opts.mikaOn !== true) return reply({reply:'咪卡客服暫時休息中，文章都可以正常閱讀。',error:'disabled'},403);
   let body;
   try {body = await readBody(request);} catch(e) {return reply({error:e instanceof RangeError ? 'body too large' : 'invalid JSON'},e instanceof RangeError ? 413 : 400);}
   const reqHeaders = Object.fromEntries(request.headers);
