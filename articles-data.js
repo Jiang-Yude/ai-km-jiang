@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "make-ai-stop-repeating-mistakes",
+    url: "articles/make-ai-stop-repeating-mistakes/",
+    date: "2026-12-29",
+    updated: "2026-12-29",
+    title: "AI 寫的東西每次都要重改，怎麼讓它下次別再犯？｜一句話請它重做，再存成一條規則，附我自己的五個例子",
+    problem: "AI 寫的東西每次都要重改，同一個毛病講過好幾次，下次還是照樣錯。",
+    audience: "用聊天視窗寫公告、會議紀錄、貼文，每次都要大改的 AI 新手。",
+    summary: "AI 寫的東西不滿意，先不要自己改：在同一個對話說出哪裡不對、為什麼，請它改好並整理成一條規則，存進備忘錄，下次開新對話先貼。附可複製的句子、用 Gemini 實測的會議紀錄示範、判斷值不值得寫規則的三個問題，以及江江教練在影片、封面、資料整理、舊文重發、貼文排程上的五個真實例子。",
+    tags: {
+      topic: ["AI工作流", "提示詞設計"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-memory-not-shared-agents-md", "rules-need-an-engine", "caught-ai-slacking-into-rules", "learn-mechanism-not-tools", "ai-editor-thinking-engine"],
+    cover: { wide: "images/articles/make-ai-stop-repeating-mistakes-cover.jpg" }
+  },
+
+  {
     id: "muse-ai-connect-claude",
     url: "articles/muse-ai-connect-claude/",
     date: "2026-12-29",
@@ -151,7 +170,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["my-ai-editor-skill-basic", "ai-only-small-tasks", "ai-prompt-to-partner-five-stages", "ai-rule-file-two-layers"],
+    related: ["my-ai-editor-skill-basic", "ai-only-small-tasks", "ai-prompt-to-partner-five-stages", "ai-rule-file-two-layers", "make-ai-stop-repeating-mistakes"],
     cover: { wide: "images/articles/ai-editor-thinking-engine-cover.jpg" }
   },
 
@@ -587,7 +606,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-employee-tests-new-tools", "learn-obsidian-mechanism", "my-2026-ai-tools-one-agent", "orca-learn-mechanism-not-install"],
+    related: ["ai-employee-tests-new-tools", "learn-obsidian-mechanism", "my-2026-ai-tools-one-agent", "orca-learn-mechanism-not-install", "make-ai-stop-repeating-mistakes"],
     cover: { wide: "images/articles/learn-mechanism-not-tools-cover.jpg" }
   },
 
@@ -1495,7 +1514,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["interoperable-context-rules-as-files", "ai-understands-ei-ha", "after-ai-says-remembered", "claude-skills-knowledge-assets", "rules-need-an-engine", "ai-handoff-instructions", "ai-data-red-lines", "youtube-english-dub-own-voice", "cheap-model-for-chores", "ai-waiting-or-stuck", "ai-only-small-tasks", "muse-ai-taiwan-secretary-tips"],
+    related: ["interoperable-context-rules-as-files", "ai-understands-ei-ha", "after-ai-says-remembered", "claude-skills-knowledge-assets", "rules-need-an-engine", "ai-handoff-instructions", "ai-data-red-lines", "youtube-english-dub-own-voice", "cheap-model-for-chores", "ai-waiting-or-stuck", "ai-only-small-tasks", "muse-ai-taiwan-secretary-tips", "make-ai-stop-repeating-mistakes"],
     cover: { tall: "images/articles/ai-memory-not-shared-agents-md-01.jpg" }
   },
 
@@ -2253,7 +2272,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["rule-file-rebound", "ai-rule-file-slimming", "how-to-verify-ai-rule-changes", "what-is-loop-engineering", "copied-mechanism-is-no-mechanism", "caught-ai-slacking-into-rules", "ai-employee-tests-new-tools", "run-with-ai-first-then-script", "ai-worktree-disk-cleanup", "ai-employee-ask-before-act", "claude-or-chatgpt-rules-first", "ai-memory-retirement-five-layers", "how-i-teach-ai-to-edit-video", "ai-memory-not-shared-agents-md"],
+    related: ["rule-file-rebound", "ai-rule-file-slimming", "how-to-verify-ai-rule-changes", "what-is-loop-engineering", "copied-mechanism-is-no-mechanism", "caught-ai-slacking-into-rules", "ai-employee-tests-new-tools", "run-with-ai-first-then-script", "ai-worktree-disk-cleanup", "ai-employee-ask-before-act", "claude-or-chatgpt-rules-first", "ai-memory-retirement-five-layers", "how-i-teach-ai-to-edit-video", "ai-memory-not-shared-agents-md", "make-ai-stop-repeating-mistakes"],
     cover: { wide: "images/articles/rules-need-an-engine-cover.jpg" }
   },
 
@@ -5453,7 +5472,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: "https://vocus.cc/salon/Jiang_Coach" },
-    related: ["codex-only-auto-worklog", "decision-ladder-non-programmer", "publish-gate", "session-messaging-reminder-layer", "cognitive-debt", "start-with-a-wrong-draft", "ai-said-it-watched-the-video", "cross-ai-review-both-wrong", "how-to-verify-ai-rule-changes", "ai-adoption-raise-not-install", "pstack-knowledge-workflow", "ai-employee-ask-before-act", "ai-waiting-or-stuck"]
+    related: ["codex-only-auto-worklog", "decision-ladder-non-programmer", "publish-gate", "session-messaging-reminder-layer", "cognitive-debt", "start-with-a-wrong-draft", "ai-said-it-watched-the-video", "cross-ai-review-both-wrong", "how-to-verify-ai-rule-changes", "ai-adoption-raise-not-install", "pstack-knowledge-workflow", "ai-employee-ask-before-act", "ai-waiting-or-stuck", "make-ai-stop-repeating-mistakes"]
   },
 
   {
