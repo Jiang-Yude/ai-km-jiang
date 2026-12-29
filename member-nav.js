@@ -53,7 +53,13 @@
       var n = document.createElement('li'); n.appendChild(glass('jy-find', true)); li.parentNode.insertBefore(n, li);
     });
   }
-  function render(u) { cur = u; mobile(); document.querySelectorAll('nav.top a.nav-member,nav.top a.jy-m').forEach(function (a) { fill(a, u); }); }
+  // 還沒登入的人從文章點「會員登入」「加入付費會員」：把現在這頁帶過去，登入後才回得來（2026-12-29 江江）。首頁和會員頁不用帶
+  function back(u) {
+    var here = location.pathname, skip = u || here === '/' || here === '/index.html' || /^\/members?(\/|$)/.test(here);
+    var to = skip ? '/members/' : '/members/?return=' + encodeURIComponent((here + location.search).slice(0, 300));
+    document.querySelectorAll('a[href="/members/"],a[data-jy-back]').forEach(function (a) { a.setAttribute('data-jy-back', ''); a.setAttribute('href', to); });
+  }
+  function render(u) { cur = u; mobile(); document.querySelectorAll('nav.top a.nav-member,nav.top a.jy-m').forEach(function (a) { fill(a, u); }); back(u); }
   function go() {
     if (busy) { again = true; return busy; } // 同時觸發只問一次，問完再核對一次記號
     var c = read(), stale = false;
@@ -79,7 +85,7 @@
   function start() {
     if (!document.querySelector('nav.top a.nav-member')) return;
     var s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s);
-    finder(); mobile(); // 先放好放大鏡，不等登入狀態回來
+    finder(); mobile(); if (!mark()) back(null); // 先放好放大鏡，不等登入狀態回來
     go();
     window.addEventListener('resize', mobile);
     window.addEventListener('pageshow', function (e) { if (e.persisted) go(); });

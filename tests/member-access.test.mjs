@@ -2,7 +2,7 @@
 // 用法：node tests/member-access.test.mjs
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { PAID_ARTICLES, handleMembers, handleMy, validateManifest, parseMemberPath, findItem, tagMatches, sha256 } from '../cloudflare/member-access.mjs';
+import { returnPath, PAID_ARTICLES, handleMembers, handleMy, validateManifest, parseMemberPath, findItem, tagMatches, sha256 } from '../cloudflare/member-access.mjs';
 import { accessKey } from '../cloudflare/member.mjs';
 
 const ORIGIN = 'https://jiangyude.com';
@@ -590,5 +590,17 @@ await t('為什麼要加入會員：沒登入的介紹頁看得到免費更新�
   assert.ok(pub.includes('為什麼要加入會員') && pub.includes('買進階版，簡易版也能用') && pub.includes('免費更新'));
   const h = own(await (await get('/members/', { cookie: tang.cookie })).text());
   assert.ok(!h.includes('為什麼要加入會員') && h.includes('會員制度說明'));
+});
+await t('從文章點會員登入：登入按鈕帶著原本那頁；外站、會員頁自己、怪字元都不收；已登入不受影響', async () => {
+  const art = '/articles/orca-learn-mechanism-not-install/', want = '/member/login?return=' + encodeURIComponent(art);
+  const h = await (await get('/members/?return=' + encodeURIComponent(art))).text();
+  assert.ok(h.includes(want) && !h.includes('/member/login?return=' + encodeURIComponent('/members/') + '"'));
+  for (const bad of ['https://evil.example/', '//evil.example/', '/\\\\evil.example', '/members/inbox/', '/member/logout', 'javascript:alert(1)', '/a\nb', '/' + 'x'.repeat(400)])
+    assert.equal(returnPath(bad), '', bad);
+  assert.equal(returnPath('/search.html?q=AI'), '/search.html?q=AI');
+  const xss = await (await get('/members/?return=' + encodeURIComponent('/a"><script>x</script>'))).text();
+  assert.ok(!xss.includes('<script>x'));
+  const inn = await (await get('/members/?return=' + encodeURIComponent(art), { cookie: tang.cookie })).text();
+  assert.ok(!inn.includes(want));
 });
 console.log(`全部通過：${pass} 項`);
