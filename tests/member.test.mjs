@@ -185,7 +185,8 @@ await t('別的 OAuth 用戶端的 id_token 不能拿來登入（對照 CVE-2026
   const loc = new URL(r.headers.get('Location'));
   nextClaims = { iss: 'https://accounts.google.com', aud: 'attacker-client', exp: Math.floor(Date.now() / 1000) + 600, nonce: loc.searchParams.get('nonce'), email_verified: true, sub: 'victim' };
   const cb = await call(`/member/callback?state=${loc.searchParams.get('state')}&code=good-code`, { cookie: r.headers.get('Set-Cookie').split(';')[0] });
-  assert.equal(cb.status, 503); assert.equal(cb.headers.get('Set-Cookie'), null);
+  assert.equal(cb.status, 400); assert.equal(cb.headers.get('Set-Cookie'), null); assert.equal(cb.headers.get('Location'), null);
+  assert.ok(!db.kv.has('member:user:victim')); // 帳號也不能被建出來
 });
 
 let firstId;
