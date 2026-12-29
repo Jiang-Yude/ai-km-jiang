@@ -87,7 +87,7 @@ export async function withNav(request, res) {
 const NAV_CSS = `nav.top{position:sticky;top:0;z-index:100;background:rgba(254,252,248,.94);border-bottom:1px solid #e8e1d6}nav.top .wrap{max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:24px}nav.top .brand img{height:34px;width:auto;display:block}nav.top ul{list-style:none;margin:0 0 0 auto;padding:0;display:flex;align-items:center;gap:22px;overflow-x:auto;white-space:nowrap}nav.top li{margin:0}nav.top ul a{color:#6a635a;text-decoration:none;font-size:16px}nav.top ul a:hover{color:#1a1612}nav.top ul a.nav-member{display:inline-flex;align-items:center;gap:6px;background:transparent;color:#3a342d;border:1px solid #e0d6c3;padding:5px 14px 5px 10px;border-radius:999px;font-weight:600}nav.top ul a.nav-member:hover{color:#1a1612;border-color:#a08144}nav.top .g{display:inline-flex;flex:none}nav.top ul a.nav-member.jy-in{background:#eef7f1;border-color:#4f9a72;color:#1a1612;padding:4px 12px 4px 5px;gap:7px}.jy-av{width:26px;height:26px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none;font-size:16px;line-height:1}.jy-av img{width:100%;height:100%;object-fit:cover}.jy-nm{max-width:7em;overflow:hidden;text-overflow:ellipsis;font-weight:700}.jy-on{font-size:13px;font-weight:600;color:#2c6e4b}@media(max-width:760px){nav.top li:last-child{position:absolute;top:9px;right:14px}.jy-nm{max-width:5em}nav.top .wrap{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 16px}nav.top ul{margin:0;width:100%;gap:18px;padding-bottom:4px}}`;
 // 會員區版面（2026-12-05 江江：「會員區做得很差…讓大家覺得喔登入會員感覺很厲害又實用」；Fable、Codex 各出一版設計後合併）
 // 只用 CSS（頁面不跑 JS）；配色照官網色票，固定亮色
-const DASH_CSS = `.pick5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}.pick5 a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:150px;padding:16px 8px;background:#fff;border:2px solid #e85a4f;border-radius:20px;color:#1a1612;text-decoration:none;text-align:center;min-width:0}.pick5 a:hover{background:#fdeceb}.pick5 a:focus-visible{outline:3px solid #2f6a9e;outline-offset:3px}.pick5 img{width:72px;height:72px;border-radius:50%;object-fit:cover}.pick5 b{font-size:18px;line-height:1.3}@media(max-width:800px){.pick5{grid-template-columns:repeat(6,1fr);gap:8px}.pick5 a{grid-column:span 2;min-height:124px;padding:12px 4px}.pick5 a:nth-child(n+4){grid-column:span 3}.pick5 img{width:56px;height:56px}.pick5 b{font-size:16px}}.tiers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;max-width:520px}.tiers>*{display:block;background:#fff;border:1px solid #e8dfc9;border-radius:14px;padding:12px 16px;color:#1a1612;text-decoration:none;min-width:0}.tiers>a{border:2px solid #e85a4f}.tiers>a:hover{background:#fffaf3}.tiers>a:focus-visible{outline:3px solid #2f6a9e;outline-offset:3px}.tiers b{display:block;font-size:18px}.tiers>a b{text-decoration:underline;text-decoration-color:#e85a4f;text-underline-offset:5px}.tiers span{font-size:16px;color:#5d564d}.wl{margin:8px 0 0;font-size:19px;line-height:1.8}.sec>h2.wh2{margin-top:28px}.hw{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}.hw>div{border-radius:18px;padding:18px 20px;border-top:6px solid;min-width:0}.hw b{display:block;font-size:20px;line-height:1.4;margin-bottom:6px}.hw p{margin:0;font-size:17px;line-height:1.6;color:#3a342d}.hw small{display:block;margin-top:8px;font-size:16px;color:#3a342d}.hw .h-g{background:#e6f2ec;border-color:#2f7359}.hw .h-g b{color:#24594a}.hw .h-b{background:#e6eff7;border-color:#2f6a9e}.hw .h-b b{color:#24547d}.hw .h-r{background:#fdeae7;border-color:#c8402f}.hw .h-r b{color:#a83224}.hwn{margin-top:14px;background:#fff;border:2px solid #c8402f;border-radius:18px;padding:16px 20px}.hwn h3{margin:0 0 6px;font-size:20px;color:#a83224}.hwn ul{margin:0;padding-left:1.2em}.hwn li{margin:6px 0}@media(max-width:700px){.hw{grid-template-columns:1fr}}.sq{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}.sq>div{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;border-radius:20px;min-width:0}.sq b{font-size:20px;margin:12px 0 4px;line-height:1.35}.sq span{font-size:16px;line-height:1.5;color:#3a342d}.sq .s-mint{background:#e6f2ec}.sq .s-sky{background:#e6eff7}.sq .s-peach{background:#fcebe0}.sq .s-lav{background:#eeeaf6}.sq .s-mint svg{color:#2f7359}.sq .s-sky svg{color:#2f6a9e}.sq .s-peach svg{color:#b4551f}.sq .s-lav svg{color:#6a5799}@media(max-width:800px){.sq{grid-template-columns:1fr 1fr;gap:10px}.sq>div{padding:10px}.sq b{font-size:18px;margin-top:8px}}.more{margin:14px 0 0}@media(max-width:480px){.tiers b{font-size:17px}.tiers>*{padding:12px}}.tip{cursor:help;text-decoration:underline dotted #a08144;text-decoration-thickness:2px;text-underline-offset:5px}.tip:focus-visible{outline:3px solid #2f6a9e;outline-offset:3px;border-radius:4px}.tb{display:none;position:fixed;z-index:150;width:340px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto;padding:14px 18px;background:#fff;color:#1a1612;border:2px solid #a08144;border-radius:14px;box-shadow:0 10px 30px rgba(26,22,18,.22);font-size:16px;line-height:1.65;font-weight:400;text-align:left;white-space:normal;word-break:normal;cursor:auto}.tb.big{width:460px}.tb b{font-weight:700}.tb i{display:block;font-style:normal;margin-top:8px}.tb i:first-child{margin-top:0}.tx{display:none}.gt th:has(.tip[aria-expanded=true]),.gt td:has(.tip[aria-expanded=true]){z-index:160!important}@media(max-width:700px){.tb,.tb.big{left:12px;right:12px;bottom:12px;top:auto;width:auto;max-width:none;max-height:70vh}.tx{display:block;width:100%;min-height:44px;margin-top:12px;border:1px solid #d9cfbb;border-radius:999px;background:#faf5ec;color:#1a1612;font:inherit;font-weight:700;cursor:pointer}}.how{margin:0 0 10px;font-size:17px}.pick{margin:0 0 10px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}.card p+p{margin-top:8px}.lk{font-weight:700;text-decoration:underline;text-underline-offset:3px}.gbtn.linebtn{background:#067a3a;border-color:#067a3a;color:#fff}.copy{margin-top:14px;background:#fff;border:1px solid #e8dfc9;border-radius:14px;padding:12px 16px}.copy pre{margin:8px 0 12px;font:inherit;font-size:16px;white-space:pre-wrap;user-select:all;-webkit-user-select:all}.copy button{cursor:pointer;font:inherit;font-weight:700}.copy button[hidden]{display:none}.ans{display:inline-block;margin-right:8px;color:#8a6d2f}details.fold ol{margin:4px 0 8px;padding-left:24px}.olds{margin-top:10px}.olds p{margin:6px 0 0;font-size:17px}.olds ol{margin:6px 0 0;padding-left:24px;font-size:17px}.gt{overflow-x:auto;border:1px solid #e8dfc9;border-radius:16px;background:#fff}.gt table{border-collapse:collapse;width:100%;font-size:16px}.gt .wide td,.gt .wide thead th{word-break:keep-all}.gt th,.gt td{padding:10px 14px;text-align:left;border-top:1px solid #efe7d8;vertical-align:top}.gt thead th{border-top:0;background:#faf5ec}.gt tbody th{font-weight:500}.gt .yes{white-space:nowrap}.gt .wide th:first-child{position:sticky;left:0;z-index:1;background:#fff}.gt .wide thead th:first-child{background:#faf5ec}.sub3.swipe{display:none}@media(max-width:600px){.gt .wide{font-size:15px}.gt .wide th,.gt .wide td{padding:10px 4px}.gt .wide th:first-child{min-width:88px;padding-left:8px}}@media(max-width:389px){.sub3.swipe{display:block}}.gt td{position:relative}.gt .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}*{box-sizing:border-box}h1,h2,h3{letter-spacing:.01em}.hero{background:#faf5ec;border:1px solid #e8dfc9;border-radius:24px;padding:28px 20px;display:grid;gap:24px}.hero h1{font-size:clamp(28px,6vw,42px);margin:6px 0 12px}.eyebrow{display:inline-block;font-size:14px;font-weight:700;color:#a08144;letter-spacing:.06em}.lead{color:#3a342d;margin:0 0 18px}.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+const DASH_CSS = `.pick5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}.pick5 a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:150px;padding:16px 8px;background:#fff;border:2px solid #e85a4f;border-radius:20px;color:#1a1612;text-decoration:none;text-align:center;min-width:0}.pick5 a:hover{background:#fdeceb}.pick5 a:focus-visible{outline:3px solid #2f6a9e;outline-offset:3px}.pick5 img{width:72px;height:72px;border-radius:50%;object-fit:cover}.pick5 b{font-size:18px;line-height:1.3}@media(max-width:800px){.pick5{grid-template-columns:repeat(6,1fr);gap:8px}.pick5 a{grid-column:span 2;min-height:124px;padding:12px 4px}.pick5 a:nth-child(n+4){grid-column:span 3}.pick5 img{width:56px;height:56px}.pick5 b{font-size:16px}}.tiers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;max-width:520px}.tiers>*{display:block;background:#fff;border:1px solid #e8dfc9;border-radius:14px;padding:12px 16px;color:#1a1612;text-decoration:none;min-width:0}.tiers>a{border:2px solid #e85a4f}.tiers>a:hover{background:#fffaf3}.tiers>a:focus-visible{outline:3px solid #2f6a9e;outline-offset:3px}.tiers b{display:block;font-size:18px}.tiers>a b{text-decoration:underline;text-decoration-color:#e85a4f;text-underline-offset:5px}.tiers span{font-size:16px;color:#5d564d}.wl{margin:8px 0 0;font-size:19px;line-height:1.8}.sec>h2.wh2{margin-top:28px}.why2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}.why2:has(.oldc[open]){grid-template-columns:minmax(0,1fr)}.oldc{background:#faf5ec;border:1px solid #e8dfc9;border-radius:18px;padding:0 20px}.oldc>summary{cursor:pointer;padding:18px 0;list-style:none}.oldc>summary::-webkit-details-marker{display:none}.oldc>summary b{display:block;font-size:19px;line-height:1.5}.oldc .om{display:inline-block;margin-top:8px;font-size:16px;color:#24547d;text-decoration:underline;text-underline-offset:4px}.oldc[open]{padding-bottom:18px}.oldc[open] .om{display:none}.news{margin-top:24px;background:#fff;border:1px solid #e8dfc9;border-left:6px solid #e85a4f;border-radius:16px;padding:16px 20px}.news h2{margin:0;font-size:20px}.news ul{list-style:none;margin:0;padding:0}.news li{margin-top:12px}.news small{display:block;font-size:16px;color:#5d564d}.news .fold{margin-top:16px;background:#faf5ec}.ups{list-style:none;margin:0;padding:0!important}.ups li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;margin:0;padding:9px 0;border-bottom:1px solid #f0e8d8}.news .ups li{margin:0}.ups time{color:#5d564d}.ups .nk{margin:0 0 0 4px;font-size:14px}.nk{display:inline-block;margin-right:8px;padding:1px 10px;border-radius:999px;background:#fdeae7;color:#a83224;font-size:15px;font-weight:700}@media(max-width:700px){.why2{grid-template-columns:minmax(0,1fr)}}.sq{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}.sq>div{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;border-radius:20px;min-width:0}.sq b{font-size:20px;margin:12px 0 4px;line-height:1.35}.sq span{font-size:16px;line-height:1.5;color:#3a342d}.sq .s-mint{background:#e6f2ec}.sq .s-sky{background:#e6eff7}.sq .s-peach{background:#fcebe0}.sq .s-lav{background:#eeeaf6}.sq .s-mint svg{color:#2f7359}.sq .s-sky svg{color:#2f6a9e}.sq .s-peach svg{color:#b4551f}.sq .s-lav svg{color:#6a5799}@media(max-width:800px){.sq{grid-template-columns:1fr 1fr;gap:10px}.sq>div{padding:10px}.sq b{font-size:18px;margin-top:8px}}.more{margin:14px 0 0}@media(max-width:480px){.tiers b{font-size:17px}.tiers>*{padding:12px}}.tip{cursor:help;text-decoration:underline dotted #a08144;text-decoration-thickness:2px;text-underline-offset:5px}.tip:focus-visible{outline:3px solid #2f6a9e;outline-offset:3px;border-radius:4px}.tb{display:none;position:fixed;z-index:150;width:340px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto;padding:14px 18px;background:#fff;color:#1a1612;border:2px solid #a08144;border-radius:14px;box-shadow:0 10px 30px rgba(26,22,18,.22);font-size:16px;line-height:1.65;font-weight:400;text-align:left;white-space:normal;word-break:normal;cursor:auto}.tb.big{width:460px}.tb b{font-weight:700}.tb i{display:block;font-style:normal;margin-top:8px}.tb i:first-child{margin-top:0}.tx{display:none}.gt th:has(.tip[aria-expanded=true]),.gt td:has(.tip[aria-expanded=true]){z-index:160!important}@media(max-width:700px){.tb,.tb.big{left:12px;right:12px;bottom:12px;top:auto;width:auto;max-width:none;max-height:70vh}.tx{display:block;width:100%;min-height:44px;margin-top:12px;border:1px solid #d9cfbb;border-radius:999px;background:#faf5ec;color:#1a1612;font:inherit;font-weight:700;cursor:pointer}}.how{margin:0 0 10px;font-size:17px}.pick{margin:0 0 10px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}.card p+p{margin-top:8px}.lk{font-weight:700;text-decoration:underline;text-underline-offset:3px}.gbtn.linebtn{background:#067a3a;border-color:#067a3a;color:#fff}.copy{margin-top:14px;background:#fff;border:1px solid #e8dfc9;border-radius:14px;padding:12px 16px}.copy pre{margin:8px 0 12px;font:inherit;font-size:16px;white-space:pre-wrap;user-select:all;-webkit-user-select:all}.copy button{cursor:pointer;font:inherit;font-weight:700}.copy button[hidden]{display:none}.ans{display:inline-block;margin-right:8px;color:#8a6d2f}details.fold ol{margin:4px 0 8px;padding-left:24px}.olds{margin-top:10px}.olds p{margin:6px 0 0;font-size:17px}.olds ol{margin:6px 0 0;padding-left:24px;font-size:17px}.gt{overflow-x:auto;border:1px solid #e8dfc9;border-radius:16px;background:#fff}.gt table{border-collapse:collapse;width:100%;font-size:16px}.gt .wide td,.gt .wide thead th{word-break:keep-all}.gt th,.gt td{padding:10px 14px;text-align:left;border-top:1px solid #efe7d8;vertical-align:top}.gt thead th{border-top:0;background:#faf5ec}.gt tbody th{font-weight:500}.gt .yes{white-space:nowrap}.gt .wide th:first-child{position:sticky;left:0;z-index:1;background:#fff}.gt .wide thead th:first-child{background:#faf5ec}.sub3.swipe{display:none}@media(max-width:600px){.gt .wide{font-size:15px}.gt .wide th,.gt .wide td{padding:10px 4px}.gt .wide th:first-child{min-width:88px;padding-left:8px}}@media(max-width:389px){.sub3.swipe{display:block}}.gt td{position:relative}.gt .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}*{box-sizing:border-box}h1,h2,h3{letter-spacing:.01em}.hero{background:#faf5ec;border:1px solid #e8dfc9;border-radius:24px;padding:28px 20px;display:grid;gap:24px}.hero h1{font-size:clamp(28px,6vw,42px);margin:6px 0 12px}.eyebrow{display:inline-block;font-size:14px;font-weight:700;color:#a08144;letter-spacing:.06em}.lead{color:#3a342d;margin:0 0 18px}.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .demo{position:relative;background:#fefcf8;border:2px dashed #a08144;border-radius:20px;padding:34px 16px 16px;min-width:0}.demo-tag{position:absolute;top:10px;left:14px;font-size:13px;font-weight:700;color:#a08144}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.tile{background:#fff;border:1px solid #e8dfc9;border-radius:14px;padding:12px 10px;text-align:center;min-width:0}.tile b{display:block;font-size:clamp(22px,5vw,30px);line-height:1.2}.tile span{font-size:14px;color:#6a635a}.t-mint b{color:#4d9c7d}.t-coral b{color:#e85a4f}.t-peach b{color:#e8884b}
 .sec{margin-top:36px}.sec>h2{margin:0 0 6px;word-break:keep-all;overflow-wrap:anywhere}.sec>p.sub{margin:0 0 14px;color:#6a635a;font-size:16px}
@@ -194,10 +194,11 @@ const SQUARES = [
   ['s-peach', ic('<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 19c0-3.3 2.4-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><path d="M15.5 14c3.4-.5 6 1.500 6 4.500"/>'), '陪跑客戶', '看到自己的陪跑頁'],
   ['s-lav', ic('<path d="M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100-5.400-3-5.400 3 1.100-6.100L3.200 9.400l6.100-.8z"/>'), '付費會員', '看到進階文章（規劃中）'],
 ];
-const WHY_SYSTEM = `<section class="sec" id="why-system"><h2>為什麼要做這樣的會員制度</h2>
+const whySystem = () => `<section class="sec" id="why-system"><div class="why2"><div><h2>為什麼要做這樣的會員制度</h2>
 <p class="wl">照自己的節奏學，最順。<br>官網文章很多，登入以後，<b>只看到你需要的東西</b>。</p>
 <h2 class="wh2">客製化的會員是什麼意思？</h2>
-<p class="wl">同一個網址，<wbr><b>每個人登入看到的不一樣</b>。</p>
+<p class="wl">同一個網址，<wbr><b>每個人登入看到的不一樣</b>。</p></div>
+${oldCard()}</div>
 <div class="sq">${SQUARES.map(([c, i, h, x]) => `<div class="${c}">${i}<b>${h}</b><span>${x}</span></div>`).join('')}</div>
 <p class="more">延伸閱讀：<a class="lk" href="${MAP_ARTICLE}">學 AI，每個人的地圖都不一樣</a></p></section>`;
 // 付費會員區先佔位（2026-12-21 江江：「付费区就是连接连出去，然后先占这个」「先不要打数字，因为现在还在讨论中」）；定案後付款入口放這頁
@@ -232,21 +233,14 @@ const GUIDE_FAQ = [
 // 會員頁四區（江江 2026-12-21 定）：①Hero ②找回以前上過的課 ③2027 會員制度總表（說明都在總表的浮層裡）④常見問題；其他區塊放後面
 // old：''＝沒對上課；'has'＝課已經列在上面；'own'＝有自己的內容但沒有課程紀錄；'none'＝讀不到購課紀錄（舊 session、讀檔失敗），第二區照樣出現（江江最在意這區），改中性寫法，不說沒上過課
 const SEE_OLD = '目前先看得到你上過哪些課和購買時間，還不能在官網重看舊課教材。';
-const oldStudent = (old, own) => `<section class="sec" id="old-courses"><h2>${own ? '你以前上過的課，都接上了嗎？' : '以前上過江江的課？先把紀錄接回來'}</h2><div class="trust olds">${old === 'none' ? `<p>現在讀不到你的上課紀錄，請<a class="lk" href="${loginHref('/members/')}">重新登入一次</a>；還是沒看到就私訊我。</p>`
+const oldBody = old => `${old === 'none' ? `<p>現在讀不到你的上課紀錄，請<a class="lk" href="${loginHref('/members/')}">重新登入一次</a>；還是沒看到就私訊我。</p>`
   : old === 'has'
   ? '<p>上面少了哪一堂，私訊我，我幫你接起來。</p>'
-  : '<p><b>Email 跟買課時一樣</b>：登入後，上過的課會自動出現。</p><p><b>Email 不一樣，或忘記了</b>：私訊我，我幫你接起來。</p>'}${LINE_BTN}${fold('官網怎麼認 Email、私訊要寫什麼', `${old === 'none' ? '' : old === 'has' ? `<p>官網是<b>認 Email</b> 的，用別的 Email 買的課不會自動列出來。${SEE_OLD}</p>` : `<p>官網是<b>認 Email</b> 的。以前在${SHOP_LINK}買過的課，紀錄已經放進官網，不會因為改成會員制就不見。${SEE_OLD}</p>`}${COPY_BOX}`)}</div></section>`;
-// 講座和文章怎麼看（2026-12-29 江江：「我的免費講座的這個規則，我覺得這可以寫」）：三塊的順序與顏色是江江定的
-// 「現在限時免費中」直接讀 PAID_VIDEOS 的截止時間，過期自動整塊不出現
-const howToWatch = now => {
-  const live = PAID_VIDEOS.filter(([, , u]) => u && now < u);
-  return `<section class="sec" id="how-to-watch"><h2>講座和文章怎麼看</h2>
-<div class="hw"><div class="h-g"><b>講座當天：免費</b><p>免費講座，現場來聽都不用錢。</p></div><div class="h-b"><b>講座結束後：付費會員專屬</b><p>想看回放，要加入付費會員。</p><small>付費會員預計 2027 年 1 月開放，現在還不能加入。</small></div><div class="h-r"><b>有時候：限時免費</b><p>部分回放和付費文章，會免費開放幾天。</p></div></div>
-${live.length ? `<div class="hwn"><h3>現在限時免費中</h3><ul>${live.map(([h, x, u]) => `<li><a class="lk" href="${esc(h)}">${esc(x)}</a><br>看到 ${endZh(u - 60e3)}（台灣時間），用 Google 登入就能看。</li>`).join('')}</ul></div>` : ''}</section>`;
-};
-const guideHtml = (now, old = '', own = false) => `${oldStudent(old, own)}
-${howToWatch(now)}
-<section class="sec" id="guide"><h2>2027 年新的會員制度：四種會員差在哪</h2>${guideTable()}</section>
+  : '<p><b>Email 跟買課時一樣</b>：登入後，上過的課會自動出現。</p><p><b>Email 不一樣，或忘記了</b>：私訊我，我幫你接起來。</p>'}${LINE_BTN}${fold('官網怎麼認 Email、私訊要寫什麼', `${old === 'none' ? '' : old === 'has' ? `<p>官網是<b>認 Email</b> 的，用別的 Email 買的課不會自動列出來。${SEE_OLD}</p>` : `<p>官網是<b>認 Email</b> 的。以前在${SHOP_LINK}買過的課，紀錄已經放進官網，不會因為改成會員制就不見。${SEE_OLD}</p>`}${COPY_BOX}`)}`;
+const oldStudent = (old, own) => `<section class="sec" id="old-courses"><h2>${own ? '你以前上過的課，都接上了嗎？' : '以前上過江江的課？先把紀錄接回來'}</h2><div class="trust olds">${oldBody(old)}</div></section>`;
+// 介紹頁用的小卡（2026-12-29 江江：放在「為什麼要做這樣的會員制度」旁邊，點進去那張卡會放大）
+const oldCard = () => `<details class="oldc" id="old-courses"><summary><b>以前上過江江的課？先把紀錄接回來</b><span class="om">點開看怎麼做</span></summary>${oldBody('')}</details>`;
+const guideHtml = () => `<section class="sec" id="guide"><h2>2027 年新的會員制度：四種會員差在哪</h2><p>講座回放和付費文章，什麼時候免費？看<a class="lk" href="/skills#how-to-watch">講座和文章怎麼看</a>。</p>${guideTable()}</section>
 <section class="sec" id="guide-faq"><h2>常見問題</h2>${GUIDE_FAQ}</section>`;
 // 付費會員標籤（標籤名沿用舊的 p3000，已有人在用，不改）
 const PAID_TAG = 'role:member:p3000';
@@ -271,8 +265,51 @@ export const PAID_ARTICLES = [
 export const PAID_VIDEOS = [
   ['/members/videos/muse-1227/', 'Muse AI 可以用嗎？先想清楚，你拿什麼去換｜2026/12/27 講座，影片分四章', Date.parse('2027-01-06T00:00:00+08:00')],
 ];
+// 快訊（2026-12-29 江江：「小小的公告區…兩三個…你要去學會認會員」）：看身分挑，最多三則
+//   for：course:xxx＝有那堂課標籤的人；paid＝付費會員；free＝沒登入與免費會員；all＝大家。排在前面的優先；from、until 是台灣時間的毫秒，過期自動不出現
+//   新課預告、雙週看要江江確認過才加進來
+const DAY = 86400000, tpDay = ms => new Date(ms + 8 * 3600000).toISOString().slice(0, 10), md = d => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+// 讀書會場次照 /courses/2026-12-10-claude-academy-reading/ 的課表，每週四晚上 8 點到 9 點；改課表兩邊要一起改
+const READING = [['2026-12-31', '為什麼需要 AI 流暢度、4D 框架'], ['2027-01-07', '委派與描述，把任務交代清楚'], ['2027-01-14', '辨識與盡責，加測驗'], ['2027-01-21', 'Claude Code 101：安裝、日常流程、上下文管理'], ['2027-01-28', 'Claude Code 101：CLAUDE.md、技能包、Hook，加測驗']];
+const paidSet = () => new Set(PAID_ARTICLES.map(([h]) => h));
+const NEWS = (now, ups) => {
+  const next = READING.find(([d]) => now < Date.parse(d + 'T21:00:00+08:00')), fresh = (ups || []).find(u => !u.skill && !paidSet().has(u.url));
+  return [
+    { for: ['course:ai-editing-desk', 'course:ai-editing-desk-muse'], kind: '剪輯課', title: PAID_ARTICLES.find(([h]) => h.includes('storybook-storyboard-station'))[1].split('｜')[0], href: '/articles/storybook-storyboard-station/', note: '剪輯課學員看得到全文，附貼給 AI 就能用的技能 Skills' },
+    ...PAID_VIDEOS.filter(v => v[2]).map(([h, x, u]) => ({ for: ['free'], kind: '限時免費', title: x.split('｜')[0], href: h, note: `講座回放看到 ${endZh(u - 60e3)}（台灣時間），用 Google 登入就能看`, until: u })),
+    { for: ['paid'], kind: '進階文章', title: PAID_ARTICLES[0][1].split('｜')[0], href: PAID_ARTICLES[0][0], note: '付費會員看得到全文' },
+    ...(next ? [{ for: ['all'], kind: '接下來上課', title: 'Claude 官方免費課直播讀書會', href: '/courses/2026-12-10-claude-academy-reading/', note: `${md(next[0])}（四）晚上 8 點，YouTube 直播，免費。這次讀：${next[1]}` }] : []),
+    ...(fresh ? [{ for: ['all'], kind: '最新文章', title: fresh.title.split('｜')[0], href: fresh.url, note: `${md(fresh.date)} 發布` }] : []),
+  ];
+};
+// 更新紀錄（江江 2026-12-29 定只列最近三十天）：從 site-index.json 自動產生（發布日有寫的文章與技能包），不用人工寫；讀不到就不顯示這一段
+let upsCache = { t: 0, v: null };
+async function loadUpdates(env, origin, now) {
+  if (!env.ASSETS || typeof env.ASSETS.fetch !== 'function') return null;
+  if (!upsCache.v || Math.abs(now - upsCache.t) > 600000) {
+    try {
+      const res = await env.ASSETS.fetch(new Request(origin + '/site-index.json'));
+      if (!res.ok) return null;
+      const v = ((await res.json()).items || []).filter(x => ['article', 'skill'].includes(x.type) && /^\d{4}-\d\d-\d\d$/.test(x.date || '') && /^\/(?!\/)/.test(x.url || '') && x.title)
+        .map(x => ({ url: x.url, title: String(x.title), date: x.date, skill: x.type === 'skill' })).sort((a, b) => b.date.localeCompare(a.date));
+      upsCache = { t: now, v };
+    } catch { return null; }
+  }
+  const today = tpDay(now);
+  return upsCache.v.filter(x => x.date <= today);
+}
+const upLis = list => { const paid = paidSet(); return `<ul class="ups">${list.map(u => `<li><time datetime="${u.date}">${md(u.date)}</time><span><a href="${esc(u.url)}">${esc(u.title.split('｜')[0])}</a>${paid.has(u.url) ? ' <b class="nk">付費會員</b>' : u.skill ? ' <b class="nk">技能包</b>' : ''}</span></li>`).join('')}</ul>`; };
+const newsHtml = (id, now, ups) => {
+  const paid = !!id && id.tags.includes(PAID_TAG), admin = !!id && id.admin;
+  const mine = n => admin || n.for.some(f => f === 'all' || (f === 'paid' ? paid : f === 'free' ? !paid : !!id && id.tags.includes(f)));
+  const WHO = { free: '只有免費會員和沒登入的人看得到', paid: '只有付費會員看得到', all: '大家都看得到' };
+  const list = NEWS(now, ups).filter(n => (!n.until || now < n.until) && mine(n)).slice(0, admin ? 9 : 3);
+  const month = (ups || []).filter(u => u.date > tpDay(now - 30 * DAY));
+  const log = month.length ? fold(`最近三十天更新了 ${month.length} 篇`, upLis(month) + '<p><a class="lk" href="/articles">看全部文章</a></p>') : '';
+  return !list.length && !log ? '' : `<section class="news" id="news"><h2>快訊</h2><ul>${list.map(n => `<li><span class="nk">${esc(n.kind)}</span><a class="lk" href="${esc(n.href)}">${esc(n.title)}</a><small>${esc(n.note)}${admin ? `｜${esc(WHO[n.for[0]] || '只有' + n.kind + '學員看得到')}` : ''}</small></li>`).join('')}</ul>${log}</section>`;
+};
 const paidHtml = () => `<h3 class="h3s">會員專屬影片</h3>${cap(PAID_VIDEOS.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`), 5)}<h3 class="h3s">進階文章</h3>${cap(PAID_ARTICLES.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`), 5)}`;
-function showcasePage(show, now) {
+function showcasePage(show, news) {
   const demo = `<div class="demo" aria-label="會員首頁示意畫面"><span class="demo-tag">示意畫面｜數字與文章都是示意</span>
 <div class="me"><span style="${AV_CSS};margin-right:0;width:44px;height:44px;font-size:22px" aria-hidden="true">🦊</span><div class="who"><b>你的暱稱</b><small>暱稱、頭像可以自己換</small></div></div>
 <div class="tiles"><div class="tile t-mint"><b>4</b><span>讀完</span></div><div class="tile t-coral"><b>2</b><span>讀到一半</span></div><div class="tile t-peach"><b>6</b><span>收藏</span></div></div>
@@ -282,8 +319,9 @@ function showcasePage(show, now) {
 <h1>下次回來，從上次讀到的地方接著讀</h1>
 <p class="lead">用 Google 帳號免費登入。官網會記住你看過哪些文章、讀到哪裡、讀完幾篇，再依你的按讚、收藏和難度回饋，推薦下一篇。</p>
 <div class="cta">${gBtn('/members/')}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div>${TIERS}</div>${demo}</section>
-${WHY_SYSTEM}
-${guideHtml(now)}
+${news}
+${whySystem()}
+${guideHtml()}
 ${WHY_JOIN}
 <section class="sec"><p style="margin:0"><a class="lk" href="/privacy/">隱私說明</a></p>
 <p style="margin:10px 0 0"><small>線上課準備中，還沒開賣。拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p></section>
@@ -752,7 +790,7 @@ async function previewHtml(context, deps) {
 }
 // 登入後不放整段介紹（2026-12-21 江江：「登入之後…他就不會有底下那個介紹頁了」），只留一個連結；介紹單獨一頁，不用登入也能看
 const ABOUT_ENTRY = '<section class="sec"><a class="g5" href="/members/about/"><b>會員制度說明</b><span>四種會員差在哪、常見問題</span></a></section>';
-const aboutPage = now => membersPage(`<h1>會員制度說明</h1>${TIERS}${WHY_SYSTEM}${guideHtml(now)}${WHY_JOIN}<p style="margin-top:28px"><a class="gbtn" href="/members/">回會員專區</a></p>`, '會員制度說明');
+const aboutPage = () => membersPage(`<h1>會員制度說明</h1>${TIERS}${whySystem()}${guideHtml()}${WHY_JOIN}<p style="margin-top:28px"><a class="gbtn" href="/members/">回會員專區</a></p>`, '會員制度說明');
 export async function handleMembers(context, deps = {}) {
   const { request, env } = context, res = await membersInner(context, deps);
   // 介紹頁這類不必查身分的頁，也要看得出有沒有登入；查不到就照未登入顯示，不影響頁面
@@ -804,12 +842,15 @@ async function membersInner(context, deps) {
       return new Response(null, { status: 302, headers: secureHeaders({ Location: '/members/#' + (Object.hasOwn(DEMOS, want) || Object.hasOwn(DEMO_SITES, want) ? 'pv-' + want : 'preview') }) });
     }
     if (parsed.rel === 'about') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/about/' }) });
-    if (parsed.rel === 'about/') return aboutPage(now);
+    if (parsed.rel === 'about/') return aboutPage();
     const demoKey = deps.demoKey || ''; // 只有 previewHtml 會傳，網址帶不進來
     const demo = demoKey ? DEMOS[demoKey] : null;
     const preview = demo || parsed.rel !== '' ? '' : await previewHtml(context, deps).catch(() => '');
     const show = demo ? body => body : body => membersPage(body + preview);
     const id = demo ? { user: { sub: 'demo', ...demo.user }, tags: (demo.tags || []).map(x => x === 'PAID' ? PAID_TAG : x), link: null, admin: false, label: demo.label || '', masked: '' } : await resolveIdentity(request, redis, cfg, now);
+    const ups = !demo && parsed.rel === '' ? await loadUpdates(env, url.origin, now) : null;
+    // 靜態頁（免費資源）問：這個人是不是付費會員，付費的就不顯示限時免費。管理者要看得到全部，回 false
+    if (parsed.rel === 'me.json') return new Response(JSON.stringify({ paid: !!id.user && !id.admin && id.tags.includes(PAID_TAG) }), { status: 200, headers: secureHeaders({ 'Content-Type': 'application/json; charset=utf-8' }) });
     if (parsed.rel === 'profile' || parsed.rel === 'profile/') {
       if (parsed.rel === 'profile') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/profile/' }) });
       if (!id.user) return loginPage('/members/profile/');
@@ -884,13 +925,13 @@ async function membersInner(context, deps) {
       const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}</section>` : '';
       if (demo) return show(head + userBody + userTail);
       if (!hasIdentity(id)) {
-        if (id.user) return show(head + userBody + oldStudent(oldKind, hasOwn) + userTail);
-        return showcasePage(show, now);
+        if (id.user) return show(head + newsHtml(id, now, ups) + userBody + oldStudent(oldKind, hasOwn) + userTail);
+        return showcasePage(show, newsHtml(null, now, ups));
       }
       const names = { notice: '該你注意的', doc: '該你看的', recommend: '推薦你看的', todo: '你要做的' };
       const render = list => Object.entries(list).filter(([, v]) => v.length).map(([k2, v]) => `<h3>${names[k2]}</h3><ul>${v.map(x =>
         `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? ` <small>${esc(x.status)}</small>` : ''}${x.purpose.length ? ` <small>可拿去：${esc(x.purpose.join('、'))}</small>` : ''}</li>`).join('')}</ul>`).join('') || '<p>目前沒有項目。</p>';
-      if (!id.admin) return show((head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${nowSec}</section>`) + userBody + oldStudent(oldKind, hasOwn) + (userTail || ABOUT_ENTRY) + linkLogin);
+      if (!id.admin) return show((head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${nowSec}</section>`) + newsHtml(id, now, ups) + userBody + oldStudent(oldKind, hasOwn) + (userTail || ABOUT_ENTRY) + linkLogin);
       // 最高管理者（江江 2026-12-29：「讓我的界面跟大家看起來一樣，只是多一塊最高管理者專區」）：?as=標籤 只給管理員用，模擬那個標籤的人看到的清單
       const tagsIn = prefix => [...new Set(items.flatMap(i => i.allow).filter(t => t.startsWith(prefix)))].sort();
       const as = url.searchParams.get('as') || '';
@@ -920,7 +961,7 @@ async function membersInner(context, deps) {
         + fold('看合作夥伴、陪跑客戶登入後的樣子', `<p><small>選一個夥伴，看對方看到什麼。</small></p>${pick('org:', '夥伴')}`, sim.startsWith('org:'))
         + (readersHtml ? fold('讀者閱讀紀錄', readersHtml, !!rq) : '') + (aggHtml ? fold('讀者回饋', aggHtml) : '')
         + fold('舊學員購課紀錄', `<p>${counts}</p>`) + fold('會員區全部項目', render(listFor(items, id)));
-      return show(head + block(BLOCKS[0], topInner) + userBody + oldStudent(oldKind, true) + userTail);
+      return show(head + newsHtml(id, now, ups) + block(BLOCKS[0], topInner) + userBody + oldStudent(oldKind, true) + userTail);
     }
     if (!hasIdentity(id)) {
       const isHtml = parsed.rel.endsWith('/') || parsed.rel.endsWith('.html');
