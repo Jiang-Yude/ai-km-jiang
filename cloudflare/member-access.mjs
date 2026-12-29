@@ -798,7 +798,22 @@ export async function handleMembers(context, deps = {}) {
   if (request.method === 'GET' && !navUser.has(request) && res.status === 200 && readCookie(request, '__Host-jy_sess')) {
     try { const cfg = areaConfig(env, new URL(request.url).hostname), u = cfg.enabled && await currentUser(request, redisClient(cfg, deps.fetch || fetch)); if (u) navUser.set(request, u); } catch {}
   }
-  return withNav(request, res);
+  return withNav(request, await withReturn(request, res));
+}
+// 從別頁點「會員登入」過來（/members/?return=原本那頁）：登入後回到原本在看的那一頁（2026-12-29 江江）
+export function returnPath(value) {
+  const v = String(value || '');
+  if (!v.startsWith('/') || v.startsWith('//') || v.includes('\\') || /[\u0000-\u001f]/.test(v) || v.length > 300) return '';
+  let p; try { p = new URL(v, 'https://x.invalid'); } catch { return ''; }
+  return p.origin !== 'https://x.invalid' || /^\/members?(\/|$)/.test(p.pathname) ? '' : p.pathname + p.search;
+}
+async function withReturn(request, res) {
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || res.status !== 200 || !url.searchParams.has('return') || !/^\/members\/(about\/)?$/.test(url.pathname) || navUser.has(request)) return res;
+  const ret = returnPath(url.searchParams.get('return'));
+  if (!ret) return res;
+  const html = (await res.text()).split(`"${loginHref('/members/')}"`).join(`"${loginHref(ret)}"`);
+  return new Response(html, { status: res.status, headers: res.headers });
 }
 async function membersInner(context, deps) {
   const { request, env } = context;
@@ -855,7 +870,7 @@ async function membersInner(context, deps) {
     if (parsed.rel === 'profile' || parsed.rel === 'profile/') {
       if (parsed.rel === 'profile') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/profile/' }) });
       if (!id.user) return loginPage('/members/profile/');
-      return page('暱稱與頭像', '<h1>我的資料</h1><p><small>要換帳號，按暱稱旁邊的「登出」。</small></p><div id="jy-profile"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-comments.js?v=20261229" defer></script><script src="/member-nav.js?v=20261229b" defer></script>',
+      return page('暱稱與頭像', '<h1>我的資料</h1><p><small>要換帳號，按暱稱旁邊的「登出」。</small></p><div id="jy-profile"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-comments.js?v=20261229" defer></script><script src="/member-nav.js?v=20261229c" defer></script>',
         200, { 'Content-Security-Policy': PROFILE_CSP });
     }
     // 留訊息給江江（2026-12-29）：會員登入後留訊息，回覆也在這頁看；收件頁只給處理的人（管理員、會員機制負責人）
