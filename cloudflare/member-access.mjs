@@ -91,7 +91,7 @@ const DASH_CSS = `.pick5{display:grid;grid-template-columns:repeat(5,1fr);gap:12
 .me{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.me .who{min-width:0}.me .who b{font-size:20px}.me .who small{display:block}
 details.fold{background:#fff;border:1px solid #e8dfc9;border-radius:16px;padding:0 18px;margin-top:12px}details.fold>summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:18px;list-style-position:inside}details.fold[open]>summary{border-bottom:1px solid #e8dfc9;margin-bottom:12px}details.fold>*:last-child{margin-bottom:14px}details.fold ul:not(.plist){padding-left:20px}
 .empty{color:#6a635a;font-size:16px;margin:0}.tag{display:inline-block;font-size:13px;font-weight:700;color:#a08144;border:1px solid #e8dfc9;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:2px}
-.h3s{margin:18px 0 4px}.sub3{margin:0 0 10px;color:#6a635a;font-size:16px}.now{margin:0 0 22px}.now>h2{margin:0 0 4px;font-size:clamp(22px,5vw,28px)}.now>p.sub{margin:0 0 12px;color:#6a635a;font-size:16px}.nowgrid{display:grid;gap:14px}.nowcard{display:block;background:#fff;border:2px solid #e85a4f;border-radius:20px;padding:20px 22px;text-decoration:none;color:#1a1612;box-shadow:0 4px 14px rgba(26,22,18,.08);min-width:0}.nowcard:hover{background:#fffaf3}.nowcard b{display:block;font-size:clamp(22px,4.6vw,28px);line-height:1.3;margin:4px 0 6px;overflow-wrap:anywhere}.nowcard .st{display:inline-block;background:#fdeceb;color:#c2453b;border-radius:99px;padding:2px 12px;font-size:15px;font-weight:700}.nowcard .pg{display:block;margin-top:10px;font-weight:700}.nowcard .bar{height:10px}.nowcard small{display:block;margin-top:6px;font-size:16px}.nowcard .go{display:table;margin-top:14px;background:#e85a4f;color:#fff;padding:10px 22px;border-radius:12px;font-weight:700}
+.h3s{margin:18px 0 4px}.blk{background:#fff;border:1px solid #e8dfc9;border-top:6px solid var(--c,#a08144);border-radius:20px;padding:20px 22px 24px}.b-top{--c:#1a1612}.b-manager{--c:#a08144}.b-coach{--c:#e85a4f}.b-partner{--c:#5689b8}.b-course{--c:#6fa287}.b-paid{--c:#f2b705}.b-free{--c:#d9cfbb}.ids{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0;font-size:16px}.ids b{background:#fdf3d3;border:1px solid #f2b705;border-radius:99px;padding:1px 14px}.sim{border:2px dashed #a08144;border-radius:14px;padding:4px 16px;margin-top:8px}.sub3{margin:0 0 10px;color:#6a635a;font-size:16px}.now{margin:0 0 22px}.now>h2{margin:0 0 4px;font-size:clamp(22px,5vw,28px)}.now>p.sub{margin:0 0 12px;color:#6a635a;font-size:16px}.nowgrid{display:grid;gap:14px}.nowcard{display:block;background:#fff;border:2px solid #e85a4f;border-radius:20px;padding:20px 22px;text-decoration:none;color:#1a1612;box-shadow:0 4px 14px rgba(26,22,18,.08);min-width:0}.nowcard:hover{background:#fffaf3}.nowcard b{display:block;font-size:clamp(22px,4.6vw,28px);line-height:1.3;margin:4px 0 6px;overflow-wrap:anywhere}.nowcard .st{display:inline-block;background:#fdeceb;color:#c2453b;border-radius:99px;padding:2px 12px;font-size:15px;font-weight:700}.nowcard .pg{display:block;margin-top:10px;font-weight:700}.nowcard .bar{height:10px}.nowcard small{display:block;margin-top:6px;font-size:16px}.nowcard .go{display:table;margin-top:14px;background:#e85a4f;color:#fff;padding:10px 22px;border-radius:12px;font-weight:700}
 @media(min-width:900px){.hero{grid-template-columns:1.05fr 1fr;align-items:center;padding:40px 36px}.nowgrid{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}}`;
 export function page(title, body, status = 200, extra = {}) {
   const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light"><title>${esc(title)}</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:1040px;margin:0 auto;padding:32px 16px 56px}h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin-top:28px}a{color:#5689b8}.btn{display:inline-block;background:#e85a4f;color:#fff;padding:10px 18px;border-radius:12px;text-decoration:none}li{margin:6px 0}.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;box-sizing:border-box;background:#fff;color:#1a1612;border:1px solid #d9cfbb;border-radius:999px;padding:10px 26px;font-weight:700;text-decoration:none;box-shadow:0 2px 6px rgba(26,22,18,.08)}.gbtn:hover{background:#faf5ec}small{color:#6a635a}${DASH_CSS}${NAV_CSS}</style></head><body>${SITE_NAV}<main>${body}</main></body></html>`;
@@ -248,7 +248,7 @@ export const PAID_ARTICLES = [
 export const PAID_VIDEOS = [
   ['/members/videos/muse-1227/', 'Muse AI 可以用嗎？先想清楚，你拿什麼去換｜2026/12/27 講座，分四段看'],
 ];
-const paidHtml = () => `<section class="sec"><h2>付費會員的內容</h2><h3 class="h3s">會員專屬影片</h3>${cap(PAID_VIDEOS.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`), 5)}<h3 class="h3s">進階文章</h3>${cap(PAID_ARTICLES.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`), 5)}</section>`;
+const paidHtml = () => `<h3 class="h3s">會員專屬影片</h3>${cap(PAID_VIDEOS.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`), 5)}<h3 class="h3s">進階文章</h3>${cap(PAID_ARTICLES.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`), 5)}`;
 function showcasePage(show) {
   const demo = `<div class="demo" aria-label="會員首頁示意畫面"><span class="demo-tag">示意畫面｜數字與文章都是示意</span>
 <div class="me"><span style="${AV_CSS};margin-right:0;width:44px;height:44px;font-size:22px" aria-hidden="true">🦊</span><div class="who"><b>你的暱稱</b><small>暱稱、頭像可以自己換</small></div></div>
@@ -493,6 +493,20 @@ export function nowHtml(seen, overview) {
   if (!cards.length) return '';
   return `<section class="now"><h2>你正在進行的</h2><p class="sub">你現在的陪跑、課程和進度，點進去就接著做。</p><div class="nowgrid">${cards.join('')}</div></section>`;
 }
+// 身分區塊（江江 2026-12-29：「你的身份很複雜，就會有好幾個區塊…這樣也好管理」）：一種身分一塊，有那個身分才出現。
+// 要加新身分：在 BLOCKS 加一行、首頁組版的 parts 給內容就好。順序＝BLOCKS 的順序。這裡只管排版，能不能看照舊由 canSee 決定
+const BLOCKS = [
+  ['top', '最高管理者專區', '最高權限', '只有江江看得到。'],
+  ['manager', '管理者專區', '管理者', '管理者看得到。'],
+  ['coach', '陪跑專區', '陪跑客戶', '陪跑客戶看得到自己的陪跑網站。'],
+  ['partner', '合作夥伴專區', '合作夥伴', '合作夥伴看得到跟自己有關的專案。'],
+  ['course', '付費課程專區', '課程學員', '上過課、買過課的人，看得到自己的課。'],
+  ['paid', '付費會員專區', '付費會員', '付費會員看得到。'],
+  ['free', '免費會員專區', '', '登入就有，每個會員都看得到。'],
+];
+const block = ([key, title, , who], inner) => inner ? `<section class="sec blk b-${key}"><h2>${title}</h2><p class="sub">${who}</p>${inner}</section>` : '';
+const itemBlock = it => it.prefix && it.prefix.startsWith('companion/') ? 'coach' : it.allow.some(a => a.startsWith('course:')) ? 'course'
+  : it.allow.every(a => a.startsWith('role:member:')) ? 'paid' : 'partner';
 // 會員專區「我的課程」：買過的、還沒買的都列；課程功能沒開就整段不出現
 function coursesHtml(o) {
   if (!o) return { done: '', more: '' };
@@ -555,12 +569,11 @@ function dashHtml(reco) {
     : '<p class="empty">按過讚、收藏或選過難度之後，這裡會照你的喜好推薦。</p>';
   return { tiles, body: `<h3 class="h3s">推薦你看的文章</h3><p class="sub3">照你按的讚、收藏、難度挑的，每篇都寫了原因。</p>${recs}`
     + `<h3 class="h3s">繼續閱讀</h3><p class="sub3">讀過一半、還沒讀完的文章。</p>${half}`,
-    folds: '<section class="sec"><h2>我的紀錄</h2>'
+    folds: '<h3 class="h3s">我的紀錄</h3>'
       + fold(`我的收藏 <span class="tag">${reco.savedCount} 篇</span>`, linkList(reco.saved, () => '', '還沒有收藏。在文章底下按「⭐ 收藏」就會出現在這裡。'), true)
       + fold('上次看過', linkList(reco.lastSeen, a => a.t ? fmtDay(a.t) : '', '還沒有看過的紀錄。'))
       + fold(`讀完 <span class="tag">${reco.doneCount} 篇</span>`, linkList(reco.done, a => a.m ? '自己勾讀完' : '系統判定讀完', '還沒有讀完的文章。讀到文末會自動記，也可以自己勾「我讀完了」。'))
-      + fold(`按讚過 <span class="tag">${reco.likedCount} 篇</span>`, linkList(reco.liked, () => '', '還沒有按讚過的文章。'))
-      + '</section>' };
+      + fold(`按讚過 <span class="tag">${reco.likedCount} 篇</span>`, linkList(reco.liked, () => '', '還沒有按讚過的文章。')) };
 }
 // 會員專區「你上過的課」（2026-12-19）：以前在傳送門買的課，用登入 Email 自動對上；對不上就請他私訊官方 LINE 補綁定
 function legacyHtml(list) {
@@ -797,23 +810,37 @@ export async function handleMembers(context, deps = {}) {
       const w = who(id);
       const tagLine = w.label && (id.tags.length || id.link) ? `<p style="margin:10px 0 0"><small>${esc(w.label)}${w.masked ? ` ${esc(w.masked)}` : ''}</small></p>` : '';
       const nowSec = id.admin ? '' : nowHtml(items.filter(it => canSee(it, id)), overview);
-      const kindLine = id.admin || !id.user ? '' : `<p style="margin:10px 0 0"><small>${id.tags.includes(PAID_TAG) ? '你是付費會員。' : hasIdentity(id) ? '' : '你現在是免費會員。'}${demo ? '' : '<a href="/members/about/#guide">看會員對照表</a>'}</small></p>`;
-      const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:4px 0 14px">歡迎回來！</p>${nowSec}${profileHtml(id.user)}${tagLine}${kindLine}${dash ? dash.tiles : ''}</section>` : '';
-      // 2026-12-20 江江定順序：①你正在進行的（在 hero 裡）②已經完成的課程、服務 ③為你推薦；長清單先顯示前幾筆、其餘展開
+      const seen = hasIdentity(id) ? items.filter(it => canSee(it, id)) : [];
       const crs = coursesHtml(overview);
-      const svc = !id.admin && hasIdentity(id) ? listFor(items.filter(it => !isNow(it)), id) : null;
-      const svcLis = svc ? Object.values(svc).flat().map(x => `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? `<small>${esc(x.status)}</small>` : ''}</li>`) : [];
-      const svcHtml = svc && (!demo || svcLis.length) ? `<h3 class="h3s">給你的資料與服務</h3>${svcLis.length ? cap(svcLis, 5) : `<p class="empty">目前沒有項目。找不到你的資料，就${LINE_LINK}。</p>`}` : '';
-      const doneInner = (id.user ? legacyHtml(legacy) + crs.done : '') + svcHtml;
-      const doneSec = doneInner ? `<section class="sec"><h2>已經完成的課程與服務</h2>${doneInner}</section>` : '';
-      const recoInner = id.user ? (dash ? dash.body : '') + crs.more : '';
-      const recoSec = recoInner ? `<section class="sec"><h2>為你推薦</h2>${recoInner}</section>` : '';
-      const userBody = (demo ? demoSite(demoKey) + (demoKey === 'partner' ? partnerTable() : '') + (demo.blocks || '') : '') + (!id.admin && id.user && id.tags.includes(PAID_TAG) ? paidHtml() : '') + (demo && demo.after || '') + doneSec + recoSec;
+      const lisOf = key => seen.filter(it => itemBlock(it) === key).map(it => `<li><a href="${esc(it.prefix ? '/members/' + it.prefix : it.href)}">${esc(it.title)}</a>${it.status ? `<small>${esc(it.status)}</small>` : ''}</li>`);
+      const hasTag = re => id.tags.some(tg => re.test(tg));
+      const none = `<p class="empty">目前沒有項目。${id.admin || demo ? '' : `找不到你的資料，就${LINE_LINK}。`}</p>`;
+      const listOr = (key, own) => { const lis = lisOf(key); return lis.length ? cap(lis, 5) : own || id.admin ? none : ''; };
+      const ownsCourse = !!(overview && overview.owned.length);
+      const isPaid = !!id.user && (id.admin || id.tags.includes(PAID_TAG));
+      const isManager = !!id.user && (id.admin || id.tags.includes(MANAGER_TAG));
+      const courseLis = lisOf('course'), courseInner = (id.user ? legacyHtml(legacy) + (ownsCourse ? crs.done : '') : '') + (courseLis.length ? `<h3 class="h3s">課程教材</h3>${cap(courseLis, 5)}` : '');
+      const parts = {
+        manager: isManager ? '<ul class="plist"><li><a href="/members/inbox/">會員訊息收件頁</a><small>會員留給江江的訊息，在這裡看、在這裡回</small></li></ul>' : '',
+        coach: listOr('coach', false),
+        partner: listOr('partner', hasTag(/^(org:|role:(?!member:))/) && !lisOf('coach').length || (!id.user && !!id.link && !seen.length)),
+        course: courseInner || (hasTag(/^course:/) || id.admin ? none : ''),
+        paid: (isPaid ? paidHtml() : '') + (lisOf('paid').length ? cap(lisOf('paid'), 5) : ''),
+        free: id.user ? (dash ? dash.body : demo ? '' : '<p class="empty">從<a href="/articles.html">文章</a>開始讀，讀過、收藏過的會出現在這裡。</p>') + (ownsCourse ? '' : crs.done) + crs.more + (dash && (!demo || demoKey === 'free') ? dash.folds : '') : '',
+      };
+      const idNames = BLOCKS.filter(([k, , name]) => name && (k === 'top' ? id.admin : !id.admin && parts[k])).map(([, , name]) => name);
+      const kindLine = !id.user ? '' : idNames.length ? `<p class="ids">你的身分：${idNames.map(x => `<b>${x}</b>`).join('')}${demo ? '' : '<a href="/members/about/#guide">看會員對照表</a>'}</p>`
+        : `<p class="ids">你現在是免費會員。${demo ? '' : '<a href="/members/about/#guide">看會員對照表</a>'}</p>`;
+      const hello = id.user ? (memberDisplay(id.user) || {}).name : '';
+      const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:4px 0 14px">歡迎你回來${hello ? `，${esc(hello)}` : ''}！</p>${nowSec}${profileHtml(id.user)}${tagLine}${kindLine}${dash ? dash.tiles : ''}</section>` : '';
+      const blocksHtml = keys => BLOCKS.filter(([k]) => keys.includes(k)).map(b => block(b, parts[b[0]])).join('');
+      const userBody = demo ? demoSite(demoKey) + (demoKey === 'partner' ? partnerTable() : '') + (demo.blocks || '') + blocksHtml(['paid']) + (demo.after || '') + blocksHtml(['coach', 'partner', 'course', 'free'])
+        : blocksHtml(['manager', 'coach', 'partner', 'course', 'paid', 'free']);
       // 有自己的東西（標籤、專屬連結、買過或上過課）就先看自己的，會員制度介紹接在下面；什麼都沒有的免費會員 Hero 後直接看介紹
       const hasOwn = hasIdentity(id) || !!(legacy && legacy.length) || !!(overview && overview.owned && overview.owned.length);
       const hasCourse = !!((legacy && legacy.length) || (overview && overview.owned && overview.owned.some(c => c && c.source !== 'member')));
       const oldKind = id.user && legacy === null ? 'none' : hasCourse ? 'has' : hasOwn ? 'own' : '';
-      const userTail = id.user ? (dash && (!demo || demoKey === 'free') ? dash.folds : '') + (demo ? '' : ABOUT_ENTRY + PRIVACY_LINE) : '';
+      const userTail = id.user && !demo ? ABOUT_ENTRY + PRIVACY_LINE : '';
       // 只用專屬連結進來的人：提示用 Google 登入就有推薦與閱讀紀錄
       const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}</section>` : '';
       if (demo) return show(head + userBody + userTail);
@@ -825,7 +852,7 @@ export async function handleMembers(context, deps = {}) {
       const render = list => Object.entries(list).filter(([, v]) => v.length).map(([k2, v]) => `<h3>${names[k2]}</h3><ul>${v.map(x =>
         `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? ` <small>${esc(x.status)}</small>` : ''}${x.purpose.length ? ` <small>可拿去：${esc(x.purpose.join('、'))}</small>` : ''}</li>`).join('')}</ul>`).join('') || '<p>目前沒有項目。</p>';
       if (!id.admin) return show((head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${nowSec}</section>`) + userBody + oldStudent(oldKind, hasOwn) + (userTail || ABOUT_ENTRY) + linkLogin);
-      // 管理員（江江 2026-12-02）：三大區＝①學員看到的樣子 ②工作夥伴看到的樣子 ③江江後台；?as=標籤 只給管理員用，模擬那個標籤的人看到的清單
+      // 最高管理者（江江 2026-12-29：「讓我的界面跟大家看起來一樣，只是多一塊最高管理者專區」）：?as=標籤 只給管理員用，模擬那個標籤的人看到的清單
       const tagsIn = prefix => [...new Set(items.flatMap(i => i.allow).filter(t => t.startsWith(prefix)))].sort();
       const as = url.searchParams.get('as') || '';
       const sim = TAG_RE.test(as) ? as : '';
@@ -835,25 +862,26 @@ export async function handleMembers(context, deps = {}) {
         const tags = tagsIn(prefix);
         if (!tags.length) return `<p><small>還沒有登記${label}。</small></p>`;
         return `<p>${tags.map(tg => `<a class="btn" style="margin:0 6px 6px 0" href="/members/?as=${encodeURIComponent(tg)}">${esc(tg.split(':').slice(1).join(':'))}</a>`).join('')}</p>`
-          + (sim && sim.startsWith(prefix) ? `<div style="border:2px dashed #a08144;border-radius:14px;padding:4px 16px;margin-top:8px"><p><small>模擬畫面：「${esc(sim)}」的人登入後看到的</small></p>${simList}</div>` : '');
+          + (sim && sim.startsWith(prefix) ? `<div class="sim"><p><small>模擬畫面：「${esc(sim)}」的人登入後看到的</small></p>${simList}</div>` : '');
       };
       const agg = await aggTop(redis, env, url.origin, now).catch(() => null);
       // 讀者閱讀紀錄（2026-12-05 江江：「我能不能记录某个人他读过哪些文章」）：最近的讀者，點進去看那個人讀過、讚過、收藏過什麼
       const rq = url.searchParams.get('reader') || '';
       const readers = await recentReaders(redis).catch(() => null);
       const detail = /^[A-Za-z0-9_-]{1,64}$/.test(rq) ? await readerDetail(redis, env, url.origin, rq, now).catch(() => null) : null;
-      const readersHtml = !readers ? '' : '<h3 id="readers">讀者閱讀紀錄</h3><p><small>最近有動作的讀者，點名字看他讀過、讚過、收藏過哪些文章。只有你看得到。</small></p>'
+      const readersHtml = !readers ? '' : '<p id="readers"><small>最近有動作的讀者，點名字看他讀過、讚過、收藏過哪些文章。只有你看得到。</small></p>'
         + (readers.length ? `<ol>${readers.map(r => `<li><a href="/members/?reader=${encodeURIComponent(r.sub)}#readers">${esc(r.name)}</a> <small>${esc(fmtDay(r.t))}・閱讀紀錄 ${r.reads} 篇</small></li>`).join('')}</ol>` : '<p><small>還沒有。</small></p>')
-        + (detail ? `<div style="border:2px dashed #a08144;border-radius:14px;padding:4px 16px;margin-top:8px"><p><b>${esc(detail.name)}</b> 的紀錄</p>${readingHtml(detail, true)}${listBlock('收藏過', detail.savedAll, detail.savedCount)}${listBlock('分享過', detail.shared)}</div>` : '');
+        + (detail ? `<div class="sim"><p><b>${esc(detail.name)}</b> 的紀錄</p>${readingHtml(detail, true)}${listBlock('收藏過', detail.savedAll, detail.savedCount)}${listBlock('分享過', detail.shared)}</div>` : '');
       const aggNames = { done: '最多人讀完', like: '最多讚', save: '最多收藏', share: '最多分享', hard: '最多人說太難', easy: '最多人說太簡單' };
-      const aggHtml = !agg ? '' : '<h3>讀者回饋</h3><p><small>只有次數，不顯示是誰。</small></p>' + Object.entries(aggNames).map(([k2, label]) =>
+      const aggHtml = !agg ? '' : '<p><small>只有次數，不顯示是誰。</small></p>' + Object.entries(aggNames).map(([k2, label]) =>
         `<h4>${label}</h4>${agg[k2].length ? `<ol>${agg[k2].map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a> <small>${a.count}</small></li>`).join('')}</ol>` : '<p><small>還沒有。</small></p>'}`).join('');
-      return page('會員專區（管理員）', `<h1>會員專區</h1><p>${esc(w.label || '江江')} <small>最高權限</small></p>
-<h2>1. 學員看到的樣子</h2><p><small>選一堂課，看那堂課的學員登入後看到什麼，可以直接示範。</small></p>${pick('course:', '課程')}
-<h2>2. 工作夥伴看到的樣子</h2><p><small>選一個夥伴，看他登入後看到什麼。</small></p>${pick('org:', '夥伴')}
-<h2>3. 江江後台</h2><p><a class="btn" href="/stats.html">流量數據：大家最近看哪些頁、大家問咪卡什麼</a> <small>（照舊要輸入儀表板密碼）</small></p><p><small>舊學員購課紀錄：${await legacyCount(cfg.files).then(c => `${c.buyers} 個買課 Email、${c.binds} 筆手動綁定（登入時自動對上「你上過的課」）`, () => '讀取失敗，請檢查 _system/legacy.json')}</small></p>${aggHtml}${readersHtml}
-<h3>會員區全部項目</h3>${render(listFor(items, id))}
-<h2>你自己的會員首頁（試用）</h2>${head}${userBody}${userTail}${preview}`);
+      const counts = await legacyCount(cfg.files).then(c => `${c.buyers} 個買課 Email、${c.binds} 筆手動綁定（登入時自動對上「你上過的課」）`, () => '讀取失敗，請檢查 _system/legacy.json');
+      const topInner = `<ul class="plist"><li><a href="/stats.html">流量數據</a><small>大家最近看哪些頁、問咪卡什麼（照舊要輸入儀表板密碼）</small></li></ul>`
+        + fold('看學員登入後的樣子', `<p><small>選一堂課，看那堂課的學員看到什麼。</small></p>${pick('course:', '課程')}`, sim.startsWith('course:'))
+        + fold('看合作夥伴、陪跑客戶登入後的樣子', `<p><small>選一個夥伴，看對方看到什麼。</small></p>${pick('org:', '夥伴')}`, sim.startsWith('org:'))
+        + (readersHtml ? fold('讀者閱讀紀錄', readersHtml, !!rq) : '') + (aggHtml ? fold('讀者回饋', aggHtml) : '')
+        + fold('舊學員購課紀錄', `<p>${counts}</p>`) + fold('會員區全部項目', render(listFor(items, id)));
+      return show(head + block(BLOCKS[0], topInner) + userBody + oldStudent(oldKind, true) + userTail);
     }
     if (!hasIdentity(id)) {
       const isHtml = parsed.rel.endsWith('/') || parsed.rel.endsWith('.html');
