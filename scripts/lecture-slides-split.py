@@ -7,19 +7,17 @@ a = argparse.ArgumentParser(); a.add_argument('src'); a.add_argument('out'); a.a
 src, out = pathlib.Path(a.src), pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)
 html = re.sub(r'<meta property="og:[^>]*>', '', (src / 'index.html').read_text())
 html = re.sub(r'<a (?![^>]*target=)(?=[^>]*href="https?:)', '<a target="_blank" rel="noopener" ', html)
-# 嵌在講座頁裡左右滑：每頁一個畫面寬，內容太長就在那一頁裡上下捲
-SLIDE_CSS = """<style>html{overflow:hidden!important;height:100%;scroll-snap-type:none!important}
-body{display:flex;width:100vw;height:100%;margin:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}body::-webkit-scrollbar{display:none}
-body>section{flex:none;width:100vw!important;height:100%;min-height:0!important;overflow-y:auto;scroll-snap-align:start!important;scroll-snap-stop:always}body>.slide{justify-content:safe center!important}
-@media(min-width:821px){html{font-size:min(20px,1.5vw,2.67vh)!important}body>.slide{padding:5vh 6vw 9vh}.slide.cover{padding:0!important}.g5 img{height:16vh}.g2 img{height:20vh}.g{margin-top:1.4rem}}
-@media(max-width:820px){html{font-size:15px!important}body>.slide{padding:26px 18px 70px!important}#pg{right:10px;bottom:8px}}</style></head>"""
-html = html.replace('</head>', SLIDE_CSS, 1)
-OLD = 's.getBoundingClientRect().top<=innerHeight*.4'
-if html.count(OLD) != 1: raise SystemExit('簡報的翻頁程式跟預期不同，先改 OLD 這行再跑')
-html = html.replace(OLD, 's.getBoundingClientRect().left<=innerWidth*.4')
-OLD2 = "addEventListener('scroll',upd,{passive:true})"
-if html.count(OLD2) != 1: raise SystemExit('簡報的捲動監聽跟預期不同，先改 OLD2 這行再跑')
-html = html.replace(OLD2, "addEventListener('scroll',upd,{passive:true,capture:true})")
+# 直接在講座頁底下往下展開（江江 2026-12-29：「應該是要往下展開」「我要下滑」）：外框高度＝整份內容高，由下面的程式回報給頁面
+# 外框很高，原本的 vh 會算錯，全部換成固定比例：電腦每頁 16:9，手機照內容長
+html = re.sub(r'(?<![\w.])(\d*\.?\d+)d?vh\b', r'calc(var(--vh)*\1)', html)
+SLIDE_CSS = """<style>:root{--vh:.5625vw}html{overflow:hidden!important;scroll-snap-type:none!important;font-size:min(20px,1.5vw)!important}body{counter-reset:pg}#pg{display:none!important}
+body>.slide{position:relative;counter-increment:pg;border-bottom:1px solid rgba(62,39,35,.18)}body>.slide:not(#lock)::after{content:counter(pg) " / TOTAL";position:absolute;right:16px;bottom:10px;font-size:14px;opacity:.7}
+#big,#lb{position:absolute!important;inset:auto!important;left:0!important;top:var(--dy,0px)!important}
+@media(min-width:821px){body>.slide{padding:3vw 6vw 4vw}.slide.cover{padding:0!important}.g5 img{height:9vw}.g2 img{height:11vw}.g{margin-top:1.4rem}}
+@media(max-width:820px){:root{--vh:6px}html{font-size:15px!important}body>.slide{min-height:300px!important;padding:32px 18px 44px!important}}</style></head>"""
+FRAME_JS = """<script>{const s=HTMLDialogElement.prototype.showModal;let y=0;addEventListener('pointerdown',e=>y=e.pageY,true);addEventListener('click',e=>{if(e.pageY)y=e.pageY},true);
+HTMLDialogElement.prototype.showModal=function(){const H=document.body.scrollHeight,h=Math.min(720,innerWidth>820?innerWidth*.5625:600);this.style.setProperty('--dy',Math.max(0,Math.min(H-h,y-h/2))+'px');s.call(this)};
+const send=()=>parent.postMessage({deckHeight:Math.ceil(document.body.getBoundingClientRect().height)},'*');addEventListener('DOMContentLoaded',()=>new ResizeObserver(send).observe(document.body));addEventListener('load',send)}</script>"""
 def inline(h):
     def one(m):
         f, png = src / m[1], m[1].lower().endswith('.png')
@@ -37,6 +35,8 @@ if not 0 < a.free < total: raise SystemExit(f'--free 要在 1 到 {total - 1} �
 end = max(m.end() for m in re.finditer(r'</section>', html))
 lock = (f'<section class="slide dark" id="lock"><h2>以下是付費會員內容</h2><p class="lead">後面還有 {total - a.free} 頁，加上課後資料。</p>'
         f'<a class="ribbon" style="background:#F5EDE0;color:#3E2723;text-decoration:none" target="_top" href="{a.page}#videos">看怎麼打開</a></section>')
+html = html.replace('</head>', SLIDE_CSS.replace('TOTAL', str(total)) + FRAME_JS, 1).replace('</style></head>' + FRAME_JS, '</style>' + FRAME_JS + '</head>', 1)
+secs = list(re.finditer(r'<section class="slide\b.*?</section>', html, re.S)); end = max(m.end() for m in re.finditer(r'</section>', html))
 free = html[:secs[a.free - 1].end()] + lock + html[end:]
 for m in secs[a.free:]:
     if m[0] in free: raise SystemExit('免費版混進了付費頁')
