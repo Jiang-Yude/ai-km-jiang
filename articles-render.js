@@ -71,21 +71,22 @@
     return ok;
   }
 
-  // 搜尋：標題 + 摘要 + 解決 + 適合 + 全部標籤 + 別名庫（search-aliases.js 的訪客口語別名）
-  function haystack(a) {
-    var parts = [a.title, a.summary, a.problem, a.audience];
-    if (a.tags) Object.keys(a.tags).forEach(function (d) { parts = parts.concat(a.tags[d] || []); });
-    if (window.SEARCH_ALIASES && window.SEARCH_ALIASES[a.id]) parts = parts.concat(window.SEARCH_ALIASES[a.id]);
-    return parts.join(" ").toLowerCase();
+  // 比對方法在 site-find.js（全站搜尋、課程頁共用同一份）；這一頁只列文章，要看其他類型按「搜全站」
+  var docs = null, found = null, foundFor = null;
+  function doc(a) {
+    var tags = (window.SEARCH_ALIASES && window.SEARCH_ALIASES[a.id]) || [];
+    if (a.tags) Object.keys(a.tags).forEach(function (d) { tags = tags.concat(a.tags[d] || []); });
+    return { title: a.title, tags: tags.join(" "), text: [a.summary, a.problem, a.audience].join(" ") };
   }
-  // 空格分詞 AND 比對：每個詞都命中才算（跟 search.js 同規則）
-  function matchesQuery(a) {
-    if (!query) return true;
-    var hs = haystack(a);
-    return query.split(/\s+/).filter(Boolean).every(function (token) {
-      return hs.indexOf(token) !== -1;
-    });
+  function search() {
+    if (foundFor === query) return found;
+    docs = docs || articles.map(doc);
+    var r = window.jyFind.rank(docs, query);
+    foundFor = query; found = null;
+    if (r) { found = { pos: {}, exact: r.exact }; r.hits.forEach(function (n, p) { found.pos[articles[n].id] = p; }); }
+    return found;
   }
+  function matchesQuery(a) { var f = search(); return !f || f.pos[a.id] !== undefined; }
 
   // 搜尋 log（見 api/search-log.js）：找出訪客問法跟站上內容對不上的缺口
   var lastLogged = "";
@@ -212,12 +213,13 @@
       var idx = +card.getAttribute("data-idx");
       var show = visible(articles[idx]);
       card.classList.toggle("hide", !show);
-      card.style.order = active ? order[idx] : "";
+      card.style.order = active ? order[idx] : (found && show ? found.pos[articles[idx].id] : "");
       if (show) n++;
     });
     renderPicks(n);
     elCount.innerHTML = "符合 <b>" + n + "</b> 篇" +
-      ((selected.size || query || entry) ? "（共 " + articles.length + " 篇）" : "");
+      ((selected.size || query || entry) ? "（共 " + articles.length + " 篇）" : "") +
+      (query ? ' <a class="search-site" href="/search.html?q=' + encodeURIComponent(query) + '">現在只看文章，改搜全站 →</a>' : "");
     elEmpty.classList.toggle("show", n === 0);
     queueQueryLog(n);
   }

@@ -68,6 +68,8 @@ function buildArticleItems() {
       problem: a.problem || "",
       audience: a.audience || "",
       tags: a.tags || { topic: [], level: [], content_type: [] },
+      // 有登入閘門的文章＝付費會員限定，搜尋結果要標出來
+      ...(fs.existsSync(path.join(ROOT, "functions/articles", a.id)) ? { paid: true } : {}),
     };
   });
 }

@@ -74,7 +74,7 @@ const GOOGLE_G = gSvg(20);
 // 2026-12-05 改成全站 A 版（課程｜服務｜行銷｜文章｜免費資源＋會員鈕；社群行銷獨立成「行銷」），江江：「會員要有 G 的標籤」→ 會員鈕左邊放 Google G；江江同日再改：「不要黑底…淡細細的邊框」。
 // 會員頁不准跑 JS（CSP script-src 'none'），沒有漢堡選單；手機版改成可左右滑的一排。
 const SITE_NAV = `<nav class="top"><div class="wrap"><a class="brand" href="/"><img src="/images/footer-signature.webp" alt="江江教練 | 江昱德" width="400" height="79"></a><ul>
-<li><a href="/courses.html">課程</a></li><li><a href="/offers.html">服務</a></li><li><a href="/social-marketing.html">行銷</a></li><li><a href="/articles.html">文章</a></li><li><a href="/skills.html">免費資源</a></li><li><a href="/members/" class="nav-member" aria-current="page"><!--jy-nav--><span class="g">${gSvg(16)}</span>會員登入<!--/jy-nav--></a></li></ul></div></nav>`;
+<li><a href="/courses.html">課程</a></li><li><a href="/offers.html">服務</a></li><li><a href="/social-marketing.html">行銷</a></li><li><a href="/articles.html">文章</a></li><li><a href="/skills.html">免費資源</a></li><li><a href="/search.html">搜尋</a></li><li><a href="/members/" class="nav-member" aria-current="page"><!--jy-nav--><span class="g">${gSvg(16)}</span>會員登入<!--/jy-nav--></a></li></ul></div></nav>`;
 // 右上角會員鈕：已登入就換成頭像、暱稱、「已登入」。這裡的頁不跑 JS，由伺服器寫好；其他頁用 /member-nav.js，文字要一致
 const navUser = new WeakMap(); // 這次請求是誰（resolveIdentity 記下，withNav 取用，不另外查資料庫）
 export const navMember = u => { const d = memberDisplay(u) || {}; return `<span class="jy-av">${d.picture ? `<img src="${esc(d.picture)}" alt="" referrerpolicy="no-referrer">` : esc(d.emoji || Array.from(d.name || '會')[0])}</span><span class="jy-nm">${esc(d.name)}</span><span class="jy-on">已登入</span>`; };
@@ -130,7 +130,7 @@ const fold = (title, inner, open = false) => `<details class="fold"${open ? ' op
 // 內容取自 12/20 會員制度說明會簡報與對外說法正本；江江 2026-12-21 定：付費會員還在規劃，頁面先不寫任何價格與扣款規則，只留 /members/plus/ 佔位。還沒定的寫「還沒定」，不先承諾
 // 付費會員拿到什麼（江江 2026-12-21 14:11 定數量）：只寫在總表「付費會員」的浮層；開始日期沒定，不要自己補
 // 2026-12-21 傍晚江江：不寫講座回放、也不寫講座整理文章（「太難懂了」），定案叫「會員專屬影片」（「會員有專屬影片，這樣就好了」）；不做電子報，改用付費會員群
-const PAID_WHAT = '技能包和會員專屬影片，有更新就放。進階文章每月 4 篇、線上讀書會每月 1 場（分享這個月 AI 的機制與概念，也可以帶問題來問）。另外有付費會員群，可以在裡面聊天，內容隨時更新，每月 1 號和 16 號出一份 AI 雙週看，通知你回來看（準備中）。先從這些開始，之後慢慢追加。';
+const PAID_WHAT = '技能包和會員專屬影片，有更新就放。進階文章每月 4 篇、線上讀書會每月 1 場（分享這個月 AI 的機制與概念，也可以帶問題來問）。另外有付費會員群，可以在裡面聊天，內容隨時更新，每月 1 號和 16 號出一份 AI 雙週看，群裡會貼一句重點和連結，通知你回來看（準備中）。先從這些開始，之後慢慢追加。';
 // 說明浮層：滑鼠移上去或點一下才出現（2026-12-21 江江：「我直接滑鼠一过去就有详细的说明」）。浮層內只用行內標籤，段落用 <i>
 const tip = (x, note, big = false) => `<span class="tip" role="button" tabindex="0" aria-expanded="false">${x}<span class="tb${big ? ' big' : ''}">${note}</span></span>`;
 const ps = (...a) => a.map(x => `<i>${x}</i>`).join('');
@@ -155,7 +155,7 @@ const GUIDE_ROWS = [
   // 2026-12-29 江江：講座規則可以寫在官網；取代 12-21「不寫講座回放」。限時免費時登入就能看，所以三種非付費身分寫一樣
   ['會員專屬影片（含講座回放）', '免費講座結束後的回放，還有只給付費會員看的影片，有更新就放上來。部分回放會限時免費開放幾天，登入就能看。', LIMITED, 1, LIMITED, LIMITED, 1],
   ['線上讀書會（每月 1 場）', '江江在線上分享這個月 AI 的機制與概念，你可以帶問題來問。', 0, 1, 0, 0, 1],
-  ['付費會員群（準備中）', '付費會員可以在群裡聊天。官網內容隨時更新。每月 1 號和 16 號出一份 AI 雙週看，整理這兩週的重點，通知你回來看。', 0, 1, 0, 0, 1],
+  ['付費會員群（準備中）', '付費會員可以在群裡聊天。官網內容隨時更新。每月 1 號和 16 號出一份 AI 雙週看，群裡會貼一句重點和連結，通知你回來看。', 0, 1, 0, 0, 1],
   ['系列課程', '一個主題從頭到尾的完整教學，例如 AI 剪輯課。', ['另購', BUY], ['另購', BUY], [1, '你買的那個系列。'], ['另購', BUY], [1, '陪跑期間包含系列課程，陪跑結束後不含。']],
   // 江江 2026-12-21：陪跑客戶不進課程的群，但有自己的群（「陪跑客戶也有專案討論群啊」）
   ['專案討論群（準備中）', '買同一堂課的人在同一個群，只討論那堂課。陪跑客戶有自己的陪跑群。跟線上讀書會是分開的。', 0, 0, ['✅ 該課程', '你買哪堂課，就進哪堂課的群。'], 0, ['✅ 陪跑群', '你們自己的群，陪跑開始就有，不會進到課程的群。']],
