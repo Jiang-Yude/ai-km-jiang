@@ -73,7 +73,9 @@ export async function serveR2(files, key, request) {
 const isPage = rel => rel === '' || rel.endsWith('/') || rel.endsWith('.html') || !/\.[a-z0-9]{1,5}$/i.test(rel.split('/').pop());
 
 // 2026-12-20 付費會員文章沿用：publicRobots＝公開段讓搜尋引擎收錄（不加 noindex，仍 no-store＋Vary: Cookie）；joinUrl＝沒權限進子路徑時轉去哪（不給就用 /members/join/?c=<joinSlug>）
-export function gatedCourse({ prefix, r2Prefix, allow, joinSlug, joinUrl, publicRobots = false }) {
+// 2026-12-29 江江「要登录才可以看哦，但登录之后限时免费」：openUntil＝限時開放截止（毫秒），之前用 Google 登入就能看，之後自動只給 allow；
+// openSwap＝開放期間公開頁要換的字 [[原字, 換成]]，到期自動換回 repo 裡的原字
+export function gatedCourse({ prefix, r2Prefix, allow, joinSlug, joinUrl, publicRobots = false, openUntil = 0, openSwap = [] }) {
   return async function onRequest(context, deps = {}) {
     const { request, env } = context;
     const fetchImpl = deps.fetch || fetch;
@@ -86,11 +88,20 @@ export function gatedCourse({ prefix, r2Prefix, allow, joinSlug, joinUrl, public
     const index = rel === '' || rel === 'index.html';
     const pub = async () => {
       // 公開課綱：repo 裡的 index.html；同一個網址會因人而異，所以不准任何快取
-      const r = await context.next();
+      // 開放期間要換字：拿掉條件標頭，靜態層才不會回 304／206 讓人看到舊字
+      const swap = now < openUntil && openSwap.length > 0;
+      let r;
+      if (swap) { const q = new Headers(request.headers); for (const k of ['If-None-Match', 'If-Modified-Since', 'Range']) q.delete(k); r = await context.next(new Request(request.url, { method: request.method, headers: q })); }
+      else r = await context.next();
       const h = new Headers(r.headers);
       for (const [k, v] of Object.entries(PRIVATE)) if (!(publicRobots && k === 'X-Robots-Tag')) h.set(k, v);
       if (publicRobots) h.delete('X-Robots-Tag');
-      return new Response(r.body, { status: r.status, headers: h });
+      if (!swap) return new Response(r.body, { status: r.status, headers: h });
+      for (const k of ['Content-Length', 'ETag', 'Last-Modified', 'Content-Encoding']) h.delete(k);
+      if (r.status !== 200 || request.method !== 'GET') return new Response(r.body, { status: r.status, headers: h });
+      let body = await r.text();
+      for (const [a, b] of openSwap) body = body.split(a).join(b);
+      return new Response(body, { status: r.status, headers: h });
     };
     const join = () => new Response(null, { status: 302, headers: secureHeaders({ ...PRIVATE, Location: joinUrl || '/members/join/?c=' + joinSlug }) });
     const cfg = areaConfig(env, url.hostname);
@@ -98,7 +109,7 @@ export function gatedCourse({ prefix, r2Prefix, allow, joinSlug, joinUrl, public
     let ok = false;
     try {
       const id = await resolveIdentity(request, redisClient(cfg, fetchImpl), cfg, now);
-      ok = id.admin || (id.tags.length > 0 && tagMatches(id.tags, allow));
+      ok = id.admin || (id.tags.length > 0 && tagMatches(id.tags, allow)) || (!!id.user && now < openUntil);
     } catch {
       return index ? pub() : new Response('暫時無法確認會員身分，請稍後再試', { status: 503, headers: secureHeaders({ ...PRIVATE, 'Content-Type': 'text/plain; charset=utf-8' }) });
     }
