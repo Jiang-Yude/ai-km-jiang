@@ -26,7 +26,7 @@ try {
     sent=[];await require('../api/'+name+'.js')({method:body===undefined?'GET':'POST',headers,body,query},res);const original=structuredClone(sent);
     sent=[];const factory=(await import('../.cloudflare-generated/'+name+'.mjs')).default;
     const request=new Request('https://jiangyude.com/api/'+name,{method:body===undefined?'GET':'POST',headers:{'CF-Connecting-IP':'203.0.113.4','User-Agent':'fixture'},body:body===undefined?undefined:JSON.stringify(body)});
-    const result=await serve(name,factory,{env,request},transport);
+    const result=await serve(name,factory,{env,request},transport,{mikaOn:true});
     // Provenance is the only intentional difference in newly stored log payloads; keys, TTL, Lua and other arguments must match.
     const normalised=structuredClone(sent);
     for(const c of normalised)if(c[0]==='LPUSH'){

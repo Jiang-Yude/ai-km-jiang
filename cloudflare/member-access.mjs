@@ -228,6 +228,10 @@ const guideHtml = (old = '', own = false) => `${oldStudent(old, own)}
 <section class="sec" id="guide-faq"><h2>常見問題</h2>${GUIDE_FAQ}</section>`;
 // 付費會員標籤（標籤名沿用舊的 p3000，已有人在用，不改）
 const PAID_TAG = 'role:member:p3000';
+// 會員機制負責人（星星）：可以進會員訊息收件頁；跟 member-messages.mjs 的 MANAGER_TAG 同一個字串
+const MANAGER_TAG = 'role:member:manager';
+// 留訊息頁開場那句；跟 member-messages.mjs 的 NOTICE 同一句（那邊 import 本檔，這裡不能反過來 import，tests/member-messages 會比對兩邊一致）
+export const MSG_NOTICE = '這裡的訊息會通知江江教練，由江江教練本人處理，請稍等一下。';
 // 付費會員看得到的進階文章，新的放最上面；tests/member-access 會比對 functions/articles 的閘門，漏列就測試不過
 export const PAID_ARTICLES = [
   ['/articles/ai-teaching-video-own-workstation/', "叫 AI 做教學影片，角色一直變、外語混在一起，怎麼辦？｜不用到處學工具，叫 AI 做一個你自己的分鏡腳本工作站"],
@@ -463,7 +467,7 @@ function profileHtml(u) {
   const face = d.picture ? `<img src="${esc(d.picture)}" alt="" width="56" height="56" style="${AV_CSS};margin-right:0;object-fit:cover" referrerpolicy="no-referrer">`
     : `<span style="${AV_CSS};margin-right:0" aria-hidden="true">${esc(d.emoji || [...String(d.name || '讀')][0])}</span>`;
   return `<div class="me">${face}<div class="who"><span class="eyebrow">我的資料</span><br><b>${esc(d.name)}</b>${u.nick ? '' : '<small>還沒取暱稱，先用 Google 名稱</small>'}</div>`
-    + '<a class="gbtn" style="min-height:40px;padding:6px 18px;margin-left:auto" href="/members/profile/">改暱稱與頭像</a><a class="gbtn" style="min-height:40px;padding:6px 18px" href="/members/profile/#jy-logout">登出</a></div><p style="margin:8px 0 0"><small>你留言時大家看到的樣子，不會顯示 email。上課拿到通關密語？<a href="/members/join/">在這裡輸入</a></small></p>';
+    + '<a class="gbtn" style="min-height:40px;padding:6px 18px;margin-left:auto" href="/members/profile/">改暱稱與頭像</a><a class="gbtn" style="min-height:40px;padding:6px 18px" href="/members/profile/#jy-logout">登出</a></div><p style="margin:8px 0 0"><small>你留言時大家看到的樣子，不會顯示 email。上課拿到通關密語？<a href="/members/join/">在這裡輸入</a>。有事要找江江？<a href="/members/contact/">留訊息給江江</a></small></p>';
 }
 // 會員專區第一區塊「你正在進行的」（2026-12-20）：status 寫「陪跑中／進行中」或 current:true 的項目做成大卡，
 // 再加買過的線上課；都沒有就整段不出現。進度只顯示 manifest 有填的，沒填不編數字
@@ -763,6 +767,20 @@ export async function handleMembers(context, deps = {}) {
       if (parsed.rel === 'profile') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/profile/' }) });
       if (!id.user) return loginPage('/members/profile/');
       return page('暱稱與頭像', '<h1>我的資料</h1><p><small>要換帳號，按暱稱旁邊的「登出」。</small></p><div id="jy-profile"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-comments.js?v=20261228" defer></script>',
+        200, { 'Content-Security-Policy': PROFILE_CSP });
+    }
+    // 留訊息給江江（2026-12-29）：會員登入後留訊息，回覆也在這頁看；收件頁只給處理的人（管理員、會員機制負責人）
+    // 兩頁跟暱稱頁一樣只載入站內腳本、只連站內 API；資料全部由 /member/messages* 給，頁面本身不放任何人的訊息
+    if (parsed.rel === 'contact' || parsed.rel === 'inbox') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/' + parsed.rel + '/' }) });
+    if (parsed.rel === 'contact/') {
+      if (!id.user) return page('留訊息給江江', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員</span><h1>留訊息給江江</h1><p class="lead">登入會員後就可以直接留訊息。${MSG_NOTICE}</p><div class="cta">${gBtn('/members/contact/')}<a href="/members/">看看會員能做什麼</a></div></section><p><small>免費會員也可以留，用 Google 帳號登入就好。</small></p>`, 401);
+      return page('留訊息給江江', `<h1>留訊息給江江</h1><p><b>${MSG_NOTICE}</b></p><div id="jy-contact"><p><small>載入中…</small></p></div><noscript><p>這一頁要開啟 JavaScript 才能留訊息。也可以<a href="${LINE_OA}" rel="noopener">私訊官方 LINE</a>。</p></noscript><p><a href="/members/">回會員專區</a></p><script src="/member-messages.js?v=20261229" defer></script>`,
+        200, { 'Content-Security-Policy': PROFILE_CSP });
+    }
+    if (parsed.rel === 'inbox/') {
+      if (!id.user) return loginPage('/members/inbox/');
+      if (!(id.admin || id.tags.includes(MANAGER_TAG))) return denied();
+      return page('會員訊息收件頁', '<h1>會員訊息收件頁</h1><p><small>只有江江和會員機制負責人看得到。在這裡回覆，會員回到「留訊息給江江」那一頁就看得到。</small></p><div id="jy-inbox"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-messages.js?v=20261229" defer></script>',
         200, { 'Content-Security-Policy': PROFILE_CSP });
     }
     if (parsed.rel === 'join') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/join/' + url.search }) });

@@ -7,6 +7,7 @@ import net from 'node:net';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {serve} from '../cloudflare/runtime.mjs';
+import {MIKA_CHAT_ON} from '../cloudflare/mika-switch.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const buildRoot=process.env.CF_BUILD_ROOT || path.join(os.tmpdir(),'ai-km-jiang-cf-build');
@@ -64,7 +65,7 @@ try {
   await check('chat log success, unauthorised rejection, authorised read',async()=>{assert.equal((await request('/api/mika-chat-log',{text:'fixture only',role:'user'})).json.ok,true);assert.equal((await request('/api/mika-chat-log')).status,403);const r=await request('/api/mika-chat-log',undefined,{'X-Read-Token':'local-read-placeholder'});assert.equal(r.json.count,1);assert.equal(r.json.rows[0].source,'cloudflare');});
   // Workerd dev does not supply the Cloudflare-controlled header. Positive identity tests use the same adapter with an explicit platform fixture.
   const factories={};for(const name of ['stats','stats-admin','view','search-log','mika-chat','mika-chat-log'])factories[name]=(await import('../.cloudflare-generated/'+name+'.mjs')).default;
-  const direct=async(name,body,extraEnv={},ip='203.0.113.7',headers={})=>serve(name,factories[name],{env:{...env,...extraEnv},request:new Request('https://candidate.pages.dev/api/'+name,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json','CF-Connecting-IP':ip,...headers},body:body===undefined?undefined:JSON.stringify(body)})});
+  const direct=async(name,body,extraEnv={},ip='203.0.113.7',headers={})=>serve(name,factories[name],{env:{...env,...extraEnv},request:new Request('https://candidate.pages.dev/api/'+name,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json','CF-Connecting-IP':ip,...headers},body:body===undefined?undefined:JSON.stringify(body)})},fetch,{mikaOn:true});
   await check('stats admin authenticates, limits wrong attempts and preserves history metadata',async()=>{assert.equal((await direct('stats-admin',{pw:'bad'})).status,403);const r=await direct('stats-admin',{pw:'local-password-placeholder'});assert.equal(r.status,200);assert.equal((await r.json()).ok,true);for(let i=0;i<4;i++)assert.equal((await direct('stats-admin',{pw:'bad'})).status,403);assert.equal((await direct('stats-admin',{pw:'local-password-placeholder'})).status,429);});
   await check('missing trusted identity rejects paid chat and admin',async()=>{const before=llmCalls;assert.equal((await direct('mika-chat',{messages:[{role:'user',text:'知識管理'}]}, {},'',{'X-Ver-Cel-Forwarded-For':'203.0.113.1'})).status,503);assert.equal((await direct('stats-admin',{pw:'local-password-placeholder'},{},'')).status,503);assert.equal(llmCalls,before);});
   await check('chat response and bundled real catalogue with mock LLM',async()=>{const handler=factories['mika-chat'](env,fetch,{isIP:(await import('node:net')).isIP,Buffer});const r=await direct('mika-chat',{messages:[{role:'user',text:'知識管理與 AI 怎麼開始？'}]},{},'203.0.113.8');assert.equal(r.status,200);const data=await r.json();assert.match(data.reply,/本機假模型/);assert(llmCalls>0);assert(commands.some(c=>c[0]==='EVAL'&&Number(c[2])===4));});
@@ -77,7 +78,8 @@ try {
     const ip='2001:db8::1';const headers={'CF-Connecting-IP':ip};
     assert.equal((await request('/api/stats-admin',{pw:'bad'},headers)).status,403);
     assert.equal((await request('/api/stats-admin',{pw:'local-password-placeholder'},headers)).status,200);
-    const chat=await request('/api/mika-chat',{messages:[{role:'user',text:'知識管理如何起步'}]},headers);assert.equal(chat.status,200);
+    const chat=await request('/api/mika-chat',{messages:[{role:'user',text:'知識管理如何起步'}]},headers);assert.equal(chat.status,MIKA_CHAT_ON?200:403);/* 2026-12-29 咪卡全站開關：關著時真實路徑回 403、不碰儲存；限流分桶改用直接呼叫（帶 mikaOn）照樣驗 */
+    if(!MIKA_CHAT_ON){assert(!commands.some(c=>c[0]==='EVAL'&&Number(c[2])===4&&c[3].includes('2001:db8:0:0::/64')));await direct('mika-chat',{messages:[{role:'user',text:'知識管理如何起步'}]},{},ip);}
     assert(commands.some(c=>c[0]==='EVAL'&&Number(c[2])===1&&c[3].includes('2001:db8:0:0::/64')));
     assert(commands.some(c=>c[0]==='EVAL'&&Number(c[2])===4&&c[3].includes('2001:db8:0:0::/64')));
   });

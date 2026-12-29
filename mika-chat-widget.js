@@ -11,6 +11,13 @@
   'use strict';
   if (document.getElementById('mkw-root')) return;
 
+  /* 全站開關（2026-12-29 江江：「先不要移除，我們先關掉一陣子」「一鍵關掉」）。
+     false＝全站不顯示咪卡客服，程式與每頁的掛載行都留著；要開回來改回 true。
+     ⚠️ 不要手改這一行：跑 node scripts/mika-switch.mjs on｜off，它會連後端
+     cloudflare/mika-switch.mjs 一起改，兩邊不一致 preflight 會擋。 */
+  var MIKA_WIDGET_ON = false; // mika-switch:widget
+  if (!MIKA_WIDGET_ON) return;
+
   var STORE_KEY = 'mikaChat.history.v1';
   var OPEN_KEY = 'mikaChat.open.v1';
   var VID_KEY = 'mikaChat.vid.v1';
