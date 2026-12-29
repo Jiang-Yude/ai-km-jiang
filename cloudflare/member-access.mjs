@@ -97,7 +97,9 @@ export function page(title, body, status = 200, extra = {}) {
   const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light"><title>${esc(title)}</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:1040px;margin:0 auto;padding:32px 16px 56px}h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin-top:28px}a{color:#5689b8}.btn{display:inline-block;background:#e85a4f;color:#fff;padding:10px 18px;border-radius:12px;text-decoration:none}li{margin:6px 0}.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;box-sizing:border-box;background:#fff;color:#1a1612;border:1px solid #d9cfbb;border-radius:999px;padding:10px 26px;font-weight:700;text-decoration:none;box-shadow:0 2px 6px rgba(26,22,18,.08)}.gbtn:hover{background:#faf5ec}small{color:#6a635a}${DASH_CSS}${NAV_CSS}</style></head><body>${SITE_NAV}<main>${body}</main></body></html>`;
   return new Response(html, { status, headers: secureHeaders({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': HTML_CSP, ...extra }) });
 }
-const denied = () => page('沒有權限', `<h1>這頁你目前沒有權限看</h1><p>如果你覺得應該看得到，${LINE_LINK}，附上這頁的網址和你登入用的 Email。</p><p><a href="/members/">回會員專區</a></p>`, 403);
+// 沒權限頁：先講可能原因再給下一步（2026-12-29）；帶 id 才顯示目前登入的是誰。不說「這頁存在但你不能看」，免得被拿來猜網址
+const denied = (id, ret = '/members/') => { const u = id && id.user, d = u && memberDisplay(u);
+  return page('沒有權限', `<h1>這頁你目前沒有權限看</h1>${u ? `<p>你現在登入的是：<b>${esc(d ? d.name : u.name)}</b>${u.nick && u.name !== u.nick ? `（Google 名稱：${esc(u.name)}）` : ''}${id.masked ? ` ${esc(id.masked)}` : ''}</p>` : ''}<p>可能是這幾個原因：</p><ul>${u && !u.ak ? '<li>你的登入紀錄太舊，要重新登入一次。</li>' : ''}<li>你有好幾個 Google 帳號，這次登入的是另一個。</li><li>這個帳號還沒有開通，或是期限到了。</li><li>網址打錯，或這一頁已經移走。</li></ul>${u ? `<p>${gBtn(ret, '換一個 Google 帳號登入')}</p>` : ''}<p>還是看不到，${LINE_LINK}，附上這頁的網址和你登入用的 Email。</p><p><a href="/members/">回會員專區</a></p>`, 403); };
 const loginHref = ret => '/member/login?return=' + encodeURIComponent(ret);
 export const gBtn = (ret, text = '使用 Google 登入') => `<a class="gbtn" href="${loginHref(ret)}">${GOOGLE_G}${text}</a>`;
 const PRIVACY_LI = `<li>用 Google 帳號登入，不用另外註冊或設密碼。</li>
@@ -352,9 +354,9 @@ async function legacyCount(files) {
   return { buyers: n(raw.buyers), binds: n(raw.binds) };
 }
 
-// 標籤展開：role:<org>:manager 等於擁有該組織所有標籤
+// 標籤展開：role:<org>:manager 等於擁有該組織所有標籤；member 不是組織，收件管理者不會因此變成付費會員
 export function tagMatches(userTags, allow) {
-  const managers = userTags.filter(t => /^role:[a-z0-9-]+:manager$/.test(t)).map(t => t.split(':')[1]);
+  const managers = userTags.filter(t => /^role:[a-z0-9-]+:manager$/.test(t)).map(t => t.split(':')[1]).filter(o => o !== 'member');
   return allow.some(a => userTags.includes(a) || managers.some(o => a === 'org:' + o || a.startsWith('role:' + o + ':')));
 }
 
@@ -398,7 +400,7 @@ export async function memberTags(files, u, now) {
 
 export async function resolveIdentity(request, redis, cfg, now) {
   const files = cfg.files;
-  const id = { user: null, admin: false, tags: [], label: '', masked: '', link: null };
+  const id = { user: null, admin: false, tags: [], label: '', masked: '', link: null, until: [] };
   const u = await currentUser(request, redis);
   if (u) {
     id.user = u;
@@ -411,6 +413,8 @@ export async function resolveIdentity(request, redis, cfg, now) {
     }
     const pt = livePtags(u, now);
     if (pt.length) {
+      // 有期限的權限：後台直接開通（沒有期限）已經涵蓋的就不列
+      id.until = pt.filter(p => !tagMatches(id.tags, [p.t])).map(p => ({ t: p.t, exp: Number(p.exp), l: String(p.l || '') }));
       id.tags = [...new Set([...id.tags, ...pt.map(p => p.t)])];
       if (!id.label) id.label = [...new Set(pt.map(p => String(p.l || '')).filter(Boolean))].join('、');
     }
@@ -427,6 +431,7 @@ export async function resolveIdentity(request, redis, cfg, now) {
   }
   return id;
 }
+const endZh = ms => { const o = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(ms).map(x => [x.type, x.value])); return `${o.year} 年 ${Number(o.month)} 月 ${Number(o.day)} 日 ${o.hour}:${o.minute}`; };
 const hasIdentity = id => id.admin || id.tags.length > 0 || !!id.link;
 
 // 路徑只收安全字元；任何編碼過的點、斜線、反斜線、雙斜線、底線或點開頭的段落都擋
@@ -792,7 +797,7 @@ export async function handleMembers(context, deps = {}) {
     }
     if (parsed.rel === 'inbox/') {
       if (!id.user) return loginPage('/members/inbox/');
-      if (!(id.admin || id.tags.includes(MANAGER_TAG))) return denied();
+      if (!(id.admin || id.tags.includes(MANAGER_TAG))) return denied(id, url.pathname);
       return page('會員訊息收件頁', '<h1>會員訊息收件頁</h1><p><small>只有江江和會員機制負責人看得到。在這裡回覆，會員回到「留訊息給江江」那一頁就看得到。</small></p><div id="jy-inbox"><p><small>載入中…</small></p></div><p><a href="/members/">回會員專區</a></p><script src="/member-messages.js?v=20261229" defer></script>',
         200, { 'Content-Security-Policy': PROFILE_CSP });
     }
@@ -831,8 +836,13 @@ export async function handleMembers(context, deps = {}) {
       const idNames = BLOCKS.filter(([k, , name]) => name && (k === 'top' ? id.admin : !id.admin && parts[k])).map(([, , name]) => name);
       const kindLine = !id.user ? '' : idNames.length ? `<p class="ids">你的身分：${idNames.map(x => `<b>${x}</b>`).join('')}${demo ? '' : '<a href="/members/about/#guide">看會員對照表</a>'}</p>`
         : `<p class="ids">你現在是免費會員。${demo ? '' : '<a href="/members/about/#guide">看會員對照表</a>'}</p>`;
+      const ends = new Map();
+      for (const p of id.until || []) { const name = p.t === PAID_TAG ? '付費會員' : p.l; if (name) ends.set(name, Math.max(p.exp, ends.get(name) || 0)); }
+      const untilLine = ends.size ? `<p style="margin:6px 0 0"><small>${[...ends].map(([name, exp]) => `${esc(name)}：${endZh(exp)} 到期（台灣時間）`).join('；')}</small></p>` : '';
+      // 沒有付費權限的人：知道付費內容有哪些（星星 2026-12-29 實測回報「不知道付費文章有幾篇」）
+      if (id.user && !demo && !isPaid) parts.free += fold(`付費會員看得到的內容 <span class="tag">文章 ${PAID_ARTICLES.length} 篇、影片 ${PAID_VIDEOS.length} 支</span>`, `<p><small>付費會員還在規劃中，現在還不能加入。</small></p><h3 class="h3s">會員專屬影片</h3><ul class="plist">${PAID_VIDEOS.map(([, x]) => `<li>${esc(x)}</li>`).join('')}</ul><h3 class="h3s">進階文章</h3><p class="sub3">點進去可以先看公開的部分。</p><ul class="plist">${PAID_ARTICLES.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`).join('')}</ul>`);
       const hello = id.user ? (memberDisplay(id.user) || {}).name : '';
-      const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:4px 0 14px">歡迎你回來${hello ? `，${esc(hello)}` : ''}！</p>${nowSec}${profileHtml(id.user)}${tagLine}${kindLine}${dash ? dash.tiles : ''}</section>` : '';
+      const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:4px 0 14px">歡迎你回來${hello ? `，${esc(hello)}` : ''}！</p>${nowSec}${profileHtml(id.user)}${tagLine}${kindLine}${untilLine}${dash ? dash.tiles : ''}</section>` : '';
       const blocksHtml = keys => BLOCKS.filter(([k]) => keys.includes(k)).map(b => block(b, parts[b[0]])).join('');
       const userBody = demo ? demoSite(demoKey) + (demoKey === 'partner' ? partnerTable() : '') + (demo.blocks || '') + blocksHtml(['paid']) + (demo.after || '') + blocksHtml(['coach', 'partner', 'course', 'free'])
         : blocksHtml(['manager', 'coach', 'partner', 'course', 'paid', 'free']);
@@ -885,6 +895,7 @@ export async function handleMembers(context, deps = {}) {
     }
     if (!hasIdentity(id)) {
       const isHtml = parsed.rel.endsWith('/') || parsed.rel.endsWith('.html');
+      if (isHtml && id.user) return denied(id, url.pathname); // 已經登入的人不要再叫他登入
       return isHtml ? loginPage(url.pathname) : new Response('login required', { status: 401, headers: secureHeaders({ 'Content-Type': 'text/plain; charset=utf-8' }) });
     }
     let rel = parsed.rel;
@@ -897,12 +908,12 @@ export async function handleMembers(context, deps = {}) {
     }
     if (rel.endsWith('/')) rel += 'index.html';
     const item = findItem(items, rel);
-    if (!item || !canSee(item, id)) return denied();
+    if (!item || !canSee(item, id)) return denied(id, url.pathname);
     const ext = (rel.split('.').pop() || '').toLowerCase();
     const type = TYPES[ext];
     if (!type || (ext === 'js' && !item.scripts)) return denied();
     const obj = await cfg.files.get('members/' + rel);
-    if (!obj) return denied();
+    if (!obj) return denied(id, url.pathname);
     // HTML 用嚴格 CSP；SVG 可能夾腳本，加 sandbox；PDF 交給瀏覽器內建閱讀器（加 CSP 會讓閱讀器打不開）
     const headers = secureHeaders({ 'Content-Type': type });
     if (ext === 'html') headers['Content-Security-Policy'] = item.scripts ? scriptCsp(url.origin + '/members/' + item.prefix.split('/').map(encodeURIComponent).join('/')) : HTML_CSP;

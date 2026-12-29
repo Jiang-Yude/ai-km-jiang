@@ -106,6 +106,12 @@ export function readCookie(request, name) {
 const oauthCookie = (state, maxAge) => `${oauthName(state)}=${maxAge ? state : ''}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 const sessionCookie = (sid, maxAge) => `${COOKIE}=${sid}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
+// 內建瀏覽器登入說明頁：不建登入狀態，只給步驟和可以長按複製的網址
+function inAppPage(link) {
+  const e = String(link).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  return new Response(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>請換瀏覽器登入</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:560px;margin:0 auto;padding:32px 20px}h1{font-size:28px;line-height:1.3}.u{background:#fff;border:1px solid #d9cfbb;border-radius:12px;padding:12px 14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}</style></head><body><main><h1>請用 Safari 或 Chrome 登入</h1><p>你現在是在 LINE、Facebook 或 Instagram 裡面開這一頁，Google 不讓人在這裡登入。</p><ol><li>點畫面角落的選單（⋯ 或 ⋮）。</li><li>選「用預設瀏覽器開啟」或「在瀏覽器中開啟」。</li><li>打開後再按一次登入。</li></ol><p>找不到選單，就長按下面的網址複製，貼到 Safari 或 Chrome：</p><p class="u">${e}</p></main></body></html>`,
+    { status: 200, headers: { ...headersBase(), 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'" } });
+}
 function safeReturn(value) {
   const v = String(value || '/');
   if (!v.startsWith('/') || v.startsWith('//') || v.includes('\\') || /[\u0000-\u001f]/.test(v)) return '/';
@@ -264,6 +270,13 @@ export async function handleMember(context, deps = {}) {
   const method = request.method;
   try {
     if (path === '/member/login' && method === 'GET') {
+      // Google 不准在 App 內建瀏覽器登入（403 disallowed_useragent）：LINE 認 openExternalBrowser=1，自動轉一次；轉不出去或 FB、IG 就請他換瀏覽器
+      const ua = request.headers.get('User-Agent') || '';
+      if (/\bLine\//i.test(ua) || /FBAN|FBAV|FB_IAB|Instagram/i.test(ua)) {
+        const back = safeReturn(url.searchParams.get('return'));
+        if (/\bLine\//i.test(ua) && !url.searchParams.has('openExternalBrowser')) return redirect('/member/login?return=' + encodeURIComponent(back) + '&openExternalBrowser=1');
+        return inAppPage(url.origin + back);
+      }
       const state = randomId(), verifier = randomId(48), nonce = randomId(16);
       const challenge = b64url(await crypto.subtle.digest('SHA-256', enc.encode(verifier)));
       const ret = safeReturn(url.searchParams.get('return'));
@@ -301,8 +314,10 @@ export async function handleMember(context, deps = {}) {
       const staff = cfg.admins.includes(String(claims.email || '').trim().toLowerCase());
       let googleName = String(claims.name || claims.given_name || '讀者').slice(0, 40);
       if (isReservedNick(googleName) && !staff) googleName = '讀者';
+      // 同一個 Google 帳號重新登入，要留住通關密語開通的權限等欄位（2026-12-29 修：以前整筆重建，ptags 會不見）；ak 一律照這次登入重算
+      const { ak: _oldAk, ...keep } = old;
       const user = {
-        sub: String(claims.sub), name: googleName,
+        ...keep, sub: String(claims.sub), name: googleName,
         picture: /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//.test(claims.picture || '') ? claims.picture : '',
         eh: await emailHash(claims.email), created: old.created || now, last: now,
         nick: old.nick || '', avatar: old.avatar || '', staff,

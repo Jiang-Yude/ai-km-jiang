@@ -43,6 +43,16 @@ await t('付費會員：播放頁、浮水印跳脫、CSP；管理員也可以',
   assert.ok(csp.includes(`'sha256-${Buffer.from(await crypto.subtle.digest('SHA-256', bytes(js))).toString('base64')}'`)); assert.match(csp, /media-src 'self'/);
   assert.match(r.headers.get('Cache-Control'), /no-store/); assert.equal((await call(P, boss)).status, 200);
 });
+await t('只有收件管理者身分：看不到付費影片', async () => {
+  const m = await person('收件', { tag: 'role:member:manager' });
+  assert.notEqual((await call(P, m)).status, 200); assert.notEqual((await call(M, m)).status, 200);
+});
+await t('補斜線、LINE 外開、登入回來都留住第幾段', async () => {
+  assert.equal((await call(P.slice(0, -1) + '?p=2')).headers.get('Location'), P + '?p=2');
+  assert.equal((await call(P.slice(0, -1) + '?p=99')).headers.get('Location'), P);
+  assert.equal((await call(P + '?p=2', undefined, { headers: { 'User-Agent': 'Mozilla Line/14.0' } })).headers.get('Location'), P + '?p=2&openExternalBrowser=1');
+  assert.ok((await (await call(P + '?p=2')).text()).includes(encodeURIComponent(P + '?p=2')));
+});
 await t('分段讀取 206、尾段、超界 416', async () => {
   const r = await call(M, paid, { headers: { Range: 'bytes=2-5' } });
   assert.equal(r.status, 206); assert.equal(await r.text(), '2345'); assert.match(r.headers.get('Cache-Control'), /no-store/);

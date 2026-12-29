@@ -152,6 +152,8 @@ await t('前綴比對以資料夾為界：aibi 不會吃到 aibi-boss', async ()
 await t('主管標籤只管自己組織', async () => {
   assert.ok(tagMatches(['role:aibi:manager'], ['org:aibi']));
   assert.ok(!tagMatches(['role:aibi:manager'], ['org:meihua']));
+  assert.ok(!tagMatches(['role:member:manager'], ['role:member:p3000']));
+  assert.ok(tagMatches(['role:member:manager', 'role:member:p3000'], ['role:member:p3000']));
   assert.ok(!tagMatches(['role:aibi:manager'], ['role:meihua:manager']));
 });
 await t('沒登入：首頁給公開預覽（示意畫面＋Google 登入）、私密 HTML 給登入頁、圖片 PDF 回 401', async () => {
@@ -173,7 +175,7 @@ await t('沒登入：首頁給公開預覽（示意畫面＋Google 登入）、�
   assert.equal((await get('/member/my')).status, 401);
 });
 await t('登入但沒授權：當成沒身分', async () => {
-  assert.equal((await get('/members/partners/aibi/', { cookie: nobody.cookie })).status, 401);
+  assert.equal((await get('/members/partners/aibi/', { cookie: nobody.cookie })).status, 403);
 });
 await t('艾筆成員：看得到艾筆（含圖片、PDF），看不到主管頁、美華、合約', async () => {
   const r = await get('/members/partners/aibi/', { cookie: aibi.cookie });
@@ -235,11 +237,11 @@ await t('管理員看全部', async () => {
   assert.equal((await get('/members/contracts/meihua/', { cookie: admin.cookie })).status, 200);
 });
 await t('舊 session 沒有 ak：沒有授權（要重新登入）', async () => {
-  assert.equal((await get('/members/partners/aibi/', { cookie: oldSession.cookie })).status, 401);
+  assert.equal((await get('/members/partners/aibi/', { cookie: oldSession.cookie })).status, 403);
 });
 await t('撤銷授權：下一次請求就擋', async () => {
   grants[aibi.ak].revoked = true; saveGrants();
-  assert.equal((await get('/members/partners/aibi/', { cookie: aibi.cookie })).status, 401);
+  assert.equal((await get('/members/partners/aibi/', { cookie: aibi.cookie })).status, 403);
   grants[aibi.ak].revoked = false; saveGrants();
 });
 await t('安全標頭：no-store、Vary、noindex、no-referrer、HTML 嚴格 CSP 禁腳本與連線', async () => {
@@ -306,7 +308,7 @@ await t('Redis 壞掉：回 503，不放行', async () => {
 });
 await t('授權表用 __proto__ 之類的鍵也不會被當成授權', async () => {
   const fake = await person('p@x.com', null, { ak: '__proto__' });
-  assert.equal((await get('/members/partners/aibi/', { cookie: fake.cookie })).status, 401);
+  assert.equal((await get('/members/partners/aibi/', { cookie: fake.cookie })).status, 403);
 });
 await t('scripts 項目：同站腳本可跑但只能連本站；沒標的照樣禁腳本', async () => {
   const r = await get('/members/companion/tang/', { cookie: tang.cookie });
@@ -523,6 +525,18 @@ await t('會員機制介紹：只有購課紀錄、沒有標籤的人先看到�
   const p = await person('guide-pass@example.com', null, { ptags: [{ t: 'role:member:p3000', exp: Date.now() + 86400000 }] });
   const ph = own(await (await get('/members/', { cookie: p.cookie })).text());
   assert.ok(ph.includes('<b>付費會員</b>') && ph.includes('付費會員專區</h2>'));
+  const at = Date.UTC(2099, 0, 4, 17); // 台灣時間 1 月 5 日凌晨
+  const lim = await person('guide-until@example.com', null, { ptags: [{ t: 'role:member:p3000', exp: at }, { t: 'course:x-1', exp: at, l: '測試課<' }] });
+  const lh = own(await (await get('/members/', { cookie: lim.cookie })).text());
+  assert.ok(lh.includes('付費會員：2099 年 1 月 5 日 01:00 到期（台灣時間）') && lh.includes('測試課&lt;：2099') && !lh.includes('付費會員看得到的內容'));
+  const both = await person('guide-both@example.com', ['role:member:p3000'], { ptags: [{ t: 'role:member:p3000', exp: at }] });
+  assert.ok(!own(await (await get('/members/', { cookie: both.cookie })).text()).includes('2099 年')); // 有無期限的就不寫到期
+  const fr = own(await (await get('/members/', { cookie: nobody.cookie })).text());
+  assert.ok(fr.includes(`文章 ${PAID_ARTICLES.length} 篇`) && fr.includes('現在還不能加入') && !fr.includes('href="/members/videos/'));
+  const dn = await get('/members/partners/aibi/', { cookie: nobody.cookie }), dt = await dn.text();
+  assert.ok(dn.status === 403 && dt.includes('你現在登入的是') && dt.includes('換一個 Google 帳號登入') && dt.includes('return=%2Fmembers%2Fpartners%2Faibi%2F'));
+  const gone = await (await get('/members/partners/nope/', { cookie: nobody.cookie })).text();
+  assert.equal(gone.replaceAll('nope', 'aibi'), dt); // 存不存在看起來一樣
 });
 await t('付費文章清單：跟 functions/articles 的付費閘門一致', async () => {
   const { readdirSync, readFileSync } = await import('node:fs');
