@@ -301,9 +301,9 @@ export async function handleMember(context, deps = {}) {
       if (!/^[A-Za-z0-9_-]{20,64}$/.test(state)) return loginFailPage();
       // 登入成功後 oauth cookie 就清掉了，已登入的人按上一頁會走到這裡：帶去會員頁，不說登入失敗
       const failed = async () => (await currentUser(request, redis)) ? redirect('/members/') : loginFailPage();
-      if (readCookie(request, oauthName(state)) !== state) return failed();
+      if (readCookie(request, oauthName(state)) !== state) return await failed();
       const [raw] = await redis(['GETDEL', 'member:oauth:' + state]);
-      if (!raw) return failed();
+      if (!raw) return await failed();
       const saved = JSON.parse(raw);
       if (url.searchParams.get('error') || !code) return redirect(saved.ret + (saved.ret.includes('?') ? '&' : '?') + 'login=cancelled');
       // 先放進短名變數：秘密掃描會把「client_secret: env.長變數名」誤判成寫死的金鑰（2026-11-04）

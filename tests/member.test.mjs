@@ -51,10 +51,11 @@ async function signIdToken(payload) {
 }
 
 const db = fakeRedis();
-let nextClaims = null;
+let nextClaims = null, redisDown = false;
 const fetchImpl = async (url, opt = {}) => {
   url = String(url);
   if (url === 'https://redis.test/pipeline') {
+    if (redisDown) throw new Error('redis down');
     const cmds = JSON.parse(opt.body);
     assert.ok(cmds.every(c => c[1].startsWith('member:') || c[1].startsWith('comments:')), 'production prefix');
     return Response.json(cmds.map(c => ({ result: db.run(c) })));
@@ -124,6 +125,9 @@ await t('Google 登入成功、state 只能用一次', async () => {
   const lg = await call('/member/login'), st = new URL(lg.headers.get('Location')).searchParams.get('state');
   const boom = await call(`/member/callback?state=${st}&code=boom`, { cookie: lg.headers.get('Set-Cookie').split(';')[0] });
   assert.equal(boom.status, 400); assert.equal(boom.headers.get('Set-Cookie'), null); assert.ok((await boom.text()).includes('登入沒有完成'));
+  // 查登入狀態時資料庫剛好壞掉，也要給說明頁，不能整個炸掉
+  redisDown = true;
+  try { const down = await call(`/member/callback?state=${alice.state}&code=good-code`, { cookie: alice.cookie }); assert.equal(down.status, 400); assert.ok((await down.text()).includes('登入沒有完成')); } finally { redisDown = false; }
 });
 await t('/member/me 回公開欄位、不含 email', async () => {
   const me = await (await call('/member/me', { cookie: alice.cookie })).json();
