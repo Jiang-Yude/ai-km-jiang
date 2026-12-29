@@ -385,7 +385,13 @@ async function loadManifest(files) {
 }
 const own = (o, k) => o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null;
 // 後台直接開的權限可以帶到期日（until，ISO 時間；2026-12-29 補）。沒寫＝沒有期限；寫了但讀不懂就當已到期，不多給
-const grantLive = (g, now) => !!g && !g.revoked && (g.until === undefined || Date.parse(String(g.until)) > now);
+// 只收腳本會寫的那一種格式，日期要真的存在（2/31 不算），其他一律 NaN
+const grantUntil = v => {
+  const m = typeof v === 'string' && /^(\d{4}-\d{2}-\d{2})T23:59:59\+08:00$/.exec(v);
+  const day = m ? new Date(m[1] + 'T00:00:00Z') : null;
+  return day && !Number.isNaN(+day) && day.toISOString().slice(0, 10) === m[1] ? Date.parse(v) : NaN;
+};
+const grantLive = (g, now) => !!g && !g.revoked && (g.until === undefined || grantUntil(g.until) > now);
 async function findGrant(files, ak) { return own((await loadJson(files, GRANTS_KEY) || {}).grants, ak); }
 async function findLink(files, hash) { return own((await loadJson(files, LINKS_KEY) || {}).links, hash); }
 // 只收課名與日期兩個欄位，長度設上限；格式不對的整筆略過，不擋整頁
@@ -473,7 +479,7 @@ export async function resolveIdentity(request, redis, cfg, now) {
       if (g) {
         if (grantLive(g, now) && Array.isArray(g.tags)) {
           id.tags = g.tags.filter(t => TAG_RE.test(t)); id.label = String(g.label || ''); id.masked = String(g.masked || '');
-          if (g.until !== undefined) grantExp = Date.parse(g.until);
+          if (g.until !== undefined) grantExp = grantUntil(g.until);
         }
       }
     }

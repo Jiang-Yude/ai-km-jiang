@@ -253,7 +253,7 @@ await t('後台開的權限可以有到期日：到期前看得到、寫明日�
   grants[aibi.ak].until = '2099-01-05T23:59:59+08:00'; saveGrants();
   assert.equal(await ok(), 200);
   assert.ok((await (await get('/members/', { cookie: aibi.cookie })).text()).includes('2099 年 1 月 5 日'));
-  for (const bad of ['2020-01-01T23:59:59+08:00', '亂寫', '', null]) { grants[aibi.ak].until = bad; saveGrants(); assert.equal(await ok(), 403, String(bad)); }
+  for (const bad of ['2020-01-01T23:59:59+08:00', '亂寫', '', null, 2099, ['2099-01-05T23:59:59+08:00'], '2099-02-31T23:59:59+08:00', '2099-13-01T23:59:59+08:00', '2099-01-05']) { grants[aibi.ak].until = bad; saveGrants(); assert.equal(await ok(), 403, String(bad)); }
   delete grants[aibi.ak].until; saveGrants();
   assert.equal(await ok(), 200);
 });
