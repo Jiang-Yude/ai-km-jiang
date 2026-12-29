@@ -422,7 +422,7 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
   const { cookie: freeC } = await person('guide-free@example.com');
   const free = own(await (await get('/members/', { cookie: freeC })).text());
   assert.ok(free.includes('你現在是免費會員'));
-  assert.ok(free.includes('歡迎回來') && free.includes('改暱稱與頭像') && free.includes('以前上過江江的課？先把紀錄接回來') && !free.includes('你以前上過的課，都接上了嗎？'));
+  assert.ok(free.includes('歡迎回來') && free.includes('改暱稱與頭像') && free.includes('href="/members/profile/#jy-logout">登出</a>') && free.includes('以前上過江江的課？先把紀錄接回來') && !free.includes('你以前上過的課，都接上了嗎？'));
   const { cookie: paidC } = await person('guide-paid@example.com', ['role:member:p3000']);
   const paid = own(await (await get('/members/', { cookie: paidC })).text());
   assert.ok(paid.includes('你是付費會員') && paid.includes('你以前上過的課，都接上了嗎？') && !paid.includes('以前上過江江的課？先把紀錄接回來') && !paid.includes('你上過的課都在上面'));
@@ -433,6 +433,10 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
   const ar = await get('/members/about/'); assert.equal(ar.status, 200); assert.equal((await get('/members/about')).status, 301);
   const about = await ar.text();
   for (const h of [free, paid]) assert.ok(!h.includes('id="guide"') && h.includes('href="/members/about/"'));
+  // 2026-12-28 登出入口：免費、付費會員首頁都有登出連結；暱稱頭像頁帶新版腳本與提示
+  assert.ok(paid.includes('href="/members/profile/#jy-logout">登出</a>'));
+  const prof = await (await get('/members/profile/', { cookie: paidC })).text();
+  assert.ok(prof.includes('/member-comments.js?v=20261228') && prof.includes('按暱稱旁邊的「登出」'));
   for (const h of [about, guest]) assert.equal(h.split('id="guide"').length, 2);
   for (const raw of [guest]) {
     // 總表的說明浮層（2026-12-21 江江）：先驗每個虛線字都有說明，再去掉浮層比對表格本身

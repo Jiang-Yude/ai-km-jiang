@@ -213,7 +213,27 @@
       me.appendChild(editBtn);
       box.appendChild(me);
       editBtn.addEventListener('click', function () { openEditor(); });
-      if (PROFILE) { openEditor(); return; }
+      if (PROFILE) {
+        /* 2026-12-28 星星測試回報：會員專區找不到登出。會員首頁不跑 JS，登出放在這一頁，登出後回會員專區 */
+        var pout = el('button', 'jc-ghost', '登出'); pout.type = 'button'; pout.id = 'jy-logout';
+        me.appendChild(pout);
+        var pmsg = el('div', 'jc-msg'); pmsg.setAttribute('role', 'status');
+        box.appendChild(pmsg);
+        var pfail = function () { pout.disabled = false; pmsg.textContent = '登出沒有成功，請再按一次；還是不行就重新整理這一頁'; };
+        pout.addEventListener('click', function () {
+          pout.disabled = true; pmsg.textContent = '登出中…';
+          api('/member/logout', { method: 'POST', body: {} }).then(function (d) {
+            if (d && d._status === 200 && d.ok) location.replace('/members/'); else pfail();
+          }).catch(pfail);
+        });
+        /* 從會員首頁按「登出」進來（#jy-logout）：不自動展開編輯器，直接把登出鈕捲到中間並聚焦 */
+        if (location.hash === '#jy-logout') {
+          pmsg.textContent = '要換帳號或離開，按上面的「登出」。';
+          try { pout.scrollIntoView({ block: 'center' }); pout.focus(); } catch (e) {}
+          return;
+        }
+        openEditor(); return;
+      }
       var ta = el('textarea'); ta.maxLength = MAX * 2; ta.placeholder = '想說什麼？';
       ta.setAttribute('aria-label', '留言內容');
       var row = el('div', 'jc-row');
