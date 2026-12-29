@@ -247,8 +247,9 @@ export const PAID_ARTICLES = [
   ['/articles/storybook-storyboard-station/', "同一個主角，畫成一整本連續故事繪本｜分鏡台做法：總設定、一頁一幕、四選一，附動態繪本流程（打造中）與貼給 AI 就能用的技能 Skills"],
 ];
 // 會員專屬影片（2026-12-28 江江：免費講座的回放給付費會員看）：檔案只在 R2，播放頁與登入檢查在 cloudflare/member-video.mjs
+// 第三欄是限時開放的截止時間：以前登入就能看，之後自動只給付費會員；不開放就不寫
 export const PAID_VIDEOS = [
-  ['/members/videos/muse-1227/', 'Muse AI 可以用嗎？先想清楚，你拿什麼去換｜2026/12/27 講座，分四段看'],
+  ['/members/videos/muse-1227/', 'Muse AI 可以用嗎？先想清楚，你拿什麼去換｜2026/12/27 講座，影片分四章', Date.parse('2027-01-06T00:00:00+08:00')],
 ];
 const paidHtml = () => `<h3 class="h3s">會員專屬影片</h3>${cap(PAID_VIDEOS.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`), 5)}<h3 class="h3s">進階文章</h3>${cap(PAID_ARTICLES.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`), 5)}`;
 function showcasePage(show) {
@@ -431,7 +432,7 @@ export async function resolveIdentity(request, redis, cfg, now) {
   }
   return id;
 }
-const endZh = ms => { const o = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(ms).map(x => [x.type, x.value])); return `${o.year} 年 ${Number(o.month)} 月 ${Number(o.day)} 日 ${o.hour}:${o.minute}`; };
+export const endZh = ms => { const o = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(ms).map(x => [x.type, x.value])); return `${o.year} 年 ${Number(o.month)} 月 ${Number(o.day)} 日 ${o.hour}:${o.minute}`; };
 const hasIdentity = id => id.admin || id.tags.length > 0 || !!id.link;
 
 // 路徑只收安全字元；任何編碼過的點、斜線、反斜線、雙斜線、底線或點開頭的段落都擋
@@ -840,7 +841,7 @@ export async function handleMembers(context, deps = {}) {
       for (const p of id.until || []) { const name = p.t === PAID_TAG ? '付費會員' : p.l; if (name) ends.set(name, Math.max(p.exp, ends.get(name) || 0)); }
       const untilLine = ends.size ? `<p style="margin:6px 0 0"><small>${[...ends].map(([name, exp]) => `${esc(name)}：${endZh(exp)} 到期（台灣時間）`).join('；')}</small></p>` : '';
       // 沒有付費權限的人：知道付費內容有哪些（星星 2026-12-29 實測回報「不知道付費文章有幾篇」）
-      if (id.user && !demo && !isPaid) parts.free += fold(`付費會員看得到的內容 <span class="tag">文章 ${PAID_ARTICLES.length} 篇、影片 ${PAID_VIDEOS.length} 支</span>`, `<p><small>付費會員還在規劃中，現在還不能加入。</small></p><h3 class="h3s">會員專屬影片</h3><ul class="plist">${PAID_VIDEOS.map(([, x]) => `<li>${esc(x)}</li>`).join('')}</ul><h3 class="h3s">進階文章</h3><p class="sub3">點進去可以先看公開的部分。</p><ul class="plist">${PAID_ARTICLES.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`).join('')}</ul>`);
+      if (id.user && !demo && !isPaid) parts.free += fold(`付費會員看得到的內容 <span class="tag">文章 ${PAID_ARTICLES.length} 篇、影片 ${PAID_VIDEOS.length} 支</span>`, `<p><small>付費會員還在規劃中，現在還不能加入。</small></p><h3 class="h3s">會員專屬影片</h3><ul class="plist">${PAID_VIDEOS.map(([h, x, u]) => `<li><a href="${esc(h)}">${esc(x)}</a>${now < u ? `<small>限時開放：到 ${endZh(u - 60e3)} 為止，登入就能看</small>` : ''}</li>`).join('')}</ul><h3 class="h3s">進階文章</h3><p class="sub3">點進去可以先看公開的部分。</p><ul class="plist">${PAID_ARTICLES.map(([h, x]) => `<li><a href="${esc(h)}">${esc(x)}</a></li>`).join('')}</ul>`);
       const hello = id.user ? (memberDisplay(id.user) || {}).name : '';
       const head = id.user ? `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:4px 0 14px">歡迎你回來${hello ? `，${esc(hello)}` : ''}！</p>${nowSec}${profileHtml(id.user)}${tagLine}${kindLine}${untilLine}${dash ? dash.tiles : ''}</section>` : '';
       const blocksHtml = keys => BLOCKS.filter(([k]) => keys.includes(k)).map(b => block(b, parts[b[0]])).join('');

@@ -532,7 +532,7 @@ await t('會員機制介紹：只有購課紀錄、沒有標籤的人先看到�
   const both = await person('guide-both@example.com', ['role:member:p3000'], { ptags: [{ t: 'role:member:p3000', exp: at }] });
   assert.ok(!own(await (await get('/members/', { cookie: both.cookie })).text()).includes('2099 年')); // 有無期限的就不寫到期
   const fr = own(await (await get('/members/', { cookie: nobody.cookie })).text());
-  assert.ok(fr.includes(`文章 ${PAID_ARTICLES.length} 篇`) && fr.includes('現在還不能加入') && !fr.includes('href="/members/videos/'));
+  assert.ok(fr.includes(`文章 ${PAID_ARTICLES.length} 篇`) && fr.includes('現在還不能加入') && fr.includes('href="/members/videos/muse-1227/"'));
   const dn = await get('/members/partners/aibi/', { cookie: nobody.cookie }), dt = await dn.text();
   assert.ok(dn.status === 403 && dt.includes('你現在登入的是') && dt.includes('換一個 Google 帳號登入') && dt.includes('return=%2Fmembers%2Fpartners%2Faibi%2F'));
   const gone = await (await get('/members/partners/nope/', { cookie: nobody.cookie })).text();
