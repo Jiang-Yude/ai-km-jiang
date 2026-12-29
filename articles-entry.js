@@ -465,6 +465,7 @@ window.ARTICLE_ENTRIES = [
 
 // 哪個入口都不合的文章（趨勢評論、個人觀點等）：只出現在全部文章與搜尋裡。
 window.ARTICLE_ENTRY_NONE = [
+  "ai-biweekly-001",                               // AI 雙週看 創刊號（週期刊，不歸單一問題）
   "first-principles-money-soup",                   // 從一篇賺錢雞湯文，看馬斯克第一性原理
   "audrey-tang-reverse-alignment",                 // 每天用 AI，怎麼知道自己沒有被它牽著走？
   "meeting-mic-rescue-on-mac",                     // 原廠軟體只有 Windows 版，我請 AI 在 Mac 上寫一個自己用的
