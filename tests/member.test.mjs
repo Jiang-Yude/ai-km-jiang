@@ -51,10 +51,11 @@ async function signIdToken(payload) {
 }
 
 const db = fakeRedis();
-let nextClaims = null;
+let nextClaims = null, redisDown = false;
 const fetchImpl = async (url, opt = {}) => {
   url = String(url);
   if (url === 'https://redis.test/pipeline') {
+    if (redisDown) throw new Error('redis down');
     const cmds = JSON.parse(opt.body);
     assert.ok(cmds.every(c => c[1].startsWith('member:') || c[1].startsWith('comments:')), 'production prefix');
     return Response.json(cmds.map(c => ({ result: db.run(c) })));
@@ -91,7 +92,8 @@ async function login(claims) {
   const oc = r.headers.get('Set-Cookie');
   assert.match(oc, /^__Host-jy_oauth_[A-Za-z0-9_-]{16}=[A-Za-z0-9_-]{20,64}; Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=600$/);
   const noBind = await call(`/member/callback?state=${loc.searchParams.get('state')}&code=good-code`);
-  assert.equal(noBind.headers.get('Location'), '/?login=failed', '沒有發起瀏覽器的 cookie 不能完成登入');
+  assert.ok(noBind.status === 400 && !noBind.headers.get('Set-Cookie') && !noBind.headers.get('Location'), '沒有發起瀏覽器的 cookie 不能完成登入');
+  const why = await noBind.text(); assert.ok(why.includes('Cookie') && why.includes('無痕') && why.includes('line.me'));
   const cb = await call(`/member/callback?state=${loc.searchParams.get('state')}&code=good-code`, { cookie: oc.split(';')[0] });
   assert.equal(cb.status, 302); assert.equal(cb.headers.get('Location'), '/articles/hello/');
   assert.match(cb.headers.get('Set-Cookie'), /__Host-jy_oauth_[A-Za-z0-9_-]{16}=; Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=0/);
@@ -116,7 +118,16 @@ await t('啟用：config 回 enabled:true', async () => assert.deepEqual(await (
 const alice = await login({ sub: 'alice', name: '愛麗絲', email: 'Alice@example.com', picture: 'https://lh3.googleusercontent.com/a/x' });
 await t('Google 登入成功、state 只能用一次', async () => {
   const again = await call(`/member/callback?state=${alice.state}&code=good-code`, { cookie: alice.oauth });
-  assert.equal(again.headers.get('Location'), '/?login=expired');
+  assert.equal(again.status, 400); assert.equal(again.headers.get('Set-Cookie'), null);
+  const back = await call(`/member/callback?state=${alice.state}&code=good-code`, { cookie: alice.cookie });
+  assert.equal(back.headers.get('Location'), '/members/'); // 已登入的人按上一頁
+  // Google 那邊出錯（連線失敗、憑證驗不過）也給說明頁，不建登入狀態
+  const lg = await call('/member/login'), st = new URL(lg.headers.get('Location')).searchParams.get('state');
+  const boom = await call(`/member/callback?state=${st}&code=boom`, { cookie: lg.headers.get('Set-Cookie').split(';')[0] });
+  assert.equal(boom.status, 400); assert.equal(boom.headers.get('Set-Cookie'), null); assert.ok((await boom.text()).includes('登入沒有完成'));
+  // 查登入狀態時資料庫剛好壞掉，也要給說明頁，不能整個炸掉
+  redisDown = true;
+  try { const down = await call(`/member/callback?state=${alice.state}&code=good-code`, { cookie: alice.cookie }); assert.equal(down.status, 400); assert.ok((await down.text()).includes('登入沒有完成')); } finally { redisDown = false; }
 });
 await t('/member/me 回公開欄位、不含 email', async () => {
   const me = await (await call('/member/me', { cookie: alice.cookie })).json();
@@ -147,7 +158,7 @@ await t('App 內建瀏覽器登入：LINE 自動轉外部瀏覽器一次，轉�
   assert.equal(r.status, 302); const loc = new URL(r.headers.get('Location'), ORIGIN);
   assert.ok(loc.pathname === '/member/login' && loc.searchParams.get('openExternalBrowser') === '1' && loc.searchParams.get('return') === '/articles/hello/?a=1&b=2');
   const again = await call(loc.pathname + loc.search, { headers: line }); assert.equal(again.status, 200); // 不會一直轉
-  for (const ua of ['x [FBAN/FBIOS;FBAV/400]', 'x Instagram 300.0']) {
+  for (const ua of ['x [FBAN/FBIOS;FBAV/400]', 'x Instagram 300.0', 'x Barcelona 410.0.0 (iPhone)', 'x Threads 410.0']) {
     const h = await (await call('/member/login?return=' + encodeURIComponent('/a"><script>'), { headers: { 'User-Agent': ua } })).text();
     assert.ok(h.includes('請用 Safari 或 Chrome 登入') && !h.includes('<script'));
   }
@@ -178,7 +189,8 @@ await t('別的 OAuth 用戶端的 id_token 不能拿來登入（對照 CVE-2026
   const loc = new URL(r.headers.get('Location'));
   nextClaims = { iss: 'https://accounts.google.com', aud: 'attacker-client', exp: Math.floor(Date.now() / 1000) + 600, nonce: loc.searchParams.get('nonce'), email_verified: true, sub: 'victim' };
   const cb = await call(`/member/callback?state=${loc.searchParams.get('state')}&code=good-code`, { cookie: r.headers.get('Set-Cookie').split(';')[0] });
-  assert.equal(cb.status, 503); assert.equal(cb.headers.get('Set-Cookie'), null);
+  assert.equal(cb.status, 400); assert.equal(cb.headers.get('Set-Cookie'), null); assert.equal(cb.headers.get('Location'), null);
+  assert.ok(!db.kv.has('member:user:victim')); // 帳號也不能被建出來
 });
 
 let firstId;

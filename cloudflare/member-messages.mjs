@@ -59,13 +59,22 @@ const kindOf = id => id.admin ? '管理員' : id.tags.includes(PAID_TAG) ? '付�
 // 從這條路送出的，都是本人登入後自己按的，一律 human。以後咪卡不經人確認直接回基本問題，要另開一條路、存 'ai'、署名咪卡，不准走這裡。
 // 署名（江江 2026-12-29）：江江＝創辦人，星星＝官網管理員，身分跟「人類」放同一個括號，中間一個橫槓。沒設暱稱就不露出 Google 本名
 const signOf = id => id.admin ? '江江教練（創辦人-人類）' : id.user.nick ? `${id.user.nick}（官網管理員-人類）` : '官網管理員（人類）';
-// 回覆旁邊的頭貼（江江 2026-12-29：「前面這個回覆可以都用我們的頭貼，會比較親切」）：江江用他現在的會員頭貼，星星用官網上已公開的照片
-const PICS = { jiang: '/images/members/jiang.jpg', star: '/images/members/star.jpg' };
-const picOf = id => id.admin ? 'jiang' : id.user.nick === '星星' ? 'star' : '';
+// 回覆旁邊的頭貼（江江 2026-12-29：「就跟著他們的那個設定頭貼換就好了」）：存回覆的人是誰，每次讀的時候查他現在的會員頭像。
+// sub 只留在伺服器，不送到前端；頭像網址只放行自己站上傳的和 Google 的
+const safePic = p => /^\/member\/avatar\/[A-Za-z0-9_-]+(\?v=[A-Za-z0-9_-]+)?$/.test(p || '') || /^https:\/\/lh3\.googleusercontent\.com\//.test(p || '') ? p : '';
+const faceOf = u => { const d = u && memberDisplay(u); return d ? { pic: safePic(d.picture), emoji: d.emoji || '' } : null; };
+async function facesFor(redis, msgs) {
+  const subs = [...new Set(msgs.map(m => m.replySub).filter(Boolean))].slice(0, 20);
+  if (!subs.length) return {};
+  try {
+    const rows = await redis(...subs.map(s => ['GET', 'member:user:' + s]));
+    return Object.fromEntries(subs.map((s, i) => [s, rows[i] ? faceOf(JSON.parse(rows[i])) : null]));
+  } catch { return {}; } // 頭貼查不到不影響看訊息
+}
 const nameOf = u => (memberDisplay(u) || { name: '讀者' }).name;
 // 給留訊息的本人看的：不帶 sub、不帶是誰回的帳號資訊，只帶內容
-const forOwner = m => ({ id: m.id, topic: m.topic, body: m.body, ts: m.ts, status: m.status, reply: m.reply || '', replyBy: m.replyBy || '', replyKind: m.replyKind || '', replyPic: PICS[m.replyPic] || '', replyTs: m.replyTs || 0 });
-const forStaff = (m, trello, slack) => ({ ...forOwner(m), name: m.name, kind: m.kind, trello: trello || 'off', slack: slack || 'off', doneBy: m.doneBy || '' });
+const forOwner = (m, faces = {}) => ({ id: m.id, topic: m.topic, body: m.body, ts: m.ts, status: m.status, reply: m.reply || '', replyBy: m.replyBy || '', replyKind: m.replyKind || '', face: faces[m.replySub] || null, replyTs: m.replyTs || 0 });
+const forStaff = (m, trello, slack, faces) => ({ ...forOwner(m, faces), name: m.name, kind: m.kind, trello: trello || 'off', slack: slack || 'off', doneBy: m.doneBy || '' });
 
 const trelloCfg = env => ({ key: String(env.TRELLO_KEY || '').trim(), token: String(env.TRELLO_TOKEN || '').trim(), list: String(env.TRELLO_INBOX_LIST_ID || '').trim() });
 export const trelloReady = (env, cfg) => { const t = trelloCfg(env); return !!(cfg.official && t.key && t.token && t.list); };
@@ -148,7 +157,8 @@ export async function handleMessages(context, deps = {}) {
 
     if (path === '/member/messages' && method === 'GET') {
       const [ids] = await redis(['ZRANGE', 'msg:u:' + u.sub, -LIST_MINE, -1]);
-      const mine = (await loadMany(redis, ids)).filter(m => m.sub === u.sub).reverse().map(forOwner);
+      const own = (await loadMany(redis, ids)).filter(m => m.sub === u.sub).reverse(), faces = await facesFor(redis, own);
+      const mine = own.map(m => forOwner(m, faces));
       return json({ notice: NOTICE, topics: TOPICS, max: MAX_BODY, name: nameOf(u), staff, messages: mine });
     }
 
@@ -192,7 +202,8 @@ export async function handleMessages(context, deps = {}) {
       const ids = [...new Set([...(openIds || []), ...(recentIds || [])])];
       const rows = (await loadMany(redis, ids)).sort((a, b) => b.ts - a.ts);
       const [tr, sl] = rows.length ? await redis(['HMGET', 'msg:tr', ...rows.map(m => m.id)], ['HMGET', 'msg:sl', ...rows.map(m => m.id)]) : [[], []];
-      const all = rows.map((m, i) => forStaff(m, tr && tr[i], sl && sl[i]));
+      const faces = await facesFor(redis, rows);
+      const all = rows.map((m, i) => forStaff(m, tr && tr[i], sl && sl[i], faces));
       return json({ messages: all, waiting: Number(openCount) || 0, trello: trelloReady(env, cfg), slack: slackReady(env, cfg), maxReply: MAX_REPLY });
     }
 
@@ -213,13 +224,13 @@ export async function handleMessages(context, deps = {}) {
       if (hasReply) {
         const reply = clean(input.reply, MAX_REPLY);
         if (!reply) return json({ error: `回覆要 1 到 ${MAX_REPLY} 字` }, 400);
-        m.reply = reply; m.replyBy = who; m.replyKind = 'human'; m.replyPic = picOf(id); m.replyTs = now; m.status = 'replied'; delete m.doneBy;
+        m.reply = reply; m.replyBy = who; m.replyKind = 'human'; m.replySub = u.sub; m.replyTs = now; m.status = 'replied'; delete m.doneBy;
       }
       if (input.done === true) { m.status = 'done'; m.doneBy = who; }
       else if (input.done === false) { m.status = m.reply ? 'replied' : 'new'; delete m.doneBy; }
       await redis(['HSET', 'msg:h', mid, JSON.stringify(m)], m.status === 'new' ? ['ZADD', 'msg:open', m.ts, mid] : ['ZREM', 'msg:open', mid]);
       const [tr, sl] = await redis(['HGET', 'msg:tr', mid], ['HGET', 'msg:sl', mid]);
-      return json({ ok: true, message: forStaff(m, tr, sl) });
+      return json({ ok: true, message: forStaff(m, tr, sl, await facesFor(redis, [m])) });
     }
 
     return json({ error: 'not found' }, 404);

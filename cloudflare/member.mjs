@@ -112,8 +112,13 @@ const markCookie = now => `jy_in=${now.toString(36)}; Path=/; Secure; SameSite=L
 // 內建瀏覽器登入說明頁：不建登入狀態，只給步驟和可以長按複製的網址
 function inAppPage(link) {
   const e = String(link).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  return new Response(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>請換瀏覽器登入</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:560px;margin:0 auto;padding:32px 20px}h1{font-size:28px;line-height:1.3}.u{background:#fff;border:1px solid #d9cfbb;border-radius:12px;padding:12px 14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}</style></head><body><main><h1>請用 Safari 或 Chrome 登入</h1><p>你現在是在 LINE、Facebook 或 Instagram 裡面開這一頁，Google 不讓人在這裡登入。</p><ol><li>點畫面角落的選單（⋯ 或 ⋮）。</li><li>選「用預設瀏覽器開啟」或「在瀏覽器中開啟」。</li><li>打開後再按一次登入。</li></ol><p>找不到選單，就長按下面的網址複製，貼到 Safari 或 Chrome：</p><p class="u">${e}</p></main></body></html>`,
+  return new Response(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>請換瀏覽器登入</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:560px;margin:0 auto;padding:32px 20px}h1{font-size:28px;line-height:1.3}.u{background:#fff;border:1px solid #d9cfbb;border-radius:12px;padding:12px 14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}</style></head><body><main><h1>請用 Safari 或 Chrome 登入</h1><p>你現在是在 LINE、Facebook、Instagram 或 Threads 裡面開這一頁，Google 不讓人在這裡登入。</p><ol><li>點畫面角落的選單（⋯ 或 ⋮）。</li><li>選「用預設瀏覽器開啟」或「在瀏覽器中開啟」。</li><li>打開後再按一次登入。</li></ol><p>找不到選單，就長按下面的網址複製，貼到 Safari 或 Chrome：</p><p class="u">${e}</p></main></body></html>`,
     { status: 200, headers: { ...headersBase(), 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'" } });
+}
+// 登入沒完成的說明頁（2026-12-29）：以前直接丟回首頁，擋 Cookie 的人會以為網站壞了。不寫是哪一步失敗，也不建登入狀態
+function loginFailPage() {
+  return new Response(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>登入沒有完成</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:560px;margin:0 auto;padding:32px 20px}h1{font-size:28px;line-height:1.3}.u{background:#fff;border:1px solid #d9cfbb;border-radius:12px;padding:12px 14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}</style></head><body><main><h1>登入沒有完成</h1><p>先再試一次。還是不行，照順序檢查：</p><ol><li>瀏覽器有沒有擋 Cookie。請允許 jiangyude.com 使用 Cookie。</li><li>如果開的是無痕視窗，改用一般視窗。</li><li>登入畫面放超過十分鐘會失效，要重新按登入。</li></ol><p><a href="/member/login?return=/members/">再登入一次</a></p><p>都試過還是不行，<a href="https://line.me/R/ti/p/@713kczfc" rel="noopener">用官方 LINE 告訴江江</a>，附上畫面截圖。</p></main></body></html>`,
+    { status: 400, headers: { ...headersBase(), 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'" } });
 }
 function safeReturn(value) {
   const v = String(value || '/');
@@ -273,9 +278,9 @@ export async function handleMember(context, deps = {}) {
   const method = request.method;
   try {
     if (path === '/member/login' && method === 'GET') {
-      // Google 不准在 App 內建瀏覽器登入（403 disallowed_useragent）：LINE 認 openExternalBrowser=1，自動轉一次；轉不出去或 FB、IG 就請他換瀏覽器
+      // Google 不准在 App 內建瀏覽器登入（403 disallowed_useragent）：LINE 認 openExternalBrowser=1，自動轉一次；轉不出去或 FB、IG、Threads（代號 Barcelona）就請他換瀏覽器
       const ua = request.headers.get('User-Agent') || '';
-      if (/\bLine\//i.test(ua) || /FBAN|FBAV|FB_IAB|Instagram/i.test(ua)) {
+      if (/\bLine\//i.test(ua) || /FBAN|FBAV|FB_IAB|Instagram|Barcelona|Threads/i.test(ua)) {
         const back = safeReturn(url.searchParams.get('return'));
         if (/\bLine\//i.test(ua) && !url.searchParams.has('openExternalBrowser')) return redirect('/member/login?return=' + encodeURIComponent(back) + '&openExternalBrowser=1');
         return inAppPage(url.origin + back);
@@ -293,10 +298,12 @@ export async function handleMember(context, deps = {}) {
 
     if (path === '/member/callback' && method === 'GET') {
       const state = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
-      if (!/^[A-Za-z0-9_-]{20,64}$/.test(state)) return redirect('/?login=failed');
-      if (readCookie(request, oauthName(state)) !== state) return redirect('/?login=failed');
+      if (!/^[A-Za-z0-9_-]{20,64}$/.test(state)) return loginFailPage();
+      // 登入成功後 oauth cookie 就清掉了，已登入的人按上一頁會走到這裡：帶去會員頁，不說登入失敗
+      const failed = async () => (await currentUser(request, redis)) ? redirect('/members/') : loginFailPage();
+      if (readCookie(request, oauthName(state)) !== state) return await failed();
       const [raw] = await redis(['GETDEL', 'member:oauth:' + state]);
-      if (!raw) return redirect('/?login=expired');
+      if (!raw) return await failed();
       const saved = JSON.parse(raw);
       if (url.searchParams.get('error') || !code) return redirect(saved.ret + (saved.ret.includes('?') ? '&' : '?') + 'login=cancelled');
       // 先放進短名變數：秘密掃描會把「client_secret: env.長變數名」誤判成寫死的金鑰（2026-11-04）
@@ -307,7 +314,7 @@ export async function handleMember(context, deps = {}) {
           redirect_uri: url.origin + '/member/callback', grant_type: 'authorization_code', code_verifier: saved.verifier }),
         signal: AbortSignal.timeout(8000),
       });
-      if (!tr.ok) return redirect('/?login=failed');
+      if (!tr.ok) return loginFailPage();
       const tokens = await tr.json();
       const claims = await verifyIdToken(tokens.id_token, { clientId: env.GOOGLE_CLIENT_ID, nonce: saved.nonce, fetchImpl, now });
       const userKey = 'member:user:' + claims.sub;
@@ -513,6 +520,7 @@ export async function handleMember(context, deps = {}) {
 
     return json({ error: 'not found' }, 404);
   } catch (e) {
+    if (path === '/member/callback') { console.error('member_callback_failed', String(e && e.message || e).slice(0, 200)); return loginFailPage(); }
     return json({ error: 'service temporarily unavailable' }, 503);
   }
 }
