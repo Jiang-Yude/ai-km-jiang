@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "map-polaroid-editing-station",
+    url: "articles/map-polaroid-editing-station/",
+    date: "2026-12-20",
+    updated: "2026-12-29",
+    title: "旅遊照片變成地圖上的拍立得短片｜照片丟給手機上的 Muse AI，三步驟做一支",
+    problem: "手機裡一堆旅遊照片，拍完就一直放著，想做成短片但不會剪。",
+    audience: "有一堆旅遊照片不知道怎麼整理的人、想用手機做短片但不會剪片的人。",
+    summary: "把旅遊照片交給手機上的 Muse AI，三個步驟做成地圖拍立得短片：準備照片、地點和一句話，貼上一段可以直接複製的提示詞，看完第一版再一段一段說哪裡要改。附 54 秒成品影片，一共 12 站，還有實際花費的時間。",
+    tags: {
+      topic: ["AI應用", "AI工作流", "工具操作"],
+      level: ["零基礎入門"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["storybook-storyboard-station", "how-i-teach-ai-to-edit-video", "ai-video-more-ways", "muse-ai-taiwan-secretary-tips"],
+    cover: { wide: "images/articles/map-polaroid-editing-station-cover.jpg" }
+  },
+
+  {
     id: "icloud-tmp-folder-not-synced",
     url: "articles/icloud-tmp-folder-not-synced/",
     date: "2026-12-28",
@@ -96,25 +115,6 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["google-flow-free-ai-video", "storybook-storyboard-station", "how-i-teach-ai-to-edit-video"],
     cover: { wide: "images/articles/ai-teaching-video-own-workstation/cover.jpg" }
-  },
-
-  {
-    id: "map-polaroid-editing-station",
-    url: "articles/map-polaroid-editing-station/",
-    date: "2026-12-20",
-    updated: "2026-12-27",
-    title: "旅遊照片變成地圖上的拍立得短片｜照片丟給手機上的 Muse AI，三步驟做一支",
-    problem: "手機裡一堆旅遊照片，拍完就一直放著，想做成短片但不會剪。",
-    audience: "有一堆旅遊照片不知道怎麼整理的人、想用手機做短片但不會剪片的人。",
-    summary: "把旅遊照片交給手機上的 Muse AI，三個步驟做成地圖拍立得短片：準備照片、地點和一句話，貼上一段可以直接複製的提示詞，看完第一版再一段一段說哪裡要改。附 51 秒成品影片和實際花費的時間。",
-    tags: {
-      topic: ["AI應用", "AI工作流", "工具操作"],
-      level: ["零基礎入門"],
-      content_type: ["教學文章"]
-    },
-    external: { threads: null, vocus: null },
-    related: ["storybook-storyboard-station", "how-i-teach-ai-to-edit-video", "ai-video-more-ways", "muse-ai-taiwan-secretary-tips"],
-    cover: { wide: "images/articles/map-polaroid-editing-station-cover.jpg" }
   },
 
   {
