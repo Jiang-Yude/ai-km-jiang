@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "one-image-four-panels-reuse",
+    url: "articles/one-image-four-panels-reuse/",
+    date: "2026-12-30",
+    updated: "2026-12-30",
+    title: "免費版 AI 生圖，額度很少怎麼省？｜一張圖畫四格，剪開重複用，再整理成 AI 找得到的圖庫",
+    problem: "用免費版 AI 生圖，圖還沒畫完次數就用光；圖越存越多，要用時又找不到。",
+    audience: "常做貼文、簡報、講義，需要很多小插圖的 AI 新手。",
+    summary: "付費會員限定，前半公開。公開段教免費版 AI 生圖怎麼省次數：一張圖畫四格、剪開重複用，附可複製的提示詞，還有活動照片資料夾要寫清楚哪些事。付費段是讓 AI 找得到圖和照片的標籤做法，附標籤檔範本與六段提示詞。",
+    tags: {
+      topic: ["AI應用", "AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-define-beautiful-reusable-assets", "make-ai-stop-repeating-mistakes", "event-photos-ai-dedupe", "icloud-agent-clean-phone-photos", "ai-image-api-cost"],
+    cover: { wide: "images/articles/one-image-four-panels-reuse/cover.jpg" }
+  },
+
+  {
     id: "who-owns-coaching-work",
     url: "articles/who-owns-coaching-work/",
     date: "2026-12-30",
