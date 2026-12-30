@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-3d-character-four-attempts",
+    url: "articles/ai-3d-character-four-attempts/",
+    date: "2026-12-30",
+    updated: "2026-12-30",
+    title: "叫 AI 做 3D 角色模型，兩天試了四種做法，都沒做到能用",
+    problem: "有一個 2D 角色，想知道 AI 現在能不能把 2D 角色變 3D；或是用過 AI 生 3D，覺得成品怪，不知道問題出在哪。",
+    audience: "有一個 2D 角色想做成 3D、用過 AI 生 3D 覺得成品怪，或想叫 AI 自己跑很多輪修正、想知道怎麼驗收才不會白跑的人。",
+    summary: "我想把 2D 的 AI 小編角色朵拉變成 3D，叫 AI 從頭做到尾，兩天試了四種做法：平面圖丟開源模型（Pixal3D、TRELLIS.2）直接生成 3D、拿 VRoid 現成的 VTuber 底模來改、讓 3D 模型顯示成 2D 插畫風、讓 AI 照三視圖在 Blender 建模（maquette）。附四種做法對照表、每一種做到哪裡與卡在哪、五個付了時間才知道的坑、花了多少，以及如果重來會怎麼開始。結論是以我現在的工具和做法，AI 做不出我願意用的 3D 朵拉，先放棄；2D 版繼續用。",
+    tags: {
+      topic: ["圖片生成", "AI應用", "AI工作流"],
+      level: ["基礎"],
+      content_type: ["案例文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["character-costume-sheet-three-views", "loop-round-limit", "two-characters-one-reference-sheet"],
+    cover: { wide: "images/articles/ai-3d-character-four-attempts-cover.jpg" }
+  },
+
+  {
     id: "one-image-four-panels-reuse",
     url: "articles/one-image-four-panels-reuse/",
     date: "2026-12-30",
@@ -1439,7 +1458,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach/post/DgFYlgtAFg7", vocus: null },
-    related: ["character-costume-sheet-three-views", "ai-image-api-cost", "mika-to-laika-product-character-design"],
+    related: ["character-costume-sheet-three-views", "ai-image-api-cost", "mika-to-laika-product-character-design", "ai-3d-character-four-attempts"],
     cover: { wide: "images/articles/two-characters-one-reference-sheet-cover.jpg" }
   },
 
@@ -3450,7 +3469,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["what-is-loop-engineering", "loop-engineering-guardrails", "after-ai-says-remembered", "dual-track-planning-loop", "what-is-graph-engineering", "ai-usage-audit", "loop-four-entries", "ai-schedule-wake-interval", "ai-employee-ask-before-act", "claude-code-slash-commands", "ai-waiting-or-stuck", "ai-define-beautiful-reusable-assets"],
+    related: ["what-is-loop-engineering", "loop-engineering-guardrails", "after-ai-says-remembered", "dual-track-planning-loop", "what-is-graph-engineering", "ai-usage-audit", "loop-four-entries", "ai-schedule-wake-interval", "ai-employee-ask-before-act", "claude-code-slash-commands", "ai-waiting-or-stuck", "ai-define-beautiful-reusable-assets", "ai-3d-character-four-attempts"],
     cover: { wide: "images/articles/loop-round-limit-cover.jpg" }
   },
 
@@ -3819,7 +3838,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-video-more-ways", "two-characters-one-reference-sheet", "mika-to-laika-product-character-design", "map-is-not-the-territory", "semantic-rules-before-prompt-templates", "chatgpt-web-codex-console"],
+    related: ["ai-video-more-ways", "two-characters-one-reference-sheet", "mika-to-laika-product-character-design", "map-is-not-the-territory", "semantic-rules-before-prompt-templates", "chatgpt-web-codex-console", "ai-3d-character-four-attempts"],
     cover: { tall: "images/articles/character-costume-sheet-three-views/mika-costume-sheet-four-views.jpg" }
   },
 
