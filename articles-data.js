@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-replaced-19-companies-checked",
+    url: "articles/ai-replaced-19-companies-checked/",
+    date: "2026-12-31",
+    updated: "2026-12-31",
+    title: "被說「AI 取代」的 19 家公司，哪些真的跟 AI 有關？｜查完財報：4 家有佐證、9 家部分有關、6 家是別的原因",
+    problem: "在社群上看到「被 AI 取代的公司」這類圖卡，想知道哪些是真的。",
+    audience: "在社群上看到這類圖卡想知道哪些是真的人，以及在賣線上課、做會員、接案，或靠搜尋把人帶進網站，想看有數字的案例的人。",
+    summary: "2026 年底社群流傳「哪些公司被 AI 衝擊」的圖卡。這篇把其中 19 家重新查一次：圖上數字對不對、什麼時候跌的、公司財報怎麼說，分成有佐證 4 家、部分有關 9 家、其他原因 6 家，一家一格。再看六家公司的財報，同一家公司裡哪些做法在掉、哪些在長，附財報出處、看到這類圖卡時可以先問的四個問題，以及這份整理套不到哪裡。",
+    tags: {
+      topic: ["AI趨勢", "AI應用"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-hell-15-years-taiwan", "solo-company-or-small-team"],
+    cover: { wide: "images/articles/ai-replaced-19-companies-checked-cover.jpg" }
+  },
+
+  {
     id: "three-skills-2027-lauren-tan",
     url: "articles/three-skills-2027-lauren-tan/",
     date: "2026-12-31",
@@ -436,7 +455,7 @@ window.ARTICLES = [
       content_type: ["趨勢文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-delegators-optimism", "ai-employee-experienced-managers", "tacit-knowledge-to-your-own-ai"],
+    related: ["ai-delegators-optimism", "ai-employee-experienced-managers", "tacit-knowledge-to-your-own-ai", "ai-replaced-19-companies-checked"],
     cover: { wide: "images/articles/ai-hell-15-years-taiwan-doac-cover.jpg" }
   },
 
@@ -910,7 +929,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["personal-studio-vs-solo-company", "ai-employee-experienced-managers", "ai-adoption-raise-not-install", "how-to-train-your-ai-employee", "ai-agent-gap-fde", "company-shape-is-the-moat"],
+    related: ["personal-studio-vs-solo-company", "ai-employee-experienced-managers", "ai-adoption-raise-not-install", "how-to-train-your-ai-employee", "ai-agent-gap-fde", "company-shape-is-the-moat", "ai-replaced-19-companies-checked"],
     cover: { wide: "images/articles/solo-company-or-small-team-cover.jpg" }
   },
 
