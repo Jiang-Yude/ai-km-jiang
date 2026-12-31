@@ -22,6 +22,9 @@ async function pipe(commands) {
   return r.json(); // [{result:...}, ...]
 }
 
+// 付費文清單：新增付費文要一起加（cloudflare/member.mjs 也有一份），漏了 scripts/check-article-tracking.mjs 會擋
+const PAID_ARTICLES = ['ai-editor-thinking-engine', 'ai-photo-denoise-resize', 'ai-safety-rules-file', 'ai-teaching-video-own-workstation', 'aut-walkthrough-playbook', 'content-loop-playbook', 'muse-ai-connect-claude', 'one-image-four-panels-reuse', 'orca-learn-mechanism-not-install', 'storybook-storyboard-station', 'website-moving-checklist'];
+
 // 台灣時區的日期字串
 function taipeiDay(d = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {
@@ -65,6 +68,25 @@ module.exports = async (req, res) => {
   const ua = String(req.headers['user-agent'] || '');
   const isBot = /bot|crawl|spider|slurp|headless|preview|facebookexternalhit|monitor|lighthouse/i.test(ua);
   const increment = body.increment !== false && !isBot;
+
+  /* 付費框「看到」（2026-12-30）：另一條路，不動瀏覽數。只收付費文，限流跟瀏覽數分開算，才不會吃掉瀏覽數的額度。
+     一天一個 hash，欄位：seen|文章、src|文章|從哪來。沒有任何識別碼。保留 365 天。 */
+  if (body.step !== undefined) {
+    const ART = /^\/articles\/[a-z0-9-]{1,90}\/$/;
+    if (body.step !== 'seen' || !ART.test(path) || !PAID_ARTICLES.includes(path.split('/')[2])) { res.status(400).json({ note: 'invalid step' }); return; }
+    if (isBot) { res.status(200).json({ ok: true }); return; }
+    const src = ['direct', 'outside', 'site'].includes(body.src) || ART.test(String(body.src || '')) ? body.src : 'site';
+    try {
+      const who = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'na';
+      const rk = `payrate:${who}:${Math.floor(Date.now() / 60000)}`;
+      const [n] = (await pipe([['INCR', rk], ['EXPIRE', rk, 90]])).map((o) => (o && o.result != null ? o.result : 0));
+      if (Number(n) > 30) { res.status(429).json({ note: 'too many' }); return; }
+      const k = `member:paywall:${taipeiDay()}`;
+      await pipe([['HINCRBY', k, `seen|${path}`, 1], ['HINCRBY', k, `src|${path}|${src}`, 1], ['EXPIRE', k, 31536000]]);
+      res.status(200).json({ ok: true });
+    } catch (e) { res.status(503).json({ note: 'storage unavailable' }); }
+    return;
+  }
 
   const day = taipeiDay();
   const month = day.slice(0, 7);

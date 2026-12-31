@@ -176,6 +176,26 @@ module.exports = async (req, res) => {
       });
     }
 
+    // ── 付費框三步（2026-12-30 起記）：看到、按登入、登入成功，外加從哪一篇走過來。只有次數
+    //    日期直接照區間推，不看 idx:days：跨午夜才登入的那天可能沒有一般瀏覽。讀不到只空這一塊，不拖垮整頁
+    const payDays = [];
+    for (let d = to > today ? today : to; d >= from && d >= '2026-12-30' && payDays.length < 366; d = shiftDay(d, -1)) payDays.push(d);
+    const paywall = {};
+    let paywallError = false;
+    if (payDays.length) try {
+      const rows = await pipe(payDays.map((d) => ['HGETALL', `member:paywall:${d}`]));
+      rows.forEach((flat) => {
+        flat = flat || [];
+        for (let j = 0; j < flat.length; j += 2) {
+          const [step, page, src] = String(flat[j]).split('|');
+          if (!page || !['seen', 'click', 'ok', 'src'].includes(step)) continue;
+          const o = paywall[page] || (paywall[page] = { seen: 0, click: 0, ok: 0, src: {} });
+          const n = Number(flat[j + 1] || 0);
+          if (step === 'src') o.src[src] = (o.src[src] || 0) + n; else o[step] += n;
+        }
+      });
+    } catch { paywallError = true; }
+
     // ── 咪卡對話與站內搜尋：逐月撈回來再依日期過濾（list 是每月一份）
     const spanMonths = monthsBetween(from, to);
     const chatMonths = ((await pipe([['KEYS', 'mika:chat:*']]))[0] || [])
@@ -223,7 +243,7 @@ module.exports = async (req, res) => {
       prevFrom, prevTo, prevTotal,
       chatMonths, availableMonths: months.map((m) => m.month),
       total, days, months, pages, sections, pageDaily,
-      chat, search, misses,
+      chat, search, misses, paywall, paywallError,
     });
   } catch (e) {
     res.status(200).json({ error: String((e && e.message) || e) });

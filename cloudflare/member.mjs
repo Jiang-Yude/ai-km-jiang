@@ -263,6 +263,27 @@ export async function checkNick(raw, u, cfg) {
   return { nick };
 }
 
+// 付費框三步的後兩步（2026-12-30）：按登入 click、登入成功 ok。只加次數，不寫是誰；記不成也不能影響登入
+// 付費文清單：跟 api/view.js 那份要一樣，漏了 scripts/check-article-tracking.mjs 會擋
+const PAID_ARTICLES = ['ai-editor-thinking-engine', 'ai-photo-denoise-resize', 'ai-safety-rules-file', 'ai-teaching-video-own-workstation', 'aut-walkthrough-playbook', 'content-loop-playbook', 'muse-ai-connect-claude', 'one-image-four-panels-reuse', 'orca-learn-mechanism-not-install', 'storybook-storyboard-station', 'website-moving-checklist'];
+const BOT = /bot|crawl|spider|slurp|headless|preview|facebookexternalhit|monitor|lighthouse/i;
+const paywallFrom = (from, ret) => from === 'paywall' && PAID_ARTICLES.some(id => ret === `/articles/${id}/`);
+async function countPaywall(context, redis, step, page, now) {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
+  const key = 'member:paywall:' + day;
+  const job = (async () => {
+    // 登入網址誰都打得開：按登入擋機器人，同一網路每分鐘最多記 30 次，超過照常登入、只是不記
+    if (step === 'click') {
+      if (BOT.test(context.request.headers.get('User-Agent') || '')) return;
+      const rk = `member:payrate:${context.request.headers.get('CF-Connecting-IP') || 'na'}:${Math.floor(now / 60000)}`;
+      const [n] = await redis(['INCR', rk], ['EXPIRE', rk, 90]);
+      if (Number(n) > 30) return;
+    }
+    await redis(['HINCRBY', key, step + '|' + page, 1], ['EXPIRE', key, 31536000]);
+  })().catch(() => {});
+  if (typeof context.waitUntil === 'function') context.waitUntil(job); else await job;
+}
+
 export async function handleMember(context, deps = {}) {
   const { request, env } = context;
   const fetchImpl = deps.fetch || fetch;
@@ -280,15 +301,18 @@ export async function handleMember(context, deps = {}) {
     if (path === '/member/login' && method === 'GET') {
       // Google 不准在 App 內建瀏覽器登入（403 disallowed_useragent）：LINE 認 openExternalBrowser=1，自動轉一次；轉不出去或 FB、IG、Threads（代號 Barcelona）就請他換瀏覽器
       const ua = request.headers.get('User-Agent') || '';
+      const paid = paywallFrom(url.searchParams.get('from'), safeReturn(url.searchParams.get('return')));
+      // LINE 會自動再轉一次到外部瀏覽器，帶 openExternalBrowser 的那次是同一次按，不重複算
+      if (paid && !url.searchParams.has('openExternalBrowser')) await countPaywall(context, redis, 'click', safeReturn(url.searchParams.get('return')), now);
       if (/\bLine\//i.test(ua) || /FBAN|FBAV|FB_IAB|Instagram|Barcelona|Threads/i.test(ua)) {
         const back = safeReturn(url.searchParams.get('return'));
-        if (/\bLine\//i.test(ua) && !url.searchParams.has('openExternalBrowser')) return redirect('/member/login?return=' + encodeURIComponent(back) + '&openExternalBrowser=1');
+        if (/\bLine\//i.test(ua) && !url.searchParams.has('openExternalBrowser')) return redirect('/member/login?return=' + encodeURIComponent(back) + (paid ? '&from=paywall' : '') + '&openExternalBrowser=1');
         return inAppPage(url.origin + back);
       }
       const state = randomId(), verifier = randomId(48), nonce = randomId(16);
       const challenge = b64url(await crypto.subtle.digest('SHA-256', enc.encode(verifier)));
       const ret = safeReturn(url.searchParams.get('return'));
-      await redis(['SET', 'member:oauth:' + state, JSON.stringify({ verifier, nonce, ret }), 'EX', STATE_TTL]);
+      await redis(['SET', 'member:oauth:' + state, JSON.stringify({ verifier, nonce, ret, ...(paid ? { from: 'paywall' } : {}) }), 'EX', STATE_TTL]);
       const q = new URLSearchParams({
         client_id: env.GOOGLE_CLIENT_ID, redirect_uri: url.origin + '/member/callback', response_type: 'code',
         scope: 'openid email profile', state, nonce, code_challenge: challenge, code_challenge_method: 'S256', prompt: 'select_account',
@@ -336,6 +360,7 @@ export async function handleMember(context, deps = {}) {
       if (env.ACCESS_SECRET && String(env.ACCESS_SECRET).length >= 32) user.ak = await accessKey(env.ACCESS_SECRET, claims.email);
       const sid = randomId(32);
       await redis(['SET', userKey, JSON.stringify(user)], ['SET', 'member:sess:' + sid, user.sub, 'EX', SESSION_TTL], ['SADD', 'member:index', user.sub]);
+      if (paywallFrom(saved.from, saved.ret)) await countPaywall(context, redis, 'ok', saved.ret, now);
       const h = new Headers({ ...headersBase(), Location: saved.ret });
       h.append('Set-Cookie', sessionCookie(sid, SESSION_TTL));
       h.append('Set-Cookie', oauthCookie(state, 0));
