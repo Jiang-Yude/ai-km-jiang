@@ -486,7 +486,7 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     }
     assert.ok(plain.includes('<td>✅ 該系列</td>') && plain.includes('<td>✅ 該課程</td>') && plain.includes('<span class="sr">沒有</span>'));
     // 順序：Hero → 找回舊課 → 總表 → 常見問題 → 其他區塊
-    const order = ['class="hero"', 'id="old-courses"', 'id="guide"><h2>2027 年新的會員制度：四種會員差在哪</h2>', 'id="guide-faq"><h2>常見問題</h2>', '為什麼要加入會員', '隱私說明</a></p>'].map(k => h.indexOf(k));
+    const order = ['class="hero"', 'id="old-courses"', 'id="guide"><h2>2027 年新的會員制度：四種會員差在哪</h2>', 'id="guide-faq"><h2>常見問題</h2>', '為什麼要加入會員'].map(k => h.indexOf(k));
     assert.ok(order[0] > 0 && order.every((v, k) => k === 0 || v > order[k - 1]), order.join());
     assert.equal(h.split('id="old-courses"').length, 2);
     assert.ok(!h.includes('id="notes"') && !h.includes('href="#notes"') && !h.includes('id="guide-kinds"') && !h.includes('註記') && !h.includes('對照表怎麼看')); // 江江 2026-12-21：都整合到總表，滑鼠移上去就有

@@ -461,7 +461,7 @@
     }
     paint();
     if (!user) { msg.textContent = '用 Google 登入後按讚、收藏或選難度，會員專區就會照你的喜好推薦文章，也會記下你讀到哪。'; return; }
-    msg.textContent = '只有你和江江看得到，用來幫你挑文章、記你讀到哪。';
+    msg.textContent = '不會公開，只有你、江江和官網管理員看得到，用來幫你挑文章、記你讀到哪。';
     var tools = el('p', 'jc-note'); tools.style.margin = '6px 0 0';
     var mine = el('a', null, '看我的推薦與收藏'); mine.href = '/members/';
     var clr = el('button', 'jc-act', '清除我的紀錄'); clr.type = 'button';

@@ -1184,7 +1184,7 @@ function setMode(m){
   if (mine) $('mine').textContent = '你的貓是第 ' + mine.no + ' 號：' + mine.nickname;
   $('upForm').hidden = !!mine;                                // 兩格（傳圖片、取名字）與體型在每個模式都看得到
   if (!busy){ $('genBtn').disabled = m === 'wait'; $('genBtn').textContent = btnText(); }
-  $('fineText').textContent = online ? '照片只用來生成，生成好的貓會公開在網友的貓牆上。'
+  $('fineText').textContent = online ? '照片會送到 OpenAI 畫成貓圖，本站不保存原始照片。生成好的貓會公開在網友的貓牆上。'
     : m === 'wait' ? '' : (m === 'closed' ? '生成功能還沒開放：' : '') + '按下去只會在這台裝置上預覽，照片只留在你的瀏覽器裡。';
 }
 function btnText(){ return mode === 'online' ? '生成我家的貓' : (mode === 'wait' ? '正在連線…' : '在這裡預覽我家的貓'); }
