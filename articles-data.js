@@ -61,6 +61,25 @@ window.ARTICLES = [
   },
 
   {
+    id: "from-like-save-to-like-apply",
+    url: "articles/from-like-save-to-like-apply/",
+    date: "2026-12-31",
+    updated: "2026-12-31",
+    title: "從點讚收藏到點讚應用｜我直接叫 AI 幫我去爬我所有點讚的文章，然後直接幫我實踐",
+    problem: "看到好文章就按讚、收藏，之後沒有再打開，也沒有拿來用。",
+    audience: "按讚和收藏很多、想讓 AI 幫忙把按過的讚找回來整理，並挑幾樣真的拿來用的人。",
+    summary: "以前看到好文章就是按讚、收藏，然後沒有再打開。這篇分享我現在的做法：請 AI 把我在 Threads、Instagram、YouTube 按過的讚找回來，分析我想怎麼用，做成一張表。附可以直接複製的指令、三天 45 則的實例，以及動手前要知道的平台條款。",
+    tags: {
+      topic: ["AI工作流", "AIAgent"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["three-skills-2027-lauren-tan", "claude-in-chrome-upload-video", "ai-checks-line-oa-inbox"],
+    cover: { wide: "images/articles/from-like-save-to-like-apply-cover.jpg" }
+  },
+
+  {
     id: "teach-your-own-ai-well",
     url: "articles/teach-your-own-ai-well/",
     date: "2026-12-31",
@@ -94,7 +113,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["before-installing-others-skill", "ai-rule-file-slimming"],
+    related: ["before-installing-others-skill", "ai-rule-file-slimming", "from-like-save-to-like-apply"],
     cover: { wide: "images/articles/three-skills-2027-lauren-tan-cover.jpg" }
   },
 
@@ -1553,7 +1572,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["make-your-ai-secretary", "claude-in-chrome-upload-video", "loop-engineering-guardrails", "ai-agent-when-computer-off", "ai-data-red-lines", "line-web-agent-risk"],
+    related: ["make-your-ai-secretary", "claude-in-chrome-upload-video", "loop-engineering-guardrails", "ai-agent-when-computer-off", "ai-data-red-lines", "line-web-agent-risk", "from-like-save-to-like-apply"],
     cover: { wide: "images/articles/ai-checks-line-oa-inbox-cover.jpg" }
   },
 
@@ -1931,7 +1950,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["agent-web-turning-point", "how-ai-connects-software", "agent-workflow-builds-automation", "ai-era-websites-for-agents", "claude-beat-synced-video", "ai-checks-line-oa-inbox", "line-web-agent-risk"],
+    related: ["agent-web-turning-point", "how-ai-connects-software", "agent-workflow-builds-automation", "ai-era-websites-for-agents", "claude-beat-synced-video", "ai-checks-line-oa-inbox", "line-web-agent-risk", "from-like-save-to-like-apply"],
     cover: { wide: "images/articles/claude-in-chrome-upload-video-cover.jpg" }
   },
 
