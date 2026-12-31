@@ -116,7 +116,7 @@ if(fs.existsSync(path.join(out,'members')))throw new Error('建置產物不可�
 {const {buildIndex}=await import('../../cloudflare/member-reco.mjs');const today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
 fs.writeFileSync(path.join(out,'reco-articles.json'),JSON.stringify(buildIndex(files,f=>fs.readFileSync(path.join(root,f),'utf8'),today)));}
 // 會員限定課程（2026-12-09）：functions/courses/<slug>/ 有閘門的課，整個資料夾都要經 Functions，否則靜態檔會繞過登入檢查
-const gatedRoutes=['/join/*'];
+const gatedRoutes=['/join/*','/go/*','/admin/go','/admin/go/*'];
 const gatedDir=path.join(root,'functions','courses');
 if(fs.existsSync(gatedDir))for(const slug of fs.readdirSync(gatedDir)){
   if(!/^[a-z0-9][a-z0-9-]*$/.test(slug))throw new Error('會員課程資料夾名格式錯：'+slug);

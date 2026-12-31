@@ -973,7 +973,7 @@ async function membersInner(context, deps) {
       const aggHtml = !agg ? '' : '<p><small>只有次數，不顯示是誰。</small></p>' + Object.entries(aggNames).map(([k2, label]) =>
         `<h4>${label}</h4>${agg[k2].length ? `<ol>${agg[k2].map(a => `<li><a href="${esc(a.page)}">${esc(a.title)}</a> <small>${a.count}</small></li>`).join('')}</ol>` : '<p><small>還沒有。</small></p>'}`).join('');
       const counts = await legacyCount(cfg.files).then(c => `${c.buyers} 個買課 Email、${c.binds} 筆手動綁定（登入時自動對上「你上過的課」）`, () => '讀取失敗，請檢查 _system/legacy.json');
-      const topInner = `<ul class="plist"><li><a href="/stats.html">流量數據</a><small>大家最近看哪些頁、問咪卡什麼（照舊要輸入儀表板密碼）</small></li></ul>`
+      const topInner = `<ul class="plist"><li><a href="/stats.html">流量數據</a><small>大家最近看哪些頁、問咪卡什麼（照舊要輸入儀表板密碼）</small></li><li><a href="/admin/go/">短網址與 QR code</a><small>建立簡報用的 QR code，看多少人掃、從哪裡來</small></li></ul>`
         + fold('看學員登入後的樣子', `<p><small>選一堂課，看那堂課的學員看到什麼。</small></p>${pick('course:', '課程')}`, sim.startsWith('course:'))
         + fold('看合作夥伴、陪跑客戶登入後的樣子', `<p><small>選一個夥伴，看對方看到什麼。</small></p>${pick('org:', '夥伴')}`, sim.startsWith('org:'))
         + (readersHtml ? fold('讀者閱讀紀錄', readersHtml, !!rq) : '') + (aggHtml ? fold('讀者回饋', aggHtml) : '')
