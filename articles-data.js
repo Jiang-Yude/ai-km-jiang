@@ -45,7 +45,7 @@ window.ARTICLES = [
     id: "ai-replaced-19-companies-checked",
     url: "articles/ai-replaced-19-companies-checked/",
     date: "2026-12-31",
-    updated: "2026-12-31",
+    updated: "2027-01-01",
     title: "被說「AI 取代」的 19 家公司，哪些真的跟 AI 有關？｜查完財報與報導：4 家有佐證、8 家部分有關、7 家是別的原因",
     problem: "在社群上看到「被 AI 取代的公司」這類圖卡，想知道哪些是真的。",
     audience: "在社群上看到這類圖卡想知道哪些是真的人，以及在賣線上課、做會員、接案，或靠搜尋把人帶進網站，想看有數字的案例的人。",
