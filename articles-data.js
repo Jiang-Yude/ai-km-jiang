@@ -42,6 +42,25 @@ window.ARTICLES = [
   },
 
   {
+    id: "teach-your-own-ai-well",
+    url: "articles/teach-your-own-ai-well/",
+    date: "2026-12-31",
+    updated: "2026-12-31",
+    title: "什麼叫做把自己的 AI 員工教好？｜一人公司這樣訓練，用 AI 放大自己的特色",
+    problem: "一人公司把事情交給 AI 員工，做出來都像 AI 假人；自己改又每次都要重改。",
+    audience: "一人公司、想請 AI 員工幫忙又怕 AI 味、不知道怎麼教的人。",
+    summary: "一人公司訓練 AI 員工的核心，是把自己改過的地方教回去，讓 AI 放大自己的特色。實際應用是 Threads 海巡：有些人用 AI 全自動海巡跟留言，看起來像 AI 假人，反而是反效果。江江教練的做法是 AI 去巡、整理、擬草稿，要不要回、要講什麼、改稿都由自己決定。文中有 Threads 海巡的分工流程表、教 AI 員工的四個步驟、留言貼文客戶信的分工對照，以及三段可直接貼的指令。",
+    tags: {
+      topic: ["AI工作流", "AI應用", "品牌資產"],
+      level: ["基礎"],
+      content_type: ["觀點文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["teach-ai-not-learn-ai", "threads-patrol-with-ai", "make-ai-stop-repeating-mistakes", "threads-brand-editors-patrol-2026"],
+    cover: { wide: "images/articles/teach-your-own-ai-well-cover.jpg" }
+  },
+
+  {
     id: "three-skills-2027-lauren-tan",
     url: "articles/three-skills-2027-lauren-tan/",
     date: "2026-12-31",
@@ -132,7 +151,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-memory-not-shared-agents-md", "rules-need-an-engine", "caught-ai-slacking-into-rules", "learn-mechanism-not-tools", "ai-editor-thinking-engine"],
+    related: ["ai-memory-not-shared-agents-md", "rules-need-an-engine", "caught-ai-slacking-into-rules", "learn-mechanism-not-tools", "ai-editor-thinking-engine", "teach-your-own-ai-well"],
     cover: { wide: "images/articles/make-ai-stop-repeating-mistakes-cover.jpg" }
   },
 
@@ -1024,7 +1043,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["threads-patrol-with-ai", "ai-live-chat-analysis-election-night", "openrouter-nvidia-nemotron-free", "ai-content-topic-picking", "site-social-interlink"],
+    related: ["threads-patrol-with-ai", "ai-live-chat-analysis-election-night", "openrouter-nvidia-nemotron-free", "ai-content-topic-picking", "site-social-interlink", "teach-your-own-ai-well"],
     cover: { wide: "images/articles/threads-brand-editors-patrol-2026-cover.jpg" }
   },
 
@@ -1403,7 +1422,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["five-loops-content-line", "small-site-security-checklist", "ai-content-topic-picking", "site-social-interlink", "what-is-loop-engineering", "openrouter-nvidia-nemotron-free"]
+    related: ["five-loops-content-line", "small-site-security-checklist", "ai-content-topic-picking", "site-social-interlink", "what-is-loop-engineering", "openrouter-nvidia-nemotron-free", "teach-your-own-ai-well"]
   },
 
   {
@@ -4280,7 +4299,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["ten-year-anchor", "ai-native-not-transformation", "timing-and-forecast", "one-on-one-questions", "how-to-train-your-ai-employee", "cognitive-debt", "build-your-own-dictionary", "slides-by-audience-sop", "why-ai-sounds-smart-but-gets-it-wrong", "event-photos-ai-dedupe"]
+    related: ["ten-year-anchor", "ai-native-not-transformation", "timing-and-forecast", "one-on-one-questions", "how-to-train-your-ai-employee", "cognitive-debt", "build-your-own-dictionary", "slides-by-audience-sop", "why-ai-sounds-smart-but-gets-it-wrong", "event-photos-ai-dedupe", "teach-your-own-ai-well"]
   },
 
   {
