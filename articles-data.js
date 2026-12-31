@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "three-skills-2027-lauren-tan",
+    url: "articles/three-skills-2027-lauren-tan/",
+    date: "2026-12-31",
+    updated: "2026-12-31",
+    title: "2027 年 AI Agent 只需要三個 Skill 嗎？｜Lauren Tan（土豆姐）說的三份 AI 工作手冊：白話整理、社群實作與知識工作者的對照",
+    problem: "在社群上看到「2027 年 Agent 只需要三個 Skill」，不知道原文到底講什麼；寫給 AI 的說明越寫越多，不確定它有沒有全部讀進去。",
+    audience: "想知道這則貼文原文講什麼、社群版本能不能直接下載來用，以及工程師的做法哪些搬得過來的 AI 使用者。",
+    summary: "工程師 Lauren Tan（人稱土豆姐）在 X 說，2027 年 Agent 可能只需要三個 Skill：設計原則、專案目標、實證研究。這篇整理她是誰、原帖與補充圖說了什麼和沒說什麼、社群照她的話寫的開源版本與四份小規模實測，再拿她的做法對照一個知識工作者自己的規則與 Skill，分成已在用、有一半、可參考、可能不適合。附一段可以貼給 AI 的盤點指令，檢查你寫的說明有沒有被整份讀到。",
+    tags: {
+      topic: ["AI工作流", "AIAgent", "技能包設計"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["before-installing-others-skill", "ai-rule-file-slimming"],
+    cover: { wide: "images/articles/three-skills-2027-lauren-tan-cover.jpg" }
+  },
+
+  {
     id: "ai-3d-character-four-attempts",
     url: "articles/ai-3d-character-four-attempts/",
     date: "2026-12-30",
@@ -3203,7 +3222,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["rule-file-rebound", "how-to-verify-ai-rule-changes", "three-levels-of-cross-review", "let-ai-review-itself", "tag-wiki-method", "ai-understands-ei-ha", "claude-or-chatgpt-rules-first", "ai-memory-retirement-five-layers"],
+    related: ["rule-file-rebound", "how-to-verify-ai-rule-changes", "three-levels-of-cross-review", "let-ai-review-itself", "tag-wiki-method", "ai-understands-ei-ha", "claude-or-chatgpt-rules-first", "ai-memory-retirement-five-layers", "three-skills-2027-lauren-tan"],
     cover: { wide: "images/articles/ai-rule-file-slimming-cover.jpg" }
   },
 
@@ -4078,7 +4097,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["after-ai-says-remembered", "long-document-review-layers", "dual-track-planning-loop", "copied-mechanism-is-no-mechanism", "ai-user-testing", "ai-employee-tests-new-tools", "claude-beat-synced-video", "ai-voice-clone-taiwan-accent"]
+    related: ["after-ai-says-remembered", "long-document-review-layers", "dual-track-planning-loop", "copied-mechanism-is-no-mechanism", "ai-user-testing", "ai-employee-tests-new-tools", "claude-beat-synced-video", "ai-voice-clone-taiwan-accent", "three-skills-2027-lauren-tan"]
   },
 
   {
