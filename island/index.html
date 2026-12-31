@@ -1,0 +1,4079 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta name="robots" content="noindex">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>知識島</title>
+  <style>
+    :root {
+      --bg: #fefcf8;
+      --surface: #faf5ec;
+      --ink: #1a1612;
+      --ink-secondary: #3a342d;
+      --ink-muted: #6a635a;
+      --border: #d8cdb8;
+      --road: #a08144;
+      --coral: #e85a4f;
+      --peach: #e8884b;
+      --mint: #4d9c7d;
+      --sky: #5689b8;
+      --lavender: #8674b2;
+      --sand: #a08144;
+      --sage: #5f7553;
+      --panel-width: 272px;
+      --drawer-width: 324px;
+      --game-shadow: 0 8px 24px rgba(107,74,42,.08);
+      --game-shadow-sm: 0 8px 24px rgba(107,74,42,.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    /* 主版面容器 */
+    .app {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 左側篩選面板（桌機，遊戲介面硬邊外框） */
+    .sidebar {
+      width: var(--panel-width);
+      flex-shrink: 0;
+      height: 100%;
+      background-color: var(--surface);
+      border-right: 1px solid var(--line, #d8cdb8);
+      box-shadow: 3px 0 0 #1a1612;
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+      transition: margin-left 0.24s ease, transform 0.24s ease;
+    }
+
+    .sidebar.collapsed {
+      margin-left: calc(var(--panel-width) * -1);
+      box-shadow: none;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line, #d8cdb8);
+      background-color: #f4ebd9;
+      flex-shrink: 0;
+    }
+
+    .sidebar-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .icon-btn {
+      background: var(--bg);
+      border: 1px solid var(--line, #d8cdb8);
+      border-radius: 10px;
+      padding: 4px 12px;
+      min-height: 36px;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: var(--game-shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: #f3eadb;
+    }
+
+    .icon-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 0 8px 24px rgba(107,74,42,.08);
+    }
+
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .filter-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: opacity 0.2s ease;
+    }
+
+    .filter-section.disabled {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .section-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .radio-item,
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 5px 8px;
+      border-radius: 8px;
+      color: var(--ink-secondary);
+      user-select: none;
+    }
+
+    .radio-item:hover,
+    .check-item:hover {
+      background-color: #f3eadb;
+    }
+
+    .radio-item input,
+    .check-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--sand);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 跟我有關 步數滑桿 */
+    .hop-box {
+      margin-top: 4px;
+      padding: 10px 12px;
+      background-color: var(--bg);
+      border: 1px solid var(--line, #d8cdb8);
+      border-radius: 10px;
+      box-shadow: var(--game-shadow-sm);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hop-box.visible {
+      display: flex;
+    }
+
+    .hop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .hop-value {
+      font-weight: 700;
+      color: var(--coral);
+    }
+
+    .hop-slider {
+      width: 100%;
+      accent-color: var(--coral);
+      cursor: pointer;
+    }
+
+    .hop-note {
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    /* 主題與難度 膠囊式複選 */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      background-color: var(--bg);
+      border: 1px solid var(--line, #d8cdb8);
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      user-select: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .chip-check:hover {
+      background-color: #f3eadb;
+    }
+
+    .chip-check input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--sand);
+      cursor: pointer;
+    }
+
+    .chip-check.active {
+      background-color: #f2e8d5;
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: var(--game-shadow-sm);
+    }
+
+    /* 開關列 */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background-color: var(--bg);
+      border: 1px solid var(--line, #d8cdb8);
+      border-radius: 10px;
+      box-shadow: var(--game-shadow-sm);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      background-color: var(--border);
+      border: 1px solid var(--line, #d8cdb8);
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: var(--bg);
+      border: 1px solid var(--line, #d8cdb8);
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .switch-track {
+      background-color: var(--sand);
+    }
+
+    .switch input:checked + .switch-track .switch-thumb {
+      transform: translateX(20px);
+    }
+
+    /* 儲存與還原按鈕 */
+    .save-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .primary-btn {
+      flex: 1;
+      background-color: var(--sand);
+      color: var(--bg);
+      border: 1px solid var(--line, #d8cdb8);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: var(--game-shadow);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      background-color: #8c7039;
+    }
+
+    .primary-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 8px 24px rgba(107,74,42,.08);
+    }
+
+    .secondary-btn {
+      background-color: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line, #d8cdb8);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: var(--game-shadow);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .secondary-btn:hover {
+      background-color: #f3eadb;
+    }
+
+    .secondary-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 8px 24px rgba(107,74,42,.08);
+    }
+
+    .save-status {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--mint);
+      min-height: 21px;
+    }
+
+    .panel-footnote {
+      font-size: 14px;
+      color: var(--ink-muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* 地圖主區域 */
+    .map-stage {
+      flex: 1;
+      position: relative;
+      height: 100%;
+      background-color: var(--bg);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    /* 桌機展開面板浮動按鈕 */
+    .sidebar-open-btn {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 15;
+      background-color: var(--surface);
+      border: 1px solid var(--line, #d8cdb8);
+      border-radius: 10px;
+      padding: 9px 14px;
+      box-shadow: var(--game-shadow);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      display: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .sidebar-open-btn:hover {
+      background-color: #f3eadb;
+    }
+
+    .sidebar-open-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 8px 24px rgba(107,74,42,.08);
+    }
+
+    .sidebar.collapsed ~ .map-stage .sidebar-open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 左上角標題區 */
+    .map-title-box {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      pointer-events: none;
+      max-width: calc(100% - 32px);
+      background-color: var(--bg);
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line, #d8cdb8);
+      box-shadow: var(--game-shadow);
+      transition: left 0.24s ease;
+    }
+
+    .sidebar.collapsed ~ .map-stage .map-title-box {
+      left: 118px;
+    }
+
+    .map-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .map-subtitle {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* 左下角縮放段位小標 */
+    .zoom-tier-badge {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      z-index: 10;
+      background-color: var(--surface);
+      border: 1px solid var(--line, #d8cdb8);
+      border-radius: 999px;
+      box-shadow: var(--game-shadow);
+      padding: 7px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      pointer-events: none;
+    }
+
+    /* 右下角縮放控制 */
+    .zoom-controls {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .zoom-btn {
+      background-color: var(--surface);
+      border: 1px solid var(--line, #d8cdb8);
+      border-radius: 12px;
+      box-shadow: var(--game-shadow);
+      min-width: 44px;
+      height: 44px;
+      padding: 0 14px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .zoom-btn:hover {
+      background-color: #f3eadb;
+    }
+
+    .zoom-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 8px 24px rgba(107,74,42,.08);
+    }
+
+    .zoom-btn.fit-btn {
+      font-size: 14px;
+      padding: 0 16px;
+    }
+
+    /* 手機版下方篩選按鈕 */
+    .mobile-filter-btn {
+      display: none;
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      z-index: 12;
+      background-color: var(--sand);
+      color: var(--bg);
+      border: 1px solid var(--line, #d8cdb8);
+      border-radius: 12px;
+      box-shadow: var(--game-shadow);
+      height: 44px;
+      padding: 0 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* SVG 畫布與 2.5D 互動回饋（僅用 CSS transition，無 filter 與持續動畫迴圈） */
+    #mapSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      user-select: none;
+    }
+
+    #mapSvg.dragging {
+      cursor: grabbing;
+    }
+
+    .edge-group {
+      transition: opacity 0.2s ease;
+    }
+
+    .edge-outer {
+      stroke: #8f7139;
+      stroke-width: 15px;
+      stroke-linecap: round;
+      fill: none;
+      transition: stroke 0.18s ease, stroke-width 0.18s ease;
+    }
+
+    .edge-inner {
+      stroke: #e2c68c;
+      stroke-width: 9.5px;
+      stroke-linecap: round;
+      fill: none;
+      transition: stroke 0.18s ease, stroke-width 0.18s ease;
+    }
+
+    .edge-group.highlighted .edge-outer {
+      stroke: #6e5222;
+      stroke-width: 17px;
+    }
+
+    .edge-group.highlighted .edge-inner {
+      stroke: #f3dc9e;
+      stroke-width: 11px;
+    }
+
+    .land-group {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .land-hover-lift {
+      transform: translateY(0px);
+      transition: transform 0.18s ease;
+    }
+
+    .land-group:hover .land-hover-lift {
+      transform: translateY(-6px);
+    }
+
+    .land-tint {
+      fill: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, fill 0.18s ease;
+    }
+
+    .land-group:hover .land-tint {
+      fill: #ffffff;
+      opacity: 0.28;
+    }
+
+    .land-group.dimmed .land-tint {
+      fill: #7d766c;
+      opacity: 0.52;
+    }
+
+    .land-group.dimmed:hover .land-tint {
+      fill: #ffffff;
+      opacity: 0.22;
+    }
+
+    .select-ring {
+      fill: none;
+      stroke: #e85a4f;
+      stroke-width: 4.5px;
+      stroke-linejoin: round;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .land-group.selected .select-ring {
+      opacity: 1;
+    }
+
+    /* 近看時強化小屋細節線條清晰度 */
+    .house-detail {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    #viewport.zoom-close .house-detail {
+      opacity: 1;
+    }
+
+    .semantic-layer {
+      transition: opacity 0.2s ease;
+    }
+
+    .semantic-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .semantic-visible {
+      opacity: 1;
+    }
+
+    .label-shadow {
+      fill: #1a1612;
+    }
+
+    .label-plate {
+      fill: #ffffff;
+      stroke: #1a1612;
+      stroke-width: 2;
+    }
+
+    .label-name {
+      fill: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .label-count {
+      fill: var(--ink-muted);
+      font-size: 14px;
+      font-weight: 600;
+      text-anchor: middle;
+    }
+
+    .label-topics {
+      fill: var(--ink-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      text-anchor: middle;
+    }
+
+    .lighthouse-group {
+      pointer-events: none;
+    }
+
+    .pin-group {
+      pointer-events: none;
+    }
+
+    /* 右側資訊抽屜（桌機，遊戲介面硬邊外框） */
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: var(--drawer-width);
+      max-width: 100vw;
+      height: 100%;
+      background-color: var(--surface);
+      border-left: 1px solid var(--line, #d8cdb8);
+      box-shadow: -3px 0 0 #1a1612;
+      z-index: 30;
+      transform: translateX(100%);
+      transition: transform 0.24s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line, #d8cdb8);
+      background-color: #f4ebd9;
+      flex-shrink: 0;
+    }
+
+    .drawer-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .drawer-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid var(--line, #d8cdb8);
+      flex-shrink: 0;
+    }
+
+    .drawer-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .meta-card {
+      background-color: var(--bg);
+      border: 1px solid var(--line, #d8cdb8);
+      border-radius: 10px;
+      box-shadow: var(--game-shadow-sm);
+      padding: 10px 12px;
+    }
+
+    .meta-label {
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .meta-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .drawer-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+
+    .dc-note{font-size:12px;color:var(--ink-faint,#8a7f6c);line-height:1.6}
+    .dc-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .dc-num{background:#faf5ec;border:1px solid #e6dcc8;border-radius:10px;padding:8px 6px;text-align:center}
+    .dc-num b{display:block;font-size:17px;color:var(--ink)}
+    .dc-num span{font-size:11px;color:#8a7f6c}
+    .dc-list{display:flex;flex-direction:column;gap:6px}
+    .dc-item{display:block;background:#fff;border:1px solid #e6dcc8;border-radius:10px;padding:9px 11px;text-decoration:none;color:inherit;line-height:1.5}
+    a.dc-item:hover{border-color:#e85a4f}
+    .dc-item .dc-k{font-size:11px;color:#a08144;letter-spacing:.04em}
+    .dc-item .dc-t{font-size:13.5px;font-weight:600;color:var(--ink)}
+    .dc-item .dc-q{font-size:12.5px;color:#5d5546;margin-top:2px}
+
+    .dc-cards{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+    .dc-cards button{flex:0 0 46%;padding:0;border:1px solid #e6dcc8;border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in;scroll-snap-align:start}
+    .dc-cards img{display:block;width:100%;height:auto}
+    .dc-cta{display:flex;flex-direction:column;gap:8px;background:#faf5ec;border:1px solid #e6dcc8;border-radius:12px;padding:12px}
+    .dc-cta-t{font-size:13.5px;font-weight:700;color:var(--ink)}
+    .dc-cta-row{display:flex;gap:8px;flex-wrap:wrap}
+    .dc-cta-row a{flex:1 1 120px;text-align:center;text-decoration:none;font-size:13px;font-weight:600;padding:9px 10px;border-radius:999px;border:1px solid #d8cdb8;color:var(--ink);background:#fff}
+    .dc-cta-row a.pri{background:#e85a4f;border-color:#e85a4f;color:#fff}
+    .dc-light{position:fixed;inset:0;background:rgba(40,32,20,.72);display:none;align-items:center;justify-content:center;z-index:999;cursor:zoom-out;padding:16px}
+    .dc-light.on{display:flex}
+    .dc-light img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+
+    .dc-lock{display:flex;gap:10px;align-items:flex-start;background:#f4efe4;border:1px dashed #c9bda4;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#5d5546;line-height:1.6}
+    .dc-lock b{display:block;color:var(--ink);font-size:13px}
+    .dc-lock-ic{flex:0 0 auto;width:22px;height:22px;border-radius:6px;background:#a08144;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+    .drawer-block-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-pill {
+      background-color: var(--bg);
+      border: 1px solid var(--line, #d8cdb8);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .neighbor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .neighbor-btn {
+      width: 100%;
+      text-align: left;
+      background-color: var(--bg);
+      border: 1px solid var(--line, #d8cdb8);
+      border-radius: 10px;
+      box-shadow: var(--game-shadow-sm);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .neighbor-btn:hover {
+      background-color: #f3eadb;
+    }
+
+    .neighbor-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 0 8px 24px rgba(107,74,42,.08);
+    }
+
+    .neighbor-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .neighbor-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1px solid var(--line, #d8cdb8);
+      flex-shrink: 0;
+    }
+
+    .neighbor-arrow {
+      color: var(--ink-muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .enter-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line, #d8cdb8);
+    }
+
+    .enter-hint {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--coral);
+      min-height: 21px;
+    }
+
+    /* 手機版遮罩 */
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(26, 22, 18, 0.32);
+      z-index: 18;
+    }
+
+    .mobile-backdrop.visible {
+      display: block;
+    }
+
+    /* 手機版響應式（<= 768px，390px 不橫向捲動） */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 76vh;
+        max-height: 76vh;
+        margin-left: 0;
+        border-right: none;
+        border-top: 1px solid var(--line, #d8cdb8);
+        box-shadow: 0 -3px 0 #1a1612;
+        border-radius: 16px 16px 0 0;
+        transform: translateY(100%);
+      }
+
+      .sidebar.collapsed {
+        margin-left: 0;
+        transform: translateY(100%);
+      }
+
+      .sidebar.mobile-open {
+        transform: translateY(0);
+      }
+
+      .sidebar-header {
+        border-radius: 14px 14px 0 0;
+      }
+
+      .sidebar-open-btn,
+      .sidebar.collapsed ~ .map-stage .sidebar-open-btn {
+        display: none;
+      }
+
+      .sidebar.collapsed ~ .map-stage .map-title-box,
+      .map-title-box {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        max-width: calc(100% - 24px);
+        padding: 8px 12px;
+      }
+
+      .map-title {
+        font-size: 18px;
+      }
+
+      .mobile-filter-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        left: 12px;
+        bottom: 14px;
+      }
+
+      .zoom-tier-badge {
+        left: 12px;
+        bottom: 68px;
+      }
+
+      .zoom-controls {
+        right: 12px;
+        bottom: 14px;
+        gap: 6px;
+      }
+
+      .zoom-btn {
+        min-width: 42px;
+        height: 42px;
+        padding: 0 12px;
+      }
+
+      .drawer {
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 72vh;
+        max-height: 72vh;
+        border-left: none;
+        border-top: 1px solid var(--line, #d8cdb8);
+        box-shadow: 0 -3px 0 #1a1612;
+        border-radius: 16px 16px 0 0;
+        transform: translateY(100%);
+      }
+
+      .drawer-header {
+        border-radius: 14px 14px 0 0;
+      }
+
+      .drawer.open {
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 左側篩選面板 -->
+    <aside class="sidebar" id="sidebar" aria-label="篩選面板">
+      <div class="sidebar-header">
+        <span class="sidebar-title">篩選與檢視</span>
+        <button type="button" class="icon-btn" id="closeSidebarBtn">收合</button>
+      </div>
+      <div class="sidebar-body">
+        <!-- 怎麼看 -->
+        <div class="filter-section">
+          <div class="section-label">怎麼看</div>
+          <div class="option-list" id="modeList">
+            <label class="radio-item">
+              <input type="radio" name="viewMode" value="all" checked />
+              <span>全部</span>
+            </label>
+            <label class="radio-item">
+              <input type="radio" name="viewMode" value="selected" />
+              <span>只看我選的</span>
+            </label>
+            <label class="radio-item">
+              <input type="radio" name="viewMode" value="related" />
+              <span>跟我有關</span>
+            </label>
+            <label class="radio-item">
+              <input type="radio" name="viewMode" value="explore" />
+              <span>新探索</span>
+            </label>
+            <label class="radio-item">
+              <input type="radio" name="viewMode" value="recent" />
+              <span>最新消息</span>
+            </label>
+          </div>
+          <div class="hop-box" id="hopBox">
+            <div class="hop-header">
+              <span>從你在這裡出發，幾步以內</span>
+              <span class="hop-value" id="hopValueText">1 步</span>
+            </div>
+            <input type="range" class="hop-slider" id="hopSlider" min="1" max="3" step="1" value="1" />
+            <div class="hop-note">大廳是大家共有的，不算一步</div>
+          </div>
+        </div>
+
+        <!-- 主題複選 -->
+        <div class="filter-section disabled" id="topicSection">
+          <div class="section-label">主題</div>
+          <div class="chip-group" id="topicList"></div>
+        </div>
+
+        <!-- 內容難度複選 -->
+        <div class="filter-section disabled" id="levelSection">
+          <div class="section-label">內容難度</div>
+          <div class="chip-group" id="levelList"></div>
+        </div>
+
+        <!-- 只留連得到的 -->
+        <label class="toggle-row">
+          <span class="toggle-text">只留連得到的</span>
+          <span class="switch">
+            <input type="checkbox" id="hideDimmedToggle" />
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+
+        <!-- 存成我的地圖與還原 -->
+        <div class="save-actions">
+          <div class="btn-row">
+            <button type="button" class="primary-btn" id="saveMapBtn">存成我的地圖</button>
+            <button type="button" class="secondary-btn" id="resetMapBtn">還原預設</button>
+          </div>
+          <div class="save-status" id="saveStatus" aria-live="polite"></div>
+        </div>
+
+        <div class="panel-footnote">主題與難度是示意資料。</div>
+      </div>
+    </aside>
+
+    <!-- 手機版背景遮罩 -->
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+    <!-- 地圖主舞台 -->
+    <main class="map-stage" id="mapStage">
+      <button type="button" class="sidebar-open-btn" id="openSidebarBtn">開啟篩選</button>
+
+      <div class="map-title-box" id="mapTitleBox">
+        <div class="title-row"><h1 class="map-title">知識島</h1><button type="button" class="intro-toggle" id="introToggle" aria-expanded="false" aria-controls="introPop" aria-label="知識島說明">!</button></div>
+        <ol class="intro-pop" id="introPop" hidden>
+          <li>一塊地是一群人，形狀和配色由那塊地的主人決定。</li>
+          <li>拉遠看整個社群；拉近會出現人數，再近會出現這塊地在談的主題。</li>
+          <li>用右下角的按鈕放大縮小，拖曳可以移動。</li>
+          <li>登入後會標出你在哪一塊地，還能勾主題或難度，只看有關的。這部分還在規劃，現在是示意。</li>
+        </ol>
+      </div>
+      <style>
+        .map-title-box{pointer-events:auto;padding:8px 12px !important;max-width:300px}
+        .title-row{display:flex;align-items:center;gap:8px}
+        .title-row .map-title{margin:0;font-size:17px}
+        .intro-toggle{width:22px;height:22px;border-radius:50%;border:1px solid #d8cdb8;background:#fff;color:#6a635a;font:inherit;font-size:13px;font-weight:700;line-height:1;padding:0;cursor:pointer}
+        .intro-toggle[aria-expanded="true"]{background:#a08144;border-color:#a08144;color:#fff}
+        .zoom-tier-badge{visibility:hidden !important}
+        .intro-pop{margin:0 0 8px;padding:0 0 8px 1.4em;border-bottom:1px solid #e8dfc9;font-size:13px;line-height:1.7;color:#3a342d}
+        .intro-pop li{margin:0 0 5px}
+        .intro-pop li:last-child{margin-bottom:0}
+        .map-title-box{display:flex;flex-direction:column-reverse}
+      </style>
+      <script>
+        (function(){var t=document.getElementById("introToggle"),p=document.getElementById("introPop");
+          function set(o){p.hidden=!o;t.setAttribute("aria-expanded",o?"true":"false");}
+          t.addEventListener("click",function(){set(p.hidden);});
+          document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false);});})();
+      </script>
+
+      <svg id="mapSvg" aria-label="知識島社群地圖">
+        <g id="viewport">
+          <g id="groundLayer"></g>
+          <g id="edgesLayer"></g>
+          <g id="landsLayer"></g>
+          <g id="lighthouseLayer"></g>
+          <g id="pinLayer"></g>
+        </g>
+      </svg>
+
+      <div class="zoom-tier-badge" id="zoomTierBadge">中距離</div>
+
+      <button type="button" class="mobile-filter-btn" id="mobileFilterBtn">篩選</button>
+
+      <div class="zoom-controls" id="zoomControls">
+        <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="放大">＋</button>
+        <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="縮小">－</button>
+        <button type="button" class="zoom-btn fit-btn" id="fitAllBtn">看全部</button>
+        <button type="button" class="zoom-btn fit-btn" id="homeBtn">回到我這裡</button>
+      </div>
+    </main>
+
+    <!-- 右側 / 下方資訊抽屜 -->
+    <aside class="drawer" id="infoDrawer" aria-label="地塊資訊">
+      <div class="drawer-header">
+        <div class="drawer-title-wrap">
+          <span class="drawer-swatch" id="drawerSwatch"></span>
+          <h2 class="drawer-title" id="drawerTitle">知識社群大廳</h2>
+        </div>
+        <button type="button" class="icon-btn" id="closeDrawerBtn">關閉</button>
+      </div>
+      <div class="drawer-body">
+        <div class="drawer-meta-grid">
+          <div class="meta-card">
+            <div class="meta-label">成員規模</div>
+            <div class="meta-value" id="drawerPeople">2,000 多人</div>
+          </div>
+          <div class="meta-card">
+            <div class="meta-label">最近更新</div>
+            <div class="meta-value" id="drawerUpdated">1 天前</div>
+          </div>
+        </div>
+
+        <div id="drawerContent" style="display:flex;flex-direction:column;gap:14px"></div>
+
+        <div class="drawer-block">
+          <div class="drawer-block-title">主題</div>
+          <div class="tag-list" id="drawerTopics"></div>
+        </div>
+
+        <div class="drawer-block">
+          <div class="drawer-block-title">有哪些難度的內容</div>
+          <div class="tag-list" id="drawerLevels"></div>
+        </div>
+
+        <div class="drawer-block">
+          <div class="drawer-block-title">連到哪裡</div>
+          <div class="neighbor-list" id="drawerNeighbors"></div>
+        </div>
+
+        <div class="enter-block">
+          <button type="button" class="primary-btn" id="enterLandBtn">進去看看</button>
+          <div class="enter-hint" id="enterHint" aria-live="polite"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. 資料設定（可獨立替換，與繪圖邏輯分離）
+      ===================================================================== */
+
+      /* 每種色系包含：頂面、左側面、中側面、右側面、外框、屋頂左右色 */
+      var PALETTE = {
+        sand: {
+          fill: "#efe3c8",
+          sideLeft: "#cbb78d",
+          sideMid: "#bda576",
+          sideRight: "#a68c58",
+          stroke: "#6f582b",
+          roofL: "#b89452",
+          roofR: "#8c6d36",
+          dot: "#a08144"
+        },
+        sandLight: {
+          fill: "#f7f0e2",
+          sideLeft: "#dfd2b9",
+          sideMid: "#d1c2a4",
+          sideRight: "#bfb090",
+          stroke: "#8f7d5d",
+          roofL: "#c4b496",
+          roofR: "#9e8d70",
+          dot: "#a08144"
+        },
+        coral: {
+          fill: "#fbd7d4",
+          sideLeft: "#e89891",
+          sideMid: "#dc8078",
+          sideRight: "#c9665d",
+          stroke: "#9a352c",
+          roofL: "#e85a4f",
+          roofR: "#c44238",
+          dot: "#e85a4f"
+        },
+        peach: {
+          fill: "#fce2cd",
+          sideLeft: "#eba97a",
+          sideMid: "#df945f",
+          sideRight: "#cc7d46",
+          stroke: "#995224",
+          roofL: "#e8884b",
+          roofR: "#c26a32",
+          dot: "#e8884b"
+        },
+        mint: {
+          fill: "#d3ece1",
+          sideLeft: "#8cc4ac",
+          sideMid: "#72b397",
+          sideRight: "#5a9c80",
+          stroke: "#2f6b53",
+          roofL: "#4d9c7d",
+          roofR: "#387a60",
+          dot: "#4d9c7d"
+        },
+        sky: {
+          fill: "#d5e5f2",
+          sideLeft: "#8fb4d4",
+          sideMid: "#78a2c7",
+          sideRight: "#618db5",
+          stroke: "#365f85",
+          roofL: "#5689b8",
+          roofR: "#3f6d96",
+          dot: "#5689b8"
+        },
+        lavender: {
+          fill: "#e2dcf0",
+          sideLeft: "#b2a4d4",
+          sideMid: "#9d8cc4",
+          sideRight: "#8876b3",
+          stroke: "#57487d",
+          roofL: "#8674b2",
+          roofR: "#685891",
+          dot: "#8674b2"
+        },
+        sage: {
+          fill: "#dce6d6",
+          sideLeft: "#9db093",
+          sideMid: "#899e7e",
+          sideRight: "#748a69",
+          stroke: "#425438",
+          roofL: "#5f7553",
+          roofR: "#47593e",
+          dot: "#5f7553"
+        }
+      };
+
+      var TOPICS = [
+        "知識管理",
+        "AI工作流",
+        "AIAgent",
+        "圖片生成",
+        "數位轉型",
+        "陪跑"
+      ];
+
+      var LEVELS = [
+        "零基礎入門",
+        "基礎",
+        "進階",
+        "專業"
+      ];
+
+      /* 世界座標（經 2:1 等角投影後落在暖沙大菱形地板內） */
+      var LANDS = [
+        {
+          id: "hall",
+          name: "知識社群大廳",
+          shape: "hex",
+          color: "sand",
+          count: 2000,
+          countLabel: "2,000 多人",
+          dotCount: 60,
+          topics: TOPICS.slice(),
+          levels: LEVELS.slice(),
+          updatedDays: 1,
+          wx: 0,
+          wy: 0
+        },
+        {
+          id: "teamC",
+          name: "生活美學類講師",
+          countLabel: "陪跑案例",
+          shape: "roundedRect",
+          color: "mint",
+          count: 5,
+          topics: ["AIAgent", "AI工作流"],
+          levels: ["進階", "專業"],
+          updatedDays: 5,
+          wx: 12,
+          wy: -335
+        },
+        {
+          id: "partnerA",
+          name: "東海大學 USR 工作坊",
+          countLabel: "AI Agent 實作",
+          shape: "capsule",
+          color: "lavender",
+          count: 4,
+          topics: ["數位轉型", "陪跑"],
+          levels: ["基礎", "進階"],
+          updatedDays: 7,
+          wx: 245,
+          wy: -270
+        },
+        {
+          id: "partnerB",
+          name: "永力扶輪社",
+          countLabel: "二週年社慶合講",
+          shape: "ellipse",
+          color: "sky",
+          count: 5,
+          topics: ["陪跑"],
+          levels: ["基礎"],
+          updatedDays: 60,
+          wx: 385,
+          wy: -85
+        },
+        {
+          id: "newland",
+          name: "新長出來的地",
+          shape: "smallCircle",
+          color: "sandLight",
+          count: 0,
+          countLabel: "還在長",
+          dotCount: 0,
+          topics: [],
+          levels: [],
+          updatedDays: 0,
+          wx: 300,
+          wy: 96
+        },
+        {
+          id: "teamD",
+          name: "中小企業 AI Agent 工作坊",
+          countLabel: "2 天實作",
+          shape: "circle",
+          color: "lavender",
+          count: 3,
+          topics: ["數位轉型"],
+          levels: ["基礎"],
+          updatedDays: 40,
+          wx: 235,
+          wy: 255
+        },
+        {
+          id: "teamE",
+          name: "文藻大學德文系教師工作坊",
+          countLabel: "共三場",
+          shape: "capsule",
+          color: "sage",
+          count: 4,
+          topics: ["知識管理", "AIAgent"],
+          levels: ["進階"],
+          updatedDays: 9,
+          wx: 68,
+          wy: 348
+        },
+        {
+          id: "classC",
+          name: "LINE AI 應用",
+          countLabel: "課程",
+          shape: "circle",
+          color: "peach",
+          count: 6,
+          topics: ["AIAgent"],
+          levels: ["進階"],
+          updatedDays: 30,
+          wx: -148,
+          wy: 315
+        },
+        {
+          id: "teamB",
+          name: "健康器材團隊",
+          countLabel: "陪跑案例",
+          shape: "ellipse",
+          color: "sky",
+          count: 3,
+          topics: ["知識管理"],
+          levels: ["零基礎入門", "基礎"],
+          updatedDays: 20,
+          wx: -310,
+          wy: 205
+        },
+        {
+          id: "classB",
+          name: "Agent 六堂課",
+          countLabel: "線上系列課",
+          shape: "roundedRect",
+          color: "peach",
+          count: 12,
+          topics: ["知識管理"],
+          levels: ["零基礎入門"],
+          updatedDays: 15,
+          wx: -385,
+          wy: 12
+        },
+        {
+          id: "classA",
+          name: "每月免費講座",
+          countLabel: "約 1,800 人次",
+          shape: "hex",
+          color: "peach",
+          count: 8,
+          topics: ["圖片生成", "AI工作流"],
+          levels: ["零基礎入門", "基礎"],
+          updatedDays: 3,
+          wx: -315,
+          wy: -165
+        },
+        {
+          id: "teamA",
+          name: "室內設計公司",
+          countLabel: "陪跑案例",
+          shape: "circle",
+          color: "coral",
+          count: 4,
+          topics: ["圖片生成", "AI工作流"],
+          levels: ["基礎", "進階"],
+          updatedDays: 2,
+          wx: -175,
+          wy: -295
+        }
+      ];
+
+      /* 連線（全部為實心帶狀等角道路）：每塊地連到大廳，加上 6 條地塊間連線 */
+      var EDGES = [
+        ["hall", "teamA"],
+        ["hall", "teamB"],
+        ["hall", "teamC"],
+        ["hall", "teamD"],
+        ["hall", "teamE"],
+        ["hall", "classA"],
+        ["hall", "classB"],
+        ["hall", "classC"],
+        ["hall", "partnerA"],
+        ["hall", "partnerB"],
+        ["hall", "newland"],
+        ["teamA", "classA"],
+        ["teamA", "teamC"],
+        ["teamC", "partnerA"],
+        ["classA", "classB"],
+        ["teamE", "classC"],
+        ["partnerA", "partnerB"]
+      ];
+
+      /* 2:1 等角投影轉換 */
+      var ISO_SCALE = 0.96;
+      var GROUND_HALF = 530;
+
+      function toIso(wx, wy) {
+        return {
+          x: (wx - wy) * ISO_SCALE,
+          y: (wx + wy) * ISO_SCALE * 0.5
+        };
+      }
+
+      /* 燈塔放在大廳旁邊空地（大廳右上方開放區域，不壓路也不壓地） */
+      var LIGHTHOUSE_ISO = toIso(52, -162);
+      var LIGHTHOUSE = {
+        x: LIGHTHOUSE_ISO.x,
+        y: LIGHTHOUSE_ISO.y,
+        title: "江江教練",
+        subtitle: "AI 教練"
+      };
+
+      var HOME_LAND_ID = "classA";
+      var STORAGE_MAP_KEY = "knowledge_island_saved_map_v1";
+      var STORAGE_VISITED_KEY = "knowledge_island_visited_v1";
+
+      /* =====================================================================
+         2. 安全儲存（localStorage 不可用時自動退回記憶體）
+      ===================================================================== */
+
+      var memoryStore = {};
+
+      function safeReadStorage(key) {
+        try {
+          if (window.localStorage) {
+            var raw = window.localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : null;
+          }
+        } catch (err) {
+          /* 忽略儲存錯誤並改用記憶體 */
+        }
+        return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+      }
+
+      function safeWriteStorage(key, value) {
+        memoryStore[key] = value;
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, JSON.stringify(value));
+          }
+        } catch (err) {
+          /* 忽略儲存錯誤並保留於記憶體 */
+        }
+      }
+
+      function safeRemoveStorage(key) {
+        delete memoryStore[key];
+        try {
+          if (window.localStorage) {
+            window.localStorage.removeItem(key);
+          }
+        } catch (err) {
+          /* 忽略儲存錯誤 */
+        }
+      }
+
+      /* =====================================================================
+         3. 圖形資料索引與互動狀態
+      ===================================================================== */
+
+      var landById = {};
+      var adjacency = {};
+      var degreeById = {};
+
+      LANDS.forEach(function (land) {
+        var iso = toIso(land.wx, land.wy);
+        land.x = iso.x;
+        land.y = iso.y;
+        landById[land.id] = land;
+        adjacency[land.id] = [];
+        degreeById[land.id] = 0;
+      });
+
+      EDGES.forEach(function (edge) {
+        var a = edge[0];
+        var b = edge[1];
+        if (adjacency[a] && adjacency[b]) {
+          adjacency[a].push(b);
+          adjacency[b].push(a);
+          degreeById[a] += 1;
+          degreeById[b] += 1;
+        }
+      });
+
+      /* 依連線數計算每塊地的基礎半徑，連越多越大，大廳最大 */
+      function computeBaseRadius(land) {
+        if (land.id === "hall") {
+          return 88;
+        }
+        if (land.shape === "smallCircle") {
+          return 30;
+        }
+        var deg = degreeById[land.id] || 1;
+        return 22 + deg * 13;
+      }
+
+      LANDS.forEach(function (land) {
+        land.radius = computeBaseRadius(land);
+        land.height = land.id === "hall" ? 24 : (land.shape === "smallCircle" ? 10 : 16);
+      });
+
+      /* 取得等角平台在畫面上的水平與垂直半徑（供道路銜接、名牌與邊界計算使用） */
+      function getIsoExtent(land) {
+        var r = land.radius;
+        if (land.shape === "roundedRect") {
+          var sq = r * 0.92;
+          return { rx: sq * 1.68, ry: sq * 0.84 };
+        }
+        if (land.shape === "capsule") {
+          var a = r * 1.24;
+          var b = r * 0.56;
+          return { rx: a + b, ry: (a + b) * 0.5 };
+        }
+        if (land.shape === "hex") {
+          var hx = r * 1.18;
+          return { rx: hx, ry: hx * 0.5 };
+        }
+        if (land.shape === "ellipse") {
+          var ex = r * 1.32;
+          return { rx: ex, ry: ex * 0.48 };
+        }
+        var cx = r * 1.16;
+        return { rx: cx, ry: cx * 0.5 };
+      }
+
+      function getPeopleText(land) {
+        if (land.countLabel) {
+          return land.countLabel;
+        }
+        return land.count + " 人";
+      }
+
+      function getUpdatedText(days) {
+        if (days === 0) {
+          return "今天更新";
+        }
+        return days + " 天前";
+      }
+
+      /* 計算從起點出發 N 步內可到達的地塊（大廳不當成中繼站） */
+      function computeHopsFrom(startId, maxHops) {
+        var dist = {};
+        var queue = [startId];
+        dist[startId] = 0;
+
+        while (queue.length > 0) {
+          var current = queue.shift();
+          var d = dist[current];
+          if (d >= maxHops) {
+            continue;
+          }
+          var neighbors = adjacency[current] || [];
+          for (var i = 0; i < neighbors.length; i += 1) {
+            var next = neighbors[i];
+            if (next === "hall") {
+              continue;
+            }
+            if (dist[next] === undefined) {
+              dist[next] = d + 1;
+              queue.push(next);
+            }
+          }
+        }
+        return dist;
+      }
+
+      var savedVisited = safeReadStorage(STORAGE_VISITED_KEY);
+      var visitedSet = {};
+      if (Array.isArray(savedVisited)) {
+        savedVisited.forEach(function (id) {
+          visitedSet[id] = true;
+        });
+      }
+
+      var state = {
+        mode: "all",
+        selectedTopics: [],
+        selectedLevels: [],
+        hopDepth: 1,
+        hideDimmed: false,
+        hoveredId: null,
+        selectedId: null,
+        touchFocusedId: null,
+        tx: 0,
+        ty: 0,
+        scale: 1,
+        minScale: 0.22,
+        maxScale: 4.0
+      };
+
+      function isMobileViewport() {
+        return window.innerWidth <= 768;
+      }
+
+      /* =====================================================================
+         4. DOM 參照與 2.5D 等角 SVG 繪圖引擎
+      ===================================================================== */
+
+      var SVG_NS = "http://www.w3.org/2000/svg";
+
+      var sidebarEl = document.getElementById("sidebar");
+      var closeSidebarBtn = document.getElementById("closeSidebarBtn");
+      var openSidebarBtn = document.getElementById("openSidebarBtn");
+      var mobileFilterBtn = document.getElementById("mobileFilterBtn");
+      var mobileBackdrop = document.getElementById("mobileBackdrop");
+      var modeListEl = document.getElementById("modeList");
+      var hopBoxEl = document.getElementById("hopBox");
+      var hopSliderEl = document.getElementById("hopSlider");
+      var hopValueTextEl = document.getElementById("hopValueText");
+      var topicSectionEl = document.getElementById("topicSection");
+      var levelSectionEl = document.getElementById("levelSection");
+      var topicListEl = document.getElementById("topicList");
+      var levelListEl = document.getElementById("levelList");
+      var hideDimmedToggleEl = document.getElementById("hideDimmedToggle");
+      var saveMapBtn = document.getElementById("saveMapBtn");
+      var resetMapBtn = document.getElementById("resetMapBtn");
+      var saveStatusEl = document.getElementById("saveStatus");
+
+      var mapStageEl = document.getElementById("mapStage");
+      var mapTitleBoxEl = document.getElementById("mapTitleBox");
+      var zoomControlsEl = document.getElementById("zoomControls");
+      var mapSvg = document.getElementById("mapSvg");
+      var viewportEl = document.getElementById("viewport");
+      var groundLayer = document.getElementById("groundLayer");
+      var edgesLayer = document.getElementById("edgesLayer");
+      var landsLayer = document.getElementById("landsLayer");
+      var lighthouseLayer = document.getElementById("lighthouseLayer");
+      var pinLayer = document.getElementById("pinLayer");
+      var zoomTierBadgeEl = document.getElementById("zoomTierBadge");
+      var zoomInBtn = document.getElementById("zoomInBtn");
+      var zoomOutBtn = document.getElementById("zoomOutBtn");
+      var fitAllBtn = document.getElementById("fitAllBtn");
+
+      var infoDrawerEl = document.getElementById("infoDrawer");
+      var closeDrawerBtn = document.getElementById("closeDrawerBtn");
+      var drawerSwatchEl = document.getElementById("drawerSwatch");
+      var drawerTitleEl = document.getElementById("drawerTitle");
+      var drawerPeopleEl = document.getElementById("drawerPeople");
+      var drawerUpdatedEl = document.getElementById("drawerUpdated");
+      var drawerTopicsEl = document.getElementById("drawerTopics");
+      var drawerLevelsEl = document.getElementById("drawerLevels");
+      var drawerNeighborsEl = document.getElementById("drawerNeighbors");
+      var enterLandBtn = document.getElementById("enterLandBtn");
+      var enterHintEl = document.getElementById("enterHint");
+
+      var edgeElements = [];
+      var landNodeMap = {};
+      var inverseScaleTargets = [];
+      var lighthouseLabelGroup = null;
+      var pinLabelGroup = null;
+      var pinAnchorX = 0;
+
+      var lastRenderedScale = null;
+      var lastRenderedTier = null;
+      var lastRenderedMobile = null;
+
+      function createSvgEl(tag, attrs) {
+        var el = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (key) {
+            el.setAttribute(key, String(attrs[key]));
+          });
+        }
+        return el;
+      }
+
+      function measureSvgTextWidth(textEl, str, fontSize) {
+        var measured = 0;
+        try {
+          if (textEl && typeof textEl.getComputedTextLength === "function") {
+            measured = textEl.getComputedTextLength();
+          }
+        } catch (err) {
+          measured = 0;
+        }
+        var estimated = 0;
+        for (var i = 0; i < str.length; i += 1) {
+          estimated += str.charCodeAt(i) > 255 ? fontSize * 1.06 : fontSize * 0.66;
+        }
+        return Math.max(measured, estimated);
+      }
+
+      function fmtPts(arr) {
+        var out = [];
+        for (var i = 0; i < arr.length; i += 1) {
+          out.push(arr[i][0].toFixed(1) + "," + arr[i][1].toFixed(1));
+        }
+        return out.join(" ");
+      }
+
+      /* 畫暖沙色大塊浮空等角菱形地板與極淡實線格線 */
+      function buildGroundBoard() {
+        groundLayer.innerHTML = "";
+        var g = GROUND_HALF;
+        var pN = toIso(-g, -g);
+        var pE = toIso(g, -g);
+        var pS = toIso(g, g);
+        var pW = toIso(-g, g);
+        var thick = 28;
+
+        /* 地板下方的純色投影（無 blur） */
+        groundLayer.appendChild(createSvgEl("polygon", {
+          points: fmtPts([
+            [pN.x + 8, pN.y + thick + 18],
+            [pE.x + 8, pE.y + thick + 18],
+            [pS.x + 8, pS.y + thick + 18],
+            [pW.x + 8, pW.y + thick + 18]
+          ]),
+          fill: "#ebe2d2"
+        }));
+
+        /* 地板左前側面 */
+        groundLayer.appendChild(createSvgEl("polygon", {
+          points: fmtPts([
+            [pW.x, pW.y],
+            [pS.x, pS.y],
+            [pS.x, pS.y + thick],
+            [pW.x, pW.y + thick]
+          ]),
+          fill: "#dfd0b4",
+          stroke: "#8f7a56",
+          "stroke-width": 2,
+          "stroke-linejoin": "round"
+        }));
+
+        /* 地板右前側面（更深一階） */
+        groundLayer.appendChild(createSvgEl("polygon", {
+          points: fmtPts([
+            [pS.x, pS.y],
+            [pE.x, pE.y],
+            [pE.x, pE.y + thick],
+            [pS.x, pS.y + thick]
+          ]),
+          fill: "#cbb793",
+          stroke: "#8f7a56",
+          "stroke-width": 2,
+          "stroke-linejoin": "round"
+        }));
+
+        /* 地板頂面（暖沙色） */
+        groundLayer.appendChild(createSvgEl("polygon", {
+          points: fmtPts([
+            [pN.x, pN.y],
+            [pE.x, pE.y],
+            [pS.x, pS.y],
+            [pW.x, pW.y]
+          ]),
+          fill: "#f5eddc",
+          stroke: "#8f7a56",
+          "stroke-width": 2,
+          "stroke-linejoin": "round"
+        }));
+
+        /* 極淡的等角實線格線（合併成單一 path 以節省 SVG 節點數） */
+        var steps = 10;
+        var gridCmds = [];
+        for (var i = 1; i < steps; i += 1) {
+          var v = -g + (2 * g * i) / steps;
+          var a1 = toIso(v, -g);
+          var a2 = toIso(v, g);
+          gridCmds.push("M" + a1.x.toFixed(1) + "," + a1.y.toFixed(1) + "L" + a2.x.toFixed(1) + "," + a2.y.toFixed(1));
+          var b1 = toIso(-g, v);
+          var b2 = toIso(g, v);
+          gridCmds.push("M" + b1.x.toFixed(1) + "," + b1.y.toFixed(1) + "L" + b2.x.toFixed(1) + "," + b2.y.toFixed(1));
+        }
+        groundLayer.appendChild(createSvgEl("path", {
+          d: gridCmds.join(" "),
+          fill: "none",
+          stroke: "#e5d9c2",
+          "stroke-width": 1.2
+        }));
+      }
+
+      /* 畫一棟小幾何等角建築（方塊牆面加斜屋頂，或小圓柱屋） */
+      function appendIsoHouse(parent, cx, cy, size, colors, style) {
+        if (style === "cylinder") {
+          var rx = size * 0.78;
+          var ry = rx * 0.5;
+          var wh = size * 0.9;
+          var rh = size * 0.65;
+          /* 圓柱身 */
+          var bodyD =
+            "M" + (cx - rx).toFixed(1) + "," + (cy - wh).toFixed(1) +
+            "L" + (cx - rx).toFixed(1) + "," + cy.toFixed(1) +
+            "A" + rx.toFixed(1) + "," + ry.toFixed(1) + " 0 0,0 " + (cx + rx).toFixed(1) + "," + cy.toFixed(1) +
+            "L" + (cx + rx).toFixed(1) + "," + (cy - wh).toFixed(1) + "Z";
+          parent.appendChild(createSvgEl("path", {
+            d: bodyD,
+            fill: "#fffdf8",
+            stroke: colors.stroke,
+            "stroke-width": 1.2,
+            "stroke-linejoin": "round"
+          }));
+          /* 圓錐屋頂 */
+          var roofD =
+            "M" + (cx - rx - 1.5).toFixed(1) + "," + (cy - wh + 0.5).toFixed(1) +
+            "L" + cx.toFixed(1) + "," + (cy - wh - rh).toFixed(1) +
+            "L" + (cx + rx + 1.5).toFixed(1) + "," + (cy - wh + 0.5).toFixed(1) +
+            "A" + (rx + 1.5).toFixed(1) + "," + (ry + 0.8).toFixed(1) + " 0 0,1 " + (cx - rx - 1.5).toFixed(1) + "," + (cy - wh + 0.5).toFixed(1) + "Z";
+          parent.appendChild(createSvgEl("path", {
+            d: roofD,
+            fill: colors.roofL,
+            stroke: colors.stroke,
+            "stroke-width": 1.2,
+            "stroke-linejoin": "round"
+          }));
+          /* 近看小門細節 */
+          parent.appendChild(createSvgEl("rect", {
+            class: "house-detail",
+            x: (cx - 1.6).toFixed(1),
+            y: (cy - wh * 0.42).toFixed(1),
+            width: 3.2,
+            height: (wh * 0.48).toFixed(1),
+            fill: colors.stroke
+          }));
+          return;
+        }
+
+        var w = size;
+        var d = size * 0.5;
+        var wallH = size * 0.92;
+        var roofH = size * 0.68;
+
+        /* 左前牆（較亮） */
+        parent.appendChild(createSvgEl("polygon", {
+          points: fmtPts([
+            [cx - w, cy - wallH],
+            [cx, cy + d - wallH],
+            [cx, cy + d],
+            [cx - w, cy]
+          ]),
+          fill: "#fffdf8",
+          stroke: colors.stroke,
+          "stroke-width": 1.2,
+          "stroke-linejoin": "round"
+        }));
+
+        /* 右前牆（較深） */
+        parent.appendChild(createSvgEl("polygon", {
+          points: fmtPts([
+            [cx, cy + d - wallH],
+            [cx + w, cy - wallH],
+            [cx + w, cy],
+            [cx, cy + d]
+          ]),
+          fill: "#ebe2d2",
+          stroke: colors.stroke,
+          "stroke-width": 1.2,
+          "stroke-linejoin": "round"
+        }));
+
+        /* 斜屋頂左面 */
+        parent.appendChild(createSvgEl("polygon", {
+          points: fmtPts([
+            [cx - w - 1.2, cy - wallH + 0.6],
+            [cx, cy + d - wallH + 1.2],
+            [cx, cy - wallH - roofH]
+          ]),
+          fill: colors.roofL,
+          stroke: colors.stroke,
+          "stroke-width": 1.2,
+          "stroke-linejoin": "round"
+        }));
+
+        /* 斜屋頂右面 */
+        parent.appendChild(createSvgEl("polygon", {
+          points: fmtPts([
+            [cx, cy + d - wallH + 1.2],
+            [cx + w + 1.2, cy - wallH + 0.6],
+            [cx, cy - wallH - roofH]
+          ]),
+          fill: colors.roofR,
+          stroke: colors.stroke,
+          "stroke-width": 1.2,
+          "stroke-linejoin": "round"
+        }));
+
+        /* 近看小門與窗細節 */
+        parent.appendChild(createSvgEl("polygon", {
+          class: "house-detail",
+          points: fmtPts([
+            [cx + w * 0.28, cy + d * 0.72],
+            [cx + w * 0.62, cy + d * 0.38],
+            [cx + w * 0.62, cy + d * 0.38 - wallH * 0.48],
+            [cx + w * 0.28, cy + d * 0.72 - wallH * 0.48]
+          ]),
+          fill: colors.stroke
+        }));
+      }
+
+      /* 畫大廳中央較大的主建築 */
+      function appendHallMainBuilding(parent, cyTop, colors) {
+        var cx = 0;
+        var cy = cyTop + 4;
+        var w = 24;
+        var d = 12;
+        var wallH = 26;
+        var roofH = 17;
+
+        /* 左前牆 */
+        parent.appendChild(createSvgEl("polygon", {
+          points: fmtPts([
+            [cx - w, cy - wallH],
+            [cx, cy + d - wallH],
+            [cx, cy + d],
+            [cx - w, cy]
+          ]),
+          fill: "#fffdf8",
+          stroke: colors.stroke,
+          "stroke-width": 1.6,
+          "stroke-linejoin": "round"
+        }));
+
+        /* 右前牆 */
+        parent.appendChild(createSvgEl("polygon", {
+          points: fmtPts([
+            [cx, cy + d - wallH],
+            [cx + w, cy - wallH],
+            [cx + w, cy],
+            [cx, cy + d]
+          ]),
+          fill: "#e8dcc5",
+          stroke: colors.stroke,
+          "stroke-width": 1.6,
+          "stroke-linejoin": "round"
+        }));
+
+        /* 主建築大門 */
+        parent.appendChild(createSvgEl("polygon", {
+          points: fmtPts([
+            [cx + 6, cy + 9],
+            [cx + 14, cy + 5],
+            [cx + 14, cy - 6],
+            [cx + 6, cy - 2]
+          ]),
+          fill: colors.stroke
+        }));
+
+        /* 左屋頂 */
+        parent.appendChild(createSvgEl("polygon", {
+          points: fmtPts([
+            [cx - w - 3, cy - wallH + 1.5],
+            [cx, cy + d - wallH + 2.5],
+            [cx, cy - wallH - roofH]
+          ]),
+          fill: colors.roofL,
+          stroke: colors.stroke,
+          "stroke-width": 1.6,
+          "stroke-linejoin": "round"
+        }));
+
+        /* 右屋頂 */
+        parent.appendChild(createSvgEl("polygon", {
+          points: fmtPts([
+            [cx, cy + d - wallH + 2.5],
+            [cx + w + 3, cy - wallH + 1.5],
+            [cx, cy - wallH - roofH]
+          ]),
+          fill: colors.roofR,
+          stroke: colors.stroke,
+          "stroke-width": 1.6,
+          "stroke-linejoin": "round"
+        }));
+
+        /* 屋頂小旗竿 */
+        parent.appendChild(createSvgEl("line", {
+          x1: cx,
+          y1: cy - wallH - roofH,
+          x2: cx,
+          y2: cy - wallH - roofH - 12,
+          stroke: colors.stroke,
+          "stroke-width": 1.8
+        }));
+        parent.appendChild(createSvgEl("polygon", {
+          points: fmtPts([
+            [cx, cy - wallH - roofH - 12],
+            [cx + 10, cy - wallH - roofH - 9],
+            [cx, cy - wallH - roofH - 6]
+          ]),
+          fill: "#e85a4f"
+        }));
+      }
+
+      /* 計算平台上小屋擺放位置（並依 y 排序確保前後遮擋正確） */
+      function computeHousePositions(land, extent) {
+        var h = land.height;
+        var list = [];
+
+        if (land.id === "hall") {
+          var ringCount = 7;
+          var rx = extent.rx * 0.62;
+          var ry = extent.ry * 0.62;
+          for (var i = 0; i < ringCount; i += 1) {
+            var ang = (Math.PI * 2 * i) / ringCount - Math.PI / 2;
+            list.push({
+              x: Math.cos(ang) * rx,
+              y: -h + Math.sin(ang) * ry,
+              size: 7.4,
+              style: "cube"
+            });
+          }
+          list.push({ x: 0, y: -h + 4, main: true });
+          list.sort(function (a, b) { return a.y - b.y; });
+          return list;
+        }
+
+        var total = Math.min(8, Math.max(0, land.count));
+        if (total === 0) {
+          return list;
+        }
+
+        var usableRx = extent.rx * 0.56;
+        var usableRy = extent.ry * 0.54;
+        var houseStyle = (land.shape === "circle" || land.shape === "ellipse") ? "cylinder" : "cube";
+        var houseSize = total >= 7 ? 6.6 : 7.6;
+
+        if (land.shape === "capsule") {
+          /* 長條平台沿著等角長軸排兩列 */
+          for (var c = 0; c < total; c += 1) {
+            var t = total === 1 ? 0 : (c / (total - 1)) * 2 - 1;
+            var offsetSide = (c % 2 === 0 ? -1 : 1) * 0.24;
+            var lx = t * usableRx * 0.82 - offsetSide * 14;
+            var ly = t * usableRy * 0.42 + offsetSide * 10;
+            list.push({ x: lx, y: -h + ly, size: houseSize, style: "cube" });
+          }
+        } else {
+          /* 黃金角均勻分布於平台頂面 */
+          var golden = 2.399963229728653;
+          for (var k = 0; k < total; k += 1) {
+            var frac = total === 1 ? 0 : Math.sqrt((k + 0.45) / total);
+            var theta = k * golden + 0.4;
+            list.push({
+              x: Math.cos(theta) * usableRx * frac,
+              y: -h + Math.sin(theta) * usableRy * frac,
+              size: houseSize,
+              style: houseStyle
+            });
+          }
+        }
+
+        list.sort(function (a, b) { return a.y - b.y; });
+        return list;
+      }
+
+      /* =====================================================================
+         獨立地塊貼圖函式 drawLandSprite(land)
+         【替換成圖片貼圖說明】
+         之後要換成圖片貼圖（sprite PNG / WebP 圖檔）時，只需要把這個函式改成
+         建立並回傳一個包含 <image href="..." x="..." y="..." width="..." height="..." />
+         的 <g> 即可，其他所有互動、篩選、縮放、抽屜與座標程式完全不用動。
+      ===================================================================== */
+      function drawLandSprite(land) {
+        var colors = PALETTE[land.color] || PALETTE.sand;
+        var extent = getIsoExtent(land);
+        var r = land.radius;
+        var h = land.height;
+        var spriteG = createSvgEl("g", { class: "land-sprite" });
+
+        /* 1. 平台底部純色陰影 + 選中亮邊 + 墊高平台（側面與頂面） + 亮化/淡灰覆層 */
+        if (land.shape === "roundedRect" || land.shape === "capsule") {
+          var a = land.shape === "capsule" ? r * 1.24 : r * 0.92;
+          var b = land.shape === "capsule" ? r * 0.56 : r * 0.78;
+          /* 2:1 等角四角（底座 z = 0） */
+          var pN = [-a + b, (-a - b) * 0.5];
+          var pE = [a + b, (a - b) * 0.5];
+          var pS = [a - b, (a + b) * 0.5];
+          var pW = [-a - b, (-a + b) * 0.5];
+
+          /* 純色地面陰影 */
+          spriteG.appendChild(createSvgEl("polygon", {
+            points: fmtPts([
+              [pN[0] + 4, pN[1] + 7],
+              [pE[0] + 4, pE[1] + 7],
+              [pS[0] + 4, pS[1] + 7],
+              [pW[0] + 4, pW[1] + 7]
+            ]),
+            fill: "#d9ccb4"
+          }));
+
+          /* 選中時的外圍亮邊 */
+          var pad = 1.09;
+          spriteG.appendChild(createSvgEl("polygon", {
+            class: "select-ring",
+            points: fmtPts([
+              [pN[0] * pad, pN[1] * pad + 2],
+              [pE[0] * pad, pE[1] * pad + 2],
+              [pS[0] * pad, pS[1] * pad + 2],
+              [pW[0] * pad, pW[1] * pad + 2]
+            ])
+          }));
+
+          /* 左前側面 */
+          spriteG.appendChild(createSvgEl("polygon", {
+            points: fmtPts([
+              [pW[0], pW[1] - h],
+              [pS[0], pS[1] - h],
+              [pS[0], pS[1]],
+              [pW[0], pW[1]]
+            ]),
+            fill: colors.sideLeft,
+            stroke: colors.stroke,
+            "stroke-width": 1.6,
+            "stroke-linejoin": "round"
+          }));
+
+          /* 右前側面 */
+          spriteG.appendChild(createSvgEl("polygon", {
+            points: fmtPts([
+              [pS[0], pS[1] - h],
+              [pE[0], pE[1] - h],
+              [pE[0], pE[1]],
+              [pS[0], pS[1]]
+            ]),
+            fill: colors.sideRight,
+            stroke: colors.stroke,
+            "stroke-width": 1.6,
+            "stroke-linejoin": "round"
+          }));
+
+          /* 頂面 */
+          var topPts = fmtPts([
+            [pN[0], pN[1] - h],
+            [pE[0], pE[1] - h],
+            [pS[0], pS[1] - h],
+            [pW[0], pW[1] - h]
+          ]);
+          spriteG.appendChild(createSvgEl("polygon", {
+            points: topPts,
+            fill: colors.fill,
+            stroke: colors.stroke,
+            "stroke-width": 1.8,
+            "stroke-linejoin": "round"
+          }));
+
+          /* 滑鼠加亮與淡化變灰覆層（純 CSS 切換，無 filter） */
+          spriteG.appendChild(createSvgEl("polygon", {
+            class: "land-tint",
+            points: topPts
+          }));
+        } else if (land.shape === "hex") {
+          var hx = extent.rx;
+          var hy = extent.ry;
+          var hexBase = [
+            [hx, 0],
+            [hx * 0.5, hy * 0.866],
+            [-hx * 0.5, hy * 0.866],
+            [-hx, 0],
+            [-hx * 0.5, -hy * 0.866],
+            [hx * 0.5, -hy * 0.866]
+          ];
+          var hexTop = hexBase.map(function (pt) { return [pt[0], pt[1] - h]; });
+          var hexShadow = hexBase.map(function (pt) { return [pt[0] + 4, pt[1] + 7]; });
+          var hexRing = hexBase.map(function (pt) { return [pt[0] * 1.08, pt[1] * 1.08 + 2]; });
+
+          spriteG.appendChild(createSvgEl("polygon", {
+            points: fmtPts(hexShadow),
+            fill: "#d9ccb4"
+          }));
+
+          spriteG.appendChild(createSvgEl("polygon", {
+            class: "select-ring",
+            points: fmtPts(hexRing)
+          }));
+
+          /* 三個朝前側面 */
+          spriteG.appendChild(createSvgEl("polygon", {
+            points: fmtPts([hexTop[3], hexTop[2], hexBase[2], hexBase[3]]),
+            fill: colors.sideLeft,
+            stroke: colors.stroke,
+            "stroke-width": 1.6,
+            "stroke-linejoin": "round"
+          }));
+          spriteG.appendChild(createSvgEl("polygon", {
+            points: fmtPts([hexTop[2], hexTop[1], hexBase[1], hexBase[2]]),
+            fill: colors.sideMid,
+            stroke: colors.stroke,
+            "stroke-width": 1.6,
+            "stroke-linejoin": "round"
+          }));
+          spriteG.appendChild(createSvgEl("polygon", {
+            points: fmtPts([hexTop[1], hexTop[0], hexBase[0], hexBase[1]]),
+            fill: colors.sideRight,
+            stroke: colors.stroke,
+            "stroke-width": 1.6,
+            "stroke-linejoin": "round"
+          }));
+
+          var hexTopStr = fmtPts(hexTop);
+          spriteG.appendChild(createSvgEl("polygon", {
+            points: hexTopStr,
+            fill: colors.fill,
+            stroke: colors.stroke,
+            "stroke-width": 1.8,
+            "stroke-linejoin": "round"
+          }));
+          spriteG.appendChild(createSvgEl("polygon", {
+            class: "land-tint",
+            points: hexTopStr
+          }));
+        } else {
+          /* 圓形 / 橢圓 / 小圓 -> 2.5D 等角圓柱平台 */
+          var cx = extent.rx;
+          var cy = extent.ry;
+
+          spriteG.appendChild(createSvgEl("ellipse", {
+            cx: 4,
+            cy: 7,
+            rx: cx.toFixed(1),
+            ry: cy.toFixed(1),
+            fill: "#d9ccb4"
+          }));
+
+          spriteG.appendChild(createSvgEl("ellipse", {
+            class: "select-ring",
+            cx: 0,
+            cy: 2,
+            rx: (cx * 1.09).toFixed(1),
+            ry: (cy * 1.09).toFixed(1)
+          }));
+
+          /* 圓柱左半側面 */
+          var leftArc =
+            "M" + (-cx).toFixed(1) + "," + (-h).toFixed(1) +
+            "L" + (-cx).toFixed(1) + ",0" +
+            "A" + cx.toFixed(1) + "," + cy.toFixed(1) + " 0 0,0 0," + cy.toFixed(1) +
+            "L0," + (cy - h).toFixed(1) +
+            "A" + cx.toFixed(1) + "," + cy.toFixed(1) + " 0 0,1 " + (-cx).toFixed(1) + "," + (-h).toFixed(1) + "Z";
+          spriteG.appendChild(createSvgEl("path", {
+            d: leftArc,
+            fill: colors.sideLeft,
+            stroke: colors.stroke,
+            "stroke-width": 1.5,
+            "stroke-linejoin": "round"
+          }));
+
+          /* 圓柱右半側面 */
+          var rightArc =
+            "M0," + (cy - h).toFixed(1) +
+            "L0," + cy.toFixed(1) +
+            "A" + cx.toFixed(1) + "," + cy.toFixed(1) + " 0 0,0 " + cx.toFixed(1) + ",0" +
+            "L" + cx.toFixed(1) + "," + (-h).toFixed(1) +
+            "A" + cx.toFixed(1) + "," + cy.toFixed(1) + " 0 0,1 0," + (cy - h).toFixed(1) + "Z";
+          spriteG.appendChild(createSvgEl("path", {
+            d: rightArc,
+            fill: colors.sideRight,
+            stroke: colors.stroke,
+            "stroke-width": 1.5,
+            "stroke-linejoin": "round"
+          }));
+
+          /* 圓柱頂面 */
+          spriteG.appendChild(createSvgEl("ellipse", {
+            cx: 0,
+            cy: -h,
+            rx: cx.toFixed(1),
+            ry: cy.toFixed(1),
+            fill: colors.fill,
+            stroke: colors.stroke,
+            "stroke-width": 1.8
+          }));
+          spriteG.appendChild(createSvgEl("ellipse", {
+            class: "land-tint",
+            cx: 0,
+            cy: -h,
+            rx: cx.toFixed(1),
+            ry: cy.toFixed(1)
+          }));
+        }
+
+        /* 2. 平台上的建築物或空地旗子 */
+        if (land.id === "newland") {
+          /* 新長出來的地：空地中央插一根小旗子 */
+          var baseY = -h + 2;
+          spriteG.appendChild(createSvgEl("ellipse", {
+            cx: 2,
+            cy: baseY + 1,
+            rx: 6,
+            ry: 3,
+            fill: "#d4c5a9"
+          }));
+          spriteG.appendChild(createSvgEl("line", {
+            x1: 0,
+            y1: baseY,
+            x2: 0,
+            y2: baseY - 24,
+            stroke: "#6f582b",
+            "stroke-width": 2.4,
+            "stroke-linecap": "round"
+          }));
+          spriteG.appendChild(createSvgEl("polygon", {
+            points: fmtPts([
+              [0, baseY - 24],
+              [14, baseY - 19],
+              [0, baseY - 14]
+            ]),
+            fill: "#e85a4f",
+            stroke: "#1a1612",
+            "stroke-width": 1.2,
+            "stroke-linejoin": "round"
+          }));
+        } else {
+          var positions = computeHousePositions(land, extent);
+          for (var i = 0; i < positions.length; i += 1) {
+            var pos = positions[i];
+            if (pos.main) {
+              appendHallMainBuilding(spriteG, -h, colors);
+            } else {
+              appendIsoHouse(spriteG, pos.x, pos.y, pos.size, colors, pos.style);
+            }
+          }
+        }
+
+        return spriteG;
+      }
+
+      /* 計算道路端點，從平台邊緣接到平台邊緣 */
+      function computeRoadEndpoints(landA, landB) {
+        var dx = landB.x - landA.x;
+        var dy = landB.y - landA.y;
+        var len = Math.hypot(dx, dy) || 1;
+        var ux = dx / len;
+        var uy = dy / len;
+
+        var extA = getIsoExtent(landA);
+        var extB = getIsoExtent(landB);
+
+        /* 沿方向估算橢圓邊緣距離，略微內縮讓路頭穩穩壓在平台底座底下 */
+        var distA = 1 / Math.hypot(ux / (extA.rx * 0.88), uy / (extA.ry * 0.88));
+        var distB = 1 / Math.hypot(ux / (extB.rx * 0.88), uy / (extB.ry * 0.88));
+
+        return {
+          x1: landA.x + ux * distA,
+          y1: landA.y + uy * distA,
+          x2: landB.x - ux * distB,
+          y2: landB.y - uy * distB
+        };
+      }
+
+      /* 建立整張 2.5D SVG 地圖元素（只在初始化時畫一次） */
+      function buildMapScene() {
+        edgesLayer.innerHTML = "";
+        landsLayer.innerHTML = "";
+        lighthouseLayer.innerHTML = "";
+        pinLayer.innerHTML = "";
+        edgeElements = [];
+        landNodeMap = {};
+        inverseScaleTargets = [];
+        lighthouseLabelGroup = null;
+        pinLabelGroup = null;
+
+        /* 1. 畫暖沙色浮空等角地板 */
+        buildGroundBoard();
+
+        /* 2. 畫貼在地面上的實心帶狀等角道路 */
+        EDGES.forEach(function (edge) {
+          var a = landById[edge[0]];
+          var b = landById[edge[1]];
+          var pts = computeRoadEndpoints(a, b);
+          var roadG = createSvgEl("g", { class: "edge-group" });
+          roadG.appendChild(createSvgEl("line", {
+            class: "edge-outer",
+            x1: pts.x1.toFixed(1),
+            y1: pts.y1.toFixed(1),
+            x2: pts.x2.toFixed(1),
+            y2: pts.y2.toFixed(1)
+          }));
+          roadG.appendChild(createSvgEl("line", {
+            class: "edge-inner",
+            x1: pts.x1.toFixed(1),
+            y1: pts.y1.toFixed(1),
+            x2: pts.x2.toFixed(1),
+            y2: pts.y2.toFixed(1)
+          }));
+          edgesLayer.appendChild(roadG);
+          edgeElements.push({ from: edge[0], to: edge[1], el: roadG });
+        });
+
+        /* 3. 依畫面 y 值由小到大排序（遠的先畫，近的蓋住遠的） */
+        var sortedLands = LANDS.slice().sort(function (a, b) {
+          return a.y - b.y;
+        });
+
+        sortedLands.forEach(function (land) {
+          var extent = getIsoExtent(land);
+
+          var group = createSvgEl("g", {
+            class: "land-group",
+            transform: "translate(" + land.x.toFixed(1) + "," + land.y.toFixed(1) + ")",
+            "data-id": land.id
+          });
+
+          /* 懸停上浮容器 */
+          var liftGroup = createSvgEl("g", { class: "land-hover-lift" });
+
+          /* 呼叫獨立貼圖函式 */
+          var spriteEl = drawLandSprite(land);
+          liftGroup.appendChild(spriteEl);
+
+          /* 最新消息右上角小圓點 */
+          var recentDot = createSvgEl("circle", {
+            cx: (extent.rx * 0.72).toFixed(1),
+            cy: (-extent.ry * 0.68 - land.height).toFixed(1),
+            r: 8,
+            fill: "#e85a4f",
+            stroke: "#1a1612",
+            "stroke-width": 2,
+            class: "semantic-layer semantic-hidden"
+          });
+          liftGroup.appendChild(recentDot);
+          group.appendChild(liftGroup);
+
+          /* 遊戲介面風名稱牌（掛在平台前方，套用反向縮放維持 14 至 17px） */
+          var labelAnchorY = extent.ry + 12;
+          var labelAnchor = createSvgEl("g", {
+            transform: "translate(0," + labelAnchorY.toFixed(1) + ")"
+          });
+          var labelScaleBox = createSvgEl("g", {
+            class: "semantic-layer"
+          });
+          inverseScaleTargets.push(labelScaleBox);
+
+          var nameTextStr = land.name;
+          var countTextStr = getPeopleText(land);
+          var topicsStr = land.topics.length > 0
+            ? land.topics.slice(0, 2).join("、") + (land.topics.length > 2 ? " 等" : "")
+            : "尚無主題";
+
+          var plateHFar = 34;
+          var plateHMid = 52;
+          var plateHClose = 74;
+
+          var plateShadow = createSvgEl("rect", {
+            class: "label-shadow",
+            x: -57,
+            y: 3,
+            width: 120,
+            height: plateHMid,
+            rx: 7,
+            ry: 7
+          });
+
+          var plateRect = createSvgEl("rect", {
+            class: "label-plate",
+            x: -60,
+            y: 0,
+            width: 120,
+            height: plateHMid,
+            rx: 7,
+            ry: 7
+          });
+
+          var nameText = createSvgEl("text", {
+            class: "label-name",
+            x: 0,
+            y: 22
+          });
+          nameText.textContent = nameTextStr;
+
+          var countText = createSvgEl("text", {
+            class: "label-count semantic-layer",
+            x: 0,
+            y: 42
+          });
+          countText.textContent = countTextStr;
+
+          var topicsText = createSvgEl("text", {
+            class: "label-topics semantic-layer semantic-hidden",
+            x: 0,
+            y: 62
+          });
+          topicsText.textContent = topicsStr;
+
+          labelScaleBox.appendChild(plateShadow);
+          labelScaleBox.appendChild(plateRect);
+          labelScaleBox.appendChild(nameText);
+          labelScaleBox.appendChild(countText);
+          labelScaleBox.appendChild(topicsText);
+          labelAnchor.appendChild(labelScaleBox);
+          group.appendChild(labelAnchor);
+
+          /* 綁定地塊互動事件 */
+          group.addEventListener("mouseenter", function () {
+            if (!isTouchDevice()) {
+              state.hoveredId = land.id;
+              applyVisualStates();
+            }
+          });
+
+          group.addEventListener("mouseleave", function () {
+            if (!isTouchDevice()) {
+              if (state.hoveredId === land.id) {
+                state.hoveredId = null;
+                applyVisualStates();
+              }
+            }
+          });
+
+          group.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (dragMoved) {
+              return;
+            }
+            handleLandTapOrClick(land.id);
+          });
+
+          landsLayer.appendChild(group);
+
+          /* 依實際文字寬度計算三段名牌寬度 */
+          var nameW = measureSvgTextWidth(nameText, nameTextStr, 15);
+          var countW = measureSvgTextWidth(countText, countTextStr, 14);
+          var topicsW = measureSvgTextWidth(topicsText, topicsStr, 14);
+          var horizontalPad = 30;
+          var plateWFar = Math.ceil(nameW + horizontalPad);
+          var plateWMid = Math.ceil(Math.max(nameW, countW) + horizontalPad);
+          var plateWClose = Math.ceil(Math.max(nameW, countW, topicsW) + horizontalPad);
+
+          plateRect.setAttribute("width", String(plateWMid));
+          plateRect.setAttribute("x", (-plateWMid / 2).toFixed(1));
+          plateShadow.setAttribute("width", String(plateWMid));
+          plateShadow.setAttribute("x", (-plateWMid / 2 + 3).toFixed(1));
+
+          landNodeMap[land.id] = {
+            land: land,
+            group: group,
+            recentDot: recentDot,
+            labelScaleBox: labelScaleBox,
+            plateRect: plateRect,
+            plateShadow: plateShadow,
+            countText: countText,
+            topicsText: topicsText,
+            plateWFar: plateWFar,
+            plateWMid: plateWMid,
+            plateWClose: plateWClose,
+            plateHFar: plateHFar,
+            plateHMid: plateHMid,
+            plateHClose: plateHClose
+          };
+        });
+
+        /* 4. 大廳旁邊的等角小燈塔（江江教練） */
+        buildLighthouseMarker();
+
+        /* 5. classA 上方的「你在這裡」浮空大頭針與陰影橢圓 */
+        buildYouAreHerePin();
+      }
+
+      /* 畫等角小燈塔（圓柱底座、條紋塔身、燈室、錐頂與遊戲風名牌） */
+      function buildLighthouseMarker() {
+        var anchor = createSvgEl("g", {
+          class: "lighthouse-group",
+          transform: "translate(" + LIGHTHOUSE.x.toFixed(1) + "," + LIGHTHOUSE.y.toFixed(1) + ")"
+        });
+
+        var scaleBox = createSvgEl("g");
+        inverseScaleTargets.push(scaleBox);
+
+        /* 地面陰影橢圓 */
+        scaleBox.appendChild(createSvgEl("ellipse", {
+          cx: 3,
+          cy: 2,
+          rx: 13,
+          ry: 6.5,
+          fill: "#d4c5a9"
+        }));
+
+        /* 等角圓柱底座 */
+        scaleBox.appendChild(createSvgEl("path", {
+          d: "M-11,-4 L-11,0 A11,5.5 0 0,0 11,0 L11,-4 Z",
+          fill: "#b89f72",
+          stroke: "#1a1612",
+          "stroke-width": 1.6,
+          "stroke-linejoin": "round"
+        }));
+        scaleBox.appendChild(createSvgEl("ellipse", {
+          cx: 0,
+          cy: -4,
+          rx: 11,
+          ry: 5.5,
+          fill: "#e5d5b5",
+          stroke: "#1a1612",
+          "stroke-width": 1.6
+        }));
+
+        /* 等角圓柱塔身 */
+        scaleBox.appendChild(createSvgEl("path", {
+          d: "M-7,-4 L-5,-26 A5,2.5 0 0,0 5,-26 L7,-4 A7,3.5 0 0,1 -7,-4 Z",
+          fill: "#fffdf8",
+          stroke: "#1a1612",
+          "stroke-width": 1.6,
+          "stroke-linejoin": "round"
+        }));
+
+        /* 珊瑚色條紋 */
+        scaleBox.appendChild(createSvgEl("path", {
+          d: "M-6.2,-12 L-5.6,-18 A5.6,2.8 0 0,0 5.6,-18 L6.2,-12 A6.2,3.1 0 0,1 -6.2,-12 Z",
+          fill: "#e85a4f"
+        }));
+
+        /* 燈室與錐頂 */
+        scaleBox.appendChild(createSvgEl("rect", {
+          x: -4.5,
+          y: -32,
+          width: 9,
+          height: 6,
+          fill: "#fde6a8",
+          stroke: "#1a1612",
+          "stroke-width": 1.5
+        }));
+        scaleBox.appendChild(createSvgEl("polygon", {
+          points: "-6.5,-32 0,-39 6.5,-32",
+          fill: "#e85a4f",
+          stroke: "#1a1612",
+          "stroke-width": 1.5,
+          "stroke-linejoin": "round"
+        }));
+
+        /* 遊戲風標籤牌 */
+        var labelGroup = createSvgEl("g", { class: "semantic-layer" });
+        labelGroup.appendChild(createSvgEl("rect", {
+          x: -55,
+          y: 11,
+          width: 116,
+          height: 44,
+          rx: 7,
+          fill: "#1a1612"
+        }));
+        labelGroup.appendChild(createSvgEl("rect", {
+          x: -58,
+          y: 8,
+          width: 116,
+          height: 44,
+          rx: 7,
+          fill: "#ffffff",
+          stroke: "#1a1612",
+          "stroke-width": 2
+        }));
+
+        var titleText = createSvgEl("text", {
+          x: 0,
+          y: 27,
+          "text-anchor": "middle",
+          fill: "#1a1612",
+          "font-size": "14",
+          "font-weight": "700"
+        });
+        titleText.textContent = LIGHTHOUSE.title;
+
+        var subText = createSvgEl("text", {
+          x: 0,
+          y: 45,
+          "text-anchor": "middle",
+          fill: "#6a635a",
+          "font-size": "14",
+          "font-weight": "500"
+        });
+        subText.textContent = LIGHTHOUSE.subtitle;
+
+        labelGroup.appendChild(titleText);
+        labelGroup.appendChild(subText);
+        lighthouseLabelGroup = labelGroup;
+
+        scaleBox.appendChild(labelGroup);
+        anchor.appendChild(scaleBox);
+        lighthouseLayer.appendChild(anchor);
+      }
+
+      /* 畫浮在 classA 上方的「你在這裡」大頭針、標籤與下方小陰影橢圓 */
+      function buildYouAreHerePin() {
+        var home = landById[HOME_LAND_ID];
+        if (!home) {
+          return;
+        }
+        pinAnchorX = home.x;
+        var pinBaseY = home.y - home.height - 8;
+
+        var anchor = createSvgEl("g", {
+          class: "pin-group",
+          transform: "translate(" + home.x.toFixed(1) + "," + pinBaseY.toFixed(1) + ")"
+        });
+
+        var scaleBox = createSvgEl("g");
+        inverseScaleTargets.push(scaleBox);
+
+        /* 底下小陰影橢圓 */
+        scaleBox.appendChild(createSvgEl("ellipse", {
+          cx: 0,
+          cy: 2,
+          rx: 9,
+          ry: 4.2,
+          fill: "#8f6749",
+          opacity: "0.45"
+        }));
+
+        /* 浮空珊瑚色大頭針 */
+        scaleBox.appendChild(createSvgEl("path", {
+          d: "M 0 -5 C -6 -13 -11 -19 -11 -26 A 11 11 0 1 1 11 -26 C 11 -19 6 -13 0 -5 Z",
+          fill: "#e85a4f",
+          stroke: "#1a1612",
+          "stroke-width": 2,
+          "stroke-linejoin": "round"
+        }));
+        scaleBox.appendChild(createSvgEl("circle", {
+          cx: 0,
+          cy: -26,
+          r: 3.8,
+          fill: "#ffffff"
+        }));
+
+        /* 遊戲風標籤膠囊 */
+        var labelGroup = createSvgEl("g");
+        labelGroup.appendChild(createSvgEl("rect", {
+          x: -43,
+          y: -67,
+          width: 92,
+          height: 28,
+          rx: 14,
+          fill: "#1a1612"
+        }));
+        labelGroup.appendChild(createSvgEl("rect", {
+          x: -46,
+          y: -70,
+          width: 92,
+          height: 28,
+          rx: 14,
+          fill: "#e85a4f",
+          stroke: "#1a1612",
+          "stroke-width": 2
+        }));
+        var pillText = createSvgEl("text", {
+          x: 0,
+          y: -51,
+          "text-anchor": "middle",
+          fill: "#ffffff",
+          "font-size": "14",
+          "font-weight": "700"
+        });
+        pillText.textContent = "你在這裡";
+
+        labelGroup.appendChild(pillText);
+        pinLabelGroup = labelGroup;
+
+        scaleBox.appendChild(labelGroup);
+        anchor.appendChild(scaleBox);
+        pinLayer.appendChild(anchor);
+      }
+
+      /* =====================================================================
+         5. 語意縮放、rAF 合併渲染與篩選視覺計算
+      ===================================================================== */
+
+      function getZoomTier(scale) {
+        if (scale < 0.9) {
+          return "far";
+        }
+        if (scale <= 2.0) {
+          return "mid";
+        }
+        return "close";
+      }
+
+      function getInverseLabelScale(scale) {
+        var targetScreenRatio = (14.2 + Math.min(scale, 3.0) * 0.75) / 15.0;
+        return targetScreenRatio / scale;
+      }
+
+      function updatePinLabelClamp(inv) {
+        if (!pinLabelGroup) {
+          return;
+        }
+        if (!isMobileViewport()) {
+          pinLabelGroup.removeAttribute("transform");
+          return;
+        }
+        var stageW = mapStageEl.clientWidth || window.innerWidth;
+        var screenFactor = inv * state.scale;
+        if (!screenFactor || !isFinite(screenFactor)) {
+          pinLabelGroup.removeAttribute("transform");
+          return;
+        }
+        var pinScreenX = state.tx + pinAnchorX * state.scale;
+        var pillHalfScreenW = 48 * screenFactor;
+        var margin = 12;
+
+        if (pinScreenX + pillHalfScreenW < 0 || pinScreenX - pillHalfScreenW > stageW) {
+          pinLabelGroup.removeAttribute("transform");
+          return;
+        }
+
+        var dxScreen = 0;
+        if (pinScreenX - pillHalfScreenW < margin) {
+          dxScreen = margin - (pinScreenX - pillHalfScreenW);
+        } else if (pinScreenX + pillHalfScreenW > stageW - margin) {
+          dxScreen = (stageW - margin) - (pinScreenX + pillHalfScreenW);
+        }
+
+        if (Math.abs(dxScreen) > 0.5) {
+          var dxLocal = dxScreen / screenFactor;
+          pinLabelGroup.setAttribute("transform", "translate(" + dxLocal.toFixed(2) + ",0)");
+        } else {
+          pinLabelGroup.removeAttribute("transform");
+        }
+      }
+
+      /* 單一外層群組 transform 更新，並用 requestAnimationFrame 合併連續拖曳與縮放 */
+      var viewportRafId = null;
+
+      function applyViewportTransformNow() {
+        viewportRafId = null;
+        viewportEl.setAttribute(
+          "transform",
+          "translate(" + state.tx.toFixed(2) + "," + state.ty.toFixed(2) + ") scale(" + state.scale.toFixed(4) + ")"
+        );
+
+        var scaleChanged = lastRenderedScale === null || Math.abs(lastRenderedScale - state.scale) > 0.0001;
+        var isMobile = isMobileViewport();
+        var mobileChanged = lastRenderedMobile !== isMobile;
+
+        var inv = getInverseLabelScale(state.scale);
+        if (scaleChanged) {
+          lastRenderedScale = state.scale;
+          var invAttr = "scale(" + inv.toFixed(4) + ")";
+          for (var i = 0; i < inverseScaleTargets.length; i += 1) {
+            inverseScaleTargets[i].setAttribute("transform", invAttr);
+          }
+        }
+
+        if (isMobile || mobileChanged) {
+          updatePinLabelClamp(inv);
+        }
+
+        var tier = getZoomTier(state.scale);
+        if (tier !== lastRenderedTier || mobileChanged) {
+          lastRenderedTier = tier;
+          lastRenderedMobile = isMobile;
+          updateSemanticZoom(tier, isMobile);
+        }
+      }
+
+      function scheduleViewportTransform() {
+        if (viewportRafId === null) {
+          viewportRafId = requestAnimationFrame(applyViewportTransformNow);
+        }
+      }
+
+      function updateSemanticZoom(tier, isMobile) {
+        var isMobileFar = isMobile && tier === "far";
+
+        viewportEl.classList.toggle("zoom-close", tier === "close");
+
+        if (tier === "far") {
+          zoomTierBadgeEl.textContent = "遠看";
+        } else if (tier === "mid") {
+          zoomTierBadgeEl.textContent = "中距離";
+        } else {
+          zoomTierBadgeEl.textContent = "近看";
+        }
+
+        if (lighthouseLabelGroup) {
+          if (isMobileFar) {
+            lighthouseLabelGroup.classList.add("semantic-hidden");
+            lighthouseLabelGroup.classList.remove("semantic-visible");
+          } else {
+            lighthouseLabelGroup.classList.remove("semantic-hidden");
+            lighthouseLabelGroup.classList.add("semantic-visible");
+          }
+        }
+
+        LANDS.forEach(function (land) {
+          var node = landNodeMap[land.id];
+          if (!node) {
+            return;
+          }
+
+          /* 遠看：只有大廳顯示名稱；中距離與近看：全部顯示名稱牌 */
+          var showLabel = tier !== "far" || land.id === "hall";
+          if (showLabel) {
+            node.labelScaleBox.classList.remove("semantic-hidden");
+            node.labelScaleBox.classList.add("semantic-visible");
+          } else {
+            node.labelScaleBox.classList.add("semantic-hidden");
+            node.labelScaleBox.classList.remove("semantic-visible");
+          }
+
+          if (tier === "close") {
+            node.countText.classList.remove("semantic-hidden");
+            node.countText.classList.add("semantic-visible");
+            node.topicsText.classList.remove("semantic-hidden");
+            node.topicsText.classList.add("semantic-visible");
+            node.plateRect.setAttribute("width", String(node.plateWClose));
+            node.plateRect.setAttribute("x", (-node.plateWClose / 2).toFixed(1));
+            node.plateRect.setAttribute("height", String(node.plateHClose));
+            node.plateShadow.setAttribute("width", String(node.plateWClose));
+            node.plateShadow.setAttribute("x", (-node.plateWClose / 2 + 3).toFixed(1));
+            node.plateShadow.setAttribute("height", String(node.plateHClose));
+          } else if (isMobileFar && land.id === "hall") {
+            node.countText.classList.add("semantic-hidden");
+            node.countText.classList.remove("semantic-visible");
+            node.topicsText.classList.add("semantic-hidden");
+            node.topicsText.classList.remove("semantic-visible");
+            node.plateRect.setAttribute("width", String(node.plateWFar));
+            node.plateRect.setAttribute("x", (-node.plateWFar / 2).toFixed(1));
+            node.plateRect.setAttribute("height", String(node.plateHFar));
+            node.plateShadow.setAttribute("width", String(node.plateWFar));
+            node.plateShadow.setAttribute("x", (-node.plateWFar / 2 + 3).toFixed(1));
+            node.plateShadow.setAttribute("height", String(node.plateHFar));
+          } else {
+            node.countText.classList.remove("semantic-hidden");
+            node.countText.classList.add("semantic-visible");
+            node.topicsText.classList.add("semantic-hidden");
+            node.topicsText.classList.remove("semantic-visible");
+            node.plateRect.setAttribute("width", String(node.plateWMid));
+            node.plateRect.setAttribute("x", (-node.plateWMid / 2).toFixed(1));
+            node.plateRect.setAttribute("height", String(node.plateHMid));
+            node.plateShadow.setAttribute("width", String(node.plateWMid));
+            node.plateShadow.setAttribute("x", (-node.plateWMid / 2 + 3).toFixed(1));
+            node.plateShadow.setAttribute("height", String(node.plateHMid));
+          }
+        });
+      }
+
+      /* 計算目前篩選模式下哪些地塊符合 */
+      function computeFilterMatchMap() {
+        var matched = {};
+
+        if (state.mode === "all") {
+          LANDS.forEach(function (land) {
+            matched[land.id] = true;
+          });
+          return matched;
+        }
+
+        if (state.mode === "selected") {
+          var hasTopics = state.selectedTopics.length > 0;
+          var hasLevels = state.selectedLevels.length > 0;
+          if (!hasTopics && !hasLevels) {
+            LANDS.forEach(function (land) {
+              matched[land.id] = true;
+            });
+            return matched;
+          }
+          LANDS.forEach(function (land) {
+            var topicOk = !hasTopics || state.selectedTopics.some(function (t) {
+              return land.topics.indexOf(t) !== -1;
+            });
+            var levelOk = !hasLevels || state.selectedLevels.some(function (lv) {
+              return land.levels.indexOf(lv) !== -1;
+            });
+            matched[land.id] = topicOk && levelOk;
+          });
+          return matched;
+        }
+
+        if (state.mode === "related") {
+          var distMap = computeHopsFrom(HOME_LAND_ID, state.hopDepth);
+          LANDS.forEach(function (land) {
+            matched[land.id] = land.id === "hall" || distMap[land.id] !== undefined;
+          });
+          return matched;
+        }
+
+        if (state.mode === "explore") {
+          LANDS.forEach(function (land) {
+            matched[land.id] = !visitedSet[land.id];
+          });
+          return matched;
+        }
+
+        if (state.mode === "recent") {
+          LANDS.forEach(function (land) {
+            matched[land.id] = land.count > 0 && land.updatedDays <= 7;
+          });
+          return matched;
+        }
+
+        LANDS.forEach(function (land) {
+          matched[land.id] = true;
+        });
+        return matched;
+      }
+
+      function applyVisualStates() {
+        var filterMatch = computeFilterMatchMap();
+        var activeFocusId = state.hoveredId || state.touchFocusedId;
+
+        var focusSet = null;
+        if (activeFocusId) {
+          focusSet = {};
+          focusSet[activeFocusId] = true;
+          (adjacency[activeFocusId] || []).forEach(function (nid) {
+            focusSet[nid] = true;
+          });
+        }
+
+        /* 只改 class 與樣式屬性，不重畫任何 SVG 節點 */
+        LANDS.forEach(function (land) {
+          var node = landNodeMap[land.id];
+          var isFilterBright = Boolean(filterMatch[land.id]);
+          var isFocusBright = !focusSet || Boolean(focusSet[land.id]);
+
+          var isBright = focusSet ? isFocusBright : isFilterBright;
+          var opacity = isBright ? 1 : 0.2;
+
+          /* 大廳永遠不被淡掉到看不見（最淡 0.5） */
+          if (land.id === "hall" && opacity < 0.5) {
+            opacity = 0.5;
+          }
+
+          /* 只留連得到的：被淡掉的地直接隱藏（大廳除外） */
+          var shouldHide = state.hideDimmed && !isFilterBright && land.id !== "hall";
+          if (shouldHide) {
+            node.group.style.display = "none";
+          } else {
+            node.group.style.display = "";
+            node.group.style.opacity = String(opacity);
+          }
+
+          node.group.classList.toggle("dimmed", !isBright);
+          node.group.classList.toggle("selected", state.selectedId === land.id);
+
+          var showRecentDot = state.mode === "recent" && land.count > 0 && land.updatedDays <= 7;
+          if (showRecentDot) {
+            node.recentDot.classList.remove("semantic-hidden");
+            node.recentDot.classList.add("semantic-visible");
+          } else {
+            node.recentDot.classList.add("semantic-hidden");
+            node.recentDot.classList.remove("semantic-visible");
+          }
+        });
+
+        /* 更新每條等角道路 */
+        edgeElements.forEach(function (item) {
+          var aHidden = state.hideDimmed && !filterMatch[item.from] && item.from !== "hall";
+          var bHidden = state.hideDimmed && !filterMatch[item.to] && item.to !== "hall";
+
+          if (aHidden || bHidden) {
+            item.el.style.display = "none";
+            return;
+          }
+          item.el.style.display = "";
+
+          var isFocusEdge = focusSet && (item.from === activeFocusId || item.to === activeFocusId);
+          var isFilterEdge = Boolean(filterMatch[item.from] && filterMatch[item.to]);
+
+          if (focusSet) {
+            item.el.style.opacity = isFocusEdge ? "1" : "0.2";
+            item.el.classList.toggle("highlighted", isFocusEdge);
+          } else {
+            item.el.classList.remove("highlighted");
+            item.el.style.opacity = isFilterEdge ? "0.95" : "0.2";
+          }
+        });
+      }
+
+      /* =====================================================================
+         6. 鏡頭平滑移動、縮放與看全部
+      ===================================================================== */
+
+      var animFrameId = null;
+      var animTarget = null;
+
+      function cancelCameraAnim() {
+        if (animFrameId !== null) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
+        animTarget = null;
+      }
+
+      function animateCameraTo(targetTx, targetTy, targetScale, durationMs) {
+        cancelCameraAnim();
+        animTarget = { tx: targetTx, ty: targetTy, scale: targetScale };
+        var startTx = state.tx;
+        var startTy = state.ty;
+        var startScale = state.scale;
+        var startTime = performance.now();
+        var duration = durationMs || 380;
+
+        function step(now) {
+          var t = Math.min(1, (now - startTime) / duration);
+          var ease = 1 - Math.pow(1 - t, 3);
+          state.tx = startTx + (targetTx - startTx) * ease;
+          state.ty = startTy + (targetTy - startTy) * ease;
+          state.scale = startScale + (targetScale - startScale) * ease;
+          applyViewportTransformNow();
+
+          if (t < 1) {
+            animFrameId = requestAnimationFrame(step);
+          } else {
+            animFrameId = null;
+            animTarget = null;
+          }
+        }
+
+        animFrameId = requestAnimationFrame(step);
+      }
+
+      function clampScale(s) {
+        return Math.max(state.minScale, Math.min(state.maxScale, s));
+      }
+
+      /* 計算包含浮空等角地板、地塊、名稱牌、「你在這裡」與燈塔標籤在內的邊界 */
+      function getMapBoundsAtScale(scale, isMobile) {
+        var s = Math.max(state.minScale, scale);
+        var inv = getInverseLabelScale(s);
+        var isMobileFar = Boolean(isMobile) && getZoomTier(s) === "far";
+
+        var minX = Infinity;
+        var maxX = -Infinity;
+        var minY = Infinity;
+        var maxY = -Infinity;
+
+        LANDS.forEach(function (land) {
+          var ext = getIsoExtent(land);
+          var node = landNodeMap[land.id];
+
+          minX = Math.min(minX, land.x - ext.rx);
+          maxX = Math.max(maxX, land.x + ext.rx);
+          minY = Math.min(minY, land.y - ext.ry - land.height - 20);
+          maxY = Math.max(maxY, land.y + ext.ry + 10);
+
+          if (!isMobileFar) {
+            var halfPlateW = node ? (node.plateWMid / 2) * inv : 70 * inv;
+            var plateH = node ? node.plateHMid * inv : 52 * inv;
+            minX = Math.min(minX, land.x - halfPlateW);
+            maxX = Math.max(maxX, land.x + halfPlateW);
+            maxY = Math.max(maxY, land.y + ext.ry + 12 + plateH);
+          } else if (land.id === "hall") {
+            var hallHalfW = node ? (node.plateWFar / 2) * inv : 60 * inv;
+            var hallH = node ? node.plateHFar * inv : 34 * inv;
+            minX = Math.min(minX, land.x - hallHalfW);
+            maxX = Math.max(maxX, land.x + hallHalfW);
+            maxY = Math.max(maxY, land.y + ext.ry + 12 + hallH);
+          }
+        });
+
+        /* 含「你在這裡」大頭針與標籤膠囊 */
+        var home = landById[HOME_LAND_ID];
+        if (home) {
+          var pinBaseY = home.y - home.height - 8;
+          minX = Math.min(minX, home.x - 48 * inv);
+          maxX = Math.max(maxX, home.x + 48 * inv);
+          minY = Math.min(minY, pinBaseY - 72 * inv);
+        }
+
+        /* 含燈塔圖示與標籤 */
+        if (isMobileFar) {
+          minX = Math.min(minX, LIGHTHOUSE.x - 14 * inv);
+          maxX = Math.max(maxX, LIGHTHOUSE.x + 14 * inv);
+          minY = Math.min(minY, LIGHTHOUSE.y - 40 * inv);
+          maxY = Math.max(maxY, LIGHTHOUSE.y + 6 * inv);
+        } else {
+          minX = Math.min(minX, LIGHTHOUSE.x - 60 * inv);
+          maxX = Math.max(maxX, LIGHTHOUSE.x + 60 * inv);
+          minY = Math.min(minY, LIGHTHOUSE.y - 40 * inv);
+          maxY = Math.max(maxY, LIGHTHOUSE.y + 54 * inv);
+        }
+
+        /* 桌機檢視保留等角地板四角的舒展空間 */
+        if (!isMobile) {
+          var gPad = GROUND_HALF * 0.96;
+          var pN = toIso(-gPad, -gPad);
+          var pE = toIso(gPad, -gPad);
+          var pS = toIso(gPad, gPad);
+          var pW = toIso(-gPad, gPad);
+          minX = Math.min(minX, pW.x);
+          maxX = Math.max(maxX, pE.x);
+          minY = Math.min(minY, pN.y);
+          maxY = Math.max(maxY, pS.y + 32);
+        }
+
+        return {
+          minX: minX,
+          maxX: maxX,
+          minY: minY,
+          maxY: maxY,
+          width: maxX - minX,
+          height: maxY - minY,
+          cx: (minX + maxX) / 2,
+          cy: (minY + maxY) / 2
+        };
+      }
+
+      function fitAll(animate) {
+        var stageRect = mapStageEl.getBoundingClientRect();
+        var titleRect = mapTitleBoxEl ? mapTitleBoxEl.getBoundingClientRect() : null;
+        var controlsRect = zoomControlsEl ? zoomControlsEl.getBoundingClientRect() : null;
+        var badgeRect = zoomTierBadgeEl ? zoomTierBadgeEl.getBoundingClientRect() : null;
+
+        var isMobile = isMobileViewport();
+        var padLeft = isMobile ? 14 : 26;
+        var padRight = isMobile ? 14 : 26;
+
+        // 標題框放在下半部時（首頁嵌入版放左下角），上方只留篩選按鈕的高度
+        var titleAtBottom = titleRect && (titleRect.top - stageRect.top) > stageRect.height / 2;
+        var titleOccupy = titleRect ? (titleAtBottom ? 56 : Math.max(0, titleRect.bottom - stageRect.top)) : 76;
+        var padTop = isMobile ? Math.max(16, titleOccupy + 16) : Math.max(22, titleOccupy + 20);
+
+        var controlsOccupy = controlsRect ? Math.max(0, stageRect.bottom - controlsRect.top) : 58;
+        var badgeOccupy = badgeRect ? Math.max(0, stageRect.bottom - badgeRect.top) : 58;
+        var bottomOccupy = isMobile ? controlsOccupy : Math.max(controlsOccupy, badgeOccupy);
+        var padBottom = isMobile ? Math.max(16, bottomOccupy + 16) : Math.max(22, bottomOccupy + 20);
+
+        var availW = Math.max(120, stageRect.width - padLeft - padRight);
+        var availH = Math.max(120, stageRect.height - padTop - padBottom);
+
+        var targetScale = isMobile ? 0.36 : 0.65;
+        var bounds = getMapBoundsAtScale(targetScale, isMobile);
+        for (var i = 0; i < 4; i += 1) {
+          bounds = getMapBoundsAtScale(targetScale, isMobile);
+          var rawScale = Math.min(availW / bounds.width, availH / bounds.height);
+          targetScale = clampScale(rawScale);
+        }
+        targetScale = clampScale(targetScale * (window.KI_FIT_BOOST || 1));
+        bounds = getMapBoundsAtScale(targetScale, isMobile);
+
+        var centerX = padLeft + availW / 2;
+        var centerY = padTop + availH / 2;
+        var targetTx = centerX - bounds.cx * targetScale;
+        var targetTy = centerY - bounds.cy * targetScale;
+
+        if (animate) {
+          animateCameraTo(targetTx, targetTy, targetScale, 360);
+        } else {
+          cancelCameraAnim();
+          state.tx = targetTx;
+          state.ty = targetTy;
+          state.scale = targetScale;
+          applyViewportTransformNow();
+        }
+      }
+
+      function zoomAtPoint(clientX, clientY, factor) {
+        cancelCameraAnim();
+        var rect = mapStageEl.getBoundingClientRect();
+        var px = clientX - rect.left;
+        var py = clientY - rect.top;
+
+        var newScale = clampScale(state.scale * factor);
+        var ratio = newScale / state.scale;
+        state.tx = px - (px - state.tx) * ratio;
+        state.ty = py - (py - state.ty) * ratio;
+        state.scale = newScale;
+        scheduleViewportTransform();
+      }
+
+      function zoomAtCenter(factor) {
+        var rect = mapStageEl.getBoundingClientRect();
+        var cx = rect.width / 2;
+        var cy = rect.height / 2;
+        var baseTx = animTarget ? animTarget.tx : state.tx;
+        var baseTy = animTarget ? animTarget.ty : state.ty;
+        var baseScale = animTarget ? animTarget.scale : state.scale;
+        var newScale = clampScale(baseScale * factor);
+        var ratio = newScale / baseScale;
+        var targetTx = cx - (cx - baseTx) * ratio;
+        var targetTy = cy - (cy - baseTy) * ratio;
+        animateCameraTo(targetTx, targetTy, newScale, 160);
+      }
+
+      function focusOnLand(landId) {
+        var land = landById[landId];
+        if (!land) {
+          return;
+        }
+        var rect = mapStageEl.getBoundingClientRect();
+        var targetScale = clampScale(Math.max(state.scale, 1.45));
+        var isDesktop = window.innerWidth > 768;
+        var offsetX = isDesktop ? (rect.width - 140) / 2 : rect.width / 2;
+        var offsetY = isDesktop ? rect.height / 2 : rect.height * 0.36;
+
+        var targetTx = offsetX - land.x * targetScale;
+        var targetTy = offsetY - land.y * targetScale;
+        animateCameraTo(targetTx, targetTy, targetScale, 420);
+      }
+
+      /* =====================================================================
+         7. 滑鼠、觸控與鍵盤操控
+      ===================================================================== */
+
+      var isDragging = false;
+      var dragMoved = false;
+      var dragStartX = 0;
+      var dragStartY = 0;
+      var dragOriginTx = 0;
+      var dragOriginTy = 0;
+
+      var activePointers = {};
+      var lastPinchDist = null;
+
+      function isTouchDevice() {
+        return window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      }
+
+      mapSvg.addEventListener("wheel", function (ev) {
+        // 12-31 江江定：滾輪上下滑不縮放地圖，讓整頁順順往下捲。只有觸控板兩指開合（瀏覽器會帶 ctrlKey）才縮放。
+        if (!ev.ctrlKey) {
+          return;
+        }
+        ev.preventDefault();
+        var factor = ev.deltaY < 0 ? 1.12 : 1 / 1.12;
+        zoomAtPoint(ev.clientX, ev.clientY, factor);
+      }, { passive: false });
+
+      mapSvg.addEventListener("pointerdown", function (ev) {
+        if (ev.button !== 0 && ev.pointerType === "mouse") {
+          return;
+        }
+        cancelCameraAnim();
+        activePointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+
+        var ids = Object.keys(activePointers);
+        if (ids.length === 1) {
+          isDragging = true;
+          dragMoved = false;
+          dragStartX = ev.clientX;
+          dragStartY = ev.clientY;
+          dragOriginTx = state.tx;
+          dragOriginTy = state.ty;
+          mapSvg.classList.add("dragging");
+        } else if (ids.length === 2) {
+          isDragging = false;
+          var p1 = activePointers[ids[0]];
+          var p2 = activePointers[ids[1]];
+          lastPinchDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        }
+      });
+
+      window.addEventListener("pointermove", function (ev) {
+        if (!activePointers[ev.pointerId]) {
+          return;
+        }
+        activePointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        var ids = Object.keys(activePointers);
+
+        if (ids.length === 2) {
+          var p1 = activePointers[ids[0]];
+          var p2 = activePointers[ids[1]];
+          var dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+          if (lastPinchDist && dist > 0) {
+            var factor = dist / lastPinchDist;
+            var midX = (p1.x + p2.x) / 2;
+            var midY = (p1.y + p2.y) / 2;
+            zoomAtPoint(midX, midY, factor);
+          }
+          lastPinchDist = dist;
+          dragMoved = true;
+          return;
+        }
+
+        if (isDragging && ids.length === 1) {
+          var dx = ev.clientX - dragStartX;
+          var dy = ev.clientY - dragStartY;
+          if (Math.hypot(dx, dy) > 5) {
+            dragMoved = true;
+          }
+          state.tx = dragOriginTx + dx;
+          state.ty = dragOriginTy + dy;
+          scheduleViewportTransform();
+        }
+      });
+
+      function endPointer(ev) {
+        delete activePointers[ev.pointerId];
+        var ids = Object.keys(activePointers);
+        if (ids.length < 2) {
+          lastPinchDist = null;
+        }
+        if (ids.length === 0) {
+          isDragging = false;
+          mapSvg.classList.remove("dragging");
+        } else if (ids.length === 1) {
+          var remaining = activePointers[ids[0]];
+          isDragging = true;
+          dragStartX = remaining.x;
+          dragStartY = remaining.y;
+          dragOriginTx = state.tx;
+          dragOriginTy = state.ty;
+        }
+      }
+
+      window.addEventListener("pointerup", endPointer);
+      window.addEventListener("pointercancel", endPointer);
+
+      mapSvg.addEventListener("click", function () {
+        if (dragMoved) {
+          dragMoved = false;
+          return;
+        }
+        closeDrawer();
+        state.hoveredId = null;
+        state.touchFocusedId = null;
+        applyVisualStates();
+      });
+
+      window.addEventListener("keydown", function (ev) {
+        var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") {
+          return;
+        }
+
+        var panStep = 64;
+        if (ev.key === "+" || ev.key === "=") {
+          ev.preventDefault();
+          zoomAtCenter(1.25);
+        } else if (ev.key === "-" || ev.key === "_") {
+          ev.preventDefault();
+          zoomAtCenter(1 / 1.25);
+        } else if (ev.key === "ArrowUp") {
+          ev.preventDefault();
+          animateCameraTo(state.tx, state.ty + panStep, state.scale, 140);
+        } else if (ev.key === "ArrowDown") {
+          ev.preventDefault();
+          animateCameraTo(state.tx, state.ty - panStep, state.scale, 140);
+        } else if (ev.key === "ArrowLeft") {
+          ev.preventDefault();
+          animateCameraTo(state.tx + panStep, state.ty, state.scale, 140);
+        } else if (ev.key === "ArrowRight") {
+          ev.preventDefault();
+          animateCameraTo(state.tx - panStep, state.ty, state.scale, 140);
+        } else if (ev.key === "Escape") {
+          closeDrawer();
+          state.hoveredId = null;
+          state.touchFocusedId = null;
+          applyVisualStates();
+        }
+      });
+
+      zoomInBtn.addEventListener("click", function () {
+        zoomAtCenter(1.28);
+      });
+
+      zoomOutBtn.addEventListener("click", function () {
+        zoomAtCenter(1 / 1.28);
+      });
+
+      document.getElementById("homeBtn").addEventListener("click", function () { focusOnLand("classA"); });
+      fitAllBtn.addEventListener("click", function () {
+        fitAll(true);
+      });
+
+      /* =====================================================================
+         8. 資訊抽屜與點選互動
+      ===================================================================== */
+
+      function markLandVisited(landId) {
+        if (!visitedSet[landId]) {
+          visitedSet[landId] = true;
+          safeWriteStorage(STORAGE_VISITED_KEY, Object.keys(visitedSet));
+        }
+      }
+
+      function handleLandTapOrClick(landId) {
+        if (isTouchDevice() && state.touchFocusedId !== landId && state.selectedId !== landId) {
+          state.touchFocusedId = landId;
+          applyVisualStates();
+          return;
+        }
+        state.touchFocusedId = null;
+        openDrawer(landId);
+      }
+
+
+      /* ===== 地塊內容：官網公開文章＋社群年度盤點草稿 ===== */
+      var ARTICLES = [["2026-12-30","案例文章","叫 AI 做 3D 角色模型，兩天試了四種做法，都沒做到能用","articles/ai-3d-character-four-attempts/",["圖片生成","AI應用","AI工作流"]],["2026-12-30","教學文章","免費版 AI 生圖，額度很少怎麼省？｜一張圖畫四格，剪開重複用，再整理成 AI 找得到的圖庫","articles/one-image-four-panels-reuse/",["AI應用","AI工作流"]],["2026-12-30","教學文章","花錢請老師開工作坊，做出來的成品算誰的？｜八個情境一看就懂，附可以直接傳的訊息","articles/who-owns-coaching-work/",["AI應用","陪跑","企業"]],["2026-12-29","教學文章","AI 寫的東西每次都要重改，怎麼讓它下次別再犯？｜一句話請它重做，再存成一條規則，附我自己的五個例子","articles/make-ai-stop-repeating-mistakes/",["AI工作流","提示詞設計"]],["2026-12-29","教學文章","Muse AI 跟 Claude 怎麼連？｜三種方式，不用另外買 API 金鑰","articles/muse-ai-connect-claude/",["AI應用","AI工作流"]],["2026-12-29","教學文章","旅遊照片變成地圖上的拍立得短片｜照片丟給手機上的 Muse AI，三步驟做一支","articles/map-polaroid-editing-station/",["AI應用","AI工作流","工具操作"]],["2026-12-28","教學文章","兩台 Mac 用 iCloud 同步，另一台一直等不到檔案？先看資料夾是不是叫 tmp","articles/icloud-tmp-folder-not-synced/",["知識管理","工具操作","AI工作流"]],["2026-12-27","觀點文章","想讓公司用 AI，要請人做、買系統還是自己學？｜用相機分清楚五種買法","articles/ai-five-ways-camera/",["AI應用","陪跑","企業"]],["2026-12-27","教學文章","相機照片太大又有雜訊，怎麼請 AI 去雜訊、縮檔案，臉又不會像塑膠？｜四張 JPG 照片實測，該存多大、減多少雜訊","articles/ai-photo-denoise-resize/",["AI應用","AI工作流"]],["2026-12-27","教學文章","叫 AI 做教學影片，角色一直變、外語混在一起，怎麼辦？｜不用到處學工具，叫 AI 做一個你自己的分鏡腳本工作站","articles/ai-teaching-video-own-workstation/",["AI應用","AI工作流"]],["2026-12-24","教學文章","AI 又硬套規則？在規則檔補上這三句｜把「看情況」寫成條文：怎麼挑、怎麼問、怎麼寫、怎麼驗收、怎麼維護","articles/ai-editor-thinking-engine/",["隱性知識","技能包設計","AI員工"]],["2026-12-24","教學文章","員工用 AI 變快了，公司卻沒留下東西？｜把做事的判斷寫下來，換人換模型都帶得走","articles/ai-organizational-context-write-down-judgment/",["知識管理","隱性知識","AI工作流"]],["2026-12-24","教學文章","資料越堆越多，AI 怎麼知道該先讀哪一份？｜我的知識庫分三層：線上工作台、控制層、內容層","articles/knowledge-system-three-layers/",["知識管理","AI工作流"]],["2026-12-24","教學文章","讓幾家 AI 一起審，要找幾家、誰先誰後？｜我現在用的六種多 AI 互相檢查模式，從單軌互審到兩家挑刺","articles/multi-ai-review-six-modes/",["AI工作流","輔助決策"]],["2026-12-24","教學文章","讓別人的 AI 直接搜你網站的文章，要怎麼開？｜Cloudflare Search for Agents 三步開通，三個預設設定要先改","articles/cloudflare-search-for-agents-setup/",["工具操作","AI工作流","AI趨勢"]],["2026-12-24","教學文章","用 Muse AI 要注意哪些隱私？｜三種權限分開看，官方說法、外媒調查、過去紀錄一次整理","articles/muse-ai-privacy-permissions/",["AIAgent","工具操作","AI應用"]],["2026-12-24","教學文章","Muse AI 來台灣了：當小秘書、讓它秒懂你的幾個小技巧","articles/muse-ai-taiwan-secretary-tips/",["AI工作流","工具操作"]],["2026-12-24","案例文章","用 AI 操作 LINE 會被停權嗎？｜Chrome 版 LINE 2027/1/26 結束服務，先看條款禁止哪三件事","articles/line-web-agent-risk/",["AIAgent","AI工作流","工具操作"]],["2026-12-24","教學文章","自己架的網站被攻擊怎麼辦？｜上線前照網站類型勾完資安檢查表，出事時先止血再查原因（Cloudflare Pages 適用）","articles/small-site-security-checklist/",["AI應用","工具操作"]],["2026-12-24","趨勢文章","不管在職場還是在找工作，AI 時代我們該怎麼做？｜我看完兩份研究資料：史丹佛就業研究與美國入學統計，分享一下","articles/tacit-knowledge-to-your-own-ai/",["AI趨勢","隱性知識","技能包設計"]],["2026-12-24","趨勢文章","老闆想用 AI 取代員工，員工怎麼辦？｜前 Google X 高管說的 15 年 AI 動盪期，放到台灣來看：彈性就業能力與一人公司","articles/ai-hell-15-years-taiwan/",["AI趨勢","一人公司","AI應用"]],["2026-12-24","教學文章","AI 做的東西要怎麼確認，才敢放手讓它自己做？｜從 Lauren Tan 的 pstack，學知識工作也用得上的三件事","articles/pstack-knowledge-workflow/",["AI工作流","差異比較","工作流程","AIAgent"]],["2026-12-23","教學文章","怎麼讓 AI 改檔前先備份，改壞了退得回去？｜一份 AI 安全規則檔，附判級表、還原單、派工單、複驗提示詞與退回演練","articles/ai-safety-rules-file/",["AI工作流","系統設計"]],["2026-12-23","教學文章","AI 使用者測試的完整流程：兩家 AI 各走一次，再互相挑錯｜AUT 提示詞、報告書範例和技能 Skills","articles/aut-walkthrough-playbook/",["AI工作流","AI應用","輔助決策"]],["2026-12-23","案例文章","網站或產品做好了，快速用 AI 模擬使用者跑一次，抓出不順的地方｜AI 使用者測試（AUT）實例：四種人走一遍，附 11 條改善清單","articles/aut-website-walkthrough-four-users/",["AI工作流","AI應用","輔助決策"]],["2026-12-23","教學文章","怎麼給一個連結和想法，讓 AI 做完圖文並自己檢查？｜五個小迴圈的完整指令，加一張共用進度表","articles/content-loop-playbook/",["迴圈工程","AI工作流","內容策略"]],["2026-12-23","教學文章","舊網站要搬家，怎麼確定沒有漏東西？｜六張派工單，從盤點、搬圖、轉址到退回，照著交給 AI 做","articles/website-moving-checklist/",["網頁設計","AI工作流"]],["2026-12-23","教學文章","怎麼做一個幫我寫文章的 AI 總編？｜一份技能 Skills 就能開始，附可以直接複製的基礎版","articles/my-ai-editor-skill-basic/",["技能包設計","AI員工","內容策略"]],["2026-12-23","教學文章","做完的東西想找人幫忙看，卻找不到人？｜AI 使用者測試，先跑過一次再找真人","articles/ai-user-testing/",["輔助決策","AI工作流","技能包設計"]],["2026-12-23","教學文章","哪些事可以交給 AI 自己跑完？｜我把內容產線拆成五個小迴圈","articles/five-loops-content-line/",["AI工作流","系統設計","AI應用"]],["2026-12-23","教學文章","官網搬家一個月零元：把攝影網站從 Webnode 整站搬到 Cloudflare Pages","articles/webnode-to-cloudflare-pages/",["網頁設計","差異比較","工具操作","風險或成本評估"]],["2026-12-23","教學文章","AI 自動跑出錯了怎麼收拾？：設計能容錯的 Loop","articles/recovery-over-perfection/",["AI工作流","工作流程","AIAgent"]],["2026-12-21","教學文章","學 AI，每個人的地圖都不一樣｜以後登入官網，你會看到自己的學習地圖和技能樹","articles/your-own-ai-learning-map/",["知識管理","AI應用","工作流程"]],["2026-12-20","觀點文章","AI 工具別急著裝，先學會它解決問題的機制｜看新工具前先問四個問題。我看 Orca 的例子，最後一個新工具都沒裝","articles/learn-mechanism-not-tools/",["AI工作流","AIAgent"]],["2026-12-20","教學文章","好幾家 AI 一起做事，交件怎麼不打架？｜一張看板、三條規則、五步交件流程，附貼給 AI 就能用的設定","articles/orca-learn-mechanism-not-install/",["AI工作流","AIAgent"]],["2026-12-20","教學文章","同一個主角，畫成一整本連續故事繪本｜分鏡台做法：總設定、一頁一幕、四選一，附動態繪本流程（打造中）與貼給 AI 就能用的技能 Skills","articles/storybook-storyboard-station/",["圖片生成","技能包設計","AI工作流"]],["2026-12-17","教學文章","自動化報帳是怎麼做到的？｜刷卡之後，帳單自己走完流程","articles/auto-expense-concur-sap/",["AI應用","AI工作流"]],["2026-12-14","教學文章","叫 AI 做漂亮一點，它聽不懂怎麼辦？｜把感覺提煉成判斷標準，留下可重複使用的資產","articles/ai-define-beautiful-reusable-assets/",["AI工作流","知識管理","隱性知識"]],["2026-12-14","教學文章","技能 Skills、AI 員工、AI 合作夥伴差在哪？｜AI 從提示詞升級的五個階段，看它要獨立到什麼程度","articles/ai-prompt-to-partner-five-stages/",["AIAgent","技能包設計","ClaudeSkills","提示詞設計"]],["2026-12-14","教學文章","換一家 AI，之前教的東西帶得走嗎？｜OpenAI、微軟、NVIDIA、Notion 聯合信：寫成檔案的帶得走，記憶不在承諾裡","articles/interoperable-context-rules-as-files/",["AI工作流","AI趨勢","知識庫"]],["2026-12-13","案例文章","我的教學簡報被 AI 當成誘導，三分之一學員讀不了｜寫給 AI 讀的網頁，命令句要改成說明","articles/ai-refused-my-slides-rewrite-for-agents/",["AIAgent","提示詞設計","AI應用"]],["2026-12-10","觀點文章","做 AI 分身、AI 客服，一般人該認真學什麼？｜從 A2O LITE 看 AI 分身三層：靈魂、大腦、外形","articles/ai-avatar-three-layers/",["AI應用","隱性知識","AI趨勢"]],["2026-12-10","教學文章","每次開新對話都要重講背景？我讓 Claude Code 管我的知識庫｜AI 工作台長什麼樣：規則、記憶、日記都放在電腦裡","articles/ai-workbench-claude-code/",["AI工作流","知識庫","工作流程"]],["2026-12-10","教學文章","網站要顧哪五件事？：SEO、AIO、GEO、AXO、SXO 一次看懂，用一間素食餐廳說明","articles/five-o-website-optimization/",["AI趨勢","差異比較","品牌資產"]],["2026-12-10","教學文章","2026 年我實際在用的 AI 工具有哪些？｜23 個工具，我只開 Claude Code，其他都交給它操作","articles/my-2026-ai-tools-one-agent/",["AI工作流","工作流程"]],["2026-12-10","觀點文章","一人公司還是 2 到 4 人小團隊？先算工作流程數量，再決定加不加人","articles/solo-company-or-small-team/",["企業","陪跑","AI應用"]],["2026-12-08","觀點文章","為什麼大家看短劇停不下來？｜從 AI 短劇看背後的產業跟人性","articles/ai-short-drama-vexilla/",["AI趨勢","品牌資產"]],["2026-12-08","觀點文章","專注力吸血鬼｜AI 幫你省了時間，為什麼人反而更累、投入不能只用工時算？","articles/focus-vampire/",["AI趨勢","AI工作流","知識管理"]],["2026-12-08","教學文章","免費用 AI 做短影片：Google Flow 每天送 50 點，網頁版就能做｜嫌點來點去麻煩，裝 flow-mcp 叫 Claude 幫你做","articles/google-flow-free-ai-video/",["AI工作流","工具操作"]],["2026-12-08","教學文章","測新工具電腦很卡？叫 Claude 丟到 Google Colab 測｜都訂了 AI Pro，雲端額度不用白不用","articles/test-new-tools-on-colab/",["AI工作流","工具操作"]],["2026-12-08","案例文章","2026 十大活網小編怎麼海巡？｜一千則 Threads 回覆整理成的海巡圖鑑","articles/threads-brand-editors-patrol-2026/",["AI應用","品牌資產"]],["2026-12-08","教學文章","我叫 AI 大膽改它自己的規則檔（AGENTS.md），結果砍掉四成","articles/ai-rule-file-two-layers/",["AI工作流","知識庫","工作流程"]],["2026-12-07","教學文章","想要一個 24 小時幫你做事的 AI 員工，怎麼做最省？｜我讓 Claude Code 整理、Grok Bot 當窗口、Trello 當中繼台","articles/ai-employee-24h-division/",["AIAgent","AI工作流"]],["2026-12-07","教學文章","有訂 Google AI Pro，送的 Colab 運算單元別浪費｜怎麼算、會不會過期、用完會不會扣錢；GPU 要不到就交給 AI 盯，先寫好它什麼時候該停","articles/colab-gpu-ai-retry-exit-rules/",["AI工作流","工具操作"]],["2026-12-07","教學文章","有免費又能用的 AI 模型嗎？｜OpenRouter 上的 NVIDIA Nemotron 3 Ultra 免費版，一天可以用 50 次，但我只叫它處理公開資料","articles/openrouter-nvidia-nemotron-free/",["AI工作流","工具操作"]],["2026-12-05","教學文章","AI 很強，為什麼大家只敢交小事？｜先寫下你的判斷標準和流程，AI 才接得住大題目","articles/ai-only-small-tasks/",["知識管理","AI工作流"]],["2026-12-03","觀點文章","叫 AI 扮演專家還有用嗎？｜Claude 工程負責人說別再幫 AI 戴帽子，我把自己的做事方法寫進 AI 員工","articles/ai-role-play-vs-real-workflow/",["提示詞設計","技能包設計","隱性知識"]],["2026-12-02","案例文章","青創 AI 課程怎麼排？我為嘉義縣「嘉我好漾」做的學員問卷落點地圖","articles/chiayi-youth-startup-ai-course/",["AI應用","品牌資產","AI工作流"]],["2026-12-02","案例文章","社福單位 AI 教育訓練怎麼上？我在勵馨基金會的三小時：先看問卷，再當場把成果報告交給 AI","articles/goh-social-worker-ai-training/",["AI應用","企業","AI工作流"]],["2026-12-02","案例文章","長輩 AI 課怎麼辦才順？我在社區樂齡與中高齡女性數位課學到的事","articles/senior-ai-course-for-community/",["AI應用","AI工作流"]],["2026-12-02","案例文章","中小企業 AI 導入陪跑案例：我怎麼陪兩家公司把工作交給 AI","articles/sme-ai-companion-cases/",["企業","陪跑","數位轉型"]],["2026-12-02","案例文章","大學教師 AI 研習怎麼上？東海大學 USR 三小時 AI Agent 工作坊，我現場做了哪些調整","articles/thu-usr-teacher-ai-agent-workshop/",["AIAgent","AI應用","AI工作流"]],["2026-12-01","教學文章","AI 幫活動花絮挑掉重複照片，怎樣才算重複？｜把隱性知識講清楚，AI 就做得到","articles/event-photos-ai-dedupe/",["隱性知識","AI工作流","AI應用"]],["2026-12-01","教學文章","公司的 Codex 額度，有人不夠用、有人用不完，老闆可以怎麼調？｜商務版額度不能互撥：升級席位、開共用點數、做派工台","articles/team-codex-quota-allocation/",["AI工作流","AIAgent","輔助決策"]],["2026-12-01","教學文章","AI 員工為什麼這麼燒額度？｜花錢的是定時醒來巡查的心跳機制，排好節奏就省","articles/why-ai-employees-burn-quota/",["AIAgent","AI工作流"]],["2026-11-30","觀點文章","粉絲少也能接案嗎？｜網紅已死，專業工作者當道：Dan Koe 重點整理","articles/influencer-dead-professionals/",["品牌資產","一人公司","AI趨勢"]],["2026-11-30","教學文章","AI 說做不到，怎麼問才找得到方法？｜AI 剪輯實戰：透過追問，讓影片轉出快五倍","articles/when-ai-says-it-cannot/",["AI工作流","AI應用","隱性知識"]],["2026-11-28","教學文章","怎麼用 AI 分析直播留言？｜開票夜 4,082 則留言，用 QBQ 六層次拆出一份分析架構","articles/ai-live-chat-analysis-election-night/",["隱性知識","AI應用","AI工作流"]],["2026-11-27","案例文章","200 塊的行銷預算，我拿來做了一個可以擼貓的網站｜不打廣告，開放大家上傳自家的貓","articles/petcat-200-marketing-budget/",["AI應用","品牌資產","圖片生成"]],["2026-11-26","教學文章","iPhone 照片清不完，又怕 AI 亂刪？｜透過 Mac 整理照片圖庫，愛心留下、比對完再自己刪","articles/icloud-agent-clean-phone-photos/",["AI工作流","AIAgent"]],["2026-11-26","案例文章","Threads 海巡怎麼做？｜讓 AI 先幫我滑熱門貼文，找值得留言的從一小時變十分鐘","articles/threads-patrol-with-ai/",["AI工作流","AI應用","品牌資產"]],["2026-11-26","教學文章","AI 講得頭頭是道，答案卻是錯的？｜看懂預訓練、微調、強化學習三個步驟，學會三個把關問法","articles/why-ai-sounds-smart-but-gets-it-wrong/",["AI應用"]],["2026-11-24","觀點文章","做東西很簡單，難的是賣東西｜AI 時代客戶信任你的兩個原因，附第一性原理拆題提示詞","articles/ai-trust-judgment-first-principles/",["AI趨勢","品牌資產","提示詞設計"]],["2026-11-23","教學文章","AI Agent 的模型和思考深度怎麼選？｜Claude 官方指南＋我的實際分工","articles/agent-model-and-effort/",["AI工作流","AIAgent","輔助決策"]],["2026-11-23","教學文章","好幾個 AI 任務切來切去，忘了剛剛問什麼？｜免費 Claude Code Mod：輸入框上方顯示上一題、多久前問的、上下文用了多少","articles/last-question-mod/",["AI工作流","工具操作"]],["2026-11-23","教學文章","讓 AI 把兩個固定角色畫在同一張圖，長相不跑｜兩張角色設定圖拼成一張，生圖從 54 秒變 12 秒","articles/two-characters-one-reference-sheet/",["圖片生成","AI工作流","品牌資產"]],["2026-11-22","教學文章","讓 AI 幫我盯官方 LINE，一登出就斷？｜我讓它自己按登入，和我為什麼敢交給它","articles/ai-checks-line-oa-inbox/",["AI工作流","工具操作"]],["2026-11-22","教學文章","AI 說它在等，是真的在等還是卡住了？｜等待要有提示，記下每種任務要跑多久，太久或太快都要報錯","articles/ai-waiting-or-stuck/",["AI工作流","AIAgent","提示詞設計"]],["2026-11-22","案例文章","每件事都叫最貴的 AI，額度很快就沒了？｜一段話交代 AI：雜事派便宜小模型，難的決策才用最貴的","articles/cheap-model-for-chores/",["AI工作流","提示詞設計","輔助決策","陪跑"]],["2026-11-22","教學文章","怎麼教 AI 剪影片？｜字幕壓臉、角色忽左忽右，親手調一次再讓 AI 量成數字檢查","articles/how-i-teach-ai-to-edit-video/",["AI工作流","技能包設計","AI應用","隱性知識"]],["2026-11-22","教學文章","YouTube 中文影片怎麼做英文版？｜AI 克隆自己的聲音講英文，讓內容試著走向國際","articles/youtube-english-dub-own-voice/",["AI應用","工具操作","品牌資產"]],["2026-11-20","教學文章","請 AI 記住的工作規則，換一家 AI 怎麼就不知道了？｜AI 的記憶不是共用的，規則寫進 AGENTS.md，會讀這份檔的 AI 開工先讀","articles/ai-memory-not-shared-agents-md/",["AI工作流","提示詞設計","技能包設計"]],["2026-11-20","教學文章","AI 的記憶和規則越存越多，哪些可以收掉？｜對照 Lauren Tan 五層防錯法，有機器擋的記憶就退場備存","articles/ai-memory-retirement-five-layers/",["AI工作流","知識庫","工作流程"]],["2026-11-20","教學文章","用 AI 做影片有哪些方式？｜剪輯、動畫、角色、配音、圖片變影片、3D 攝影棚，13 種做法每種附案例","articles/ai-video-more-ways/",["AI應用","AI工作流","工具操作"]],["2026-11-19","教學文章","電腦關了，AI 還會幫你做事嗎？｜人在電腦操作、遠端操作、雲端操作、雲端電腦，看 AI 跑在哪台電腦上","articles/ai-agent-when-computer-off/",["AIAgent","差異比較","工具操作"]],["2026-11-19","教學文章","讓 AI 幫我設定 API key，可以不讓它看到嗎？｜剪貼簿直接交給程式，AI 只看到「完成」","articles/ai-paste-secret-without-seeing/",["AI工作流","工具操作","AI應用"]],["2026-11-19","案例文章","網站有人看，卻沒人找你？用四段檢查找出斷在哪｜我把 Dan Koe 的方法做成 AI 顧問，查自己的官網","articles/dan-koe-ai-consultant-site-audit/",["AI應用","輔助決策","品牌資產"]],["2026-11-19","案例文章","新 AI 模型出來要不要換？｜Gemini 4 Neon、GPT-6.2 用固定考卷實測，與我的 AI 派工原則","articles/new-models-retest-dispatch/",["AI工作流","差異比較","輔助決策"]],["2026-11-17","教學文章","Gemini TTS 配音錄到一半就被限流？｜付費第一級每天 100 次，AI Pro 訂閱不算，申請調高與改腳本兩條路","articles/gemini-tts-rate-limit/",["AI應用","AI工作流","工具操作"]],["2026-11-17","觀點文章","我的官網怎麼跟其他社群互聯？｜雙向連結是什麼、為什麼要連、三種連法我選星狀","articles/site-social-interlink/",["品牌資產","知識管理","輔助決策"]],["2026-11-16","案例文章","整理會議記錄、分析文件，該用哪個 AI 模型？｜七款模型同一份逐字稿實測，文件分析推理的分工與固定考題做法","articles/doc-analysis-model-test/",["AI工作流","差異比較","輔助決策"]],["2026-11-15","觀點文章","ChatGPT 和 Claude 該選哪個？｜ChatGPT 很多能力都有八十分，Claude 把老實可靠聽話做到一百分","articles/claude-or-chatgpt-rules-first/",["差異比較","AI應用","AI工作流"]],["2026-11-15","教學文章","Google AI Pro 的 Colab 和 Flow 可以做什麼？｜開源配音、圖轉影片做成 30.5 秒短影音，實測數字與失敗片段","articles/google-ai-pro-colab-flow-short-video/",["AI工作流","工具操作"]],["2026-11-15","教學文章","公司訂了 ChatGPT 商務版或 Claude Team，員工用 AI 做的東西就會留在公司嗎？｜商務版管什麼、不管什麼，什麼情況選哪一個｜公司資產、共用知識庫、Codex、Hook","articles/team-ai-plan-hook/",["AI工作流","數位轉型","差異比較"]],["2026-11-13","教學文章","想用自己的聲音做 AI 配音，該選哪個？｜Qwen3-TTS、Breeze-TTS-2、Gemini 克隆實測，台灣口音與混出新聲音的差別","articles/ai-voice-clone-taiwan-accent/",["AI工作流","工具操作"]],["2026-11-13","教學文章","Claude Code 打「/」跳出一整排英文指令，到底有啥功能？｜從最常用的 /compact 開始，附官方全部指令中文總表","articles/claude-code-slash-commands/",["工具操作","AI工作流"]],["2026-11-13","教學文章","叫 AI 幫我發文，會被平台封鎖嗎？｜我試過 API、Grok Bot，最後選 Claude in Chrome","articles/claude-in-chrome-upload-video/",["AI工作流","工具操作"]],["2026-11-13","教學文章","都 Agent 時代了，還要學 n8n 或設計自動化小程式嗎？｜知識工作者的分工法，固定的交給程式，要判斷的才交給 Agent","articles/knowledge-worker-automation/",["AI工作流","工作流程","知識管理"]],["2026-11-13","教學文章","用 Claude Code 剪影片，配樂從哪來、怎麼卡在拍子上？｜Suno 免費版下載限制、AI 配旁白一分鐘多少錢、免費音色庫與卡點對拍實測","articles/claude-beat-synced-video/",["AI工作流","工具操作"]],["2026-11-12","趨勢文章","AI 員工誰帶得好？有經驗的主管可能更有優勢｜公司導入 AI 要找誰負責？帶 AI 像帶新人，YC 四集 Podcast 對照我的企業陪跑","articles/ai-employee-experienced-managers/",["AI趨勢","數位轉型","AIAgent","企業","陪跑"]],["2026-11-12","觀點文章","AI 換新模型，技能包要整份重寫嗎？｜三層分法：原則、操作、補丁（防 AI 犯錯的提醒），各自什麼時候改","articles/skill-pack-three-layers/",["技能包設計","ClaudeSkills","AI工作流"]],["2026-11-11","教學文章","一個人管五個 Google 帳號，Claude 要怎麼一次串起來？｜主帳號加共用資料夾，連多帳號的三種做法","articles/claude-multiple-google-accounts/",["AI應用","工具操作","輔助決策"]],["2026-11-10","教學文章","喜歡 Grok Bot 的 AI 員工模式，但每月 30 美元太貴，能自己架一個嗎？（上篇）｜Hermes Agent、MausBot、Pi 比較，Google 免費主機、便宜雲端主機怎麼選、怎麼接 LINE","articles/open-source-ai-agent-24h-compare/",["差異比較","AIAgent","工具操作"]],["2026-11-10","案例文章","三台電腦用同一個帳號，AI 用量要怎麼合、額度該由誰去查？｜用 iCloud 共用資料夾，各台金額自算再加總，額度一台查、關機換別台接手","articles/two-computers-combine-data-icloud/",["AI工作流","工具操作","工作流程"]],["2026-11-07","教學文章","怎麼用 AI 找內容題目？｜請 AI 整理曉輝博士的選題標準，再從我的紀錄裡挑題","articles/ai-content-topic-picking/",["AI工作流","工作流程"]],["2026-11-04","教學文章","交辦給 AI 的事，為什麼總是做得跟我想的不一樣？｜先讓它分析、先問你、你拍板再動手","articles/ai-employee-ask-before-act/",["AI工作流","輔助決策","提示詞設計"]],["2026-11-03","趨勢文章","AI 跑很快，企業跟很慢，中間的落差誰來補？｜簡立峰談 AI Agent 五大變革，以及前端部署工程師在做的事","articles/ai-agent-gap-fde/",["AI趨勢","AIAgent","數位轉型","企業","陪跑"]],["2026-11-03","案例文章","在電腦裡用 Agent 跑任務，硬碟突然就爆滿了？｜工作樹做完不會自己消失，先檢查五件事再清","articles/ai-worktree-disk-cleanup/",["AI工作流","工作流程"]],["2026-11-03","教學文章","API key 可以貼給 AI 嗎？｜存進 Mac 鑰匙圈，讓程式自己去拿","articles/api-key-dont-paste-to-ai/",["AI應用","提示詞設計"]],["2026-11-03","觀點文章","AI 時代創業，什麼才是別人拿不走的護城河？｜Alex Hormozi 上 The Diary Of A CEO 訪談重點整理：AI 用在哪、留存、定價、信譽","articles/hormozi-stop-chasing-ai/",["AI應用","輔助決策","品牌資產"]],["2026-11-01","教學文章","電腦裡一大堆圖片、影片，AI 找得到嗎？｜用 Google 開源的 EmbeddingGemma 2 在自己電腦實測","articles/course-video-multimodal-search/",["知識管理","AI趨勢","工具操作"]],["2026-11-01","教學文章","我怎麼叫 AI 幫我做摘要影片？｜兩小時辯論變三分鐘懶人包，我下的提示詞與三個坑","articles/debate-summary-video-prompts/",["AI工作流","工具操作","提示詞設計"]],["2026-10-28","教學文章","一定要用 Obsidian 嗎？｜學雙向連結的機制：每份文件寫下為什麼，記下跟其他文件的關係","articles/learn-obsidian-mechanism/",["知識管理","知識庫"]],["2026-10-28","教學文章","離開超過一小時回來，AI 對話為什麼變貴？｜我用 Claude Code Mod 做了閒置 55 分鐘先寫日誌再自動壓縮","articles/auto-compact-mod/",["AI工作流","工具操作"]],["2026-10-27","案例文章","用 AI 做自動化，要先寫程式嗎？｜先讓 AI 把整條流程跑通，固定的 SOP 再請它寫成程式","articles/run-with-ai-first-then-script/",["AI工作流","工作流程"]],["2026-10-24","教學文章","每天想不到要發什麼？｜用靈感池把我的內容、受眾需求和熱門話題組成貼文","articles/inspiration-production-system/",["AI工作流","工作流程","知識管理"]],["2026-10-21","案例文章","看到新 AI 工具，要自己去 GitHub 找來裝嗎？｜叫 AI 員工在虛擬環境自己裝自己測，難的是設計不用審核的授權","articles/ai-employee-tests-new-tools/",["AI工作流","AIAgent"]],["2026-10-21","教學文章","AI 講的話太長、太複雜，讓我看不懂？｜就用「一看就懂」技能包：一句答案、兩三個選項，講不清楚就畫成示意圖","articles/at-a-glance/",["提示詞設計","技能包設計","AI工作流"]],["2026-10-21","教學文章","Google AI Pro 每月送的 10 美元 API 額度，怎麼領、怎麼用｜五個步驟、四個坑，含「預付額度已用完」怎麼解，我接到 Grok Bot 實測","articles/google-ai-pro-api-credits/",["工具操作","AI工作流"]],["2026-10-21","觀點文章","用 AI 跟用人一模一樣｜知人善用，讓對的 AI 做對的事","articles/know-ai-assign-ai/",["AI工作流","AIAgent","差異比較"]],["2026-10-20","教學文章","你以為 AI 在隨機抽，其實它最愛 7｜叫 AI 抽籤會偏，這個坑先知道比較好","articles/ai-random-true-random/",["AI應用","使用原則"]],["2026-10-20","觀點文章","寫了一堆規則給 AI，為什麼還是沒人執行？｜立規矩除了機制，還要搭配引擎，舊規矩也要能退場","articles/rules-need-an-engine/",["AI工作流","知識庫","工作流程"]],["2026-10-19","教學文章","官網放一顆按鈕，讓人把你的 LINE 名片傳到好友或群組｜名片貼進聊天室只是連結？自建 LIFF 分享器的做法","articles/line-namecard-share-button/",["工具操作","品牌資產","AI應用"]],["2026-10-15","教學文章","AI 能跑的任務越來越多，人的專注力有限｜讓 AI 管 AI：總任務管子任務，一樣分層、一樣漸進式載入","articles/ai-manages-ai-focus/",["AIAgent","AI工作流","知識管理"]],["2026-10-15","教學文章","資料越存越多，怎麼讓 AI 找得到？｜LLM Wiki、技能包、Tag Wiki 的檢索頁、雙向連結與漸進式載入","articles/ai-retrieval-pages-backlinks/",["知識管理","知識庫","技能包設計","AI工作流"]],["2026-10-15","教學文章","3X4 資料整理法新版：三種日記我改了｜AI 的工作日記、我的工作日記、觀點日記","articles/diary-driven-agent-3x4-v2/",["知識管理","知識庫","隱性知識","AI工作流"]],["2026-10-14","教學文章","Claude Code Mod 做任務佇列｜一次交代 AI 好幾件事，對話旁看得到還剩什麼","articles/task-queue-mod/",["AI工作流","工具操作"]],["2026-10-10","案例文章","官網 AI 客服要用哪個模型？｜14 組重測的分數與費用，回答不好時先查規則和檢索","articles/ai-customer-service-model-retest/",["AI應用","差異比較","輔助決策"]],["2026-10-10","案例文章","讓網頁版 ChatGPT 當 Codex 總控台｜有官方 MCP，但限制還很多","articles/chatgpt-web-codex-console/",["AIAgent","AI工作流","工具操作"]],["2026-10-10","教學文章","AI 交接任務的心得分享｜做得好繼續，跟做不好改做的兩種情況","articles/handoff-continue-or-replace/",["AI工作流","AIAgent","提示詞設計"]],["2026-10-10","案例文章","Cloudflare 免費方案夠用嗎？｜每天十萬次用不完，真正卡住的是每次只能做 50 件事","articles/cloudflare-free-plan-limits/",["AI應用","AI工作流","工具操作"]],["2026-10-09","教學文章","用 AI 解決一件事，花的錢值不值得？｜我做了一個 Token 精算師，把每月用量換成台幣","articles/token-money-worth-doing/",["AI工作流","輔助決策","工具操作"]],["2026-10-09","教學文章","新的 AI 模型 Token 效率要怎麼比較？｜效率評量表與綜合排名，聰明、省錢、速度三個權重自己調","articles/ai-model-token-efficiency/",["AI工作流","差異比較","輔助決策"]],["2026-10-07","教學文章","「AI 說它做完了，可是東西是壞的」｜Agent 排障三層地圖，先修環境再修反饋，流程最後才畫","articles/agent-three-layer-triage/",["AIAgent","AI工作流","工作流程"]],["2026-10-05","教學文章","AI 換新版，下指令的方式要跟著改嗎？｜Opus 5.5 官方指南，知識工作者也用得到的 7 招","articles/knowledge-workers-new-model-guide/",["AI工作流","提示詞設計","AIAgent"]],["2026-10-03","教學文章","企業導入 AI 為什麼這麼難？｜買了工具同事都沒在用，AI 要從一件每天做的事開始養","articles/ai-adoption-raise-not-install/",["AI應用","工作流程","數位轉型","企業","陪跑"]],["2026-10-03","教學文章","AI 任務多到管不過來，下一步怎麼辦？｜找一位 AI 總管來管 Agent，我改做權責設計","articles/ai-employees-manage-agents/",["AIAgent","AI工作流","AI應用"]],["2026-10-03","教學文章","AI 怎麼理解「欸」和「蛤」？｜口語字典檔加一行 AGENTS.md，讓會讀規則檔的 AI 先懂你","articles/ai-understands-ei-ha/",["提示詞設計","AI應用"]],["2026-10-03","教學文章","用 AI 整理個案紀錄，個資會直接送出去嗎？｜個資防護盾，免費 Claude Code Mod 在 AI 讀取前把人名與聯絡資料換成代號","articles/pii-shield/",["資訊安全","AI應用","工具操作"]],["2026-10-03","教學文章","怎麼把 AI 訓練成懂你的簡報助理？｜用訓練員工的方法，學你的用詞、思維跟策略，一個眼神它就懂","articles/slides-by-audience-sop/",["AI工作流","AI應用","提示詞設計","品牌資產"]],["2026-10-03","教學文章","我想在官網放 AI 客服，API 是什麼、會不會很貴？｜儲值、金鑰、模型怎麼選，四步上線順序","articles/ai-customer-service-api-cost/",["AI應用","差異比較","工具操作"]],["2026-10-03","教學文章","叫 AI 做簡報，為什麼最後還是自己一個字一個字改？｜從轉 PPT 自己改，到連動 Google 簡報的半自動流程","articles/ai-slides-half-auto-google-slides/",["AI工作流","提示詞設計","工具操作"]],["2026-10-03","教學文章","網域要去哪裡買？小編要給帳號密碼嗎？｜金流與帳號權限握在自己手上，其他都能交出去","articles/domain-and-account-ownership/",["AI應用","輔助決策","品牌資產"]],["2026-10-01","教學文章","叫 AI 幫你點餐，就懂 CLI、API、MCP","articles/cli-api-mcp-computer-use/",["AIAgent","差異比較","AI工作流"]],["2026-09-29","教學文章","從一篇賺錢雞湯文，看馬斯克第一性原理","articles/first-principles-money-soup/",["輔助決策","提示詞設計"]],["2026-09-29","案例文章","我怎麼一句話，就讓我的 AI 把一支專題影片變成一篇深度文章？｜迴圈工程與雙軌互審流程拆解","articles/one-sentence-video-to-deep-article/",["AI工作流","跨家審稿","技能包設計"]],["2026-09-29","案例文章","頂規 AI 模型很貴，哪些事交給它、哪些交給便宜的？｜Opus 5.5 動腦、Luna 搬磚的實際分工","articles/opus-luna-model-division/",["AI工作流","差異比較","輔助決策"]],["2026-09-29","觀點文章","每天用 AI，怎麼知道自己沒有被它牽著走？｜唐鳳 × 丹增央措「對齊的另一面」對談重點整理：摩擦力、地端模型、資料留在自己手上","articles/audrey-tang-reverse-alignment/",["AI駕馭思維","AI趨勢","資訊安全"]],["2026-09-28","教學文章","可以讓 AI 大量處理個資，又不讓它讀到內容嗎？｜批次做領據時，AI 只看欄位名稱，資料交給程式搬","articles/ai-batch-work-without-seeing-data/",["AI工作流","AI應用","工作流程","企業","陪跑"]],["2026-09-28","案例文章","原廠軟體只有 Windows 版，我請 AI 在 Mac 上寫一個自己用的｜把降噪太強的會議麥克風，調到人聲聽得清楚","articles/meeting-mic-rescue-on-mac/",["工具操作","AI工作流"]],["2026-09-28","教學文章","Tesla 內部的一套工作方法，把自動化排在最後一步｜客戶說想用 AI 卻講不清楚要做什麼，從一個人的需求開始","articles/start-from-one-persons-problem/",["AI應用","價值主張","隱性知識","輔助決策","陪跑"]],["2026-09-27","觀點文章","公司導入 AI，資料要先整理到什麼程度？｜2026 國泰金控技術年會 9 場演講整理：地基、AI 同事、成本與責任","articles/cathay-tech-conference-2026/",["AIAgent","數位轉型","AI應用","企業"]],["2026-09-26","案例文章","我只用一句話，AI 怎麼把網站做完？｜從口述需求、技能包、4O 到正式部署","articles/one-sentence-ai-website-workflow/",["AI工作流","技能包設計","AI應用"]],["2026-09-26","案例文章","AI 小工具該用便宜模型還是貴的？｜同一份考卷考三輪，新模型出來就重新評估","articles/reevaluate-models-same-test/",["AI工作流","輔助決策","差異比較"]],["2026-09-26","教學文章","公司請 AI 顧問來陪跑，要叫全部人一起來學嗎？｜先找關鍵主管把一條流程做好，再複製給其他人","articles/ai-adoption-start-with-one-workflow/",["AI應用","工作流程","數位轉型","企業","陪跑"]],["2026-09-26","教學文章","讓 AI 定時整理資料前，先決定它多久醒一次｜網頁機械性收集加 API 定時統整","articles/ai-schedule-wake-interval/",["AI工作流","輔助決策","工作流程"]],["2026-09-24","教學文章","Cloudflare 免費版到底能做什麼？｜二十二個服務分五類，附白話用途與哪些要先綁付款方式","articles/cloudflare-service-map/",["工具操作","差異比較","AI工作流"]],["2026-09-23","教學文章","想用 AI 提升效率，結果都在瞎忙？｜馬斯克五步工作法與第一性原理，先刪掉再自動化","articles/delete-before-automate/",["輔助決策","工作流程","AI應用"]],["2026-09-22","教學文章","公司資料可以貼給 AI 嗎？｜先搞清楚這兩條紅線","articles/ai-data-red-lines/",["資訊安全","使用原則","企業"]],["2026-09-22","教學文章","三天用 AI 員工開一間公司，最後出貨了什麼？｜Grok Bot Galaxy 直播 Day 3 整理","articles/grok-bot-galaxy-day3-shipping/",["AIAgent","MultiAgent","AI工作流"]],["2026-09-22","教學文章","客服、業務、開發客戶，AI 員工實際做到哪一步？｜Grok Bot Galaxy 直播 Day 2 四場工作坊整理","articles/grok-bot-galaxy-day2-workshops/",["AIAgent","AI工作流","工作流程"]],["2026-09-22","教學文章","一個人怎麼帶 22 個 AI 員工？｜Grok Bot Galaxy 直播 Day 1 完整整理","articles/grok-bot-galaxy-day1-founders/",["AIAgent","AI工作流","工作流程"]],["2026-09-20","教學文章","新模型出來，我怎麼知道它對我的工作真的比較好？｜一組不會變的考題，換模型、換規則、換平台都用它來比","articles/fixed-test-set-for-ai/",["AI工作流","工作流程","輔助決策"]],["2026-09-20","觀點文章","那個 LINE 備份工具，怎麼讀到你的訊息？｜在比功能之前，先打開群組成員名單看一眼","articles/line-backup-who-can-see-it/",["AI工作流","差異比較"]],["2026-09-18","教學文章","讓 AI 只做需要判斷的事，其他交給程式｜四情境分工法，從完全沒套路到完全不變","articles/ai-vs-script-four-situations/",["AI工作流","工作流程","輔助決策","技能包設計"]],["2026-09-17","教學文章","我做的網頁，要放在哪裡別人才打得開？｜託管平台決策樹，自己用還是做生意、只給人看還是要做事","articles/hosting-platform-decision-tree/",["差異比較","工具操作","AI工作流"]],["2026-09-13","教學文章","AI 讓開發變快了，為什麼工作還是越做越多？｜把客製經驗整理成可重複使用的技能包","articles/ai-custom-work-compound/",["AI工作流","技能包設計","隱性知識","陪跑"]],["2026-09-13","教學文章","AI 規則檔裝了攔截器，52 天一條都沒擋下來｜AGENTS.md 優化，36,000 字的主檔瘦回 26,000","articles/ai-rule-file-slimming/",["AI工作流","知識庫","工作流程"]],["2026-09-12","教學文章","AI 說「我確定」，它的回答我可以直接照做嗎？｜AI 追問技巧，一定要相信，AI 值得被懷疑","articles/design-for-ai-errors/",["AI工作流","AI應用"]],["2026-09-12","觀點文章","網站做完之後就沒人再打開了｜對外溝通與內部工作站，可以是同一個網站的兩面","articles/website-as-workstation/",["AI應用","AI工作流","知識管理"]],["2026-09-12","教學文章","我的 Server 架在哪裡？｜混合式與全雲端兩套架構，一台 Mac mini 當本機工作中樞","articles/where-is-my-server/",["AI工作流","知識庫","工具操作"]],["2026-09-12","教學文章","要讓 AI 自己工作，該怎麼下指令？｜三種迴圈工程，讓 AI 根據不同任務調整自動化程度","articles/loop-four-entries/",["AI工作流","AIAgent","工作流程"]],["2026-09-10","教學文章","Meta 廣告後台可以整段交給 AI 嗎？｜把設定交出去，把判斷留下來","articles/claude-meta-ads-connector/",["AI應用","工具操作","AI工作流"]],["2026-09-10","教學文章","改完規則，怎麼知道 AI 到底有沒有變乖？｜改完當下看不出來的東西，要當病人觀察不能當程式碼驗","articles/how-to-verify-ai-rule-changes/",["AI工作流","知識庫","工作流程"]],["2026-09-10","教學文章","我明明都講過了，AI 為什麼還要再問我？｜把重複的判斷寫成標準，讓它自己檢查自己","articles/let-ai-review-itself/",["AI工作流","技能包設計","輔助決策"]],["2026-09-10","教學文章","怎麼做一個 AI 小秘書｜Gmail、行事曆、LINE 群的進度都幫你盯著","articles/make-your-ai-secretary/",["AI工作流"]],["2026-09-09","教學文章","gpt-image-2.5 生一張圖多少錢？｜我實測十幾張，把 token 帳單攤開算工作坊材料費","articles/ai-image-api-cost/",["圖片生成","AI工作流","工具操作"]],["2026-09-07","教學文章","裝了 Google Analytics，為什麼還是不知道訪客卡在哪？｜流量看見哪頁被看，提問看見哪裡沒做好","articles/self-hosted-site-analytics/",["知識管理","AI工作流","工具操作"]],["2026-09-02","教學文章","什麼叫子代理？從分頭查資料到 30 人工作坊頁面","articles/what-are-subagents/",["AIAgent","AI工作流","提示詞設計","工作流程"]],["2026-09-01","趨勢文章","AI 時代，網站開始同時服務人與 AI｜從 Claude 匯入 Cookie 到 WebMCP","articles/ai-era-websites-for-agents/",["AI趨勢","AIAgent","AI應用","知識管理"]],["2026-09-01","教學文章","AI 每一步都要我按確認，我可以放手到哪裡？｜從駕馭工程到迴圈工程的那一步","articles/harness-to-loop/",["AI工作流","AIAgent","知識管理","AI應用"]],["2026-09-01","教學文章","AI 自己跑，會不會一直跑到額度燒完？｜迴圈的圈數上限，三行寫進規則檔","articles/loop-round-limit/",["AI工作流","AIAgent","工作流程"]],["2026-09-01","觀點文章","想學 Agent，我為什麼會先推薦 Mac？","articles/mac-for-agent-beginners/",["AI應用","AIAgent","差異比較","工具操作"]],["2026-08-31","教學文章","可以放著讓 AI 自己跑完嗎？｜迴圈工程與圖譜工程不用會寫程式也學得會","articles/what-is-graph-engineering/",["AI工作流","系統設計","知識管理","AIAgent"]],["2026-08-31","教學文章","2026 年知識工作者的八個 AI 系統概念：從提示詞寫得好，到把系統搭起來","articles/eight-ai-system-concepts-2026/",["AI工作流","知識管理","AIAgent","AI應用"]],["2026-08-30","教學文章","AI 開始會用網站了，我當天把官網接上｜WebMCP 唯讀工具層實作記錄","articles/webmcp-day-one/",["AI趨勢","系統設計","AIAgent","AI工作流"]],["2026-08-26","觀點文章","AI 越用越貴，我掃了自己一個月的用量","articles/ai-usage-audit/",["AI工作流","知識管理","工具操作"]],["2026-08-26","教學文章","OpenAI 出了官方外掛，讓 Codex 能接到 Claude Code 一起工作｜codex-plugin-cc","articles/cross-ai-review-both-wrong/",["AI工作流","輔助決策"]],["2026-08-23","教學文章","用手機做一張自己的電影海報和手機桌布：先讓 AI 認識你，它才畫得出你","articles/personal-poster-and-wallpaper/",["圖片生成","提示詞設計"]],["2026-08-19","教學文章","網站放 GitHub、Vercel 還是 Cloudflare？三家免費額度、商用限制與功能差異","articles/github-vercel-cloudflare-compare/",["差異比較","工具操作","AI工作流","知識管理"]],["2026-08-19","教學文章","兩個 AI 同時改一個網站，為什麼會打架？","articles/parallel-site-editing/",["AI工作流","AI應用","工作流程"]],["2026-08-19","教學文章","同一個問題問兩次，AI 為什麼給出不同答案？：程式與 AI 的差異","articles/same-question-different-answers/",["AI應用","AI工作流","差異比較"]],["2026-08-19","教學文章","你的網頁其實沒鎖：公開資訊、付費內容、機密隱私該放哪一層","articles/who-can-see-your-site/",["工具操作","差異比較","知識管理","AI工作流"]],["2026-08-18","案例文章","AI 交出一份很專業的分析，但它根本沒看過那支影片","articles/ai-said-it-watched-the-video/",["AI應用","工具操作","差異比較","提示詞設計"]],["2026-08-16","教學文章","LLM、RAG、Agent、MCP 哪個重要？用人體比喻看懂這四個怎麼疊起來","articles/llm-rag-agent-mcp/",["AI應用","知識管理","AIAgent","差異比較"]],["2026-08-16","教學文章","把資料丟給 AI，它其實沒有全部看完：RAG 的三種查法與怎麼選","articles/rag-three-retrieval-modes/",["知識管理","知識庫","AI應用","差異比較"]],["2026-08-16","教學文章","馬斯克技能包：給創業者與主管的第一性原理顧問","articles/elon-musk-live-skill/",["技能包設計","AIAgent","輔助決策","AI工作流"]],["2026-08-15","教學文章","叫 AI 扮演名人就好了，為什麼還要提煉？：四種快做法各自停在哪裡","articles/book-to-ai-consultant/",["知識管理","AIAgent","技能包設計","隱性知識"]],["2026-08-12","案例文章","換電腦，設定又要重來一次嗎？：我把 OBS 交給 AI，一個選項都沒點過","articles/let-ai-do-the-setup/",["AI應用","工具操作","AI工作流"]],["2026-08-12","教學文章","把照片放進 NotebookLM，生一份用真實照片的簡報","articles/notebooklm-real-photo-slides/",["AI應用","提示詞設計","工具操作"]],["2026-08-12","教學文章","AI 回答太長看不下去？把內容變成白話、流程圖與說明網頁","articles/long-answer-three-layers/",["AI工作流","輔助決策","提示詞設計","工作流程"]],["2026-08-11","教學文章","AI 每次生的角色都不一樣，用定裝照解決｜角色三視圖","articles/character-costume-sheet-three-views/",["江江精選","圖片生成","AI應用","品牌資產"]],["2026-08-10","觀點文章","AI 很會做事，距離 AGI 還差哪一步？從工作能力到創造新知的兩把尺","articles/agi-work-and-discovery/",["AI趨勢","AIAgent","輔助決策","知識管理"]],["2026-08-10","觀點文章","我上課不教 AI 工具，因為工具是 AI 該操作的","articles/dont-learn-ai-tools/",["AIAgent","工具操作"]],["2026-08-10","教學文章","同一份提示詞，三十個人做出三十種東西","articles/meta-prompt-thirty-versions/",["提示詞設計","技能包設計"]],["2026-08-10","教學文章","OpenRouter 用 DeepSeek，資料就不會經過中國嗎？教你自己查實際路由供應商","articles/openrouter-deepseek-data-routing/",["工具操作","差異比較","AI趨勢"]],["2026-08-10","教學文章","不知道怎麼開始，就先讓 AI 給你一個錯的版本","articles/start-with-a-wrong-draft/",["AI工作流","知識管理","輔助決策"]],["2026-08-10","教學文章","我跟 AI 說「很煩」，它自己去加了一道機制","articles/build-your-own-dictionary/",["提示詞設計","AI工作流","知識管理","知識庫"]],["2026-08-09","觀點文章","同一個問題被問一百次，該親自回答還是丟給 AI","articles/answer-in-person-or-ai/",["教學","AI應用","價值主張"]],["2026-08-09","教學文章","AI 做的東西看不懂，可以先用再說嗎？：認知債可以欠，重點是懂得還","articles/cognitive-debt/",["AI駕馭思維","知識管理","對話管理","AI應用"]],["2026-08-09","觀點文章","直接抄別人的 Skills、工作流，其實沒什麼用","articles/copied-mechanism-is-no-mechanism/",["技能包設計","AI工作流","隱性知識","規則庫"]],["2026-08-08","案例文章","Claude Code 的對話視窗之間可以直接傳訊息了，但有些小限制還是要注意","articles/session-messaging-reminder-layer/",["AI工作流","知識管理","工作流程","AIAgent"]],["2026-08-06","教學文章","交代過的事 AI 為什麼老是忘記？：從『我記住了』到讓 AI 自己跑","articles/after-ai-says-remembered/",["AI工作流","AIAgent","技能包設計","跨家審稿"]],["2026-08-06","教學文章","怎麼設計讓兩個 AI 互審？：三種不同程度的審查機制設計","articles/three-levels-of-cross-review/",["跨家審稿","AI工作流","輔助決策"]],["2026-08-05","教學文章","裝了別人的技能包，AI 會不會被搞亂？：抄之前我會先做三件事","articles/before-installing-others-skill/",["技能包設計","AI工作流","AIAgent"]],["2026-08-05","教學文章","AI 改了十幾次還是有錯，怎麼辦？：資料清理只是第一關，長文件審不出錯的三層設計","articles/long-document-review-layers/",["AI工作流","跨家審稿","知識管理"]],["2026-08-05","教學文章","人在外面，可以叫家裡的電腦先做嗎？：手機掃一次 QR code，桌機就開始跑","articles/mobile-to-desktop-publish-loop/",["AI工作流","AIAgent","工作流程"]],["2026-07-30","觀點文章","多數人只是用更多 AI，工作的形狀沒有變","articles/use-more-ai-not-enough/",["AI趨勢","知識管理","隱性知識","數位轉型"]],["2026-07-29","教學文章","通訊軟體 AI 友善度比較：LINE、Telegram、Discord、Slack，你的 AI 該住在哪？","articles/messaging-apps-ai-friendliness/",["差異比較","工具操作","AIAgent","AI工作流"]],["2026-07-28","教學文章","訓練 AI 員工的四個層次：從自己會用，到讓 AI 幫你訓練 AI","articles/ai-employee-four-levels/",["AIAgent","AI工作流","技能包設計","知識庫"]],["2026-07-28","教學文章","AI 幫你把網頁做好了，該放哪？GitHub Pages 與 Vercel 完整比較","articles/free-deploy-three-boundaries/",["差異比較","工具操作","AI工作流"]],["2026-07-26","觀點文章","為什麼你的 AI 導入沒有效果：從三層論到組織那面牆","articles/ai-native-not-transformation/",["數位轉型","AI工作流","輔助決策","企業"]],["2026-07-26","觀點文章","我的強項到底是什麼？：努力學來的是專業，輕鬆就會的才是天賦","articles/talent-vs-expertise/",["隱性知識","知識管理","輔助決策"]],["2026-07-26","教學文章","為什麼你的 AI 每次都要重講一遍：教 AI 的四個步驟","articles/teach-ai-not-learn-ai/",["知識管理","隱性知識","AI工作流","知識庫"]],["2026-07-26","觀點文章","AI 知識焦慮的解法：在快速變動的時代，找到十年不變的錨點","articles/ten-year-anchor/",["知識管理","隱性知識"]],["2026-07-26","觀點文章","資訊時差與市場預測：怎麼比市場早一步，又不會早太多","articles/timing-and-forecast/",["AI趨勢","知識管理"]],["2026-07-25","趨勢文章","網路上一半以上的訪問已經不是人了，你的內容準備好被機器讀了嗎？","articles/agent-web-turning-point/",["AI趨勢","AIAgent","數位轉型"]],["2026-07-25","教學文章","從 Answer 到 Action：我從簡立峰老師的公開觀察，看企業如何導入 AI Agent","articles/answer-to-action-enterprise-ai-agent/",["AIAgent","AI工作流","數位轉型","工作流程","企業"]],["2026-07-25","觀點文章","Opus 5 實測：10 個步驟的 Loop，你的 AI 跑到第幾步就停了","articles/long-task-completion-rate/",["AI工作流","差異比較","AIAgent","輔助決策"]],["2026-07-22","觀點文章","AI 常見問題 37 問：知識庫怎麼建、技能包怎麼用、公司裡怎麼推","articles/one-on-one-questions/",["知識管理","AI工作流","知識庫"]],["2026-07-22","教學文章","規則檔越寫越長，AI 有照做嗎？：你寫的規則大部分沒在執行","articles/rule-file-rebound/",["AI工作流","知識庫","工作流程"]],["2026-07-21","教學文章","AI 回答總是不夠懂我，怎麼讓他更聰明？：從「懂我」到「能幫我做事」","articles/ai-that-knows-you/",["AIAgent","提示詞設計","工具操作"]],["2026-07-20","教學文章","檔案有圖有文，Markdown 放不了圖怎麼辦？：為什麼要把資料拆成卡片","articles/why-split-data-into-cards/",["江江精選","知識管理","知識庫","AI工作流"]],["2026-07-17","觀點文章","工具跟別人一樣，我的差異剩什麼？：拉開差距的是判斷力","articles/ai-tools-professional-judgment/",["AI趨勢","輔助決策","AIAgent"]],["2026-07-16","教學文章","ChatGPT Work、Codex、一般 ChatGPT 怎麼分工？先看電腦、資料與額度","articles/chatgpt-work-codex-choice/",["差異比較","AI工作流","工具操作"]],["2026-07-16","教學文章","用你已經有的管理知識來管理 AI，以豐田 TPS 為例","articles/manage-ai-with-management-knowledge/",["數位轉型","知識管理","AI工作流","隱性知識","企業"]],["2026-07-16","教學文章","舊提示詞不必丟：用它提煉你的意圖，再走向迴圈工程","articles/old-prompts-intent-first-loop-engineering/",["提示詞設計","AI工作流","技能包設計"]],["2026-07-16","觀點文章","個人工作室與一人公司差在哪？我會看兩件事","articles/personal-studio-vs-solo-company/",["差異比較","數位轉型","隱性知識"]],["2026-07-16","教學文章","沒空寫，可以叫 AI 幫我寫嗎？：讓 AI 認識你，比學會用 AI 更重要","articles/train-your-ai-agent-editor/",["AIAgent","AI工作流","知識庫","技能包設計"]],["2026-07-16","教學文章","把課前問卷變成簡報，再把流程存成技能包","articles/questionnaire-to-slides-agent-workflow/",["AIAgent","AI工作流","技能包設計","知識庫"]],["2026-07-15","案例文章","換了另一家 AI，技能包要怎麼搬？：交接指令，難的是決定不寫什麼","articles/ai-handoff-instructions/",["AI工作流","AIAgent","工作流程"]],["2026-07-15","教學文章","一堂課上完之後，我怎麼把它變成可以重複用的知識：課後整理 Loop 全流程拆解","articles/post-class-organizing-loop/",["AI工作流","知識管理","工作流程"]],["2026-07-14","觀點文章","模型不是越聰明越好：我開始學著算 AI 的 CP 值","articles/ai-cp-value-calculus/",["AI趨勢","輔助決策","差異比較"]],["2026-07-14","觀點文章","AI 助理換個平台，能力就不一樣：我為什麼把它拆成兩個角色","articles/mika-to-laika-product-character-design/",["輔助決策","差異比較","AI應用"]],["2026-07-13","教學文章","ChatGPT 網頁版終於能用技能包了：ChatGPT Work 從上手到兩個雷","articles/chatgpt-work-skills-web-version/",["技能包設計","AI工作流","工具操作"]],["2026-07-12","觀點文章","Agent 原生工具會讓軟體介面退到後台嗎？","articles/agent-native-tools-software-interface/",["AIAgent","AI趨勢","AI工作流"]],["2026-07-12","案例文章","如何讓兩個不同的 AI 互相挑錯、自己訂正？：我的企劃送出前先被模擬評審打了 2/5 分","articles/dual-track-planning-loop/",["AI工作流","跨家審稿","輔助決策"]],["2026-07-12","觀點文章","開會兩三小時才對齊，有辦法快一點嗎？｜半人馬會議，我帶我的 Agent 你帶你的 Agent","articles/dual-centaur-meeting/",["AIAgent","AI工作流","AI趨勢"]],["2026-07-12","教學文章","在家裡桌機上用 Codex 做好網頁後，出門用筆電想要改，就找不到檔案了？問題出在你把專案放錯地方","articles/laptop-desktop-webpage-sync-icloud-git/",["AI工作流","知識管理","工作流程"]],["2026-07-11","教學文章","先學工具還是先建知識庫？：模型像超跑，知識庫與工作流是你腳下的路","articles/strong-ai-models-knowledge-workflow-road/",["AI趨勢","知識管理","AI工作流","駕馭工程 HarnessEngineering"]],["2026-07-10","觀點文章","做過筆記也建過知識庫，還缺什麼？：把知識當員工的分水嶺","articles/knowledge-as-employee/",["江江精選","知識管理","隱性知識","AIAgent","數位轉型"]],["2026-07-10","教學文章","學了一堆整理法跟 AI 工作流，為什麼兜不起來？｜知識作業系統母架構","articles/knowledge-os-master-map/",["江江精選","知識管理","隱性知識","AI工作流","知識庫"]],["2026-07-10","教學文章","會議有錄音也有逐字稿，為什麼事後還是查不到重點？｜我的會議記錄 Agent 工作流","articles/meeting-record-agent-workflow/",["AI工作流","知識管理","工作流程","輔助決策","工具操作"]],["2026-07-07","案例文章","一場會議整理，我把它做成了一條可驗收的迴圈","articles/meeting-into-verifiable-loop/",["AI工作流","工作流程","知識管理"]],["2026-07-06","教學文章","AI 一直停下來要授權，怎麼讓它順順跑完？：迴圈護欄的五條規則","articles/loop-engineering-guardrails/",["AI工作流","AIAgent","跨家審稿"]],["2026-07-06","教學文章","多個 AI 改同一個網站，怎麼不打架：發佈閘門","articles/publish-gate/",["AI工作流","工作流程","工具操作"]],["2026-07-06","教學文章","資料越堆越多，AI 反而找不到怎麼辦？：標籤連結法 Tag Wiki","articles/tag-wiki-method/",["知識管理","知識庫","工具操作"]],["2026-07-05","觀點文章","為什麼 AI 一直猜錯、要我重講一遍？：地圖不等於實際地形","articles/map-is-not-the-territory/",["隱性知識","提示詞設計","知識管理"]],["2026-07-04","觀點文章","把不知不覺被 AI 改變的行為，抓成一套流程","articles/ai-changed-behavior-into-workflow/",["AI工作流","工作流程","提示詞設計","隱性知識"]],["2026-07-02","教學文章","給老闆的駕馭思維：把不敢對員工說的，講給 AI 聽（系列 02）","articles/harness-mindset-for-bosses/",["提示詞設計","輔助決策"]],["2026-07-02","教學文章","跟 AI 合作該從哪裡學起？｜從提示詞工程到迴圈工程，一張圖看懂四階段","articles/prompt-to-loop-map/",["AI工作流","提示詞設計"]],["2026-07-02","教學文章","指令越寫越長，AI 卻沒更好？：把你要什麼講清楚，剩下交給 AI（系列 01）","articles/intent-first-prompting/",["提示詞設計","AI工作流"]],["2026-07-01","趨勢文章","AI 越來越強，會不會哪天就不需要我了？：越交給 AI 的人越不怕被取代","articles/ai-delegators-optimism/",["AI趨勢","AI工作流","輔助決策","AIAgent"]],["2026-07-01","觀點文章","AI 出錯不可怕，沒有備援才可怕：一次搞壞 170 檔案的教訓","articles/ai-loop-safety-recovery/",["AI工作流","工作流程","AIAgent"]],["2026-06-30","觀點文章","AI 時代，公司還剩什麼別人拿不走？：真正的護城河是組織模式與信任","articles/company-shape-is-the-moat/",["AI趨勢","知識管理"]],["2026-06-30","觀點文章","忙到迷惘時，用四視角快速復盤找回方向","articles/four-lens-rapid-review/",["輔助決策","一人公司"]],["2026-06-30","教學文章","跟 AI 調配色，別讓它一直猜：六組一次給你挑，挑了再微調","articles/give-ai-choices-not-descriptions/",["AI工作流","AIAgent"]],["2026-06-30","觀點文章","同樣的事，每次都要重新跟 AI 交代一遍？｜我把發文、提煉、復盤三件事設計成 Loop","articles/my-three-loops/",["AI工作流","AIAgent","工作流程"]],["2026-06-30","趨勢文章","AI 代理要接手工作了，你的流程和知識準備好了嗎？","articles/a2a-agent-protocol/",["AIAgent","AI趨勢","AI工作流"]],["2026-06-29","觀點文章","大家都用 AI 搜尋了，SEO 還有用嗎？：學用 AI 行銷，也學對 AI 行銷","articles/market-to-ai/",["AI趨勢","AIAgent","差異比較"]],["2026-06-28","觀點文章","把專業提煉給 AI，會不會被學走？：無形資產越分享越豐盛","articles/intangible-assets-grow-by-sharing/",["知識管理","AIAgent","知識庫"]],["2026-06-27","案例文章","用 AI 把親子日常變成故事、插畫與家庭對話素材","articles/parenting-story-ai-family-dialogue/",["AI工作流","工具操作","知識管理"]],["2026-06-27","教學文章","每件事 AI 都要我確認，怎麼可以更自動？｜什麼是迴圈工程 Loop Engineering","articles/what-is-loop-engineering/",["AI工作流","工作流程","提示詞設計","AIAgent"]],["2026-06-27","教學文章","文件就是系統：非工程師怎麼設計 Agent 框架","articles/docs-as-system-design-agent/",["AIAgent","技能包設計","AI工作流","隱性知識","提示詞設計"]],["2026-06-26","觀點文章","我到底算不算「會用 AI」的人？：AI 能力分級，用對產業的影響力排一張表","articles/ai-capability-tiers/",["AI趨勢","輔助決策","差異比較","AIAgent"]],["2026-06-26","教學文章","找顧問前，先讓 AI 幫你把混亂整理成問題","articles/tidy-mess-before-consulting/",["知識管理","AI工作流","提示詞設計","輔助決策","工作流程"]],["2026-06-26","觀點文章","學了一堆 AI 工具，不知道要拿來幹嘛？：你以為在做成品，其實在養十個半成品","articles/vibe-coding-ten-half-products/",["AIAgent","AI工作流","輔助決策","工具操作","AI趨勢"]],["2026-06-24","觀點文章","叫 AI 講簡潔一點，它還是一堆廢話？｜Ponytail 決策階梯，不寫程式也能用","articles/decision-ladder-non-programmer/",["輔助決策","技能包設計","AI工作流","知識管理","提示詞設計"]],["2026-06-24","教學文章","AI Agent 怎麼幫我們直接操作軟體？","articles/how-ai-connects-software/",["AIAgent","AI工作流","工具操作","差異比較"]],["2026-06-23","教學文章","Codex 整個大當機？重安裝後第一步先檢查 logs_2.sqlite","articles/codex-log-health-check/",["工具操作","AI工作流","AIAgent"]],["2026-06-22","教學文章","散在 LINE 各群組的資料，怎麼每天自動下載歸檔","articles/line-group-ai-workflow/",["AI工作流","AIAgent","工具操作"]],["2026-06-21","教學文章","如何訓練自己的 AI 員工：員工＋顧問框架","articles/how-to-train-your-ai-employee/",["AIAgent","AI工作流","隱性知識"]],["2026-06-20","教學文章","AI 就是整個市場的縮影：在花錢做市調前，先用 AI 測反應","articles/ai-market-microcosm/",["輔助決策","AI工作流","提示詞設計"]],["2026-06-20","觀點文章","效率提升好幾倍，公司又不加薪，為什麼要做？：在公司上班也能有自己的 AI 團隊","articles/own-ai-team-at-work/",["AIAgent","數位轉型"]],["2026-06-19","教學文章","知識庫太大，資料該怎麼分庫？：我改成三庫分流","articles/knowledge-base-three-vault-split/",["知識管理","知識庫","AIAgent"]],["2026-06-17","觀點文章","AI 之王不上戰場：換個角度看蘋果、Google 與 AI 入口","articles/ai-king-off-battlefield/",["AI趨勢","差異比較","數位轉型"]],["2026-06-16","案例文章","所謂的 AI 自動化，到底是 AI 在跑還是程式在跑？｜我用 Agent 設一套程式自動化工作流","articles/agent-workflow-builds-automation/",["AI工作流","AIAgent","工作流程","工具操作"]],["2026-06-16","教學文章","工作日記老是忘記寫，能叫 AI 自動收集嗎？：只用 Codex 就能做到","articles/codex-only-auto-worklog/",["AI工作流","AIAgent","工作流程","知識管理"]],["2026-06-15","觀點文章","有標準答案的交給程式，沒標準答案的才輪到 AI","ai-trends/program-vs-ai-skill-library/",["ClaudeSkills","技能包設計","知識庫","差異比較","數位轉型"]],["2026-06-14","教學文章","影片看完就忘了，怎麼變成用得上的東西？｜把一支 YouTube 變成觀點報告網頁","articles/youtube-to-opinion-report-workflow/",["AI工作流","工具操作","技能包設計"]],["2026-06-13","趨勢文章","世界首富用一兆美金，替知識工作者指出的那條路","ai-trends/spacex-ipo-musk-trillionaire-knowledge-work/",["AI趨勢","知識管理"]],["2026-06-09","趨勢文章","蘋果的 Siri 終於要往「龍蝦 AI」進化了","ai-trends/apple-wwdc26-siri-lobster-ai/",["AI趨勢","AIAgent"]],["2026-06-09","趨勢文章","AGI 山腳下，真正被改寫的是稀缺時代的規則","ai-trends/demis-hassabis-agi-science-ai/",["AI趨勢","知識管理"]],["2026-06-08","案例文章","AI 寫的東西我怎麼確認它是對的？：抓到 AI 偷懶之後，我把它寫進流程規則","articles/caught-ai-slacking-into-rules/",["AIAgent","AI工作流","工作流程"]],["2026-05-30","案例文章","商會一日 AI 工作坊：從工具理解到工作流程與知識庫","articles/yongli-ai-workshop-tools-to-workflow/",["AI工作流","工具操作","知識庫","數位轉型","企業"]],["2026-05-28","教學文章","寫日記，就讓 AI 乖乖幫你做事：3X4 資料整理法","articles/diary-driven-agent-3x4/",["知識管理","知識庫","AIAgent","隱性知識","AI工作流"]],["2026-05-23","教學文章","講師如何用知識管理流程，把備課變成可複用系統","articles/teacher-prep-knowledge-workflow/",["知識管理","AI工作流","AIAgent","知識庫"]],["2026-05-20","教學文章","用 AI 練習課題分離、責任歸還與情緒回應","articles/relationship-boundary-ai-practice/",["輔助決策","提示詞設計","AI工作流"]],["2026-05-11","教學文章","桌面版和開發者版差在哪？：網頁聊天型 AI 與桌面幹活型 AI 的分界（Codex）","articles/web-chat-ai-vs-desktop-agent/",["差異比較","AIAgent","工具操作","AI工作流"]],["2026-05-03","教學文章","把書、影片、PDF 轉成可對話的 AI 顧問","articles/books-videos-pdf-ai-advisor/",["知識管理","AIAgent","技能包設計","輔助決策"]],["2026-04-20","教學文章","現在還需要學寫程式嗎？：文科生也能設計自己的 Agent 框架","articles/liberal-arts-agent-framework/",["AIAgent","知識管理","知識庫","AI工作流"]],["2026-03-29","教學文章","AI 資訊太多，下一步怎麼辦？：一張可追蹤的學習地圖降低焦慮","articles/ai-learning-map-reduce-anxiety/",["知識管理","AIAgent","工作流程"]],["2026-03-20","觀點文章","不知道該從哪一堂課開始上？｜江江教練 AI 課程地圖，從入門到工作流","articles/ai-course-map-from-entry-to-workflow/",["AI工作流","知識管理","技能包設計"]],["2026-03-09","教學文章","AI 時代怎麼整理資料，讓文件變成可用的系統","articles/ai-data-organization-usable-system/",["知識管理","知識庫","AIAgent"]],["2026-02-28","教學文章","Claude Skills 是什麼？把你的專業流程，變成 AI 能重複執行的知識資產","articles/claude-skills-knowledge-assets/",["ClaudeSkills","技能包設計","知識管理"]],["2026-01-24","教學文章","提示詞模板為什麼時好時壞？先懂 AI 是強一億倍的手機輸入法","articles/semantic-rules-before-prompt-templates/",["提示詞設計","隱性知識","知識管理"]],["2026-01-04","教學文章","NotebookLM 怎麼從資料整理工具變成知識分析助理","articles/notebooklm-knowledge-analysis-assistant/",["知識管理","工具操作","輔助決策"]],["2025-09-10","教學文章","花大錢做產品前，先用 AI 驗證創業點子","articles/ai-mvp-validation-before-product/",["輔助決策","AI工作流","提示詞設計"]]];
+      var SITE = "https://jiangyude.com/";
+      function artPick(fn, n) { return ARTICLES.filter(fn).slice(0, n).map(function (x) { return { k: x[1] + "｜" + x[0], t: x[2], href: SITE + x[3] }; }); }
+      function byTag(tag) { return function (x) { return x[4].indexOf(tag) >= 0; }; }
+      function byTitle(word) { return function (x) { return x[2].indexOf(word) >= 0; }; }
+      var AWARD_CARDS = ["award-1.jpg", "award-2.jpg", "award-3.jpg", "award-4.jpg", "award-5.jpg"];
+      var LINE_GROUP = "https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ";
+      var LAND_CONTENT = {
+        hall: [
+          { title: "2026 下半年，群裡發生的事", nums: [["3,792", "則訊息"], ["179", "位成員發過言"], ["2,236", "人（12-30）"]],
+            note: "資料是 LINE 社群 7 月 4 日到 12 月 30 日的文字紀錄。" },
+          { title: "年度感謝榜（五張獎狀）", cards: ["最佳親切獎", "最佳提問獎", "最佳回答獎", "最佳技術交流獎", "行業分享獎"],
+            note: "點獎狀可以放大。依 2026 年 7 到 12 月的社群對話整理。" },
+          { title: "這兩週的重點（跟著雙週看更新）", items: [
+            { t: "Muse AI 能幫你做很多事，但權限要一項一項開。" },
+            { t: "AI 太會說服人，要找一個會挑戰你的 AI。" },
+            { t: "AI 員工開始進團隊工作了。" }
+          ], note: "取自 AI 雙週看創刊號（12/15 到 12/28）的整理。" },
+          { title: "大家聊最多的主題（8 到 12 月）", items: [
+            { t: "額度、費用、Token", q: "186 則" }, { t: "ChatGPT、Codex", q: "181 則" }, { t: "Agent、AI 員工", q: "178 則" }
+          ] },
+          { title: "江江在群裡講過的話", items: [
+            { q: "「所以會過期的是工具教學／你懂 AI 怎麼運作這件事不會過期」（8/27）" },
+            { q: "「我的文件就是我的系統」（8/28）" },
+            { q: "「每個 AI 模型就是一個員工」（10/21）" }
+          ] }
+        ],
+        classA: [
+          { title: "2026 下半年辦過的講座", items: [
+            { k: "12/27", t: "Muse AI 可以用嗎？先想清楚你拿什麼去換", q: "回放限時免費看到 2027 年 1 月 5 日", href: SITE + "members/videos/muse-1227/" },
+            { k: "12/20", t: "2027 會員制度說明會", href: SITE + "courses.html" },
+            { k: "11/29", t: "AI 員工講座" }, { k: "11/15", t: "個人資安講座" },
+            { k: "10/31", t: "Gemini 技能包講座" }, { k: "8/30", t: "免費講座：八個 AI 機制" }
+          ], note: "每月固定兩場，講座資訊都在 LINE 社群裡。" }
+        ],
+        classB: [
+          { title: "這門課", items: [ { k: "9/13", t: "第零堂體驗課" }, { k: "9/20", t: "Agent 六堂系列課開課", href: SITE + "courses.html" } ] },
+          { title: "官網上跟 Agent 有關的文章", arts: byTag("AIAgent"), n: 4 }
+        ],
+        classC: [
+          { title: "這門課", items: [ { k: "11/8", t: "LINE AI 工作坊", href: SITE + "courses.html" } ] },
+          { title: "官網上跟 LINE 有關的文章", arts: byTitle("LINE"), n: 4 }
+        ],
+        teamA: [ { title: "公開的部分", items: [ { q: "老闆十幾年累積的判斷，大多只在自己心裡。第一期還沒養成每天使用 AI 的習慣，第二期改從團隊每天在用的 LINE 專案群組開始，後來也讓成員各自的 AI 在共用頻道回報現況。" } ], more: ["看官網的陪跑案例", SITE + "cases.html"] }, { title: "陪跑的實際內容", items: [], lock: true } ],
+        teamB: [ { title: "公開的部分", items: [ { q: "從夥伴手上的真實工作開始。一位夥伴對著電腦說話，請 AI 把影片剪成精華版，最後把做法存成技能包。" } ], more: ["看官網的陪跑案例", SITE + "cases.html"] }, { title: "陪跑的實際內容", items: [], lock: true } ],
+        teamC: [ { title: "公開的部分", items: [ { q: "多年教材散在大量檔案裡。我們先把教材整理成 AI 找得到的內容，再一起做出課程設計助理，並把方法寫成一本教學手冊。" } ], more: ["看官網的陪跑案例", SITE + "cases.html"] }, { title: "陪跑的實際內容", items: [], lock: true } ],
+        teamD: [ { title: "官網上跟企業導入有關的文章", arts: byTag("企業"), n: 4 } ],
+        teamE: [ { title: "相關文章", arts: byTitle("工作坊"), n: 3, more: ["看課程頁", SITE + "courses.html"] } ],
+        partnerA: [ { title: "官網上的紀錄", arts: byTitle("東海"), n: 3, more: ["看課程頁", SITE + "courses.html"] } ],
+        partnerB: [ { title: "官網上的紀錄", items: [], note: "官網文章裡還沒有這一場的紀錄。", more: ["看課程頁", SITE + "courses.html"] } ],
+        newland: [ { title: "這塊地", items: [], note: "還沒有內容。之後新的一群人會從這裡長出來。" } ]
+      };
+      function renderLandContent(landId) {
+        var box = document.getElementById("drawerContent");
+        if (!box) { return; }
+        box.innerHTML = "";
+        (LAND_CONTENT[landId] || []).forEach(function (sec) {
+          var blk = document.createElement("div"); blk.className = "drawer-block";
+          var h = document.createElement("div"); h.className = "drawer-block-title"; h.textContent = sec.title; blk.appendChild(h);
+          if (sec.nums) {
+            var g = document.createElement("div"); g.className = "dc-nums";
+            sec.nums.forEach(function (n) { var c = document.createElement("div"); c.className = "dc-num"; var b = document.createElement("b"); b.textContent = n[0]; var sp = document.createElement("span"); sp.textContent = n[1]; c.appendChild(b); c.appendChild(sp); g.appendChild(c); });
+            blk.appendChild(g);
+          }
+          var items = (sec.items || []).concat(sec.arts ? artPick(sec.arts, sec.n || 3) : []);
+          if (sec.more) { items.push({ t: sec.more[0] + " →", href: sec.more[1] }); }
+          if (items.length) {
+            var l = document.createElement("div"); l.className = "dc-list";
+            items.forEach(function (it) {
+              var el = document.createElement(it.href ? "a" : "div"); el.className = "dc-item";
+              if (it.href) { el.href = it.href; el.target = "_blank"; el.rel = "noopener"; }
+              [["dc-k", it.k], ["dc-t", it.t], ["dc-q", it.q]].forEach(function (p) { if (p[1]) { var d = document.createElement("div"); d.className = p[0]; d.textContent = p[1]; el.appendChild(d); } });
+              l.appendChild(el);
+            });
+            blk.appendChild(l);
+          }
+          if (sec.cards) {
+            var row = document.createElement("div"); row.className = "dc-cards";
+            sec.cards.forEach(function (label, i) {
+              var bt = document.createElement("button"); bt.type = "button"; bt.setAttribute("aria-label", "放大看" + label + "獎狀");
+              var im = document.createElement("img"); im.src = AWARD_CARDS[i]; im.alt = label + "獎狀"; im.loading = "lazy"; bt.appendChild(im);
+              bt.addEventListener("click", function () { showAwardCard(i, label); });
+              row.appendChild(bt);
+            });
+            blk.appendChild(row);
+          }
+          if (sec.lock) {
+            var lk = document.createElement("div"); lk.className = "dc-lock";
+            var ic = document.createElement("span"); ic.className = "dc-lock-ic"; ic.textContent = "鎖"; lk.appendChild(ic);
+            var tx = document.createElement("div"); var lb2 = document.createElement("b"); lb2.textContent = "這塊地的成員登入後才看得到"; tx.appendChild(lb2);
+            tx.appendChild(document.createTextNode("上課紀錄、做出來的東西、討論過程，只開給這個團隊自己的人。")); lk.appendChild(tx); blk.appendChild(lk);
+          }
+          if (sec.note) { var nt = document.createElement("div"); nt.className = "dc-note"; nt.textContent = sec.note; blk.appendChild(nt); }
+          box.appendChild(blk);
+        });
+        if (landId !== "newland") {
+          var cta = document.createElement("div"); cta.className = "dc-cta";
+          var ct = document.createElement("div"); ct.className = "dc-cta-t"; ct.textContent = "想認真看下去？"; cta.appendChild(ct);
+          var cr = document.createElement("div"); cr.className = "dc-cta-row";
+          [["加入 LINE 社群", LINE_GROUP, "pri"]].forEach(function (c) {
+            var a = document.createElement("a"); a.textContent = c[0]; a.href = c[1]; a.className = c[2];
+            if (c[1] !== "#") { a.target = "_blank"; a.rel = "noopener"; } else { a.addEventListener("click", function (e) { e.preventDefault(); }); }
+            cr.appendChild(a);
+          });
+          cta.appendChild(cr); box.appendChild(cta);
+        }
+      }
+      function showAwardCard(i, label) {
+        var lb = document.getElementById("dcLight");
+        if (!lb) {
+          lb = document.createElement("div"); lb.id = "dcLight"; lb.className = "dc-light"; lb.appendChild(document.createElement("img"));
+          lb.addEventListener("click", function () { lb.classList.remove("on"); });
+          document.addEventListener("keydown", function (e) { if (e.key === "Escape") { lb.classList.remove("on"); } });
+          document.body.appendChild(lb);
+        }
+        var im = lb.querySelector("img"); im.src = AWARD_CARDS[i]; im.alt = label + "獎狀"; lb.classList.add("on");
+      }
+
+      window.__kiOpen = function (id) { openDrawer(id); };
+      function openDrawer(landId) {
+        var land = landById[landId];
+        if (!land) {
+          return;
+        }
+        state.selectedId = landId;
+        markLandVisited(landId);
+
+        var colors = PALETTE[land.color] || PALETTE.sand;
+        drawerSwatchEl.style.backgroundColor = colors.fill;
+        drawerSwatchEl.style.borderColor = colors.stroke;
+        drawerTitleEl.textContent = land.name;
+        drawerPeopleEl.textContent = getPeopleText(land);
+        drawerUpdatedEl.textContent = getUpdatedText(land.updatedDays);
+        enterHintEl.textContent = "";
+        renderLandContent(landId);
+
+        drawerTopicsEl.innerHTML = "";
+        if (land.topics.length === 0) {
+          var emptyTopic = document.createElement("span");
+          emptyTopic.className = "tag-pill";
+          emptyTopic.textContent = "尚未設定";
+          drawerTopicsEl.appendChild(emptyTopic);
+        } else {
+          land.topics.forEach(function (topic) {
+            var pill = document.createElement("span");
+            pill.className = "tag-pill";
+            pill.textContent = topic;
+            drawerTopicsEl.appendChild(pill);
+          });
+        }
+
+        drawerLevelsEl.innerHTML = "";
+        if (land.levels.length === 0) {
+          var emptyLv = document.createElement("span");
+          emptyLv.className = "tag-pill";
+          emptyLv.textContent = "尚未設定";
+          drawerLevelsEl.appendChild(emptyLv);
+        } else {
+          land.levels.forEach(function (lv) {
+            var pill = document.createElement("span");
+            pill.className = "tag-pill";
+            pill.textContent = lv;
+            drawerLevelsEl.appendChild(pill);
+          });
+        }
+
+        drawerNeighborsEl.innerHTML = "";
+        var neighbors = adjacency[landId] || [];
+        neighbors.forEach(function (nid) {
+          var nLand = landById[nid];
+          if (!nLand) {
+            return;
+          }
+          var nColors = PALETTE[nLand.color] || PALETTE.sand;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "neighbor-btn";
+
+          var left = document.createElement("span");
+          left.className = "neighbor-left";
+
+          var dot = document.createElement("span");
+          dot.className = "neighbor-dot";
+          dot.style.backgroundColor = nColors.fill;
+          dot.style.borderColor = nColors.stroke;
+
+          var nameSpan = document.createElement("span");
+          nameSpan.textContent = nLand.name;
+
+          var arrow = document.createElement("span");
+          arrow.className = "neighbor-arrow";
+          arrow.textContent = "前往";
+
+          left.appendChild(dot);
+          left.appendChild(nameSpan);
+          btn.appendChild(left);
+          btn.appendChild(arrow);
+
+          btn.addEventListener("click", function () {
+            openDrawer(nid);
+            focusOnLand(nid);
+          });
+
+          drawerNeighborsEl.appendChild(btn);
+        });
+
+        infoDrawerEl.classList.add("open");
+        applyVisualStates();
+      }
+
+      function closeDrawer() {
+        state.selectedId = null;
+        infoDrawerEl.classList.remove("open");
+        enterHintEl.textContent = "";
+      }
+
+      closeDrawerBtn.addEventListener("click", function () {
+        closeDrawer();
+        applyVisualStates();
+      });
+
+      enterLandBtn.addEventListener("click", function () {
+        enterHintEl.textContent = "原型階段，還沒有這一頁";
+      });
+
+      /* =====================================================================
+         9. 左側篩選面板、儲存與還原
+      ===================================================================== */
+
+      function buildFilterChips() {
+        topicListEl.innerHTML = "";
+        TOPICS.forEach(function (topic) {
+          var label = document.createElement("label");
+          label.className = "chip-check";
+
+          var input = document.createElement("input");
+          input.type = "checkbox";
+          input.value = topic;
+          input.addEventListener("change", function () {
+            syncSelectedFiltersFromUI();
+            applyVisualStates();
+          });
+
+          var text = document.createElement("span");
+          text.textContent = topic;
+
+          label.appendChild(input);
+          label.appendChild(text);
+          topicListEl.appendChild(label);
+        });
+
+        levelListEl.innerHTML = "";
+        LEVELS.forEach(function (lv) {
+          var label = document.createElement("label");
+          label.className = "chip-check";
+
+          var input = document.createElement("input");
+          input.type = "checkbox";
+          input.value = lv;
+          input.addEventListener("change", function () {
+            syncSelectedFiltersFromUI();
+            applyVisualStates();
+          });
+
+          var text = document.createElement("span");
+          text.textContent = lv;
+
+          label.appendChild(input);
+          label.appendChild(text);
+          levelListEl.appendChild(label);
+        });
+      }
+
+      function syncSelectedFiltersFromUI() {
+        var topics = [];
+        var topicInputs = topicListEl.querySelectorAll("input[type='checkbox']");
+        for (var i = 0; i < topicInputs.length; i += 1) {
+          var inp = topicInputs[i];
+          if (inp.checked) {
+            topics.push(inp.value);
+            inp.parentElement.classList.add("active");
+          } else {
+            inp.parentElement.classList.remove("active");
+          }
+        }
+        state.selectedTopics = topics;
+
+        var levels = [];
+        var levelInputs = levelListEl.querySelectorAll("input[type='checkbox']");
+        for (var j = 0; j < levelInputs.length; j += 1) {
+          var lInp = levelInputs[j];
+          if (lInp.checked) {
+            levels.push(lInp.value);
+            lInp.parentElement.classList.add("active");
+          } else {
+            lInp.parentElement.classList.remove("active");
+          }
+        }
+        state.selectedLevels = levels;
+      }
+
+      function syncFilterPanelUI() {
+        var radios = modeListEl.querySelectorAll("input[name='viewMode']");
+        for (var i = 0; i < radios.length; i += 1) {
+          radios[i].checked = radios[i].value === state.mode;
+        }
+
+        var isSelectedMode = state.mode === "selected";
+        topicSectionEl.classList.toggle("disabled", !isSelectedMode);
+        levelSectionEl.classList.toggle("disabled", !isSelectedMode);
+
+        var topicInputs = topicListEl.querySelectorAll("input[type='checkbox']");
+        for (var t = 0; t < topicInputs.length; t += 1) {
+          var tChecked = state.selectedTopics.indexOf(topicInputs[t].value) !== -1;
+          topicInputs[t].checked = tChecked;
+          topicInputs[t].disabled = !isSelectedMode;
+          topicInputs[t].parentElement.classList.toggle("active", tChecked);
+        }
+
+        var levelInputs = levelListEl.querySelectorAll("input[type='checkbox']");
+        for (var l = 0; l < levelInputs.length; l += 1) {
+          var lChecked = state.selectedLevels.indexOf(levelInputs[l].value) !== -1;
+          levelInputs[l].checked = lChecked;
+          levelInputs[l].disabled = !isSelectedMode;
+          levelInputs[l].parentElement.classList.toggle("active", lChecked);
+        }
+
+        hopBoxEl.classList.toggle("visible", state.mode === "related");
+        hopSliderEl.value = String(state.hopDepth);
+        hopValueTextEl.textContent = state.hopDepth + " 步";
+
+        hideDimmedToggleEl.checked = state.hideDimmed;
+      }
+
+      modeListEl.addEventListener("change", function (ev) {
+        if (ev.target && ev.target.name === "viewMode") {
+          state.mode = ev.target.value;
+          saveStatusEl.textContent = "";
+          syncFilterPanelUI();
+          applyVisualStates();
+        }
+      });
+
+      hopSliderEl.addEventListener("input", function () {
+        state.hopDepth = Number(hopSliderEl.value) || 1;
+        hopValueTextEl.textContent = state.hopDepth + " 步";
+        applyVisualStates();
+      });
+
+      hideDimmedToggleEl.addEventListener("change", function () {
+        state.hideDimmed = hideDimmedToggleEl.checked;
+        applyVisualStates();
+      });
+
+      saveMapBtn.addEventListener("click", function () {
+        var payload = {
+          mode: state.mode,
+          selectedTopics: state.selectedTopics.slice(),
+          selectedLevels: state.selectedLevels.slice(),
+          hopDepth: state.hopDepth,
+          hideDimmed: state.hideDimmed,
+          tx: state.tx,
+          ty: state.ty,
+          scale: state.scale,
+          isMobile: isMobileViewport()
+        };
+        safeWriteStorage(STORAGE_MAP_KEY, payload);
+        saveStatusEl.textContent = "已存，下次進來直接看這個";
+      });
+
+      resetMapBtn.addEventListener("click", function () {
+        safeRemoveStorage(STORAGE_MAP_KEY);
+        state.mode = "all";
+        state.selectedTopics = [];
+        state.selectedLevels = [];
+        state.hopDepth = 1;
+        state.hideDimmed = false;
+        state.hoveredId = null;
+        state.touchFocusedId = null;
+        saveStatusEl.textContent = "已還原為預設檢視";
+        syncFilterPanelUI();
+        applyVisualStates();
+        fitAll(true);
+      });
+
+      function closeMobileSidebar() {
+        sidebarEl.classList.remove("mobile-open");
+        mobileBackdrop.classList.remove("visible");
+      }
+
+      closeSidebarBtn.addEventListener("click", function () {
+        if (window.innerWidth <= 768) {
+          closeMobileSidebar();
+        } else {
+          sidebarEl.classList.add("collapsed");
+        }
+      });
+
+      openSidebarBtn.addEventListener("click", function () {
+        sidebarEl.classList.remove("collapsed");
+      });
+
+      mobileFilterBtn.addEventListener("click", function () {
+        closeDrawer();
+        sidebarEl.classList.add("mobile-open");
+        mobileBackdrop.classList.add("visible");
+      });
+
+      mobileBackdrop.addEventListener("click", function () {
+        closeMobileSidebar();
+      });
+
+      /* =====================================================================
+         10. 初始化與載入已存設定
+      ===================================================================== */
+
+      function init() {
+        buildFilterChips();
+        buildMapScene();
+
+        var isMobile = isMobileViewport();
+        var saved = safeReadStorage(STORAGE_MAP_KEY);
+        var shouldRunMobileFitAll = false;
+
+        if (saved && typeof saved === "object") {
+          state.mode = typeof saved.mode === "string" ? saved.mode : "all";
+          state.selectedTopics = Array.isArray(saved.selectedTopics) ? saved.selectedTopics : [];
+          state.selectedLevels = Array.isArray(saved.selectedLevels) ? saved.selectedLevels : [];
+          state.hopDepth = typeof saved.hopDepth === "number" ? saved.hopDepth : 1;
+          state.hideDimmed = Boolean(saved.hideDimmed);
+
+          syncFilterPanelUI();
+          applyVisualStates();
+
+          var canRestoreCamera =
+            typeof saved.tx === "number" &&
+            typeof saved.ty === "number" &&
+            typeof saved.scale === "number" &&
+            isFinite(saved.tx) &&
+            isFinite(saved.ty) &&
+            isFinite(saved.scale) &&
+            (!isMobile || saved.isMobile === true);
+
+          if (canRestoreCamera) {
+            state.tx = saved.tx;
+            state.ty = saved.ty;
+            state.scale = clampScale(saved.scale);
+            applyViewportTransformNow();
+          } else {
+            fitAll(false);
+            shouldRunMobileFitAll = isMobile;
+          }
+          saveStatusEl.textContent = "已套用你上次存的地圖";
+        } else {
+          syncFilterPanelUI();
+          applyVisualStates();
+          fitAll(false);
+          shouldRunMobileFitAll = isMobile;
+        }
+
+        if (shouldRunMobileFitAll) {
+          requestAnimationFrame(function () {
+            if (isMobileViewport()) {
+              fitAll(false);
+            }
+          });
+        }
+
+        window.addEventListener("resize", function () {
+          if (window.innerWidth > 768) {
+            closeMobileSidebar();
+          }
+          scheduleViewportTransform();
+        });
+      }
+
+      init();
+    })();
+  </script>
+<style>
+  :root{--game-shadow:0 2px 8px rgba(107,74,42,.10)}
+  .sidebar{border-right:1px solid #d8cdb8 !important;box-shadow:none !important}
+  .app,.map-stage{box-shadow:none !important;border:0 !important}
+  .drawer{border-left:1px solid #d8cdb8 !important;box-shadow:none !important}
+  .drawer.open{box-shadow:-8px 0 24px rgba(107,74,42,.10) !important}
+  .sidebar-open-btn,.zoom-btn,.icon-btn,.map-title-box,.tier-badge,#zoomTierBadge{border-width:1px !important;border-color:#d8cdb8 !important;box-shadow:0 2px 8px rgba(107,74,42,.08) !important;font-weight:500 !important}
+  .sidebar.collapsed ~ .map-stage .sidebar-open-btn{top:14px !important;left:14px !important;right:auto !important;bottom:auto !important}
+  .map-title-box,.sidebar.collapsed ~ .map-stage .map-title-box{left:14px !important;top:auto !important;bottom:14px !important;right:auto !important;max-width:320px !important}.map-title-box{display:none !important}
+  @media (max-width:768px){.mobile-filter-btn{top:12px !important;left:12px !important;right:auto !important;bottom:auto !important;background:#fff !important;color:#1a1612 !important;border:1px solid #d8cdb8 !important;box-shadow:0 2px 8px rgba(107,74,42,.08) !important;font-weight:500 !important;padding:7px 14px !important;border-radius:10px !important}
+    .map-title-box,.sidebar.collapsed ~ .map-stage .map-title-box{left:12px !important;bottom:66px !important;max-width:calc(100% - 24px) !important}}
+</style>
+<script>window.KI_FIT_BOOST=(window.innerWidth>768)?1.3:0.92;window.addEventListener("load",function(){setTimeout(function(){var c=document.getElementById("closeSidebarBtn");if(c)c.click();setTimeout(function(){var f=document.getElementById("fitAllBtn");if(f)f.click();},320);},60);});</script>
+<style>.meta-card:has(#drawerUpdated){display:none!important}</style>
+</body>
+</html>
