@@ -102,8 +102,10 @@ details.fold{background:#fff;border:1px solid #e8dfc9;border-radius:16px;padding
 .empty{color:#6a635a;font-size:16px;margin:0}.tag{display:inline-block;font-size:13px;font-weight:700;color:#a08144;border:1px solid #e8dfc9;border-radius:99px;padding:0 10px;margin-left:6px;vertical-align:2px}
 .h3s{margin:18px 0 4px}.blk{background:#fff;border:1px solid #e8dfc9;border-top:6px solid var(--c,#a08144);border-radius:20px;padding:20px 22px 24px}.b-top{--c:#1a1612}.b-manager{--c:#a08144}.b-coach{--c:#e85a4f}.b-partner{--c:#5689b8}.b-course{--c:#6fa287}.b-paid{--c:#f2b705}.b-free{--c:#d9cfbb}.ids{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0;font-size:16px}.ids b{background:#fdf3d3;border:1px solid #f2b705;border-radius:99px;padding:1px 14px}.sim{border:2px dashed #a08144;border-radius:14px;padding:4px 16px;margin-top:8px}.sub3{margin:0 0 10px;color:#6a635a;font-size:16px}.now{margin:0 0 22px}.now>h2{margin:0 0 4px;font-size:clamp(22px,5vw,28px)}.now>p.sub{margin:0 0 12px;color:#6a635a;font-size:16px}.nowgrid{display:grid;gap:14px}.nowcard{display:block;background:#fff;border:2px solid #e85a4f;border-radius:20px;padding:20px 22px;text-decoration:none;color:#1a1612;box-shadow:0 4px 14px rgba(26,22,18,.08);min-width:0}.nowcard:hover{background:#fffaf3}.nowcard b{display:block;font-size:clamp(22px,4.6vw,28px);line-height:1.3;margin:4px 0 6px;overflow-wrap:anywhere}.nowcard .st{display:inline-block;background:#fdeceb;color:#c2453b;border-radius:99px;padding:2px 12px;font-size:15px;font-weight:700}.nowcard .pg{display:block;margin-top:10px;font-weight:700}.nowcard .bar{height:10px}.nowcard small{display:block;margin-top:6px;font-size:16px}.nowcard .go{display:table;margin-top:14px;background:#e85a4f;color:#fff;padding:10px 22px;border-radius:12px;font-weight:700}
 @media(min-width:900px){.hero{grid-template-columns:1.05fr 1fr;align-items:center;padding:40px 36px}.nowgrid{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}}`;
+// 頁面最底下的「隱私說明」浮動視窗（2026-12-31）：會員頁不跑 JS，純 CSS。內容要跟 /privacy-note.js 一致，tests/privacy-note.test.mjs 會比對
+export const PRIVACY_FOOT = `<footer style="max-width:1040px;margin:0 auto;padding:0 16px 40px;font-size:16px"><style>.jy-priv{position:relative;display:inline-block}.jy-priv details{display:inline-block}.jy-priv summary{list-style:none;padding:12px 0;margin:-12px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.jy-priv summary::-webkit-details-marker{display:none}.jy-priv summary:focus-visible{outline:3px solid #a08144;outline-offset:2px}.jy-pop{position:absolute;bottom:100%;left:0;z-index:9999;box-sizing:border-box;width:320px;max-width:calc(100vw - 32px);padding:16px 18px;background:#fff;color:#1a1612;border:1px solid #e8dfc9;border-radius:14px;box-shadow:0 8px 28px rgba(26,22,18,.22);font-size:16px;line-height:1.7;font-weight:400;text-align:left;white-space:normal;visibility:hidden;opacity:0;transition:opacity .15s}.jy-priv details[open]+.jy-pop,.jy-pop:focus-within{visibility:visible;opacity:1}@media(hover:hover){.jy-priv:hover .jy-pop{visibility:visible;opacity:1}}.jy-pop a{display:block;font-size:16px!important;padding:0!important;border:0!important;background:none!important;margin-top:8px;color:#1a1612!important;font-weight:700;text-decoration:underline}</style><span class="jy-priv"><details><summary>隱私說明</summary></details><span class="jy-pop">登入後，我會收到你的 Google 名字、頭像和 Email，也會記下你讀過哪些文章，用來認出你、開通權限、推薦文章。不賣，也不拿去打廣告。<a href="/privacy/">看完整說明</a></span></span></footer>`;
 export function page(title, body, status = 200, extra = {}) {
-  const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light"><title>${esc(title)}</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:1040px;margin:0 auto;padding:32px 16px 56px}h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin-top:28px}a{color:#5689b8}.btn{display:inline-block;background:#e85a4f;color:#fff;padding:10px 18px;border-radius:12px;text-decoration:none}li{margin:6px 0}.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;box-sizing:border-box;background:#fff;color:#1a1612;border:1px solid #d9cfbb;border-radius:999px;padding:10px 26px;font-weight:700;text-decoration:none;box-shadow:0 2px 6px rgba(26,22,18,.08)}.gbtn:hover{background:#faf5ec}small{color:#6a635a}${DASH_CSS}${NAV_CSS}</style></head><body>${SITE_NAV}<main>${body}</main></body></html>`;
+  const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light"><title>${esc(title)}</title><style>body{margin:0;background:#fefcf8;color:#1a1612;font:18px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}main{max-width:1040px;margin:0 auto;padding:32px 16px 56px}h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin-top:28px}a{color:#5689b8}.btn{display:inline-block;background:#e85a4f;color:#fff;padding:10px 18px;border-radius:12px;text-decoration:none}li{margin:6px 0}.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;box-sizing:border-box;background:#fff;color:#1a1612;border:1px solid #d9cfbb;border-radius:999px;padding:10px 26px;font-weight:700;text-decoration:none;box-shadow:0 2px 6px rgba(26,22,18,.08)}.gbtn:hover{background:#faf5ec}small{color:#6a635a}${DASH_CSS}${NAV_CSS}</style></head><body>${SITE_NAV}<main>${body}</main>${PRIVACY_FOOT}</body></html>`;
   return new Response(html, { status, headers: secureHeaders({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': HTML_CSP, ...extra }) });
 }
 // 沒權限頁：先講可能原因再給下一步（2026-12-29）；帶 id 才顯示目前登入的是誰。不說「這頁存在但你不能看」，免得被拿來猜網址
@@ -111,8 +113,6 @@ const denied = (id, ret = '/members/') => { const u = id && id.user, d = u && me
   return page('沒有權限', `<h1>這頁你目前沒有權限看</h1>${u ? `<p>你現在登入的是：<b>${esc(d ? d.name : u.name)}</b>${u.nick && u.name !== u.nick ? `（Google 名稱：${esc(u.name)}）` : ''}${id.masked ? ` ${esc(id.masked)}` : ''}</p>` : ''}<p>可能是這幾個原因：</p><ul>${u && !u.ak ? '<li>你的登入紀錄太舊，要重新登入一次。</li>' : ''}<li>你有好幾個 Google 帳號，這次登入的是另一個。</li><li>這個帳號還沒有開通，或是期限到了。</li><li>網址打錯，或這一頁已經移走。</li></ul>${u ? `<p>${gBtn(ret, '換一個 Google 帳號登入')}</p>` : ''}<p>還是看不到，${LINE_LINK}，附上這頁的網址和你登入用的 Email。</p><p><a href="/members/">回會員專區</a></p>`, 403); };
 const loginHref = ret => '/member/login?return=' + encodeURIComponent(ret);
 export const gBtn = (ret, text = '使用 Google 登入') => `<a class="gbtn" href="${loginHref(ret)}">${GOOGLE_G}${text}</a>`;
-// 登入鈕下面的隱私提醒（2026-12-31）：文字要跟 /privacy-note.js 的 NOTE 一致，tests/privacy-note.test.mjs 會比對
-export const PRIVACY_NOTE = '<p class="jy-pnote" style="margin:12px 0 0;font-size:16px;line-height:1.7">登入後，我會收到你的 Google 名字、頭像和 Email，用來認出你、開通權限、推薦文章。不賣，也不拿去打廣告。<a href="/privacy/" style="white-space:nowrap">看隱私說明</a></p>';
 const PRIVACY_LI = `<li>用 Google 帳號登入，不用另外註冊或設密碼。</li>
 <li>不公開你的 email，留言只顯示暱稱與頭像。</li>
 <li>想清掉紀錄，在任何一篇文章底下按「清除我的紀錄」就全部清掉（留言不會被刪）。詳細寫在<a href="/privacy/">隱私說明</a>。</li>`;
@@ -322,18 +322,17 @@ function showcasePage(show, news) {
   return show(`<section class="hero"><div><span class="eyebrow">會員專區｜江江教練官網會員・免費</span>
 <h1>下次回來，從上次讀到的地方接著讀</h1>
 <p class="lead">用 Google 帳號免費登入。官網會記住你看過哪些文章、讀到哪裡、讀完幾篇，再依你的按讚、收藏和難度回饋，推薦下一篇。</p>
-<div class="cta">${gBtn('/members/')}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div>${PRIVACY_NOTE}${TIERS}</div>${demo}</section>
+<div class="cta">${gBtn('/members/')}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div>${TIERS}</div>${demo}</section>
 ${news}
 ${whySystem()}
 ${guideHtml()}
 ${WHY_JOIN}
-<section class="sec"><p style="margin:0"><a class="lk" href="/privacy/">隱私說明</a></p>
-<p style="margin:10px 0 0"><small>線上課準備中，還沒開賣。拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p></section>
-<section class="sec" style="text-align:center"><h2>把下一次閱讀，接回這一次</h2><p>${gBtn('/members/')}</p>${PRIVACY_NOTE}</section>`);
+<section class="sec"><p style="margin:0"><small>線上課準備中，還沒開賣。拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p></section>
+<section class="sec" style="text-align:center"><h2>把下一次閱讀，接回這一次</h2><p>${gBtn('/members/')}</p></section>`);
 }
 // 會員區裡要登入才看得到的頁（私密項目、暱稱頁）：維持 401，給登入鈕，另附會員能做什麼的連結
 const loginPage = ret => page('會員登入', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員</span><h1>這頁要先登入</h1>
-<p class="lead">這頁要開通權限才看得到。學員和合作夥伴用 Google 登入後，會看到自己被開通的資料。</p><div class="cta">${gBtn(ret)}<a href="/members/">看看會員能做什麼</a></div>${PRIVACY_NOTE}</section>
+<p class="lead">這頁要開通權限才看得到。學員和合作夥伴用 Google 登入後，會看到自己被開通的資料。</p><div class="cta">${gBtn(ret)}<a href="/members/">看看會員能做什麼</a></div></section>
 <p><small>拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p>`, 401);
 
 export function areaConfig(env, host) {
@@ -652,7 +651,6 @@ function legacyHtml(list) {
   return `<h3 class="h3s">你上過的課 <span class="tag">${list.length} 堂</span></h3><p class="sub3">這裡列的是課名和購買時間，目前還不能在官網重看教材。</p>${cap(list.map(c => `<li><b>✅ ${esc(c.t)}</b>${c.d ? `<small>${esc(fmt(c.d))}購買</small>` : ''}</li>`), 5)}`;
 }
 // 原本這裡有一段「你的紀錄只有你和江江看得到」，2026-12-21 江江說容易誤會，拿掉；完整說明在隱私說明頁
-const PRIVACY_LINE = '<p class="sub" style="margin-top:28px"><a class="lk" href="/privacy/">隱私說明</a></p>';
 
 // 通關密語頁（2026-12-08）
 // 邊讀邊數，超過上限就停（沒帶 Content-Length 的分段傳送也擋得住；氖哥 2026-12-08 第二輪審）
@@ -677,7 +675,7 @@ function joinLanding(pc) {
   const lead = pc ? '登入後，通關密語已經幫你填好，按「確認」就能看到課程資料。' : '登入後輸入課堂上拿到的通關密語，就能看到課程資料。';
   return page('加入會員', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員・免費</span>
 <h1>${pc ? esc(pc.label) : '輸入通關密語'}</h1><p class="lead">先用 Google 帳號登入。${lead}</p>
-<div class="cta">${gBtn(ret)}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div>${PRIVACY_NOTE}</section>
+<div class="cta">${gBtn(ret)}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div></section>
 <section class="sec trust"><h2 style="margin:0;font-size:19px">你的資料怎麼用</h2><ul>${PRIVACY_LI}</ul></section>`);
 }
 function joinForm(u, { code = '', nick = '', msg = '', joined = [] }, status = 200) {
@@ -880,7 +878,7 @@ async function membersInner(context, deps) {
     // 兩頁跟暱稱頁一樣只載入站內腳本、只連站內 API；資料全部由 /member/messages* 給，頁面本身不放任何人的訊息
     if (parsed.rel === 'contact' || parsed.rel === 'inbox') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/' + parsed.rel + '/' }) });
     if (parsed.rel === 'contact/') {
-      if (!id.user) return page('留訊息給江江', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員</span><h1>留訊息給江江</h1><p class="lead">登入會員後就可以直接留訊息。${MSG_NOTICE}</p><div class="cta">${gBtn('/members/contact/')}<a href="/members/">看看會員能做什麼</a></div>${PRIVACY_NOTE}</section><p><small>免費會員也可以留，用 Google 帳號登入就好。</small></p>`, 401);
+      if (!id.user) return page('留訊息給江江', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員</span><h1>留訊息給江江</h1><p class="lead">登入會員後就可以直接留訊息。${MSG_NOTICE}</p><div class="cta">${gBtn('/members/contact/')}<a href="/members/">看看會員能做什麼</a></div></section><p><small>免費會員也可以留，用 Google 帳號登入就好。</small></p>`, 401);
       return page('留訊息給江江', `<h1>留訊息給江江</h1><p><b>${MSG_NOTICE}</b></p><div id="jy-contact"><p><small>載入中…</small></p></div><noscript><p>這一頁要開啟 JavaScript 才能留訊息。也可以<a href="${LINE_OA}" rel="noopener">私訊官方 LINE</a>。</p></noscript><p><a href="/members/">回會員專區</a></p><script src="/member-messages.js?v=20261229f" defer></script>`,
         200, { 'Content-Security-Policy': PROFILE_CSP });
     }
@@ -939,9 +937,9 @@ async function membersInner(context, deps) {
       const hasOwn = hasIdentity(id) || !!(legacy && legacy.length) || !!(overview && overview.owned && overview.owned.length);
       const hasCourse = !!((legacy && legacy.length) || (overview && overview.owned && overview.owned.some(c => c && c.source !== 'member')));
       const oldKind = id.user && legacy === null ? 'none' : hasCourse ? 'has' : hasOwn ? 'own' : '';
-      const userTail = id.user && !demo ? ABOUT_ENTRY + PRIVACY_LINE : '';
+      const userTail = id.user && !demo ? ABOUT_ENTRY : '';
       // 只用專屬連結進來的人：提示用 Google 登入就有推薦與閱讀紀錄
-      const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}${PRIVACY_NOTE}</section>` : '';
+      const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}</section>` : '';
       if (demo) return show(head + userBody + userTail);
       if (!hasIdentity(id)) {
         if (id.user) return show(head + newsHtml(id, now, ups) + userBody + oldStudent(oldKind, hasOwn) + userTail);
