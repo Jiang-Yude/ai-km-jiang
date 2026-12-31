@@ -320,7 +320,7 @@ function showcasePage(show, news) {
 <ul class="plist">${progItem('#why-system', '示意文章：用 AI 整理會議紀錄', 62)}<li><a href="#why-system">示意文章：一人公司的 AI 工作流</a><small>推薦給你：因為你收藏過「AIAgent」的文章</small></li></ul>
 <p style="margin:12px 0 0;font-size:15px;color:#6a635a">回到文章時：<span class="resume">上次讀到 62% <b>接著讀</b></span></p></div>`;
   return show(`<section class="hero"><div><span class="eyebrow">會員專區｜江江教練官網會員・免費</span>
-<h1>下次回來，從上次讀到的地方接著讀</h1>
+<h1>免費登入，看專屬於你的內容</h1>
 <p class="lead">用 Google 帳號免費登入。官網會記住你看過哪些文章、讀到哪裡、讀完幾篇，再依你的按讚、收藏和難度回饋，推薦下一篇。</p>
 <div class="cta">${gBtn('/members/')}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div>${TIERS}</div>${demo}</section>
 ${news}
