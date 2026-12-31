@@ -60,4 +60,43 @@
       }).catch(function () {});
     }
   } catch (e) {}
+
+  /* 付費框三步（2026-12-30）：看到付費框、按登入、登入成功。
+     只記次數，不送瀏覽器識別碼，也不連到會員帳號。
+     這裡只送「看到」：付費框真的捲進畫面才算，同一瀏覽器、同一篇、一天一次。
+     「按登入」「登入成功」由後端 cloudflare/member.mjs 記，靠連結上的 from=paywall 認出是從付費框按的（留言區的登入不算）。
+     已經看得到全文的人，頁面上沒有付費框的登入鈕，不會記。 */
+  try {
+    var here = path();
+    var links = document.querySelectorAll('.lockbox a[href^="/member/login?"], .paywall-box a[href^="/member/login?"]');
+    if (/^\/articles\/[a-z0-9-]+\/$/.test(here) && links.length) {
+      for (var n = 0; n < links.length; n++) {
+        var href = links[n].getAttribute('href');
+        if (href.indexOf('from=paywall') === -1) links[n].setAttribute('href', href + '&from=paywall');
+      }
+      var done = false;
+      if ('IntersectionObserver' in window) {
+        var src = 'direct';
+        try {
+          if (document.referrer) {
+            var u = new URL(document.referrer);
+            src = u.host !== location.host ? 'outside' : /^\/articles\/[a-z0-9-]+\/$/.test(u.pathname) ? u.pathname : 'site';
+          }
+        } catch (e) {}
+        var io = new IntersectionObserver(function (entries) {
+          if (done || !entries.some(function (x) { return x.isIntersecting; })) return;
+          done = true; io.disconnect();
+          /* 日期在捲到的這一刻才算，跨午夜才不會用到前一天 */
+          var seenKey = 'paywallSeen:' + here + ':' + hourStamp().slice(0, 8);
+          /* 先記再送：同時開兩個分頁也只算一次；送失敗再拿掉，下次重試 */
+          try { if (localStorage.getItem(seenKey)) return; localStorage.setItem(seenKey, '1'); } catch (e) {}
+          fetch('/api/view', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+            body: JSON.stringify({ step: 'seen', path: here, src: src }),
+          }).then(function (r) { if (!r.ok) throw 0; }).catch(function () { try { localStorage.removeItem(seenKey); } catch (e) {} });
+        }, { rootMargin: '0px 0px -25% 0px' });
+        io.observe(links[0].closest('.lockbox, .paywall-box'));
+      }
+    }
+  } catch (e) {}
 })();

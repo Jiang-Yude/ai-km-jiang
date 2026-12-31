@@ -295,6 +295,7 @@
     renderChat();
     renderFlags();
     renderRefs();
+    renderPaywall();
     renderSearch();
     renderHealth();
   }
@@ -609,6 +610,26 @@
     $('flags').innerHTML = out.map(function (f) {
       return '<div class="flag' + (f[3] ? ' ok' : '') + '"><span class="ic">' + f[0] + '</span><span><b>' + esc(f[1]) + '</b><br>' + esc(f[2]) + '</span></div>';
     }).join('');
+  }
+
+  /* 付費框三步：文章一列，最後一列合計。來源網址來自訪客瀏覽器，一律跳脫後才放進畫面 */
+  function renderPaywall() {
+    var P = S.paywall || {};
+    var name = function (u) { var it = IDX[norm(u)]; return it ? it.title.split('｜')[0] : u; };
+    var from = { direct: '直接打開', outside: '外部網站', site: '站內其他頁' };
+    var list = Object.keys(P).sort(function (a, b) { return P[b].seen - P[a].seen || P[b].click - P[a].click; });
+    if (!list.length) { $('paywall').innerHTML = '<tbody><tr><td style="padding:16px;color:var(--ink-faint)">' + (S.paywallError ? '這次讀不到資料，請重新整理再試。' : '這段期間還沒有紀錄。') + '</td></tr></tbody>'; return; }
+    var cell = function (n, b) { return '<td style="text-align:right">' + (b ? '<b>' + num(n) + '</b>' : num(n)) + '</td>'; };
+    var sum = { seen: 0, click: 0, ok: 0 };
+    var h = ['<thead><tr><th>付費文</th><th style="text-align:right">看到付費框</th><th style="text-align:right">按登入</th><th style="text-align:right">登入成功</th><th>最常從哪裡來</th></tr></thead><tbody>'];
+    list.forEach(function (u) {
+      var o = P[u]; sum.seen += o.seen; sum.click += o.click; sum.ok += o.ok;
+      var top = Object.keys(o.src || {}).sort(function (a, b) { return o.src[b] - o.src[a]; }).slice(0, 3)
+        .map(function (s) { return esc(from[s] || name(s)) + '（' + num(o.src[s]) + '）'; }).join('<br>');
+      h.push('<tr><td>' + esc(name(u)) + '</td>' + cell(o.seen) + cell(o.click) + cell(o.ok) + '<td>' + top + '</td></tr>');
+    });
+    h.push('<tr><td><b>合計</b></td>' + cell(sum.seen, 1) + cell(sum.click, 1) + cell(sum.ok, 1) + '<td></td></tr></tbody>');
+    $('paywall').innerHTML = h.join('');
   }
 
   function renderSearch() {

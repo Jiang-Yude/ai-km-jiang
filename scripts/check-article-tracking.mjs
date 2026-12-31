@@ -40,6 +40,19 @@ for (const rel of tracked) {
   if (miss.length) bad.push(`articles/${e.name}/index.html 缺 ${miss.join("、")}`);
 }
 
+// 付費框三步（2026-12-30）：付費文清單有兩份，都要跟 functions/articles 底下用 gatedCourse 的一致
+{
+  const dir = path.join(ROOT, "functions/articles");
+  const gated = fs.readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && fs.readdirSync(path.join(dir, d.name)).some((f) => fs.readFileSync(path.join(dir, d.name, f), "utf8").includes("gatedCourse(")))
+    .map((d) => d.name).sort().join(",");
+  for (const f of ["api/view.js", "cloudflare/member.mjs"]) {
+    const m = fs.readFileSync(path.join(ROOT, f), "utf8").match(/const PAID_ARTICLES = \[([^\]]*)\]/);
+    const have = m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).sort().join(",") : "";
+    if (have !== gated) bad.push(`${f} 的 PAID_ARTICLES 跟 functions/articles 的付費文不一致，付費框的數字會漏記`);
+  }
+}
+
 if (bad.length) {
   console.log(`  ${bad.length} 篇文章頁沒載入統計程式，上線後瀏覽數不會記：`);
   for (const b of bad) console.log(`    - ${b}`);
