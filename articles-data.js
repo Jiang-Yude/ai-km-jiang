@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "qr-code-art-generator",
+    url: "articles/qr-code-art-generator/",
+    date: "2027-01-01",
+    updated: "2027-01-01",
+    title: "QR code 怎麼做得好看，又真的掃得到？｜三個免費工具，一個打開就能用，兩個下載回去用",
+    problem: "名片、海報、簡報要放 QR code，黑白方格不好看，自己改又怕掃不到。",
+    audience: "要在名片、海報、簡報或活動現場放 QR code 的人。",
+    summary: "三個好看的 QR code 工具：標準版與幾何圖案在網頁上直接做、直接下載；風景版是我的免費技能包；手繪塗鴉是 @npdk1 的開源工具。附下載方式、範例、圖案為什麼能藏進 QR code，以及掃不到的檢查清單。",
+    tags: {
+      topic: ["工具操作", "圖片生成", "AI應用"],
+      level: ["零基礎入門"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["line-namecard-share-button", "hosting-platform-decision-tree", "ai-photo-denoise-resize"],
+    cover: { wide: "images/articles/qr-code-art-generator-cover.jpg" }
+  },
+
+  {
     id: "ai-replaced-19-companies-checked",
     url: "articles/ai-replaced-19-companies-checked/",
     date: "2026-12-31",
@@ -246,7 +265,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["web-chat-ai-vs-desktop-agent", "ai-vs-script-four-situations", "ai-safety-rules-file"],
+    related: ["web-chat-ai-vs-desktop-agent", "ai-vs-script-four-situations", "ai-safety-rules-file", "qr-code-art-generator"],
     cover: { wide: "images/articles/ai-photo-denoise-resize/cover.jpg" }
   },
 
@@ -2405,7 +2424,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["self-hosted-site-analytics", "hosting-platform-decision-tree", "website-as-workstation", "messaging-apps-ai-friendliness"],
+    related: ["self-hosted-site-analytics", "hosting-platform-decision-tree", "website-as-workstation", "messaging-apps-ai-friendliness", "qr-code-art-generator"],
     cover: { wide: "images/articles/line-namecard-share-button-cover.jpg" }
   },
 
@@ -3222,7 +3241,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["free-deploy-three-boundaries", "github-vercel-cloudflare-compare", "who-can-see-your-site", "webnode-to-cloudflare-pages", "cloudflare-service-map", "one-sentence-ai-website-workflow", "slides-by-audience-sop", "line-namecard-share-button", "open-source-ai-agent-24h-compare", "small-site-security-checklist"],
+    related: ["free-deploy-three-boundaries", "github-vercel-cloudflare-compare", "who-can-see-your-site", "webnode-to-cloudflare-pages", "cloudflare-service-map", "one-sentence-ai-website-workflow", "slides-by-audience-sop", "line-namecard-share-button", "open-source-ai-agent-24h-compare", "small-site-security-checklist", "qr-code-art-generator"],
     cover: { wide: "images/articles/hosting-platform-decision-tree-cover.jpg" }
   },
 
