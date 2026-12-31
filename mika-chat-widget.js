@@ -13,6 +13,12 @@
   var s = document.createElement('script'); s.src = '/member-nav.js?v=20261229c'; s.async = true; s.setAttribute('data-jy-nav', '');
   document.head.appendChild(s);
 })();
+/* 登入前的隱私提醒與頁尾「隱私說明」（2026-12-31）：同樣由這支帶入 /privacy-note.js，跟咪卡客服開關無關。 */
+(function () {
+  if (window.jyPrivacyNote || document.querySelector('script[data-jy-pnote]')) return;
+  var s = document.createElement('script'); s.src = '/privacy-note.js?v=20261231a'; s.async = true; s.setAttribute('data-jy-pnote', '');
+  document.head.appendChild(s);
+})();
 (function () {
   'use strict';
   if (document.getElementById('mkw-root')) return;

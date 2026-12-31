@@ -111,6 +111,8 @@ const denied = (id, ret = '/members/') => { const u = id && id.user, d = u && me
   return page('沒有權限', `<h1>這頁你目前沒有權限看</h1>${u ? `<p>你現在登入的是：<b>${esc(d ? d.name : u.name)}</b>${u.nick && u.name !== u.nick ? `（Google 名稱：${esc(u.name)}）` : ''}${id.masked ? ` ${esc(id.masked)}` : ''}</p>` : ''}<p>可能是這幾個原因：</p><ul>${u && !u.ak ? '<li>你的登入紀錄太舊，要重新登入一次。</li>' : ''}<li>你有好幾個 Google 帳號，這次登入的是另一個。</li><li>這個帳號還沒有開通，或是期限到了。</li><li>網址打錯，或這一頁已經移走。</li></ul>${u ? `<p>${gBtn(ret, '換一個 Google 帳號登入')}</p>` : ''}<p>還是看不到，${LINE_LINK}，附上這頁的網址和你登入用的 Email。</p><p><a href="/members/">回會員專區</a></p>`, 403); };
 const loginHref = ret => '/member/login?return=' + encodeURIComponent(ret);
 export const gBtn = (ret, text = '使用 Google 登入') => `<a class="gbtn" href="${loginHref(ret)}">${GOOGLE_G}${text}</a>`;
+// 登入鈕下面的隱私提醒（2026-12-31）：文字要跟 /privacy-note.js 的 NOTE 一致，tests/privacy-note.test.mjs 會比對
+export const PRIVACY_NOTE = '<p class="jy-pnote" style="margin:12px 0 0;font-size:16px;line-height:1.7">登入後，我會收到你的 Google 名字、頭像和 Email，用來認出你、開通權限、推薦文章。不賣，也不拿去打廣告。<a href="/privacy/" style="white-space:nowrap">看隱私說明</a></p>';
 const PRIVACY_LI = `<li>用 Google 帳號登入，不用另外註冊或設密碼。</li>
 <li>不公開你的 email，留言只顯示暱稱與頭像。</li>
 <li>想清掉紀錄，在任何一篇文章底下按「清除我的紀錄」就全部清掉（留言不會被刪）。詳細寫在<a href="/privacy/">隱私說明</a>。</li>`;
@@ -320,18 +322,18 @@ function showcasePage(show, news) {
   return show(`<section class="hero"><div><span class="eyebrow">會員專區｜江江教練官網會員・免費</span>
 <h1>下次回來，從上次讀到的地方接著讀</h1>
 <p class="lead">用 Google 帳號免費登入。官網會記住你看過哪些文章、讀到哪裡、讀完幾篇，再依你的按讚、收藏和難度回饋，推薦下一篇。</p>
-<div class="cta">${gBtn('/members/')}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div>${TIERS}</div>${demo}</section>
+<div class="cta">${gBtn('/members/')}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div>${PRIVACY_NOTE}${TIERS}</div>${demo}</section>
 ${news}
 ${whySystem()}
 ${guideHtml()}
 ${WHY_JOIN}
 <section class="sec"><p style="margin:0"><a class="lk" href="/privacy/">隱私說明</a></p>
 <p style="margin:10px 0 0"><small>線上課準備中，還沒開賣。拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p></section>
-<section class="sec" style="text-align:center"><h2>把下一次閱讀，接回這一次</h2><p>${gBtn('/members/')}</p></section>`);
+<section class="sec" style="text-align:center"><h2>把下一次閱讀，接回這一次</h2><p>${gBtn('/members/')}</p>${PRIVACY_NOTE}</section>`);
 }
 // 會員區裡要登入才看得到的頁（私密項目、暱稱頁）：維持 401，給登入鈕，另附會員能做什麼的連結
 const loginPage = ret => page('會員登入', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員</span><h1>這頁要先登入</h1>
-<p class="lead">這頁要開通權限才看得到。學員和合作夥伴用 Google 登入後，會看到自己被開通的資料。</p><div class="cta">${gBtn(ret)}<a href="/members/">看看會員能做什麼</a></div></section>
+<p class="lead">這頁要開通權限才看得到。學員和合作夥伴用 Google 登入後，會看到自己被開通的資料。</p><div class="cta">${gBtn(ret)}<a href="/members/">看看會員能做什麼</a></div>${PRIVACY_NOTE}</section>
 <p><small>拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p>`, 401);
 
 export function areaConfig(env, host) {
@@ -675,7 +677,7 @@ function joinLanding(pc) {
   const lead = pc ? '登入後，通關密語已經幫你填好，按「確認」就能看到課程資料。' : '登入後輸入課堂上拿到的通關密語，就能看到課程資料。';
   return page('加入會員', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員・免費</span>
 <h1>${pc ? esc(pc.label) : '輸入通關密語'}</h1><p class="lead">先用 Google 帳號登入。${lead}</p>
-<div class="cta">${gBtn(ret)}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div></section>
+<div class="cta">${gBtn(ret)}<small>免費・不用填信用卡・不用另設密碼・不公開 email</small></div>${PRIVACY_NOTE}</section>
 <section class="sec trust"><h2 style="margin:0;font-size:19px">你的資料怎麼用</h2><ul>${PRIVACY_LI}</ul></section>`);
 }
 function joinForm(u, { code = '', nick = '', msg = '', joined = [] }, status = 200) {
@@ -878,7 +880,7 @@ async function membersInner(context, deps) {
     // 兩頁跟暱稱頁一樣只載入站內腳本、只連站內 API；資料全部由 /member/messages* 給，頁面本身不放任何人的訊息
     if (parsed.rel === 'contact' || parsed.rel === 'inbox') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/' + parsed.rel + '/' }) });
     if (parsed.rel === 'contact/') {
-      if (!id.user) return page('留訊息給江江', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員</span><h1>留訊息給江江</h1><p class="lead">登入會員後就可以直接留訊息。${MSG_NOTICE}</p><div class="cta">${gBtn('/members/contact/')}<a href="/members/">看看會員能做什麼</a></div></section><p><small>免費會員也可以留，用 Google 帳號登入就好。</small></p>`, 401);
+      if (!id.user) return page('留訊息給江江', `<section class="hero" style="display:block"><span class="eyebrow">江江教練官網會員</span><h1>留訊息給江江</h1><p class="lead">登入會員後就可以直接留訊息。${MSG_NOTICE}</p><div class="cta">${gBtn('/members/contact/')}<a href="/members/">看看會員能做什麼</a></div>${PRIVACY_NOTE}</section><p><small>免費會員也可以留，用 Google 帳號登入就好。</small></p>`, 401);
       return page('留訊息給江江', `<h1>留訊息給江江</h1><p><b>${MSG_NOTICE}</b></p><div id="jy-contact"><p><small>載入中…</small></p></div><noscript><p>這一頁要開啟 JavaScript 才能留訊息。也可以<a href="${LINE_OA}" rel="noopener">私訊官方 LINE</a>。</p></noscript><p><a href="/members/">回會員專區</a></p><script src="/member-messages.js?v=20261229f" defer></script>`,
         200, { 'Content-Security-Policy': PROFILE_CSP });
     }
@@ -939,7 +941,7 @@ async function membersInner(context, deps) {
       const oldKind = id.user && legacy === null ? 'none' : hasCourse ? 'has' : hasOwn ? 'own' : '';
       const userTail = id.user && !demo ? ABOUT_ENTRY + PRIVACY_LINE : '';
       // 只用專屬連結進來的人：提示用 Google 登入就有推薦與閱讀紀錄
-      const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}</section>` : '';
+      const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}${PRIVACY_NOTE}</section>` : '';
       if (demo) return show(head + userBody + userTail);
       if (!hasIdentity(id)) {
         if (id.user) return show(head + newsHtml(id, now, ups) + userBody + oldStudent(oldKind, hasOwn) + userTail);

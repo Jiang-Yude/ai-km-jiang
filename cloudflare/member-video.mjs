@@ -10,7 +10,7 @@
 //   - 每個請求（含拖拉進度的每一段）都重新檢查身分；只認登入會員身上的標籤與管理員，不認專屬連結
 //   - 畫面疊「會員名稱＋短代碼」：代碼由 Google sub 算出，不放 email；不另存觀看紀錄（隱私說明承諾可全部清除）
 //   - 擋不住會員自己下載、螢幕錄影、共用帳號
-import { LINE_LINK, PAID_VIDEOS, endZh, areaConfig, resolveIdentity, secureHeaders, sha256, page, gBtn, withNav } from './member-access.mjs';
+import { LINE_LINK, PAID_VIDEOS, endZh, areaConfig, resolveIdentity, secureHeaders, sha256, page, gBtn, PRIVACY_NOTE, withNav } from './member-access.mjs';
 import { redisClient } from './member.mjs';
 import { serveR2 } from './gated-course.mjs';
 
@@ -102,7 +102,7 @@ async function videoInner(context, deps) {
   const openBox = open && !paid ? `<div class="open"><b>限時開放：到 ${endZh(until - 60e3)} 為止（台灣時間），${v.parts.length} 章和完整簡報，用 Google 登入就能看，不用付費。</b><br><small>時間到了，第 ${v.free + 1} 章以後和簡報後面的頁，就只給付費會員看。</small></div>` : '';
   const gate = ok ? '' : id.user
     ? `<p>第 ${v.free + 1} 章以後是付費會員專屬，你目前的帳號還看不到。</p><p>已經是付費會員，可能是用了另一個 Google 帳號登入。還是看不到，就${LINE_LINK}，附上你登入用的 Email。</p>`
-    : `${open ? '' : `<p>第 ${v.free + 1} 章以後是付費會員專屬。已經是付費會員，請登入。還不是，請看<a href="/members/">會員專區</a>。</p>`}<p>${gBtn(self)}</p>`;
+    : `${open ? '' : `<p>第 ${v.free + 1} 章以後是付費會員專屬。已經是付費會員，請登入。還不是，請看<a href="/members/">會員專區</a>。</p>`}<p>${gBtn(self)}</p>${PRIVACY_NOTE}`;
   const res = page(v.title, `<style>${CSS}</style><p><a href="/members/">← 回會員專區</a></p><h1>${esc(v.title)}</h1><p><small>${esc(v.meta)}</small></p><p>${esc(v.intro)}</p>
 <section class="vip" id="videos"><h2>講座影片，共 ${v.parts.length} 章</h2>${player}${openBox}${gate}
 <ol class="chs">${chapters}</ol>
