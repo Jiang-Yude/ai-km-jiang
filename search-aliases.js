@@ -5,7 +5,7 @@
 window.SEARCH_ALIASES = {
   "ai-automation-augmentation-agency": ["自動化 增強 代理", "Automation Augmentation Agency", "AI 自動化", "程式自動化", "審查標準", "三家投票", "AI 小編", "AI 員工帳號", "用 AI 的六個階段", "Claude 官方課程", "Claude Academy", "Claude 讀書會"],
   "ai-fluency-let-ai-learn-you": ["AI 流暢度", "AI Fluency", "AI 流暢度是什麼", "Claude 官方課程", "Claude Academy", "AI 工具學不完", "讓 AI 來學我", "AI 翻譯", "實習生用 AI", "年輕人比較會用 AI 嗎", "Claude 讀書會"],
-  "claude-official-course-reading-guide": ["Claude 官方課程", "Claude Academy", "Claude 101", "AI 流暢度", "Claude 讀書會", "Claude 課程 中文", "Claude 官方教學系列", "對照表"],
+  "claude-official-course-reading-guide": ["Claude 官方課程", "Claude Academy", "Claude 101", "AI 流暢度", "Claude 讀書會", "Claude 課程 中文", "Claude 官方教學系列", "對照表", "入門 101", "中文導讀", "一堂課一篇文章"],
   "what-is-claude-ai-employee": ["Claude 是什麼", "Claude 101", "Claude 入門", "把 AI 當員工", "模型怎麼選", "Claude 憲法", "Claude 官方課程", "Claude 讀書會"],
   "claude-first-conversation-brief": ["第一次對話", "Claude 怎麼開始", "前因後果", "扮演專家", "提示詞", "Claude 101", "Claude 官方課程", "Claude 讀書會"],
   "claude-connectors-mcp-usb-c": ["連接器", "Connectors", "MCP", "USB-C", "Claude 連 Gmail", "Claude 101", "Claude 官方課程", "Claude 讀書會"],
