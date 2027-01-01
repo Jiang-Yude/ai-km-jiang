@@ -134,7 +134,7 @@
 
       var p = document.createElement("p");
       p.className = "skill-pair";
-      p.innerHTML = "配套技能包：" + links.join("、");
+      p.innerHTML = "配套 Skills：" + links.join("、");
 
       var actions = card.querySelector(".skill-actions");
       if (actions && actions.parentNode) {
