@@ -18,7 +18,7 @@
 window.ARTICLE_TAGS = {
   topic: ["江江精選", "知識管理", "AI工作流", "AIAgent", "工作流程", "工具操作", "Skills設計", "ClaudeSkills", "知識庫", "輔助決策", "差異比較", "數位轉型", "隱性知識", "提示詞設計", "AI趨勢", "圖片生成", "AI應用", "品牌資產", "企業", "陪跑"],
   level: ["零基礎入門", "基礎", "進階", "專業"],
-  content_type: ["教學文章", "觀點文章", "趨勢文章", "案例文章"]
+  content_type: ["教學文章", "觀點文章", "趨勢文章", "案例文章", "雙週看"]
 };
 
 window.ARTICLES = [
@@ -34,7 +34,7 @@ window.ARTICLES = [
     tags: {
       topic: ["AIAgent", "AI應用", "工具操作"],
       level: ["基礎"],
-      content_type: ["觀點文章"]
+      content_type: ["雙週看"]
     },
     external: { threads: null, vocus: null },
     related: ["muse-ai-privacy-permissions", "muse-ai-taiwan-secretary-tips", "audrey-tang-reverse-alignment"],
