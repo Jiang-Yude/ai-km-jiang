@@ -11,7 +11,7 @@
 
   var TYPE_LABELS = {
     article: "深度文章",
-    skill: "技能包",
+    skill: "Skills",
     course: "課程講座",
     resource: "簡報資源",
     case: "合作案例",

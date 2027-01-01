@@ -309,7 +309,7 @@
   function agentBox() {
     var box = el('div', 'agent-box');
     box.appendChild(el('h3', '', '交給你的 AI 來做'));
-    box.appendChild(el('p', '', '按一下產生你的私人連結，整段複製貼給你的 Codex、Claude 或 Gemini。它會自己讀每堂的操作說明、下載技能包，陪你一步一步做完。登入、密碼、金鑰還是你自己按。'));
+    box.appendChild(el('p', '', '按一下產生你的私人連結，整段複製貼給你的 Codex、Claude 或 Gemini。它會自己讀每堂的操作說明、下載 Skills，陪你一步一步做完。登入、密碼、金鑰還是你自己按。'));
     var acts = el('div', 'acts'); var gen = el('button', 'btn sm', '產生給 AI 的連結'); gen.type = 'button'; acts.appendChild(gen); box.appendChild(acts);
     var msg = el('p', 'msg'); msg.setAttribute('aria-live', 'polite'); box.appendChild(msg);
     gen.addEventListener('click', function () {
@@ -435,7 +435,7 @@
       var mine = d.courses.filter(function (c) { return c.topic === TOPIC; });
       count.textContent = '已擁有 ' + mine.length + ' 堂';
       if (!mine.length) { var e2 = el('div', 'my-empty'); e2.appendChild(el('p', '', '還沒有買過的課。')); var a = el('a', 'btn sm', '幫我挑要買哪幾堂'); a.href = '#pick'; e2.appendChild(a); list.appendChild(e2); return; }
-      list.appendChild(agentBox());  // 12-16 江江：學員把課程交給自己的 AI（Codex 等）讀，AI 自己讀說明、下載技能包
+      list.appendChild(agentBox());  // 12-16 江江：學員把課程交給自己的 AI（Codex 等）讀，AI 自己讀說明、下載 Skills
       mine.forEach(function (c) {
         var u = CAT && unitById(c.unit) || { no: '', title: c.title, outcome: '' };
         var row = el('div', 'owned');
@@ -452,7 +452,7 @@
         // 12-13 江江：簡報與技能包補上（買了才看得到，檔案在 R2）
         var more = el('div', 'acts');
         var deck = el('a', 'btn sm ghost', '看網頁簡報'); deck.href = '/member/course/deck/' + encodeURIComponent(c.unit) + '/'; deck.target = '_blank'; deck.rel = 'noopener';
-        var kit = el('a', 'btn sm ghost', '下載提示詞技能包'); kit.href = '/member/course/kit/' + encodeURIComponent(c.unit);
+        var kit = el('a', 'btn sm ghost', '下載提示詞 Skills'); kit.href = '/member/course/kit/' + encodeURIComponent(c.unit);
         more.appendChild(deck); more.appendChild(kit); info.appendChild(more);
         var msg = el('p', 'msg'); msg.setAttribute('aria-live', 'polite'); info.appendChild(msg);
         function start() {

@@ -13,9 +13,9 @@ window.GROWTH_ERAS = [
     ]},
     {y:"2026 下半",n:"規則變成機制",c:"var(--c-mint)",o:"規則寫了不會自己執行。這段時間做的事，是讓每條規則都有東西推著它跑：自動攔截、互審、留得回去。",m:[
       {d:"2026-09",t:"工作看板跟行事曆合併",f:"新",mn:"代辦不再另外開一個看板找，直接跟行事曆放在一起：要出門的用亮色，後台可延期的工作用灰色。"},
-      {d:"2026-09",t:"Tag Wiki 三層落地",f:"轉捩點",mn:"3x4 資料整理法、檢索頁、Tag Wiki 合成一套知識庫架構：標籤系統是核心，再用規則主檔、程式機制、技能包三層落地，AI 直接幫你建好。",l:[{t:"讀：標籤連結法 Tag Wiki",u:"articles/tag-wiki-method/"}]},
-      {d:"2026-09",t:"驗收就是迴圈",mn:"任何一個環節，加上讓 AI 自己驗收、自己修改的流程，就變成迴圈。",q:"加上驗收的技能包，就是迴圈工程。"},
-      {d:"2026-09",t:"技能包情境路由",mn:"每次對話自動比對該用哪個技能包，只指路、不塞內容，規則主檔也跟著瘦身。",l:[{t:"讀：規則檔瘦身",u:"articles/ai-rule-file-slimming/"}]},
+      {d:"2026-09",t:"Tag Wiki 三層落地",f:"轉捩點",mn:"3x4 資料整理法、檢索頁、Tag Wiki 合成一套知識庫架構：標籤系統是核心，再用規則主檔、程式機制、Skills 三層落地，AI 直接幫你建好。",l:[{t:"讀：標籤連結法 Tag Wiki",u:"articles/tag-wiki-method/"}]},
+      {d:"2026-09",t:"驗收就是迴圈",mn:"任何一個環節，加上讓 AI 自己驗收、自己修改的流程，就變成迴圈。",q:"加上驗收的 Skills，就是迴圈工程。"},
+      {d:"2026-09",t:"Skills 情境路由",mn:"每次對話自動比對該用哪個 Skill，只指路、不塞內容，規則主檔也跟著瘦身。",l:[{t:"讀：規則檔瘦身",u:"articles/ai-rule-file-slimming/"}]},
       {d:"2026-09",t:"切換要留得回去",mn:"換儲存位置、換系統時新舊並存，觀察期過了、驗收過才刪舊的；沒演練過退回，不准刪。"},
       {d:"2026-08",t:"圖譜工程",mn:"把好幾條各自能跑完的線接起來，共用同一份進度、講好誰等誰。",l:[{t:"讀：迴圈工程與圖譜工程",u:"articles/what-is-graph-engineering/"}]},
       {d:"2026-08",t:"官網並行施工",mn:"好幾個 AI 同時改官網，各有各的工作桌，上線排隊，不會互相蓋掉。",l:[{t:"讀：兩個 AI 同時改網站",u:"articles/parallel-site-editing/"}]},
@@ -28,8 +28,8 @@ window.GROWTH_ERAS = [
     ]},
     {y:"2026",n:"工具退場",c:"var(--c-coral)",o:"AI 接上後，Obsidian 退到後面當介面（沒有不用它），重點變成設計讓 AI 找得到的文件。",m:[
       {d:"2026 初",t:"從操作工具，到設計可讀結構",f:"轉捩點",mn:"重點不是用 AI 操作 Obsidian，而是把雙向連結與檢索設計進文件架構。",q:"AI 找得到、不會出錯，那我就直接讓 AI 對文件就好。",l:[{t:"讀：文件就是系統",u:"articles/docs-as-system-design-agent/"}]},
-      {d:"2026 上半",t:"技能包與員工分工",mn:"每種工作寫成技能包，AI 照規則就知道扮演什麼角色。",l:[{t:"讀：你也可以有 AI 團隊",u:"articles/own-ai-team-at-work/"},{t:"下載技能包",u:"skills.html",sk:1}]},
-      {d:"2026-06",t:"AGENTS.md 單一真相",mn:"散落的規則收成唯一主檔，所有 AI 讀同一份、不打架。再分四層：會自動攔截的 Hook、每次都讀的主檔、按情境讀的技能包、各家 AI 自己的記憶。"},
+      {d:"2026 上半",t:"Skills 與員工分工",mn:"每種工作寫成 Skills，AI 照規則就知道扮演什麼角色。",l:[{t:"讀：你也可以有 AI 團隊",u:"articles/own-ai-team-at-work/"},{t:"下載 Skills",u:"skills.html",sk:1}]},
+      {d:"2026-06",t:"AGENTS.md 單一真相",mn:"散落的規則收成唯一主檔，所有 AI 讀同一份、不打架。再分四層：會自動攔截的 Hook、每次都讀的主檔、按情境讀的 Skills、各家 AI 自己的記憶。"},
       {d:"2026 上半",t:"跨家協作與駕馭思維",mn:"多個 AI 分工還能彼此驗證，流程可追溯。",l:[{t:"讀：給老闆的駕馭思維",u:"articles/harness-mindset-for-bosses/"}]},
       {d:"2026-06",t:"知識官網對外輸出",mn:"讓知識被外部的人和 AI 找到，不只留自己看。",l:[{t:"讀：三庫分流",u:"articles/knowledge-base-three-vault-split/"}]},
       {d:"2026-05",t:"3x4 資料整理法",mn:"3 種日記決定寫什麼，4 種時效決定放哪裡，把散亂資料整理成任何一家 AI 都讀得懂的知識庫。",l:[{t:"讀：3x4 資料整理法",u:"articles/diary-driven-agent-3x4/"}]}
@@ -49,7 +49,7 @@ window.GROWTH_PINS = [
     {t:"四維度標籤",x:13,y:32,c:"var(--c-sand)"},
     {t:"知識官網",x:26,y:15,c:"var(--c-sand)",u:"articles/knowledge-base-three-vault-split/"},
     {t:"意圖優先（提示詞）",x:38,y:44,c:"var(--c-sand)",u:"articles/intent-first-prompting/"},
-    {t:"技能包系統",x:32,y:64,c:"var(--c-sage)",u:"skills.html"},
+    {t:"Skills 系統",x:32,y:64,c:"var(--c-sage)",u:"skills.html"},
     {t:"迴圈工程",x:44,y:76,c:"var(--c-sage)",u:"articles/what-is-loop-engineering/"},
     {t:"AGENTS 單一真相",x:22,y:62,c:"var(--c-sage)"},
     {t:"駕馭思維（給老闆）",x:76,y:22,c:"var(--c-coral)",u:"articles/harness-mindset-for-bosses/"},
