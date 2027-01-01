@@ -80,6 +80,25 @@ window.ARTICLES = [
   },
 
   {
+    id: "trackable-marketing-qr-code",
+    url: "articles/trackable-marketing-qr-code/",
+    date: "2027-01-01",
+    updated: "2027-01-01",
+    title: "可以追蹤行銷的 QR code 怎麼做？｜多少人掃、從哪裡來都看得到，印出去還能改目的地",
+    problem: "簡報、海報、LINE 群組都放了 QR code，卻不知道哪一個真的帶人來；印出去以後網址換了也改不了。",
+    audience: "常演講、上課、辦活動，想知道 QR code 帶來多少人的人。",
+    summary: "付費會員限定，前半公開。公開段教可以追蹤的 QR code 怎麼做：三種做法怎麼選、PicSee、lihi、Short.io、Bitly 免費版比較、上台前檢查五件事、看數字最容易看錯的四件事，還有 LINE 名片怎麼用同一招。付費段是在自己網站做一套的五段 AI 指令與技能 Skills 檔。",
+    tags: {
+      topic: ["AI應用", "AI工作流"],
+      level: ["進階"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["qr-code-art-generator", "line-namecard-share-button", "hosting-platform-decision-tree"],
+    cover: { wide: "images/articles/trackable-marketing-qr-code/cover.jpg" }
+  },
+
+  {
     id: "ai-replaced-19-companies-checked",
     url: "articles/ai-replaced-19-companies-checked/",
     date: "2026-12-31",

@@ -23,7 +23,7 @@ async function pipe(commands) {
 }
 
 // 付費文清單：新增付費文要一起加（cloudflare/member.mjs 也有一份），漏了 scripts/check-article-tracking.mjs 會擋
-const PAID_ARTICLES = ['ai-editor-thinking-engine', 'ai-photo-denoise-resize', 'ai-safety-rules-file', 'ai-teaching-video-own-workstation', 'aut-walkthrough-playbook', 'content-loop-playbook', 'muse-ai-connect-claude', 'one-image-four-panels-reuse', 'orca-learn-mechanism-not-install', 'storybook-storyboard-station', 'website-moving-checklist'];
+const PAID_ARTICLES = ['ai-editor-thinking-engine', 'ai-photo-denoise-resize', 'ai-safety-rules-file', 'ai-teaching-video-own-workstation', 'aut-walkthrough-playbook', 'content-loop-playbook', 'muse-ai-connect-claude', 'one-image-four-panels-reuse', 'orca-learn-mechanism-not-install', 'storybook-storyboard-station', 'trackable-marketing-qr-code', 'website-moving-checklist'];
 
 // 台灣時區的日期字串
 function taipeiDay(d = new Date()) {

@@ -265,7 +265,7 @@ export async function checkNick(raw, u, cfg) {
 
 // 付費框三步的後兩步（2026-12-30）：按登入 click、登入成功 ok。只加次數，不寫是誰；記不成也不能影響登入
 // 付費文清單：跟 api/view.js 那份要一樣，漏了 scripts/check-article-tracking.mjs 會擋
-const PAID_ARTICLES = ['ai-editor-thinking-engine', 'ai-photo-denoise-resize', 'ai-safety-rules-file', 'ai-teaching-video-own-workstation', 'aut-walkthrough-playbook', 'content-loop-playbook', 'muse-ai-connect-claude', 'one-image-four-panels-reuse', 'orca-learn-mechanism-not-install', 'storybook-storyboard-station', 'website-moving-checklist'];
+const PAID_ARTICLES = ['ai-editor-thinking-engine', 'ai-photo-denoise-resize', 'ai-safety-rules-file', 'ai-teaching-video-own-workstation', 'aut-walkthrough-playbook', 'content-loop-playbook', 'muse-ai-connect-claude', 'one-image-four-panels-reuse', 'orca-learn-mechanism-not-install', 'storybook-storyboard-station', 'trackable-marketing-qr-code', 'website-moving-checklist'];
 const BOT = /bot|crawl|spider|slurp|headless|preview|facebookexternalhit|monitor|lighthouse/i;
 const paywallFrom = (from, ret) => from === 'paywall' && PAID_ARTICLES.some(id => ret === `/articles/${id}/`);
 async function countPaywall(context, redis, step, page, now) {

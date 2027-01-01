@@ -11,6 +11,7 @@ window.SEARCH_ALIASES = {
   "aut-walkthrough-playbook": ["AUT完整流程", "AI使用者測試流程", "兩家AI互相挑錯", "雙軌互審", "AUT提示詞", "AUT報告書範例", "走查報告書模板", "AUT技能", "人物卡怎麼寫", "AI走查會看錯怎麼辦", "改善清單怎麼排順序", "付費會員"],
   "edit-text-in-images-with-ai": ["AI 改圖片文字","圖片改字","AI 改字人物跑掉","批次改圖文字","大量改圖","名詞改了圖要重做","產品改名舊圖","局部改圖","剪下貼回原圖","Gemini 改圖","無原始檔改字"],
   "one-image-four-panels-reuse": ["免費版生圖次數不夠","AI 生圖額度","生圖次數用完","一張圖畫四格","四格圖","小插圖重複使用","剪圖","圖庫整理","圖片標籤","活動照片整理","活動照片資料夾","年度企劃書照片","素材庫","ChatGPT 生圖","Gemini 生圖","付費會員"],
+  "trackable-marketing-qr-code": ["QR code 追蹤","QR code 有多少人掃","QR code 掃描次數","可以計數的 QR code","動態 QR code","短網址","自己的短網址","短網址追蹤","行銷導流","UTM","來源標記","PicSee","lihi","Short.io","Bitly","簡報 QR code","海報 QR code","LINE 名片追蹤","付費會員"],
   "muse-ai-connect-claude": ["Muse AI 連 Claude", "Muse 接 Claude", "Claude 操作 Muse", "兩個 AI 互相傳話", "AI 互相接手", "Slack 傳話", "Slack 機器人", "Slack 應用程式設定", "Muse Network", "Socket Mode", "不用 API 金鑰", "AI 對 AI", "付費會員"],
   "ai-teaching-video-own-workstation": ["AI 做教學影片", "Muse AI 影片", "外語教學影片", "AI 影片角色不一致", "角色跑掉", "中日文腔調混在一起", "分鏡腳本工作站", "分鏡腳本", "AI 剪輯台", "德文教學影片", "日文教學影片", "老師做影片", "付費會員"],
   "ai-photo-denoise-resize": ["照片去雜訊", "照片太大怎麼縮小", "壓照片", "壓縮照片", "照片縮檔", "JPG 變小", "AI 修圖", "照片噪點", "高 ISO 雜訊", "照片整批壓縮", "硬碟滿了照片", "臉像塑膠", "去噪", "降噪", "付費會員"],
