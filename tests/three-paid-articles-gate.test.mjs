@@ -2,7 +2,7 @@
 // 公開頁用 repo 真檔；會員版用假 R2。確認沒登入、免費會員、別門課、到期都只看到公開段，付費會員看到全文。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-const SECRET = { 'one-image-four-panels-reuse': ['請一張一張打開看','請照「標籤檔.json」','每個位置挑兩張候選'], 'muse-ai-connect-claude': ['只聽 app_mention', '你會跟另一個 AI 在 Slack', 'connections:write'], 'ai-photo-denoise-resize': ['做一個照片去雜訊縮檔', '我選強度（填', 'SCUNet'], 'ai-safety-rules-file': ['【切換登記單】', '【收工單】', '請看我列的這些工作'], 'content-loop-playbook': ['【進度表】主題', '請當審稿的人', '我要開始一篇新內容'], 'aut-walkthrough-playbook': ['先不要開始測', '現在請你當挑錯的人', '你要扮演使用者'], 'website-moving-checklist': ['【派工單一：盤點】', '【退回單】', '我要把一個舊網站搬到新的地方'] };
+const SECRET = { 'trackable-marketing-qr-code': ["計數用資料庫的加一指令", "先在我的電腦上做好，不要發布", "請替剛才的短網址做一個後台"], 'one-image-four-panels-reuse': ['請一張一張打開看','請照「標籤檔.json」','每個位置挑兩張候選'], 'muse-ai-connect-claude': ['只聽 app_mention', '你會跟另一個 AI 在 Slack', 'connections:write'], 'ai-photo-denoise-resize': ['做一個照片去雜訊縮檔', '我選強度（填', 'SCUNet'], 'ai-safety-rules-file': ['【切換登記單】', '【收工單】', '請看我列的這些工作'], 'content-loop-playbook': ['【進度表】主題', '請當審稿的人', '我要開始一篇新內容'], 'aut-walkthrough-playbook': ['先不要開始測', '現在請你當挑錯的人', '你要扮演使用者'], 'website-moving-checklist': ['【派工單一：盤點】', '【退回單】', '我要把一個舊網站搬到新的地方'] };
 for (const SLUG of Object.keys(SECRET)) {
 const { onRequest } = await import(`../functions/articles/${SLUG}/[[path]].js`);
 const P = `/articles/${SLUG}/`, R = `members/articles/${SLUG}/`;
