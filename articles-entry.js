@@ -17,6 +17,7 @@ window.ARTICLE_ENTRIES = [
       "prompt-to-loop-map",                            // 跟 AI 合作該從哪裡學起？
     ],
     ids: [
+      "how-to-use-my-articles",
       "ai-fluency-let-ai-learn-you",                   // Claude 說的 AI 流暢度是什麼？
       "ai-automation-augmentation-agency",             // Claude 說的自動化、增強、代理差在哪？
       "ai-check-your-prompt-4d",                       // Claude 4D 框架是什麼？
