@@ -20,6 +20,14 @@ window.ARTICLE_ENTRIES = [
       "how-to-use-my-articles",
       "ai-fluency-let-ai-learn-you",                   // Claude 說的 AI 流暢度是什麼？
       "ai-automation-augmentation-agency",             // Claude 說的自動化、增強、代理差在哪？
+      "claude-official-course-reading-guide",          // Claude 官方免費課程怎麼讀？
+      "what-is-claude-ai-employee",                    // Claude 是什麼？
+      "claude-first-conversation-brief",               // Claude 第一次對話怎麼開始？
+      "claude-connectors-mcp-usb-c",                   // Claude 連接器是什麼？
+      "claude-artifacts-share-temporary",              // Claude Artifacts 是什麼？
+      "claude-projects-one-knowledge-base",            // Claude 專案 Projects 是什麼？
+      "claude-where-you-work-test-copy",               // Claude 可以在哪些地方用？
+      "claude-101-whats-next-badge",                   // Claude 101 讀完之後接下來是什麼？
       "ai-check-your-prompt-4d",                       // Claude 4D 框架是什麼？
       "ai-employee-experienced-managers",              // AI 員工誰帶得好？有經驗的主管可能更有優勢
       "ai-agent-gap-fde",                              // AI 跑很快，企業跟很慢，中間的落差誰來補？

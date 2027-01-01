@@ -379,6 +379,9 @@
       });
     }
 
+    // 網址帶 ?type=類型名 就先選好那個類型（系列對照頁連過來用，2027-01-01）
+    try { var qt = new URLSearchParams(location.search).get("type"); if (qt) selected.add("content_type::" + qt); } catch (e) {}
+
     refresh();
   });
 })();

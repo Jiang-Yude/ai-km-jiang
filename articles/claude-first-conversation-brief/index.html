@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>Claude 第一次對話怎麼開始？｜別只叫它扮演專家，講清楚前因後果，聊完請它把做法記下來</title>
+<meta name="description" content="Claude 官方免費課 Claude 101 第 2 課教第一次對話的四步：設定目標、提供背景資訊、完善草稿、驗證成果。這篇用白話講清楚，再補充江江教練的做法：別只叫 AI 扮演專家、背景資訊就是前因後果、聊完請它提煉過程、提示詞和 Skills 的差別，附可複製的提示詞。">
+<link rel="canonical" href="https://jiangyude.com/教學文章/claude-first-conversation-brief/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Claude 第一次對話怎麼開始？｜別只叫它扮演專家，講清楚前因後果，聊完請它把做法記下來｜江江教練">
+<!-- 分享封面：hero 文字填好後在 repo 根目錄跑 `node scripts/og-shot.mjs claude-first-conversation-brief` 自動截 1200×630 到 images/og/claude-first-conversation-brief.jpg（見 README「文章分享封面（OG 圖）機制」）。別退回 intro-jiang.png 直式人像，會被裁成只剩脖子。 -->
+<meta property="og:image" content="https://jiangyude.com/images/og/claude-first-conversation-brief.jpg">
+<meta property="og:description" content="Claude 官方免費課 Claude 101 第 2 課教第一次對話的四步：設定目標、提供背景資訊、完善草稿、驗證成果。這篇用白話講清楚，再補充江江教練的做法：別只叫 AI 扮演專家、背景資訊就是前因後果、聊完請它提煉過程、提示詞和 Skills 的差別，附可複製的提示詞。">
+<meta property="og:url" content="https://jiangyude.com/教學文章/claude-first-conversation-brief/">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="江江教練｜AI 教練・企業陪跑・知識管理">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Claude 第一次對話怎麼開始？｜別只叫它扮演專家，講清楚前因後果，聊完請它把做法記下來｜江江教練">
+<meta name="twitter:image" content="https://jiangyude.com/images/og/claude-first-conversation-brief.jpg">
+<meta name="twitter:description" content="Claude 官方免費課 Claude 101 第 2 課教第一次對話的四步：設定目標、提供背景資訊、完善草稿、驗證成果。這篇用白話講清楚，再補充江江教練的做法：別只叫 AI 扮演專家、背景資訊就是前因後果、聊完請它提煉過程、提示詞和 Skills 的差別，附可複製的提示詞。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Claude 第一次對話怎麼開始？｜別只叫它扮演專家，講清楚前因後果，聊完請它把做法記下來","description":"Claude 官方免費課 Claude 101 第 2 課教第一次對話的四步：設定目標、提供背景資訊、完善草稿、驗證成果。這篇用白話講清楚，再補充江江教練的做法：別只叫 AI 扮演專家、背景資訊就是前因後果、聊完請它提煉過程、提示詞和 Skills 的差別，附可複製的提示詞。","datePublished":"2026-12-10","dateModified":"2026-12-10","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@jiangyude","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/教學文章/claude-first-conversation-brief/"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--ink:#1a1612;--paper:#fefcf8;--muted:#6a635a;--line:#d8cdb8;--green:#5f7553;--blue:#5689b8;--orange:#e85a4f;--soft:#faf5ec;--dark:#2a2018;--shadow:0 18px 45px rgba(107,74,42,.14);--sp-shadow:hsla(35,50%,60%,.15);--sp-shadow-edge:hsla(35,50%,68%,.03);--sp-radius:400px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Segoe UI",sans-serif}
+a{color:inherit}
+/* 官網共用導航列 nav.top（與首頁/文章總站同一條） */
+nav.top{position:sticky;top:0;background:rgba(254,252,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #d8cdb8;z-index:100}
+nav.top .container{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;padding:14px 32px}
+.nav-brand-img{justify-self:start;display:flex;align-items:center;text-decoration:none;flex-shrink:0;transition:opacity .2s}
+.nav-brand-img:hover{opacity:.8}.nav-brand-img img{height:40px;width:auto;display:block}
+nav.top ul.nav-menu{justify-self:end;display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:.95rem;white-space:nowrap}
+nav.top ul.nav-menu a{color:#3a342d;text-decoration:none;transition:color .2s;font-weight:500;white-space:nowrap}
+nav.top ul.nav-menu a:hover{color:#1a1612}nav.top ul.nav-menu a.active{color:#1a1612;font-weight:700}
+.nav-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative}
+.nav-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:#1a1612;border-radius:2px;transition:transform .25s,opacity .25s,top .25s}
+.nav-toggle span:nth-child(1){top:11px}.nav-toggle span:nth-child(2){top:17px}.nav-toggle span:nth-child(3){top:23px}
+.nav-toggle.open span:nth-child(1){top:17px;transform:rotate(45deg)}.nav-toggle.open span:nth-child(2){opacity:0}.nav-toggle.open span:nth-child(3){top:17px;transform:rotate(-45deg)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:22px 0;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.tablewrap table{border-collapse:collapse;width:100%;min-width:600px;font-size:18px;line-height:1.65}
+.tablewrap .zh{display:block;margin-top:5px;font-size:16px;line-height:1.55;color:var(--muted);font-weight:400}
+.tablewrap th,.tablewrap td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;color:#3a342d}
+.tablewrap thead th{background:var(--soft);font-weight:900;font-size:18px;color:#1a1612;white-space:nowrap}
+.tablewrap tbody tr:last-child td{border-bottom:none}
+.tablewrap td code,.section code{background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font:500 15px/1.5 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.inline-figure.wide{max-width:1000px}
+.inline-figure.portrait{max-width:430px}
+.toc{margin:26px 0 0;padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.toc>b{display:block;font-size:15px;letter-spacing:.05em;color:var(--green);margin-bottom:10px}
+.toc ol{margin:0;padding-left:1.35em;font-size:18px;line-height:1.7}
+.toc li{margin-bottom:7px;color:#3a342d}
+.toc a{color:var(--blue);font-weight:700;text-decoration:none}.toc a:hover{text-decoration:underline}
+.toc-hint{margin:12px 0 0!important;font-size:18px!important;color:var(--muted)!important;border-top:1px solid var(--line);padding-top:12px}
+.readmore{margin-top:24px;padding:20px 22px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.readmore.near{margin:26px 0 6px;background:rgba(86,137,184,.07);border-color:#bcd0e2}
+.readmore.near b{color:var(--blue);font-size:18px}
+.readmore.near li{font-size:17px;line-height:1.7;margin-bottom:10px}
+.readmore b{display:block;margin-bottom:10px;font-size:19px}
+.readmore ul{margin:0;padding-left:1.25em}
+.readmore a{color:var(--blue);font-weight:700;text-decoration:none}
+.readmore a:hover{text-decoration:underline}
+@media(max-width:820px){.tablewrap table{min-width:560px;font-size:18px}.tablewrap{position:relative}.tablewrap::after{content:"表格可左右滑動 →";position:sticky;left:0;display:block;font-size:15px;color:var(--muted);background:var(--soft);border-top:1px solid var(--line);padding:7px 12px;width:100%}}
+@media(max-width:860px){
+ nav.top .container{grid-template-columns:auto 1fr auto;padding:10px 16px;gap:12px}
+ .nav-brand-img img{height:32px}
+ .nav-toggle{display:block;justify-self:end}
+ nav.top ul.nav-menu{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(254,252,248,.98);backdrop-filter:blur(14px);border-bottom:1px solid #d8cdb8;flex-direction:column;gap:0;padding:8px 0;box-shadow:0 10px 24px rgba(107,74,42,.08)}
+ nav.top ul.nav-menu.open{display:flex}
+ nav.top ul.nav-menu li{border-bottom:1px solid #e8dfc9}
+ nav.top ul.nav-menu li:last-child{border-bottom:none}
+ nav.top ul.nav-menu a{display:block;padding:14px 20px;font-size:1.06rem}
+}
+/* 滑鼠暖光暈（與首頁同一支 spotlight.js） */
+body.spotlight::after{content:'';position:fixed;inset:0;background:radial-gradient(var(--sp-radius) circle at var(--mx,50%) var(--my,50%),var(--sp-shadow) 0%,var(--sp-shadow-edge) 45%,transparent 75%);pointer-events:none;z-index:9999;mix-blend-mode:multiply;transition:background .06s linear}
+.hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:72px;padding:96px clamp(20px,6vw,88px) 80px;background:linear-gradient(180deg,#fffcf0 0%,#f9e9d2 100%);color:#1a1612;border-bottom:1px solid #d8cdb8}
+.hero .wc{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}
+.hero .wc1{width:420px;height:360px;top:-120px;right:-80px;background:#e8884b;opacity:.15}
+.hero .wc2{width:360px;height:300px;bottom:-110px;left:-70px;background:#5f7553;opacity:.13}
+.hero .wc3{width:280px;height:260px;top:34%;left:14%;background:#a08144;opacity:.10}
+.hero>div{flex:none;width:860px;max-width:100%;position:relative;z-index:2}
+.hero-figure{margin:0;width:620px;flex:none;position:relative;z-index:2}
+.hero-figure img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid #d8cdb8;box-shadow:0 18px 45px rgba(107,74,42,.16);cursor:zoom-in}
+.hero-figure figcaption{margin-top:10px;font-size:14px;line-height:1.6;color:#6a635a}
+.inline-figure{margin:30px auto 8px;max-width:820px}
+.inline-figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff;cursor:zoom-in}
+.inline-figure figcaption{font-size:14px;line-height:1.6;color:var(--muted);margin-top:10px}
+.lightbox{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:56px 16px 14px;background:#111;touch-action:pan-x pinch-zoom;overscroll-behavior:contain}
+.lightbox.open{display:flex}
+.lightbox #lightbox-img{max-width:min(96vw,1400px);max-height:calc(100vh - 160px);max-height:calc(100svh - 160px);object-fit:contain;border-radius:10px}
+.lightbox.single #lightbox-img{max-height:calc(100vh - 90px);max-height:calc(100svh - 90px)}
+.lightbox button{border:none;color:#fff;cursor:pointer;font-family:inherit;line-height:1}
+.lightbox-close{position:fixed;top:14px;right:18px;background:none;font-size:34px;font-weight:700;opacity:.85;padding:4px 10px}
+.lb-count{position:fixed;top:22px;left:24px;color:#ddd;font-size:18px}
+.lb-nav{position:fixed;top:45%;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.6);font-size:34px}
+.lb-nav.prev{left:10px}.lb-nav.next{right:10px}
+.lb-thumbs{display:flex;flex:none;gap:8px;max-width:100%;overflow-x:auto;padding:4px}
+.lightbox .lb-thumbs img{width:76px;height:54px;flex:none;object-fit:cover;border-radius:4px;border:2px solid transparent;opacity:.5;cursor:pointer}
+.lightbox .lb-thumbs img.on{opacity:1;border-color:#f2b24c}
+.lightbox.single .lb-nav,.lightbox.single .lb-count,.lightbox.single .lb-thumbs{display:none}
+.kicker{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.55rem;color:#7a5c3a;font-weight:500}
+.hero h1{max-width:none;margin:16px 0 18px;font-size:clamp(36px,6vw,72px);line-height:1.08;overflow-wrap:anywhere}
+.hero p{max-width:none;font-size:clamp(18px,2vw,23px);line-height:1.62;color:#3a342d}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.cta a{display:inline-flex;align-items:center;text-decoration:none;border-radius:8px;padding:12px 16px;font-weight:900}
+.cta .primary{background:#fff;color:#1a1612}.cta .ghost{border:1px solid rgba(255,255,255,.32);color:#fff;background:rgba(255,255,255,.08)}
+.section{padding:54px clamp(20px,6vw,88px);border-top:1px solid var(--line)}
+.inner{width:min(1000px,100%);margin:0 auto}
+.section h2{font-size:clamp(26px,4.2vw,48px);line-height:1.12;margin:0 0 18px}
+.section h3{font-size:clamp(21px,3vw,30px);line-height:1.2;margin:30px 0 12px}
+.lead{font-size:clamp(18px,1.6vw,22px);line-height:1.7;color:#3a342d;max-width:900px}
+.section p{font-size:18px;line-height:1.74;color:#3a342d}.section p+p{margin-top:14px}
+.section ul,.section ol{padding-left:1.4em;font-size:18px;line-height:1.74;color:#3a342d}.section li{margin-bottom:8px}
+.meaning{margin:22px 0;padding:16px 18px;border-left:5px solid var(--blue);background:rgba(86,137,184,.12);border-radius:6px;line-height:1.7;font-size:19px}
+.meaning b{display:block;color:var(--blue);margin-bottom:4px}
+.caveat{margin:0 0 8px;padding:16px 18px;border-left:5px solid var(--orange);background:rgba(232,90,79,.1);border-radius:6px;line-height:1.7;font-size:18px;color:#3a342d}
+.caveat b{display:block;color:var(--orange);margin-bottom:4px}
+.infocard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 24px 22px;box-shadow:0 8px 22px rgba(107,74,42,.08);margin-top:8px}
+.infocard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.info-item{padding:18px 14px 0}
+.info-item b{display:block;font-size:14px;font-weight:900;letter-spacing:.04em;margin-bottom:7px;text-transform:uppercase}
+.info-item:nth-child(1) b{color:var(--green)}.info-item:nth-child(2) b{color:var(--orange)}.info-item:nth-child(3) b{color:var(--blue)}
+.info-item p{margin:0;font-size:17px;line-height:1.6;color:#3a342d}
+.tagrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.tag{font-size:14px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.duo.stack{grid-template-columns:1fr}
+.duo .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.duo .card.a{border-color:var(--orange)}.duo .card.b{border-color:var(--green);box-shadow:0 8px 24px rgba(95,117,83,.16)}
+.duo .card small{display:block;font:900 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;margin-bottom:9px}
+.duo .card.a small{color:var(--orange)}.duo .card.b small{color:var(--green)}
+.duo .card b{display:block;font-size:22px;line-height:1.3;margin-bottom:12px}.duo .card.a b{color:#c0512f}.duo .card.b b{color:#4a7a59}
+.duo .card p{margin:0;color:#3a342d;line-height:1.75;font-size:18px}
+.workflow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.workflow-step{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.workflow-step small{display:block;color:var(--orange);font:900 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:9px}
+.workflow-step b{display:block;font-size:18px;line-height:1.3;margin-bottom:9px}
+.workflow-step p{margin:0;color:#3a342d;line-height:1.6;font-size:16px}
+.codeblock{background:var(--dark);color:#f3ead9;border-radius:8px;padding:18px 20px;font:500 14px/1.65 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:pre-wrap;margin:20px 0;box-shadow:0 8px 22px rgba(107,74,42,.12)}
+.codeblock .c{color:#f6d7a6;font-weight:600}
+.skillcard{background:#fff;border:1px solid var(--green);border-radius:12px;padding:24px;box-shadow:0 10px 26px rgba(95,117,83,.16);margin-top:8px}
+.skillcard b{display:block;font-size:21px;margin-bottom:8px}
+.skillcard p{margin:0 0 16px;font-size:17px;line-height:1.65;color:#3a342d}
+.cta-band{background:#e6f0e5;color:#3a342d}.cta-band .section{border-top:none}
+.cta-band .inner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:26px;align-items:start}
+.cta-band h2{font-size:clamp(26px,4vw,44px);margin:0 0 16px}.cta-band p,.cta-band .lead{color:rgba(58,52,45,.9);font-size:18px;line-height:1.72}
+.cta-card{border:1px solid #cfe0d2;background:#fbfdfa;border-radius:8px;padding:22px}
+.cta-card b{display:block;color:#48b178;margin-bottom:10px;font-size:18px}.cta-card p{margin:0 0 14px}
+.footer{padding:30px clamp(20px,6vw,88px);font-size:14px;color:var(--muted);background:#fff;border-top:1px solid var(--line)}
+.footer-inner{width:min(1000px,100%);margin:0 auto}
+.footer-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:14px}.footer-links a{color:var(--blue);font-weight:900;text-decoration:none;font-size:14px}
+.footer-brand{font-weight:900;font-size:15px;margin-bottom:10px}.footer-note{font-size:13px;line-height:1.6}
+@media(max-width:820px){.inline-figure.portrait{max-width:340px}.infocard-grid{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.workflow-grid{grid-template-columns:1fr}.cta-band .inner{grid-template-columns:1fr}.section{padding:40px 20px}.hero{min-height:52vh;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:24px}.hero>div{width:100%}.hero-figure{width:100%;max-width:560px}}
+@media(max-width:820px){html,body{overflow-x:hidden}.hero h1{word-break:break-word}}
+/* 直式圖左右排（02-design-system「直式圖在桌機的左右排版」）：輪播卡上官網預設用 .media-row，圖左圖右看段落交替；連續兩張用 .figure-pair */
+.figure-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:30px auto 8px;max-width:820px}.figure-pair .inline-figure{margin:0;max-width:none}@media(max-width:640px){.figure-pair{grid-template-columns:1fr}.figure-pair .inline-figure{max-width:340px;margin:0 auto}}
+.media-row{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:36px;align-items:center;margin:28px 0}.media-row.img-right{grid-template-columns:minmax(0,1fr) minmax(0,340px)}.media-row .inline-figure{margin:0;max-width:none}.media-row .media-text>*:first-child{margin-top:0}.media-row .media-text>*:last-child{margin-bottom:0}@media(max-width:820px){.media-row,.media-row.img-right{grid-template-columns:1fr;gap:18px}.media-row.img-right .media-fig{order:-1}.media-row .inline-figure{max-width:340px;margin:0 auto}}
+/* 導覽列 A 版會員鈕（2026-12-05） */
+nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px solid #e0d6c3;padding:5px 14px 5px 10px;border-radius:999px;font-weight:600}nav.top ul.nav-menu a.nav-member:hover{color:#1a1612;border-color:#a08144;opacity:1}nav.top ul.nav-menu a.nav-member::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z'/%3E%3Cpath fill='%23FBBC05' d='M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z'/%3E%3C/svg%3E") center/16px no-repeat}@media(max-width:860px){nav.top ul.nav-menu a.nav-member{display:inline-block;margin:10px 20px;padding:8px 18px}}
+.copy-wrap{position:relative;margin:20px 0}.copy-wrap .codeblock{margin:0;padding-top:58px;font:500 18px/1.75 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}.copy-btn{position:absolute;z-index:2;top:10px;right:12px;min-height:40px;border:0;border-radius:999px;background:#f6d7a6;color:#2a2018;padding:8px 20px;font:700 16px/1 -apple-system,"PingFang TC",sans-serif;cursor:pointer}
+.lesson-box{border:2px solid #2f6b4f;border-radius:14px;padding:20px 22px;margin:22px 0;background:#f3f8f4;line-height:1.7}.lesson-box span{display:block;font-size:16px;color:#2f6b4f;font-weight:700}.lesson-box>b{display:block;font-size:22px;margin:4px 0 10px}.lesson-box dl{margin:0 0 12px}.lesson-box dl div{display:flex;gap:12px;margin:6px 0}.lesson-box dt{flex:0 0 6em;font-weight:700}.lesson-box dd{margin:0}@media(max-width:560px){.lesson-box dl div{display:block}}
+</style>
+</head>
+<body class="spotlight">
+<!-- 官網共用導航列 nav.top：與首頁/總站同一條，文章不要自己另做極簡 topbar（江江 2026-06-25：要同一個框架、同一條導航列）。把對應頁面的 class="active" 標在自己那欄。
+     ⚠️ 下面 ul.nav-menu 整塊由 preflight 第 5 關 check-bilingual-nav.mjs 做「逐字比對」，
+        塞任何註解、多一個空白、換行位置不同都會被判導航不一致而擋下發布。要說明就寫在 <ul> 外面（像這裡）。
+        2026-08-16 修：原本的 EN 那行說明註解就夾在 <ul> 裡面，導致照範本起手的新文章一律卡第 5 關
+        （llm-rag-agent-mcp 與 rag-three-retrieval-modes 兩篇同時中招）。註解已移出來，<ul> 內保持乾淨。
+        萬一還是被擋，直接跑：node scripts/check-bilingual-nav.mjs --write --only=<你的檔案路徑> -->
+<nav class="top">
+  <div class="container">
+    <a class="nav-brand-img" href="../../index.html"><img src="../../images/footer-signature.png" alt="江江教練 | 江昱德"></a>
+    <button class="nav-toggle" aria-label="選單"><span></span><span></span><span></span></button>
+    <ul class="nav-menu">
+      <li><a href="../../offers.html">服務</a></li>
+      <li><a href="../../courses.html">課程</a></li>
+      <li><a href="../../articles.html" class="active">文章</a></li>
+      <li><a href="../../skills.html">免費資源</a></li>
+      <li><a href="/members/" rel="nofollow" class="nav-member">會員</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wc wc1"></div>
+  <div class="wc wc2"></div>
+  <div class="wc wc3"></div>
+  <div>
+    <div class="kicker">Claude 讀書會｜Claude 101 第 2 課：開始您的第一次對話</div>
+    <h1>Claude 第一次對話怎麼開始？｜別只叫它扮演專家，講清楚前因後果，聊完請它把做法記下來</h1>
+    <p>Claude 官方課把第一次對話拆成四步。我的補充：別只寫一句扮演專家，把前因後果講清楚，聊完請它把過程提煉下來。</p>
+  </div>
+  
+  <figure class="hero-figure">
+    <img src="../../images/articles/claude-first-conversation-brief-cover.jpg" alt="封面大字：第一次對話，前因後果講清楚" loading="lazy">
+    <figcaption>Claude 讀書會，Claude 101 第 2 課：開始您的第一次對話</figcaption>
+  </figure>
+</section>
+
+<main>
+<section class="section" id="start"><div class="inner">
+<h2>這篇在講什麼</h2>
+<p class="lead">Claude 官方免費課「Claude 101」的第 2 課，教你怎麼開始跟 Claude 的第一次對話。課裡把它拆成四步：設定目標、提供背景資訊、完善草稿、驗證成果。</p>
+<p class="lead">讀書會直播講到這一段的時候，我補充了幾件自己的做法：現在只寫一句「請你扮演某某專家」已經有點弱了；背景資訊用我的話說就是前因後果；還有，辛苦來回修了很久之後，結束前要多補一句話。</p>
+<p class="lead">這篇先把官方這一課講清楚，再補上我的做法，最後給你一段可以複製的提示詞。</p>
+<div class="lesson-box"><span>這篇對應的 Claude 官方課</span><b>Claude 101｜第 2 課，開始您的第一次對話</b><dl><div><dt>這堂課在教</dt><dd>第一次把一件真實的工作交給 Claude，從第一則訊息走到可以用的成果</dd></div><div><dt>我補充的</dt><dd>第一次怎麼交代，AI 才做得對：講清楚前因後果，聊完請它把做法記下來</dd></div><div><dt>讀書會</dt><dd>2026 年 12 月 10 日，第 1 週</dd></div></dl><a href="https://academy.claude.com/zh-TW/courses/claude-101/your-first-conversation-with-claude" target="_blank" rel="noopener">打開官方這一課（免費，有中文）</a><a href="../claude-official-course-reading-guide/" style="margin-left:18px">看整個系列：一堂課對一篇文章</a></div>
+<div class="duo stack"><div class="card a"><b>適合誰</b><ul><li>剛開始用 Claude，不知道第一句話要怎麼講的人</li><li>常常寫「請你扮演某某專家」，結果回答很普通的人</li><li>每次都要跟 AI 來回修很久的人</li></ul></div><div class="card b"><b>你可以帶走什麼</b><ul><li>官方教的四個步驟，各自在做什麼</li><li>我怎麼講前因後果、怎麼留下修改過程</li><li>一段提示詞：開頭怎麼交代，結束前怎麼請它提煉</li></ul></div></div>
+</div></section>
+
+<section class="section" id="official"><div class="inner">
+<h2>官方這一課在講什麼</h2>
+<p>這一課用設施經理 Rosa 的故事開場。她星期四要跟維修公司開季度檢討會，會前要找資料、對合約、寫準備筆記。影片大約四分鐘，演她怎麼跟 Claude 一起把筆記做出來。</p>
+<p>官方把過程整理成四步：</p>
+<div class="tablewrap"><table><thead><tr><th>重點</th><th>官方課的意思</th><th>我的白話</th></tr></thead><tbody><tr><td>設定目標</td><td>說明你想要什麼，還有好的成果長什麼樣子，例如長度、順序</td><td>要做什麼、做成怎樣才算好，兩件都要講</td></tr><tr><td>提供背景資訊</td><td>給它檔案，也告訴它只有你知道、沒被寫下來的事</td><td>把前因後果交代清楚</td></tr><tr><td>完善草稿</td><td>看起來做完了也先當初稿，用追問、回饋、補新資訊來修</td><td>第一版一定要改，來回幾次很正常</td></tr><tr><td>驗證成果</td><td>用之前檢查準確性、完整性、推理過程，越重要的事檢查越仔細</td><td>要拿去用的數字，自己回原始資料對一次</td></tr></tbody></table></div>
+<p>Rosa 的故事裡有幾個細節很實用：</p>
+<ul>
+<li>她一開始就講好要一頁，也講好順序：上一季的承諾、本季的數據、還沒解決的問題。草稿就照這個順序出來。</li>
+<li>有些背景只在她腦袋裡：合約快要續約，她希望對方在會議上答應她的要求。這沒有寫在任何檔案裡，所以她直接告訴 Claude。</li>
+<li>Claude 開始寫之前先問她：要聚焦緊急維修還是例行維修？</li>
+<li>最後她親自抽查一個數字，回到維修試算表找到那一列，確認相符，因為她要在會議桌上引用這些數字。</li>
+</ul>
+<p>課文還提醒，提問的方式會決定你拿到什麼：</p>
+<div class="tablewrap"><table><thead><tr><th>你怎麼開口</th><th>你會得到</th></tr></thead><tbody><tr><td>提出問題：「我應該如何分析客戶回饋？」</td><td>可以照著做的建議</td></tr><tr><td>交辦任務：「分析這 200 則問卷回覆，寫出我們應該優先處理的問題」</td><td>一份可以帶給團隊的備忘錄</td></tr><tr><td>先仔細思考：「在你製作任何東西之前，先和我討論一下」</td><td>一段討論你有哪些選項的對話</td></tr></tbody></table></div>
+<p>還不確定自己要什麼的時候，課文建議直接請 Claude 幫忙：「問我幾個問題，幫助我設定目標。」</p>
+<div class="caveat"><b>課程是誰做的</b>這門課是 Anthropic 的免費官方課，這篇是我讀完之後用自己的話整理，原文請看官方課程頁。課文註明範例是虛構的，功能會因方案和組織設定而不同。</div>
+<div class="readmore near"><b>延伸閱讀</b><ul><li><a href="../what-is-claude-ai-employee/">Claude 是什麼？</a>　上一課：先認識 Claude，再開始第一次對話</li></ul></div>
+</div></section>
+
+<section class="section" id="role"><div class="inner">
+<h2>我的補充一：別只叫 AI 扮演專家</h2>
+<style>.video-embed{position:relative;width:100%;aspect-ratio:16/9;margin:22px 0 8px;border-radius:14px;overflow:hidden;border:1px solid var(--line,#e6ddd0);background:#000}.video-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.video-note{font-size:16px;color:var(--muted,#6b625a);margin:6px 0 22px}</style><div class="live-clip" hidden data-after="2027-01-01T18:00:00+08:00"><div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/2YbWDLLI-kI?start=2014" title="Claude 讀書會第 1 週直播：別只叫 AI 扮演專家" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div><p class="video-note">這一段我在讀書會第 1 週的直播裡講過，影片從「別只叫 AI 扮演專家」這一章開始播。<a href="https://youtu.be/2YbWDLLI-kI?t=2014" target="_blank" rel="noopener">在 YouTube 打開 ↗</a></p></div><script>document.querySelectorAll(".live-clip[hidden]").forEach(function(x){if(Date.now()>=Date.parse(x.dataset.after))x.hidden=false})</script>
+<p>很多人第一句話會這樣寫：「請你扮演一個行銷顧問專家」「請你扮演天使投資人，幫我評估」。只有這樣一句，以現在來說有點弱了。</p>
+<p>第一個問題：你叫它扮演天使投資人，它有可能只是扮演那個人說話的語氣跟風格，沒有真的用天使投資人的思維和判斷標準去做。</p>
+<p>第二個問題：什麼叫「很厲害的行銷企劃」？如果是世界前一百強的國際企業，一年好幾千萬美金砸行銷，他們的企劃跟我這樣的小公司一定不一樣。你叫來的專業人士，對標的市場和企業規模，不見得跟你一樣。</p>
+<p>所以我會這樣交代：</p>
+<div class="duo"><div class="card a"><b>只寫一句</b><ul><li>請你扮演行銷顧問</li><li>請你扮演天使投資人幫我評估</li><li>幫我扮演很厲害的行銷企劃</li></ul></div><div class="card b"><b>我會補上的</b><ul><li>我的目標、我的需求</li><li>我的背景情況</li><li>要扮演的是哪一部分：他的思維模式、他的判斷標準</li></ul></div></div>
+<p>現在的提示詞，都要再展開來，講得更清楚一點。</p>
+</div></section>
+
+<section class="section" id="context"><div class="inner">
+<h2>我的補充二：背景資訊就是前因後果</h2>
+<p>官方課講的背景資訊，也有人叫上下文。用我的話來說，就是前因後果。</p>
+<p>假設我請 AI 做一件事：「你幫我整理一下這份資料。」我會這樣補：</p>
+<div class="tablewrap"><table><thead><tr><th>哪一邊</th><th>我補什麼</th><th>例子</th></tr></thead><tbody><tr><td>前因</td><td>這件事之前有什麼</td><td>這份資料之前有哪些會議記錄，你可以參考</td></tr><tr><td>後果</td><td>整理出來要長怎樣、要達到什麼效果</td><td>要讓客戶看了就想買，或是讓主管一看就清楚我在提什麼方案</td></tr></tbody></table></div>
+<p>「客戶看了就想買」跟「主管一眼就懂」，是兩種完全不同的整理方式，所以一定要先講。</p>
+<p>上下文就是給它足夠清楚的資料跟脈絡，讓 AI 知道三件事：要做什麼事、怎麼做、做到什麼程度。</p>
+<p>AI 回答得太籠統，通常也是這裡沒給清楚：沒給足夠的案例，沒把情況講清楚，沒給過去的資料，或是沒定義好它到底要怎麼回答。</p>
+</div></section>
+
+<section class="section" id="save"><div class="inner">
+<h2>我的補充三：聊了三小時，結束前要補這一句</h2>
+<p>官方課說要反覆修改，我想大家大概都會去追問。我要提醒的是修完之後的事。</p>
+<p>我請 AI 幫我寫一份計畫，可能反覆追問半個小時。我第一次寫計畫報告的時候，曾經聊了三個小時。計畫出來之後，很多人就只是把成果存檔，然後就沒有然後了。</p>
+<p>可是這麼辛苦來回溝通的過程，都是很珍貴的參考資料。所以定案存檔之後，我都會再跟它說：</p>
+<ol>
+<li>請你幫我把我們這整個對話過程提煉一下。</li>
+<li>我一開始是怎麼跟你講的。</li>
+<li>我過程怎麼反覆修正你的回應，有哪些關鍵的節點。</li>
+<li>我講了哪些話，你終於做對了。</li>
+<li>請你記清楚，下次再做一樣的事情，可以立刻達到一樣的效果，不要再讓我重講三小時。</li>
+</ol>
+<p>下一次，就叫 AI 先去讀之前是怎麼修正的，不用再來問我。</p>
+<h3>我不讓它自動記</h3>
+<p>AI 有記憶，會自動記。但自動儲存有點難控管：你怎麼知道它存的是對的還是錯的？一件事我討論了十遍，前面九遍都錯，第十遍它才搞清楚。它有沒有可能不小心記到前面錯的內容？有可能。</p>
+<p>所以我個人不會讓它自動儲存，我會很精準地存我要它存的內容。</p>
+<figure class="inline-figure wide"><img src="../../images/articles/claude-first-conversation-brief-fig1.jpg" alt="第一次交代 AI 的四件事：從開口到留下做法" width="1600" height="691" loading="lazy"><figcaption>第一次交代 AI 的四件事：從開口到留下做法</figcaption></figure>
+</div></section>
+
+<section class="section" id="contract"><div class="inner">
+<h2>我的補充四：提示詞是提示，Skills 比較像合約</h2>
+<p>提煉出來的做法要放哪裡？可以存成參考文件，也可以做成更標準的 Skills。Skills 是一份可以重複使用的指令，我的講法是操作手冊。</p>
+<p>我都會這樣講：</p>
+<div class="tablewrap"><table><thead><tr><th>哪一種</th><th>對 AI 的約束</th><th>我的比喻</th></tr></thead><tbody><tr><td>提示詞</td><td>比較低</td><td>真的就是提示而已，給你參考，隨口講一講</td></tr><tr><td>Skills</td><td>比較強</td><td>拿出一份合約書、一本操作手冊，請你照著一步一步做</td></tr></tbody></table></div>
+<div class="caveat"><b>要認真提醒的一件事</b>Skills 不等於百分之百照做。AI 的本質是機率模型，就是有可能出現奇奇怪怪的情況。我曾經以為只要寫成 Skills，它就一定會遵循。後來才知道，只是比較會遵循，還是有落差。</div>
+</div></section>
+
+<section class="section" id="check"><div class="inner">
+<h2>常見的兩個狀況，我怎麼處理</h2>
+<h3>回應太長或太短</h3>
+<p>AI 會猜合適的長度。我現在的解法是既要長又要短：請它整理成一個一看就懂的頁面。Claude 現在可以直接做網頁，所以我會請它把很多內容收束成明確的段落或卡片。</p>
+<ul>
+<li>收起來是簡短的大綱跟架構，我可以一口氣看完大標題。</li>
+<li>對哪個區塊有疑惑，滑鼠移過去或點開，就展開詳細的脈絡跟內容。</li>
+</ul>
+<h3>聽起來很有自信，卻是錯的</h3>
+<p>我的做法有三層：</p>
+<ol>
+<li>請它再檢查一次關鍵的地方。</li>
+<li>要求每一句話都要有明確的引用來源。</li>
+<li>請另外一個模型再檢查一次，例如 ChatGPT 或 Gemini。</li>
+</ol>
+<p>如果你用的是可以自己動手做事的 Agent，還可以更省事。我會直接跟 Claude 說：這份文件寫完之後，請你直接叫另一家的 AI 幫我檢查一次，你們兩個檢查都沒問題，才可以給我看。這樣就不用我自己複製貼上。沒有用 Agent 的話，就自己把內容貼給另一家 AI 檢查。</p>
+<p>很有自信卻錯，還有一種可能：它真的覺得這個是對的。這比較會出現在請 AI 當思考夥伴、輔助決策的時候。</p>
+<div class="readmore near"><b>延伸閱讀</b><ul><li><a href="../ai-check-your-prompt-4d/">Claude 4D 框架是什麼？</a>　怎麼描述、怎麼檢查，4D 框架講得更完整</li></ul></div>
+</div></section>
+
+<section class="section" id="prompt"><div class="inner">
+<h2>換你做：第一次交代，和結束前那一句</h2>
+<p>從這一週的工作裡挑一件真實的事，官方課建議先挑你夠熟、能檢查和修改的。下面這段是照上面的做法寫的，括號換成你的：</p>
+<div class="copy-wrap"><button class="copy-btn" type="button" data-copy-target="p1">複製</button><pre class="codeblock" id="p1">【開頭這樣交代】
+我想請你幫我做：（例如：把這份資料整理成一頁的提案）
+
+我的目標：（做完要達到什麼效果，例如：讓主管一看就清楚我在提什麼方案）
+好的成果長這樣：（長度、順序，例如：一頁以內，先講結論）
+前因：（這件事之前發生過什麼、有哪些資料可以參考，檔案我附在後面）
+只有我知道的事：（沒寫在檔案裡的背景，例如：主管最在意預算）
+
+如果需要你用某種專業的角度看，請用他的思維模式和判斷標準，並以我的規模為準：（例如：五人以下的小公司）
+動手之前，有不清楚的先問我，一次問一題。
+
+【全部定案之後，補這一段】
+請把我們這整個對話過程提煉一下：我一開始怎麼講、中間怎麼修正、有哪些關鍵節點、我講了哪些話你才做對。
+整理成一頁「下次做這件事的做法」，我會自己存起來，下次直接貼給你。
+我沒講過的不要自己補。</pre></div>
+<p>第二段要在同一個對話裡講，它才讀得到前面的過程。提煉出來的那一頁，自己看過再存。</p>
+</div></section>
+
+<section class="section" id="summary"><div class="inner">
+<h2>今天就能做的三步</h2>
+<ol>
+<li>打開官方第 2 課，看 Rosa 那四分鐘的影片，記住四個步驟。</li>
+<li>挑一件這週的真實工作，用上面的提示詞開頭，把目標和前因後果講清楚。</li>
+<li>做完定案之後，請它把整個過程提煉成一頁，自己存起來。</li>
+</ol>
+<p>第一次多講清楚一點，第二次就不用再講三小時。</p>
+<div class="readmore"><b>延伸閱讀</b>
+<p><b class="sub">同一門課的其他篇</b></p>
+<ul>
+<li><a href="../what-is-claude-ai-employee/">Claude 是什麼？</a>　第 1 課：先認識 Claude</li>
+<li><a href="../claude-connectors-mcp-usb-c/">Claude 連接器是什麼？</a>　第 3 課：把 Claude 接上你的信箱、雲端硬碟</li>
+<li><a href="../claude-projects-one-knowledge-base/">Claude 專案 Projects 是什麼？</a>　第 5 課：把常用的背景資料放在同一個地方</li>
+</ul>
+<p><b class="sub">再往後延伸</b></p>
+<ul>
+<li><a href="../ai-check-your-prompt-4d/">Claude 4D 框架是什麼？</a>　委派、描述、辨別、審慎</li>
+</ul>
+<p><b class="sub">官方課程</b></p>
+<ul>
+<li><a href="https://academy.claude.com/zh-TW/courses/claude-101/your-first-conversation-with-claude" target="_blank" rel="noopener">Claude Academy：Claude 101，第 2 課 開始您的第一次對話</a>　免費，有中文</li>
+</ul></div>
+</div></section>
+<section class="cta-band">
+  <div class="section">
+    <div class="inner">
+      <div>
+        <h2>想把自己的做法整理給 AI 用？</h2>
+        <p><span data-sign="full">AI 教練，帶你培訓自己的 AI 員工</span></p>
+        <p>我每個月固定辦兩場免費線上講座，主題輪流，場次會先在 LINE 社群公布。想知道下一場講什麼，歡迎加入 LINE 社群。</p>
+        <p>主要討論：</p>
+        <ul>
+          <li>善用 AI 作為思考夥伴，提升決策品質與思考深度。</li>
+          <li>把知識、經驗，整理成提示詞、Skills、知識庫，讓 AI 能靈活運用。</li>
+        </ul>
+      </div>
+      <div class="cta-card">
+        <b>免費線上講座</b>
+        <p>每個月兩場免費講座。</p>
+        <p><a href="https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ" target="_blank" rel="noopener" style="display:inline-block;background:#48b178;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;padding:10px 16px">點我加入 Line 社群 ↗</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">江江教練｜AI 教練・企業陪跑・知識管理</div>
+    <div class="footer-links">
+      <a href="../../articles.html">← 回深度文章總站</a>
+      <a href="../../index.html">首頁</a>
+      <a href="../../learn.html">自學資源</a>
+      <a href="../../skills.html">小工具</a>
+      <a href="https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ" target="_blank" rel="noopener">LINE 社群 ↗</a>
+      <a href="https://www.threads.com/@jiang_yude_coach" target="_blank" rel="noopener">Threads ↗</a>
+      <a href="https://vocus.cc/salon/Jiang_Coach" target="_blank" rel="noopener">方格子 ↗</a>
+    </div>
+    <div class="footer-note">這是一篇教學文章，整理我對「Claude 第一次對話怎麼開始？｜別只叫它扮演專家，講清楚前因後果，聊完請它把做法記下來」的看法，供你參考。</div>
+  </div>
+</footer>
+
+<!-- 點圖放大相簿（hero 與內文圖通用，已內建，不用每篇重加）：深色底、左右鍵與手機左右滑、下方小縮圖、第幾張；全頁只有一張圖時只做放大 -->
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="看圖片">
+  <button type="button" class="lightbox-close" aria-label="關閉">×</button>
+  <span class="lb-count" aria-live="polite"></span>
+  <button type="button" class="lb-nav prev" aria-label="上一張">‹</button>
+  <img id="lightbox-img" alt="放大檢視">
+  <button type="button" class="lb-nav next" aria-label="下一張">›</button>
+  <div class="lb-thumbs"></div>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('lightbox'),boxImg=document.getElementById('lightbox-img'),
+      count=box.querySelector('.lb-count'),thumbs=box.querySelector('.lb-thumbs'),
+      set=[].slice.call(document.querySelectorAll('.hero-figure img,.inline-figure img')),
+      many=set.length>1,idx=0,x0=null,y0=null,pageOverflow='';
+  box.classList.toggle('single',!many);
+  function show(i){
+    idx=(i+set.length)%set.length;
+    var img=set[idx];boxImg.src=img.currentSrc||img.src;boxImg.alt=img.alt||'放大檢視';
+    count.textContent=(idx+1)+' / '+set.length;
+    [].forEach.call(thumbs.children,function(t,k){t.classList.toggle('on',k===idx);});
+    var on=thumbs.children[idx];
+    if(on)thumbs.scrollLeft=on.offsetLeft-thumbs.offsetLeft-(thumbs.clientWidth-on.offsetWidth)/2;
+  }
+  // 縮圖第一次打開才建，不影響頁面的圖片延後載入
+  function buildThumbs(){
+    if(!many||thumbs.children.length)return;
+    set.forEach(function(img,k){
+      var t=document.createElement('img');t.src=img.currentSrc||img.src;t.alt='第 '+(k+1)+' 張';
+      t.addEventListener('click',function(){show(k);});thumbs.appendChild(t);
+    });
+  }
+  set.forEach(function(img,k){
+    img.addEventListener('click',function(){buildThumbs();open();show(k);});
+  });
+  // 打開時鎖住背後文章的捲動，關閉後讀者停在原位置
+  function open(){
+    if(box.classList.contains('open'))return;
+    pageOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+    box.classList.add('open');box.setAttribute('aria-hidden','false');
+  }
+  function close(){
+    if(!box.classList.contains('open'))return;
+    if(box.contains(document.activeElement))document.activeElement.blur();
+    box.classList.remove('open');box.setAttribute('aria-hidden','true');boxImg.removeAttribute('src');
+    document.documentElement.style.overflow=pageOverflow;
+  }
+  box.querySelector('.lightbox-close').addEventListener('click',close);
+  box.querySelector('.prev').addEventListener('click',function(){show(idx-1);});
+  box.querySelector('.next').addEventListener('click',function(){show(idx+1);});
+  box.addEventListener('click',function(e){if(e.target===box)close();});
+  box.addEventListener('touchstart',function(e){
+    // 兩指縮放、滑縮圖列都不算換張
+    var ok=e.touches.length===1&&!thumbs.contains(e.target);
+    x0=ok?e.touches[0].clientX:null;y0=ok?e.touches[0].clientY:null;
+  },{passive:true});
+  box.addEventListener('touchcancel',function(){x0=null;},{passive:true});
+  box.addEventListener('touchend',function(e){
+    if(x0===null||!many)return;
+    var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(window.visualViewport&&window.visualViewport.scale>1.05)return;  // 放大看細節時拖曳是在移動畫面
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))show(idx+(dx<0?1:-1));
+  },{passive:true});
+  document.addEventListener('keydown',function(e){
+    if(!box.classList.contains('open'))return;
+    if(e.key==='Escape')close();
+    else if(many&&e.key==='ArrowLeft')show(idx-1);
+    else if(many&&e.key==='ArrowRight')show(idx+1);
+  });
+})();
+</script>
+
+<script src="../../image-interactions.js"></script>
+
+<!-- 官網共用：滑鼠暖光暈 + 導航列漢堡選單 -->
+<script src="../../spotlight.js"></script>
+
+<!-- 文章自動互聯（相關文章）：兩支已內建，順序不可顛倒，不用再另外加 -->
+<script src="../../articles-data.js"></script>
+<script src="../../related-render.js"></script>
+  <script src="/mika-chat-widget.js" defer></script>
+  <script src="/member-comments.js" defer></script>
+<!-- tracking:cloudflare -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3e3c857121d416ab405270557d017d3"}'></script>
+<!-- tracking:views-counter -->
+<script src="/views.js"></script>
+</body>
+</html>

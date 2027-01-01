@@ -18,7 +18,7 @@
 window.ARTICLE_TAGS = {
   topic: ["江江精選", "知識管理", "AI工作流", "AIAgent", "工作流程", "工具操作", "Skills設計", "ClaudeSkills", "知識庫", "輔助決策", "差異比較", "數位轉型", "隱性知識", "提示詞設計", "AI趨勢", "圖片生成", "AI應用", "品牌資產", "企業", "陪跑"],
   level: ["零基礎入門", "基礎", "進階", "專業"],
-  content_type: ["教學文章", "觀點文章", "趨勢文章", "案例文章", "雙週看"]
+  content_type: ["教學文章", "觀點文章", "趨勢文章", "案例文章", "雙週看", "Claude 官方教學系列"]
 };
 
 window.ARTICLES = [
@@ -39,6 +39,25 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["muse-ai-privacy-permissions", "muse-ai-taiwan-secretary-tips", "audrey-tang-reverse-alignment"],
     cover: { wide: "images/articles/ai-biweekly-001-cover.jpg" }
+  },
+
+  {
+    id: "claude-official-course-reading-guide",
+    url: "articles/claude-official-course-reading-guide/",
+    date: "2027-01-01",
+    updated: "2027-01-01",
+    title: "Claude 官方免費課程怎麼讀？｜一堂課對一篇文章，入門 101 與 AI 流暢度中文導讀對照表",
+    problem: "想讀 Claude 官方課，但不知道從哪一堂開始，也找不到中文重點整理。",
+    audience: "想照順序讀 Claude 官方免費課，並且想看中文白話整理的人。",
+    summary: "Claude 官方免費課程怎麼讀？江江教練的 Claude 讀書會把 Claude Academy 的 Claude 101 與 AI 流暢度課程一堂一堂讀完，每一堂課整理成一篇中文文章。這一頁是對照表，列出每一課對應的文章、官方課程連結與直播影片。",
+    tags: {
+      topic: ["AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章", "Claude 官方教學系列"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["what-is-claude-ai-employee", "ai-fluency-let-ai-learn-you", "ai-check-your-prompt-4d"],
+    cover: { wide: "images/articles/claude-official-course-reading-guide-cover.jpg" }
   },
 
   {
@@ -148,7 +167,7 @@ window.ARTICLES = [
     tags: {
       topic: ["AI工作流"],
       level: ["基礎"],
-      content_type: ["教學文章"]
+      content_type: ["教學文章", "Claude 官方教學系列"]
     },
     external: { threads: null, vocus: null },
     related: ["ai-fluency-let-ai-learn-you", "ai-check-your-prompt-4d", "ai-only-small-tasks"],
@@ -167,7 +186,7 @@ window.ARTICLES = [
     tags: {
       topic: ["AI工作流"],
       level: ["基礎"],
-      content_type: ["教學文章"]
+      content_type: ["教學文章", "Claude 官方教學系列"]
     },
     external: { threads: null, vocus: null },
     related: ["ai-only-small-tasks", "ai-prompt-to-partner-five-stages", "my-ai-editor-skill-basic"],
@@ -186,7 +205,7 @@ window.ARTICLES = [
     tags: {
       topic: ["AI工作流"],
       level: ["基礎"],
-      content_type: ["教學文章"]
+      content_type: ["教學文章", "Claude 官方教學系列"]
     },
     external: { threads: null, vocus: null },
     related: ["ai-check-your-prompt-4d", "ai-automation-augmentation-agency", "ai-prompt-to-partner-five-stages"],
@@ -438,6 +457,44 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["google-flow-free-ai-video", "storybook-storyboard-station", "how-i-teach-ai-to-edit-video"],
     cover: { wide: "images/articles/ai-teaching-video-own-workstation/cover.jpg" }
+  },
+
+  {
+    id: "claude-101-whats-next-badge",
+    url: "articles/claude-101-whats-next-badge/",
+    date: "2026-12-24",
+    updated: "2026-12-24",
+    title: "Claude 101 讀完之後接下來是什麼？｜考完拿徽章，AI 不會讀心，先提煉自己的知識",
+    problem: "Claude 101 讀完了，不知道測驗怎麼考，也不知道下一步要學什麼。",
+    audience: "快讀完 Claude 101、想知道測驗和下一步怎麼走的人。",
+    summary: "Claude 101 讀完之後接下來是什麼？用白話講清楚第 9 課：課程回顧、官方建議的四個下一步、課程測驗與完成徽章。再補充江江教練考試時的做法：教 AI 自己核實數字、AI 不會讀心所以要提煉自己的知識，附可複製的提示詞。",
+    tags: {
+      topic: ["AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章", "Claude 官方教學系列"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-fluency-let-ai-learn-you", "claude-where-you-work-test-copy", "claude-projects-one-knowledge-base"],
+    cover: { wide: "images/articles/claude-101-whats-next-badge-cover.jpg" }
+  },
+
+  {
+    id: "claude-where-you-work-test-copy",
+    url: "articles/claude-where-you-work-test-copy/",
+    date: "2026-12-24",
+    updated: "2026-12-24",
+    title: "Claude 可以在哪些地方用？｜先複製一份真實的資料夾給 AI 測，改壞就刪掉",
+    problem: "想讓 AI 整理電腦裡的資料，又怕它把東西弄亂。",
+    audience: "只在網頁上跟 Claude 聊天、還沒讓它碰過自己檔案的人。",
+    summary: "Claude 官方免費課 Claude 101 第 8 課在講什麼？Claude 可以在電腦桌面、瀏覽器、團隊聊天裡工作。這篇用白話講清楚，再補充江江教練的做法：把 AI 當工具還是當員工、先複製一份真實資料夾給 AI 測試、讓 AI 操作電腦時連接器優先其次網頁最後才是 App，附可複製的提示詞。",
+    tags: {
+      topic: ["AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章", "Claude 官方教學系列"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["what-is-claude-ai-employee", "claude-connectors-mcp-usb-c", "claude-101-whats-next-badge"],
+    cover: { wide: "images/articles/claude-where-you-work-test-copy-cover.jpg" }
   },
 
   {
@@ -953,6 +1010,63 @@ window.ARTICLES = [
   },
 
   {
+    id: "claude-artifacts-share-temporary",
+    url: "articles/claude-artifacts-share-temporary/",
+    date: "2026-12-17",
+    updated: "2026-12-17",
+    title: "Claude Artifacts 是什麼？｜不用部署就能分享網頁，適合臨時看，正式網站另外做",
+    problem: "叫 AI 做了網頁或簡報，卻不知道怎麼快速給別人看。",
+    audience: "想用 Claude 做出文件、簡報、網頁並分享給別人的 AI 新手。",
+    summary: "Claude Artifacts（成品）是什麼？用白話講清楚 Claude 101 第 4 課：可以做哪些成品、三種編輯方式、分享後別人看得到什麼。再補充江江教練的看法：不用部署就能分享網頁，適合臨時給人看，正式網站另外做，附可複製的提示詞。",
+    tags: {
+      topic: ["AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章", "Claude 官方教學系列"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["claude-connectors-mcp-usb-c", "claude-projects-one-knowledge-base", "claude-first-conversation-brief"],
+    cover: { wide: "images/articles/claude-artifacts-share-temporary-cover.jpg" }
+  },
+
+  {
+    id: "claude-connectors-mcp-usb-c",
+    url: "articles/claude-connectors-mcp-usb-c/",
+    date: "2026-12-17",
+    updated: "2026-12-17",
+    title: "Claude 連接器是什麼？｜有就連、沒有就等，MCP 就是 AI 的 USB-C",
+    problem: "每次都要把信件和檔案複製貼上給 AI，常用的工具又連不上。",
+    audience: "想讓 Claude 直接讀信箱、行事曆、雲端硬碟，但不知道連接器怎麼用的人。",
+    summary: "Claude 連接器是什麼？Claude 官方免費課 Claude 101 第 3 課教你把 Claude 連到已經在用的應用程式。這篇用白話講清楚官方內容，再補充江江教練的看法：連接器有就連、沒有就等，連不了有時是商業考量，MCP 是 AI 的 USB-C，附可複製的提示詞。",
+    tags: {
+      topic: ["AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章", "Claude 官方教學系列"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["claude-first-conversation-brief", "claude-artifacts-share-temporary", "claude-where-you-work-test-copy"],
+    cover: { wide: "images/articles/claude-connectors-mcp-usb-c-cover.jpg" }
+  },
+
+  {
+    id: "claude-projects-one-knowledge-base",
+    url: "articles/claude-projects-one-knowledge-base/",
+    date: "2026-12-17",
+    updated: "2026-12-17",
+    title: "Claude 專案 Projects 是什麼？｜知識庫放一個地方，讓每一家 AI 都來讀",
+    problem: "資料傳給一家 AI，換另一家又要重傳，每次開新對話都要重講背景。",
+    audience: "想用 Claude 專案管理長期工作、又不想把資料綁在單一 AI 的人。",
+    summary: "Claude 的專案 Projects 是什麼？用白話講清楚 Claude 101 第 5 課：專案怎麼延續背景、累積記憶、協調工作。再補充江江教練的做法：文件不用一家一家上傳，知識庫放一個地方，讓每一家 AI 都來讀，附可複製的提示詞。",
+    tags: {
+      topic: ["AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章", "Claude 官方教學系列"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["claude-connectors-mcp-usb-c", "claude-artifacts-share-temporary", "ai-fluency-let-ai-learn-you"],
+    cover: { wide: "images/articles/claude-projects-one-knowledge-base-cover.jpg" }
+  },
+
+  {
     id: "ai-define-beautiful-reusable-assets",
     url: "articles/ai-define-beautiful-reusable-assets/",
     date: "2026-12-14",
@@ -1067,6 +1181,25 @@ window.ARTICLES = [
   },
 
   {
+    id: "claude-first-conversation-brief",
+    url: "articles/claude-first-conversation-brief/",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    title: "Claude 第一次對話怎麼開始？｜別只叫它扮演專家，講清楚前因後果，聊完請它把做法記下來",
+    problem: "第一次跟 Claude 講話不知道怎麼交代，回答很普通，來回修很久。",
+    audience: "剛開始用 Claude、想知道第一句話怎麼講才做得對的人。",
+    summary: "Claude 官方免費課 Claude 101 第 2 課教第一次對話的四步：設定目標、提供背景資訊、完善草稿、驗證成果。這篇用白話講清楚，再補充江江教練的做法：別只叫 AI 扮演專家、背景資訊就是前因後果、聊完請它提煉過程、提示詞和 Skills 的差別，附可複製的提示詞。",
+    tags: {
+      topic: ["AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章", "Claude 官方教學系列"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["what-is-claude-ai-employee", "claude-connectors-mcp-usb-c", "ai-check-your-prompt-4d"],
+    cover: { wide: "images/articles/claude-first-conversation-brief-cover.jpg" }
+  },
+
+  {
     id: "five-o-website-optimization",
     url: "articles/five-o-website-optimization/",
     date: "2026-12-10",
@@ -1121,6 +1254,25 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["personal-studio-vs-solo-company", "ai-employee-experienced-managers", "ai-adoption-raise-not-install", "how-to-train-your-ai-employee", "ai-agent-gap-fde", "company-shape-is-the-moat", "ai-replaced-19-companies-checked"],
     cover: { wide: "images/articles/solo-company-or-small-team-cover.jpg" }
+  },
+
+  {
+    id: "what-is-claude-ai-employee",
+    url: "articles/what-is-claude-ai-employee/",
+    date: "2026-12-10",
+    updated: "2026-12-10",
+    title: "Claude 是什麼？｜把 AI 當員工，先讓它認識你，再看任務挑模型",
+    problem: "知道 Claude 很厲害，但不知道它是什麼、該怎麼開始跟它合作。",
+    audience: "剛開始用 Claude、想知道怎麼把 AI 當員工來合作的人。",
+    summary: "Claude 是什麼？Claude 官方免費課 Claude 101 第 1 課說它是協作夥伴，靠依據、思考、產出三件事跟你一起工作。這篇用白話講清楚這一課，再補充江江教練在讀書會直播講的做法：把 AI 當員工的兩個盲點、先讓 AI 認識你、模型等級怎麼挑，附可複製的提示詞。",
+    tags: {
+      topic: ["AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章", "Claude 官方教學系列"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["claude-first-conversation-brief", "ai-fluency-let-ai-learn-you", "claude-where-you-work-test-copy"],
+    cover: { wide: "images/articles/what-is-claude-ai-employee-cover.jpg" }
   },
 
   {
