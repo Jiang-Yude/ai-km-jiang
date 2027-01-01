@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-biweekly-001",
+    url: "articles/ai-biweekly-001/",
+    date: "2027-01-01",
+    updated: "2027-01-01",
+    title: "AI 雙週看 創刊號｜Muse AI 的權限、會挑戰你的 AI、AI 員工進團隊",
+    problem: "AI 每天都有新東西，看不完，也不知道哪些跟自己有關。",
+    audience: "想快速跟上 AI 變化的人，還有正在用或想用 Muse AI 的人。",
+    summary: "江江教練的 AI 雙週看創刊號，整理 2026 年 12 月 15 日到 12 月 31 日：Muse AI 的權限要一項一項開、找一個會挑戰你的 AI、AI 員工開始進團隊工作，還有年底兩篇重點文章與六則工具新知快報，各用一兩句講完。",
+    tags: {
+      topic: ["AIAgent", "AI應用", "工具操作"],
+      level: ["基礎"],
+      content_type: ["觀點文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["muse-ai-privacy-permissions", "muse-ai-taiwan-secretary-tips", "audrey-tang-reverse-alignment"],
+    cover: { wide: "images/articles/ai-biweekly-001-cover.jpg" }
+  },
+
+  {
     id: "edit-text-in-images-with-ai",
     url: "articles/edit-text-in-images-with-ai/",
     date: "2027-01-01",
