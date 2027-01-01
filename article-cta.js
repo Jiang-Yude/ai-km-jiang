@@ -16,6 +16,8 @@
   var OA = 'https://line.me/R/ti/p/@713kczfc';
   var COMMUNITY = 'https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ';
   var LECTURES = '/courses.html';
+  /* 2027-01-01 江江：詢問與預約都改成用 Google 登入後在留言區留言，不再導去官方 LINE 與表單（FORM、OA 先留著，要改回來用得到） */
+  var LOGIN = '/member/login?return=' + encodeURIComponent(location.pathname + '#jy-comments');
   var INTRO_TITLE = '我是江江教練｜AI 教練';
   var INTRO = '我協助企業主管、小團隊和一人公司，把工作經驗整理成知識庫，培訓自己的 AI 員工，讓 AI 照你的標準做事。服務有企業內訓、AI 導入和企業陪跑。';
   var INVITE = '想跟著學，歡迎加入我的 LINE 社群，每個月有兩場免費線上講座。';
@@ -84,9 +86,8 @@
     }
     if (kind === 'service') {
       box.appendChild(el(hasIntro ? 'h2' : 'h3', '', '想把這套用在你的工作上？'));
-      box.appendChild(el('p', '', '先填表。我看過後，合適的話約免費 20 分鐘評估，只談適不適合、該選哪個方案。'));
-      row.appendChild(link(FORM, 'ac-main form', '預約免費 20 分鐘評估'));
-      row.appendChild(link(OA, 'ac-sub oa', '加官方 LINE 詢問'));
+      box.appendChild(el('p', '', '用 Google 登入，在下面留言。我看過後，合適的話約免費 20 分鐘評估，只談適不適合、該選哪個方案。'));
+      row.appendChild(link(LOGIN, 'ac-main login', '用 Google 登入，留言預約免費 20 分鐘評估'));
       box.appendChild(row);
     } else {
       /* 文章內原本的 cta-band 已經放了 LINE 社群，就改給免費講座，不重複 */
@@ -95,10 +96,10 @@
         box.appendChild(el('p', '', '我每個月有兩場免費線上講座，資訊都在 LINE 社群裡。'));
       }
       row.appendChild(hasCommunity ? link(LECTURES, 'ac-main lectures', '看免費線上講座') : link(COMMUNITY, 'ac-main community', '加入 LINE 社群'));
-      row.appendChild(link(OA, 'ac-sub oa', '加官方 LINE 詢問'));
+      row.appendChild(link(LOGIN, 'ac-sub login', '用 Google 登入留言詢問'));
       box.appendChild(row);
       var small = el('p', 'ac-small', '想請我到公司上課或陪跑，');
-      small.appendChild(link(FORM, 'form', '填表預約免費 20 分鐘評估'));
+      small.appendChild(link(LOGIN, 'login', '用 Google 登入留言，預約免費 20 分鐘評估'));
       small.appendChild(document.createTextNode('。'));
       box.appendChild(small);
     }
