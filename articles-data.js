@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "edit-text-in-images-with-ai",
+    url: "articles/edit-text-in-images-with-ai/",
+    date: "2027-01-01",
+    updated: "2027-01-01",
+    title: "名詞改了，以前做的圖要全部重做嗎？｜叫 AI 改字，只把那一小塊貼回原圖",
+    problem: "產品或課程改了名字，以前做的圖上還是舊的字；叫 AI 改字，旁邊的人物和背景又跟著跑掉。",
+    audience: "手上有一批舊圖要改字的人：做品牌、課程、社群圖，只剩 JPG 或 PNG 的人。",
+    summary: "用 AI 大量改圖片上的文字，又不動到人物和背景的做法：整張圖交給 AI 改字，再只剪下改字的那一小塊貼回原圖。附一張一張改、一次改一整批兩段可複製的指令，哪些圖不要改，改完怎麼檢查，還有畫新圖和改舊字怎麼分給不同的 AI。",
+    tags: {
+      topic: ["AI應用", "AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["one-image-four-panels-reuse", "ai-vs-script-four-situations", "two-characters-one-reference-sheet"],
+    cover: { wide: "images/articles/edit-text-in-images-with-ai-cover.jpg" }
+  },
+
+  {
     id: "qr-code-art-generator",
     url: "articles/qr-code-art-generator/",
     date: "2027-01-01",
@@ -151,7 +170,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-define-beautiful-reusable-assets", "make-ai-stop-repeating-mistakes", "event-photos-ai-dedupe", "icloud-agent-clean-phone-photos", "ai-image-api-cost"],
+    related: ["ai-define-beautiful-reusable-assets", "make-ai-stop-repeating-mistakes", "event-photos-ai-dedupe", "icloud-agent-clean-phone-photos", "ai-image-api-cost", "edit-text-in-images-with-ai"],
     cover: { wide: "images/articles/one-image-four-panels-reuse/cover.jpg" }
   },
 
@@ -1553,7 +1572,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach/post/DgFYlgtAFg7", vocus: null },
-    related: ["character-costume-sheet-three-views", "ai-image-api-cost", "mika-to-laika-product-character-design", "ai-3d-character-four-attempts"],
+    related: ["character-costume-sheet-three-views", "ai-image-api-cost", "mika-to-laika-product-character-design", "ai-3d-character-four-attempts", "edit-text-in-images-with-ai"],
     cover: { wide: "images/articles/two-characters-one-reference-sheet-cover.jpg" }
   },
 
@@ -3241,7 +3260,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["agent-workflow-builds-automation", "claude-skills-knowledge-assets", "loop-engineering-guardrails", "my-three-loops", "liberal-arts-agent-framework", "ai-schedule-wake-interval", "delete-before-automate", "ai-adoption-start-with-one-workflow", "ai-batch-work-without-seeing-data", "ai-random-true-random", "run-with-ai-first-then-script", "claude-beat-synced-video", "knowledge-worker-automation", "how-i-teach-ai-to-edit-video", "why-ai-sounds-smart-but-gets-it-wrong", "event-photos-ai-dedupe"],
+    related: ["agent-workflow-builds-automation", "claude-skills-knowledge-assets", "loop-engineering-guardrails", "my-three-loops", "liberal-arts-agent-framework", "ai-schedule-wake-interval", "delete-before-automate", "ai-adoption-start-with-one-workflow", "ai-batch-work-without-seeing-data", "ai-random-true-random", "run-with-ai-first-then-script", "claude-beat-synced-video", "knowledge-worker-automation", "how-i-teach-ai-to-edit-video", "why-ai-sounds-smart-but-gets-it-wrong", "event-photos-ai-dedupe", "edit-text-in-images-with-ai"],
     cover: { wide: "images/articles/ai-vs-script-four-situations-summary.jpg" }
   },
 
