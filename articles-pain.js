@@ -154,7 +154,7 @@ window.ARTICLE_PAIN = [
     "desc": "把經驗寫成 AI 能照做的規則",
     "topics": [
       "隱性知識",
-      "技能包設計",
+      "Skills設計",
       "ClaudeSkills",
       "規則庫",
       "提示詞設計",

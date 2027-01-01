@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow">
-<title>資料越存越多，怎麼讓 AI 找得到？｜LLM Wiki、技能包、Tag Wiki 的檢索頁、雙向連結與漸進式載入</title>
-<meta name="description" content="資料越多，AI 越容易找錯或找不到。用 LLM Wiki、技能包、Tag Wiki 三個應用，講檢索頁、雙向連結、漸進式載入三件事，以及我為什麼選 Tag Wiki，附一段做第一張檢索頁的提示詞。">
+<title>資料越存越多，怎麼讓 AI 找得到？｜LLM Wiki、Skills、Tag Wiki 的檢索頁、雙向連結與漸進式載入</title>
+<meta name="description" content="資料越多，AI 越容易找錯或找不到。用 LLM Wiki、Skills、Tag Wiki 三個應用，講檢索頁、雙向連結、漸進式載入三件事，以及我為什麼選 Tag Wiki，附一段做第一張檢索頁的提示詞。">
 <link rel="canonical" href="https://jiangyude.com/articles/ai-retrieval-pages-backlinks/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="資料越存越多，怎麼讓 AI 找得到？｜LLM Wiki、技能包、Tag Wiki 的檢索頁、雙向連結與漸進式載入｜江江教練">
+<meta property="og:title" content="資料越存越多，怎麼讓 AI 找得到？｜LLM Wiki、Skills、Tag Wiki 的檢索頁、雙向連結與漸進式載入｜江江教練">
 <!-- 分享封面：hero 文字填好後在 repo 根目錄跑 `node scripts/og-shot.mjs ai-retrieval-pages-backlinks` 自動截 1200×630 到 images/og/ai-retrieval-pages-backlinks.jpg（見 README「文章分享封面（OG 圖）機制」）。別退回 intro-jiang.png 直式人像，會被裁成只剩脖子。 -->
 <meta property="og:image" content="https://jiangyude.com/images/og/ai-retrieval-pages-backlinks.jpg">
-<meta property="og:description" content="資料越多，AI 越容易找錯或找不到。用 LLM Wiki、技能包、Tag Wiki 三個應用，講檢索頁、雙向連結、漸進式載入三件事，以及我為什麼選 Tag Wiki，附一段做第一張檢索頁的提示詞。">
+<meta property="og:description" content="資料越多，AI 越容易找錯或找不到。用 LLM Wiki、Skills、Tag Wiki 三個應用，講檢索頁、雙向連結、漸進式載入三件事，以及我為什麼選 Tag Wiki，附一段做第一張檢索頁的提示詞。">
 <meta property="og:url" content="https://jiangyude.com/articles/ai-retrieval-pages-backlinks/">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="江江教練｜AI 教練・企業陪跑・知識管理">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="資料越存越多，怎麼讓 AI 找得到？｜LLM Wiki、技能包、Tag Wiki 的檢索頁、雙向連結與漸進式載入｜江江教練">
+<meta name="twitter:title" content="資料越存越多，怎麼讓 AI 找得到？｜LLM Wiki、Skills、Tag Wiki 的檢索頁、雙向連結與漸進式載入｜江江教練">
 <meta name="twitter:image" content="https://jiangyude.com/images/og/ai-retrieval-pages-backlinks.jpg">
-<meta name="twitter:description" content="資料越多，AI 越容易找錯或找不到。用 LLM Wiki、技能包、Tag Wiki 三個應用，講檢索頁、雙向連結、漸進式載入三件事，以及我為什麼選 Tag Wiki，附一段做第一張檢索頁的提示詞。">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"資料越存越多，怎麼讓 AI 找得到？｜LLM Wiki、技能包、Tag Wiki 的檢索頁、雙向連結與漸進式載入","description":"資料越多，AI 越容易找錯或找不到。用 LLM Wiki、技能包、Tag Wiki 三個應用，講檢索頁、雙向連結、漸進式載入三件事，以及我為什麼選 Tag Wiki，附一段做第一張檢索頁的提示詞。","datePublished":"2026-10-15","dateModified":"2026-10-15","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@jiangyude","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/articles/ai-retrieval-pages-backlinks/"}</script>
+<meta name="twitter:description" content="資料越多，AI 越容易找錯或找不到。用 LLM Wiki、Skills、Tag Wiki 三個應用，講檢索頁、雙向連結、漸進式載入三件事，以及我為什麼選 Tag Wiki，附一段做第一張檢索頁的提示詞。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"資料越存越多，怎麼讓 AI 找得到？｜LLM Wiki、Skills、Tag Wiki 的檢索頁、雙向連結與漸進式載入","description":"資料越多，AI 越容易找錯或找不到。用 LLM Wiki、Skills、Tag Wiki 三個應用，講檢索頁、雙向連結、漸進式載入三件事，以及我為什麼選 Tag Wiki，附一段做第一張檢索頁的提示詞。","datePublished":"2026-10-15","dateModified":"2026-10-15","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@jiangyude","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/articles/ai-retrieval-pages-backlinks/"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -274,7 +274,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
   <div>
     <div class="kicker">知識管理 / 檢索</div>
     <h1>資料越存越多，怎麼讓 AI 找得到？</h1>
-    <p>我的知識庫有七千多份 Markdown 檔案、131 個技能包，AI 每次只讀其中幾份。它怎麼知道該讀哪幾份？靠檢索頁、雙向連結、漸進式載入。</p>
+    <p>我的知識庫有七千多份 Markdown 檔案、131 個 Skills（AI 的操作手冊），AI 每次只讀其中幾份。它怎麼知道該讀哪幾份？靠檢索頁、雙向連結、漸進式載入。</p>
     <p class="article-date" style="margin:10px 0 0;font-size:16px;line-height:1.6;color:#6a635a;">發佈 2026-10-15 ｜ 最後更新 2026-10-15</p>
   </div>
 </section>
@@ -283,10 +283,10 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 
 <section class="section" id="start"><div class="inner">
   <h2>這篇在講什麼</h2>
-  <p class="lead">資料存得越多，AI 越容易找錯或找不到。我的知識庫有七千多份 Markdown 檔案、131 個技能包，AI 每次工作只讀其中幾份，靠的是三件事：檢索頁（先看目錄再翻內容）、雙向連結（我連到你，你也找得到我）、漸進式載入（先讀簡介，用到才讀全文）。這篇用三個實際的應用來講：技能包、Karpathy 提出的 LLM Wiki、我自己用的 Tag Wiki（標籤連結法），再講我為什麼選 Tag Wiki，以及怎麼從一張檢索頁開始。</p>
+  <p class="lead">資料存得越多，AI 越容易找錯或找不到。我的知識庫有七千多份 Markdown 檔案、131 個 Skills，AI 每次工作只讀其中幾份，靠的是三件事：檢索頁（先看目錄再翻內容）、雙向連結（我連到你，你也找得到我）、漸進式載入（先讀簡介，用到才讀全文）。這篇用三個實際的應用來講：Skills、Karpathy 提出的 LLM Wiki、我自己用的 Tag Wiki（標籤連結法），再講我為什麼選 Tag Wiki，以及怎麼從一張檢索頁開始。</p>
   <div class="duo stack">
-    <div class="card a"><b>適合誰</b><p>· 資料越存越多，叫 AI 去找，它不是找錯就是說找不到<br>· 做了好幾個技能包，常常忘記自己做過哪個，又從頭問一次<br>· 聽過 LLM Wiki、RAG、雙向連結，分不清它們差在哪、自己該用哪一種</p></div>
-    <div class="card b"><b>你可以帶走什麼</b><p>· 檢索頁、雙向連結、漸進式載入各自在解決什麼問題<br>· LLM Wiki、技能包、Tag Wiki 三種做法的差別，和我選擇的理由<br>· 一段可以直接貼給 AI 的提示詞，幫你做出第一張檢索頁</p></div>
+    <div class="card a"><b>適合誰</b><p>· 資料越存越多，叫 AI 去找，它不是找錯就是說找不到<br>· 做了好幾個 Skills，常常忘記自己做過哪個，又從頭問一次<br>· 聽過 LLM Wiki、RAG、雙向連結，分不清它們差在哪、自己該用哪一種</p></div>
+    <div class="card b"><b>你可以帶走什麼</b><p>· 檢索頁、雙向連結、漸進式載入各自在解決什麼問題<br>· LLM Wiki、Skills、Tag Wiki 三種做法的差別，和我選擇的理由<br>· 一段可以直接貼給 AI 的提示詞，幫你做出第一張檢索頁</p></div>
   </div>
 </div></section>
 
@@ -323,7 +323,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
     <p class="xr-cap">問「專案在哪」時，AI 照 0 到 5 的順序找；只想找某份檔案時，可以直接只讀檔名。</p>
   </div>
   <p>還有一條更快的路：只讀檔名。我的檔名固定寫成「日期時間 歸屬：標題｜關鍵字」，AI 先列出檔名，再從檔名裡篩，檔案內容不打開，光看檔名就知道是什麼。</p>
-  <p>檢索頁本身很省：AI 讀一張目錄，花的字數遠少於把每份檔案打開來看。它的代價是要維護，目錄跟實際檔案對不上時，AI 會照著錯的目錄去找。所以我讓程式從資料夾現況自動生成一部分目錄，例如每個技能包檔尾的檔案清單，後面會講到。</p>
+  <p>檢索頁本身很省：AI 讀一張目錄，花的字數遠少於把每份檔案打開來看。它的代價是要維護，目錄跟實際檔案對不上時，AI 會照著錯的目錄去找。所以我讓程式從資料夾現況自動生成一部分目錄，例如每個 Skill 檔尾的檔案清單，後面會講到。</p>
 </div></section>
 
 <section class="section" id="backlinks"><div class="inner">
@@ -348,15 +348,15 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 </div></section>
 
 <section class="section" id="skills"><div class="inner">
-  <h2>技能包：簡介是索引，檔案清單是目錄</h2>
-  <p>技能包是一個資料夾，裡面放一份主說明（SKILL.md）和需要時才讀的參考檔。我現在有 131 個技能包，全部加起來約 586 萬字，AI 不可能每次都讀完。</p>
-  <h3>每個技能包開頭的簡介，就是索引</h3>
-  <p>我的系統裡有一支程式，從每段簡介（description）裡把「使用者會怎麼說」抓出來當觸發詞。例如春總編（spring-editor，我的內容編輯技能包），簡介寫「當使用者提到寫脆文、寫方格子、做簡報⋯⋯」，程式就抓出「寫脆文」「寫方格子」「做簡報」這幾個詞，春總編一個包就抓出 81 個觸發詞。現在 131 個技能包共抓出 1,695 個觸發詞。</p>
-  <p>每次我送出一句話，系統會先拿這句話比對觸發詞，命中的話只告訴 AI「這幾個技能包可能有關，說明在這個路徑」，<b>最多五個，只給路徑，不給內容</b>。AI 判斷真的用得上，才去讀那個技能包。</p>
-  <h3>每個技能包的檔尾，有一份自動生成的檔案清單</h3>
-  <p>主說明開頭掛兩到四個標籤，檔尾列出這個技能包所有參考檔的連結。這樣一來，技能包自己就是一張小檢索頁：從標籤卡可以反向找到技能包，從技能包可以正向找到每一份參考檔。131 個技能包裡，目前 112 個已經有這份清單。</p>
+  <h2>Skills：簡介是索引，檔案清單是目錄</h2>
+  <p>Skills 是一個資料夾，裡面放一份主說明（SKILL.md）和需要時才讀的參考檔。我現在有 131 個 Skills，全部加起來約 586 萬字，AI 不可能每次都讀完。</p>
+  <h3>每個 Skill 開頭的簡介，就是索引</h3>
+  <p>我的系統裡有一支程式，從每段簡介（description）裡把「使用者會怎麼說」抓出來當觸發詞。例如春總編（spring-editor，我的內容編輯 Skills），簡介寫「當使用者提到寫脆文、寫方格子、做簡報⋯⋯」，程式就抓出「寫脆文」「寫方格子」「做簡報」這幾個詞，春總編一個包就抓出 81 個觸發詞。現在 131 個 Skills 共抓出 1,695 個觸發詞。</p>
+  <p>每次我送出一句話，系統會先拿這句話比對觸發詞，命中的話只告訴 AI「這幾個 Skills 可能有關，說明在這個路徑」，<b>最多五個，只給路徑，不給內容</b>。AI 判斷真的用得上，才去讀那個 Skills。</p>
+  <h3>每個 Skill 的檔尾，有一份自動生成的檔案清單</h3>
+  <p>主說明開頭掛兩到四個標籤，檔尾列出這個 Skill 所有參考檔的連結。這樣一來，Skills 自己就是一張小檢索頁：從標籤卡可以反向找到 Skills，從 Skills 可以正向找到每一份參考檔。131 個 Skills 裡，目前 112 個已經有這份清單。</p>
   <h3>用春總編來看：主說明裡有一張「做什麼，看哪一頁」</h3>
-  <p>春總編是我寫內容的技能包。它的主說明（SKILL.md）裡有一張表：我說要做什麼，AI 就去看哪一頁參考檔。</p>
+  <p>春總編是我寫內容的 Skills。它的主說明（SKILL.md）裡有一張表：我說要做什麼，AI 就去看哪一頁參考檔。</p>
   <div class="tablewrap"><table>
     <thead><tr><th>我說</th><th>AI 去看哪一頁</th></tr></thead>
     <tbody>
@@ -366,10 +366,10 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
       <tr><td>做簡報</td><td>簡報那頁（14-mode-presentation）</td></tr>
     </tbody>
   </table></div>
-  <p>寫脆文的時候，不用讀方格子那頁；寫到哪一種，才讀哪一頁。整個技能包約 24 萬字（2026 年 10 月 15 日統計），AI 每次只讀用得到的那一頁。</p>
+  <p>寫脆文的時候，不用讀方格子那頁；寫到哪一種，才讀哪一頁。整個 Skills 約 24 萬字（2026 年 10 月 15 日統計），AI 每次只讀用得到的那一頁。</p>
   <div class="bl-demo" data-demo="skill"><p class="bl-noscript">這裡是互動示範，需要開啟 JavaScript 才看得到。</p></div>
-  <div class="readmore near"><b>技能包是什麼、怎麼做，我另外寫過</b><ul>
-    <li><a href="../claude-skills-knowledge-assets/">Claude Skills 是什麼？把你的專業流程，變成 AI 能重複執行的知識資產</a>　這一段只講技能包怎麼被 AI 找到，那篇講技能包是什麼，以及怎麼把自己的流程做成技能包</li>
+  <div class="readmore near"><b>Skills 是什麼、怎麼做，我另外寫過</b><ul>
+    <li><a href="../claude-skills-knowledge-assets/">Claude Skills 是什麼？把你的專業流程，變成 AI 能重複執行的知識資產</a>　這一段只講 Skills 怎麼被 AI 找到，那篇講 Skills 是什麼，以及怎麼把自己的流程做成 Skills</li>
   </ul></div>
 </div></section>
 
@@ -403,8 +403,8 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 <section class="section" id="why-tag-wiki"><div class="inner">
   <h2>LLM Wiki、Tag Wiki、RAG 怎麼選：我自己用 Tag Wiki 的理由</h2>
   <p>先看四種連法長什麼樣子，順序跟這篇的講法一樣：</p>
-  <div class="xr" role="group" aria-label="文件雙向連結、技能包、LLM Wiki、Tag Wiki 四種連法的比較">
-    <div class="xr-three"><div class="xr-pane"><h4>① 文件之間的雙向連結</h4><svg viewBox="0 0 240 180" role="img" aria-label="文件直接互連：六份文件兩兩之間都有連結"><line x1="120" y1="28" x2="174" y2="59" stroke="#9aa5ae" stroke-width="1.5"/><line x1="120" y1="28" x2="174" y2="121" stroke="#9aa5ae" stroke-width="1.5"/><line x1="120" y1="28" x2="120" y2="152" stroke="#9aa5ae" stroke-width="1.5"/><line x1="120" y1="28" x2="66" y2="121" stroke="#9aa5ae" stroke-width="1.5"/><line x1="120" y1="28" x2="66" y2="59" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="59" x2="174" y2="121" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="59" x2="120" y2="152" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="59" x2="66" y2="121" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="59" x2="66" y2="59" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="121" x2="120" y2="152" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="121" x2="66" y2="121" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="121" x2="66" y2="59" stroke="#9aa5ae" stroke-width="1.5"/><line x1="120" y1="152" x2="66" y2="121" stroke="#9aa5ae" stroke-width="1.5"/><line x1="120" y1="152" x2="66" y2="59" stroke="#9aa5ae" stroke-width="1.5"/><line x1="66" y1="121" x2="66" y2="59" stroke="#9aa5ae" stroke-width="1.5"/><circle cx="120" cy="28" r="15" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="120" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#3a342d">A</text><circle cx="174" cy="59" r="15" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="174" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#3a342d">B</text><circle cx="174" cy="121" r="15" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="174" y="126" text-anchor="middle" font-size="14" font-weight="700" fill="#3a342d">C</text><circle cx="120" cy="152" r="15" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="120" y="157" text-anchor="middle" font-size="14" font-weight="700" fill="#3a342d">D</text><circle cx="66" cy="121" r="15" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="66" y="126" text-anchor="middle" font-size="14" font-weight="700" fill="#3a342d">E</text><circle cx="66" cy="59" r="15" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="66" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#3a342d">F</text></svg><p><b>文件直接連到文件</b>誰連誰，要一篇篇去找。準確性最高，管理成本也最高。</p></div><div class="xr-pane"><h4>② 技能包</h4><svg viewBox="0 0 240 180" role="img" aria-label="技能包：簡介是索引，主說明在判斷有關時才讀，檔尾列出所有參考檔的連結，參考檔用到才讀">
+  <div class="xr" role="group" aria-label="文件雙向連結、Skills、LLM Wiki、Tag Wiki 四種連法的比較">
+    <div class="xr-three"><div class="xr-pane"><h4>① 文件之間的雙向連結</h4><svg viewBox="0 0 240 180" role="img" aria-label="文件直接互連：六份文件兩兩之間都有連結"><line x1="120" y1="28" x2="174" y2="59" stroke="#9aa5ae" stroke-width="1.5"/><line x1="120" y1="28" x2="174" y2="121" stroke="#9aa5ae" stroke-width="1.5"/><line x1="120" y1="28" x2="120" y2="152" stroke="#9aa5ae" stroke-width="1.5"/><line x1="120" y1="28" x2="66" y2="121" stroke="#9aa5ae" stroke-width="1.5"/><line x1="120" y1="28" x2="66" y2="59" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="59" x2="174" y2="121" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="59" x2="120" y2="152" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="59" x2="66" y2="121" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="59" x2="66" y2="59" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="121" x2="120" y2="152" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="121" x2="66" y2="121" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="121" x2="66" y2="59" stroke="#9aa5ae" stroke-width="1.5"/><line x1="120" y1="152" x2="66" y2="121" stroke="#9aa5ae" stroke-width="1.5"/><line x1="120" y1="152" x2="66" y2="59" stroke="#9aa5ae" stroke-width="1.5"/><line x1="66" y1="121" x2="66" y2="59" stroke="#9aa5ae" stroke-width="1.5"/><circle cx="120" cy="28" r="15" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="120" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#3a342d">A</text><circle cx="174" cy="59" r="15" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="174" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#3a342d">B</text><circle cx="174" cy="121" r="15" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="174" y="126" text-anchor="middle" font-size="14" font-weight="700" fill="#3a342d">C</text><circle cx="120" cy="152" r="15" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="120" y="157" text-anchor="middle" font-size="14" font-weight="700" fill="#3a342d">D</text><circle cx="66" cy="121" r="15" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="66" y="126" text-anchor="middle" font-size="14" font-weight="700" fill="#3a342d">E</text><circle cx="66" cy="59" r="15" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="66" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#3a342d">F</text></svg><p><b>文件直接連到文件</b>誰連誰，要一篇篇去找。準確性最高，管理成本也最高。</p></div><div class="xr-pane"><h4>② Skills</h4><svg viewBox="0 0 240 180" role="img" aria-label="Skills：簡介是索引，主說明在判斷有關時才讀，檔尾列出所有參考檔的連結，參考檔用到才讀">
 <rect x="50" y="6" width="140" height="30" rx="8" fill="rgba(232,90,79,.12)" stroke="#e85a4f" stroke-width="2"/><text x="120" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#e85a4f">簡介（索引）</text>
 <line x1="120" y1="36" x2="120" y2="54" stroke="#6a635a" stroke-width="2"/>
 <rect x="50" y="54" width="140" height="30" rx="8" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="120" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#3a342d">春總編 SKILL.md</text>
@@ -422,7 +422,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 <text x="130" y="150" font-size="12" fill="#6a635a">AI 讀</text>
 <rect x="20" y="152" width="200" height="26" rx="6" fill="#faf5ec" stroke="#6a635a" stroke-width="1.5"/><text x="120" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#3a342d">原始資料（不改動）</text>
 </svg><p><b>AI 把原始資料寫成互相連結的頁面</b>交叉連結和維護交給 AI，另有規則文件告訴它結構和操作方式。</p></div><div class="xr-pane"><h4>④ Tag Wiki</h4><svg viewBox="0 0 240 180" role="img" aria-label="Tag Wiki：每篇文章只連到一到兩張標籤卡"><line x1="30" y1="140" x2="45" y2="46" stroke="#9aa5ae" stroke-width="1.5"/><line x1="66" y1="140" x2="45" y2="46" stroke="#9aa5ae" stroke-width="1.5"/><line x1="102" y1="140" x2="45" y2="46" stroke="#9aa5ae" stroke-width="1.5"/><line x1="102" y1="140" x2="120" y2="46" stroke="#9aa5ae" stroke-width="1.5"/><line x1="138" y1="140" x2="120" y2="46" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="140" x2="120" y2="46" stroke="#9aa5ae" stroke-width="1.5"/><line x1="174" y1="140" x2="195" y2="46" stroke="#9aa5ae" stroke-width="1.5"/><line x1="210" y1="140" x2="195" y2="46" stroke="#9aa5ae" stroke-width="1.5"/><rect x="11" y="18" width="68" height="28" rx="8" fill="rgba(95,117,83,.18)" stroke="#5f7553" stroke-width="2"/><text x="45" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#3f5a35">標籤卡 A</text><rect x="86" y="18" width="68" height="28" rx="8" fill="rgba(95,117,83,.18)" stroke="#5f7553" stroke-width="2"/><text x="120" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#3f5a35">標籤卡 B</text><rect x="161" y="18" width="68" height="28" rx="8" fill="rgba(95,117,83,.18)" stroke="#5f7553" stroke-width="2"/><text x="195" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#3f5a35">標籤卡 C</text><circle cx="30" cy="150" r="12" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="30" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#3a342d">文</text><circle cx="66" cy="150" r="12" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="66" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#3a342d">文</text><circle cx="102" cy="150" r="12" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="102" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#3a342d">文</text><circle cx="138" cy="150" r="12" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="138" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#3a342d">文</text><circle cx="174" cy="150" r="12" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="174" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#3a342d">文</text><circle cx="210" cy="150" r="12" fill="#faf5ec" stroke="#6a635a" stroke-width="2"/><text x="210" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#3a342d">文</text><text x="120" y="176" text-anchor="middle" font-size="12" fill="#6a635a">每篇文章</text></svg><p><b>每篇只連到幾張標籤卡</b>要找主題，從卡的反向連結把相關文章叫回來。</p></div></div>
-    <p class="xr-cap">從最簡單的開始：①文件連文件，②技能包用簡介當索引、檔尾清單當目錄，③由 AI 去連，④文件只連到標籤卡。</p>
+    <p class="xr-cap">從最簡單的開始：①文件連文件，②Skills 用簡介當索引、檔尾清單當目錄，③由 AI 去連，④文件只連到標籤卡。</p>
   </div>
   <p>LLM Wiki、Tag Wiki，再加上 RAG，我自己的整理是：</p>
   <div class="tablewrap"><table>
@@ -435,8 +435,8 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
   </table></div>
   <p>我在 2026 年 6 月寫下的初估是：一千篇以內可以用 LLM Wiki 式，一千到一萬篇 Tag Wiki 還不錯，一萬篇以上可能要用 RAG。</p>
   <div class="caveat"><b>這是我個人當時的初估，沒有定量</b>具體量級會隨環境、需求、模型能力一直改變。以前 AI 一次能讀的量很小，現在有的模型已經到一百萬 token（AI 計算長度的單位），說不定下個月就是一千萬，這條線也會跟著移動。</div>
-  <p>而且這三種可以互相應用。我的知識庫用 Tag Wiki 管標籤，同時也建了向量索引（依意思找資料的做法，可以當成 RAG 的檢索那一步），用來找「忘了當時用什麼詞、只記得意思」的資料。技能包則跟標籤卡連在同一張網上。</p>
-  <p>我選 Tag Wiki，理由是我自己的情況：資料已經七千多份，橫跨很多個客戶和主題，我需要的是低成本、可以大量維護的方式。標籤負責把資料聚起來，技能包負責把資料用起來。</p>
+  <p>而且這三種可以互相應用。我的知識庫用 Tag Wiki 管標籤，同時也建了向量索引（依意思找資料的做法，可以當成 RAG 的檢索那一步），用來找「忘了當時用什麼詞、只記得意思」的資料。Skills 則跟標籤卡連在同一張網上。</p>
+  <p>我選 Tag Wiki，理由是我自己的情況：資料已經七千多份，橫跨很多個客戶和主題，我需要的是低成本、可以大量維護的方式。標籤負責把資料聚起來，Skills 負責把資料用起來。</p>
   <div class="readmore near"><b>RAG 本身怎麼查，我另外整理過</b><ul>
     <li><a href="../rag-three-retrieval-modes/">把資料丟給 AI，它其實沒有全部看完：RAG 的三種查法與怎麼選</a>　這一段只把 RAG 當成三種做法之一，那篇講 RAG 的三種查法，以及各自適合什麼情況</li>
   </ul></div>
@@ -445,7 +445,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 <section class="section" id="progressive"><div class="inner">
   <h2>漸進式載入：先讀簡介，用到才讀全文</h2>
   <p>前面講的檢索頁、雙向連結、三種應用，最後都是為了同一件事：AI 不用一次讀完全部，需要什麼讀什麼。這叫漸進式載入（progressive disclosure，也有人叫按需載入）。</p>
-  <p>技能包是最清楚的例子，分三層：</p>
+  <p>Skills 是最清楚的例子，分三層：</p>
   <div class="tablewrap"><table>
     <thead><tr><th>層</th><th>內容</th><th>什麼時候讀</th></tr></thead>
     <tbody>
@@ -455,7 +455,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
     </tbody>
   </table></div>
   <p>我在課堂上用看海報來比喻。走過電影海報，先被大標題吸引，知道這部電影在演什麼；走近一點，看到劇情簡介、卡司；想知道更多，就掃海報上的 QR code 去官網。需要什麼，再載入什麼。</p>
-  <p>以我的技能包為例，全部約 586 萬字，主說明約 115 萬字，名稱、簡介這些開頭欄位加起來約 5.6 萬字（2026 年 10 月 15 日盤點）；路由每次只提示最多五個候選技能包的路徑，這裡算的只是技能包的提示，AI 的上下文還有其他內容。</p>
+  <p>以我的 Skills 為例，全部約 586 萬字，主說明約 115 萬字，名稱、簡介這些開頭欄位加起來約 5.6 萬字（2026 年 10 月 15 日盤點）；路由每次只提示最多五個候選 Skills 的路徑，這裡算的只是 Skills 的提示，AI 的上下文還有其他內容。</p>
   <p>漸進式載入成立的前提，是 AI 知道「下一層在哪裡」。簡介要寫清楚什麼時候該用、主說明要寫清楚什麼時候去讀哪一份參考檔、檢索頁要跟實際檔案對得上。這就是為什麼前面先講檢索頁和雙向連結。</p>
 </div></section>
 
@@ -473,12 +473,12 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
   <ol>
     <li>告訴你的 AI：「以後找資料，先讀檢索頁，找不到再搜全部。」</li>
     <li>從第 3 題挑出的詞裡選幾個當標籤，每個標籤寫一句定義，之後只用這幾個。</li>
-    <li>如果你有技能包，檢查每個技能包的簡介裡有沒有寫「使用者會怎麼說的時候用它」。</li>
+    <li>如果你有 Skills，檢查每個 Skill 的簡介裡有沒有寫「使用者會怎麼說的時候用它」。</li>
   </ol>
 </div></section>
 
 <section class="section" id="limits"><div class="inner">
-  <h2>檢索頁與技能包路由，哪裡有把握、哪裡還沒有</h2>
+  <h2>檢索頁與 Skills 路由，哪裡有把握、哪裡還沒有</h2>
   <ul>
     <li><b>觸發詞比對會漏。</b>它比的是字面，同一個意思換個說法就可能對不上。路由上線測試時就遇過「幫我把這段錄音轉成文字」沒有命中，補了詞才過。所以我把它定位成加速器，沒命中時，AI 還是要回頭查目錄。</li>
     <li><b>檢索頁要維護。</b>手寫的目錄會過期，我能自動生成的就自動生成，手寫的靠每月健檢。</li>
@@ -486,13 +486,13 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
   </ul>
   <p>靜態的文件找得到之後，下一步是讓好幾個 AI 互相分工、彼此交接，這是 AI 系列課第四堂第 3 篇要講的事。</p>
   <div class="readmore"><b>這篇提到過的</b><ul>
-    <li><a href="../claude-skills-knowledge-assets/">Claude Skills 是什麼？把你的專業流程，變成 AI 能重複執行的知識資產</a>　想自己做技能包，從這篇開始</li>
+    <li><a href="../claude-skills-knowledge-assets/">Claude Skills 是什麼？把你的專業流程，變成 AI 能重複執行的知識資產</a>　想自己做 Skills，從這篇開始</li>
     <li><a href="../tag-wiki-method/">資料越堆越多，AI 反而找不到怎麼辦？：標籤連結法 Tag Wiki</a>　想建自己的標籤字典，看這篇</li>
     <li><a href="../rag-three-retrieval-modes/">把資料丟給 AI，它其實沒有全部看完：RAG 的三種查法與怎麼選</a>　資料多到要用 RAG 時，看這篇</li>
   </ul>
   <b style="margin-top:16px">再往前後延伸</b><ul>
     <li><a href="../diary-driven-agent-3x4-v2/">3X4 資料整理法新版：三種日記我改了</a>　往前：第四堂第 1 篇，資料要先寫進對的地方，才有東西可以檢索</li>
-    <li><a href="../docs-as-system-design-agent/">文件就是系統：非工程師怎麼設計 Agent 框架</a>　往後：把規則檔、角色檔、技能包組成一整套框架</li>
+    <li><a href="../docs-as-system-design-agent/">文件就是系統：非工程師怎麼設計 Agent 框架</a>　往後：把規則檔、角色檔、Skills 組成一整套框架</li>
   </ul></div>
 </div></section>
 
@@ -510,7 +510,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
       <a href="https://www.threads.com/@jiang_yude_coach" target="_blank" rel="noopener">Threads ↗</a>
       <a href="https://vocus.cc/salon/Jiang_Coach" target="_blank" rel="noopener">方格子 ↗</a>
     </div>
-    <div class="footer-note">這是一篇教學文章，整理我對「資料越存越多，怎麼讓 AI 找得到？｜LLM Wiki、技能包、Tag Wiki 的檢索頁、雙向連結與漸進式載入」的看法，供你參考。</div>
+    <div class="footer-note">這是一篇教學文章，整理我對「資料越存越多，怎麼讓 AI 找得到？｜LLM Wiki、Skills、Tag Wiki 的檢索頁、雙向連結與漸進式載入」的看法，供你參考。</div>
   </div>
 </footer>
 
