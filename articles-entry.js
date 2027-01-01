@@ -28,6 +28,9 @@ window.ARTICLE_ENTRIES = [
       "claude-projects-one-knowledge-base",            // Claude 專案 Projects 是什麼？
       "claude-where-you-work-test-copy",               // Claude 可以在哪些地方用？
       "claude-101-whats-next-badge",                   // Claude 101 讀完之後接下來是什麼？
+      "ai-save-the-back-and-forth",                    // Claude 技能 Skills 怎麼開始做？
+      "teach-ai-to-fact-check",                        // Claude 給的數字，怎麼確定是對的？
+      "ai-research-three-ways",                        // Claude 子代理是什麼？
       "ai-check-your-prompt-4d",                       // Claude 4D 框架是什麼？
       "ai-employee-experienced-managers",              // AI 員工誰帶得好？有經驗的主管可能更有優勢
       "ai-agent-gap-fde",                              // AI 跑很快，企業跟很慢，中間的落差誰來補？

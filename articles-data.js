@@ -213,6 +213,44 @@ window.ARTICLES = [
   },
 
   {
+    id: "ai-research-three-ways",
+    url: "articles/ai-research-three-ways/",
+    date: "2026-12-31",
+    updated: "2026-12-31",
+    title: "Claude 子代理是什麼？｜請 AI 查評價，官網、好評、負評分三路查，最後再合起來比",
+    problem: "請 AI 查評價，結果容易一面倒。",
+    audience: "買東西、選工具前會請 AI 查評價的人。",
+    summary: "Claude Code 的子代理是什麼，什麼時候用得到？官方課說它有自己的工作空間，只把重點交回來。這篇用查評價當例子，官網、好評、負評分三路查，附子代理版和一般聊天視窗版的提示詞。",
+    tags: {
+      topic: ["AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章", "Claude 官方教學系列"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["how-ai-connects-software", "ai-check-your-prompt-4d", "let-ai-review-itself"],
+    cover: { wide: "images/articles/ai-research-three-ways-cover.jpg" }
+  },
+
+  {
+    id: "ai-save-the-back-and-forth",
+    url: "articles/ai-save-the-back-and-forth/",
+    date: "2026-12-31",
+    updated: "2026-12-31",
+    title: "Claude 技能 Skills 怎麼開始做？｜把改了三小時的對話整理成紀錄，下次照著做",
+    problem: "跟 AI 來回改很久才滿意，下次又要從頭講。",
+    audience: "常請 AI 寫東西、每次都要重新交代的人。",
+    summary: "Claude 的技能 Skills 是什麼，內容要從哪裡來？官方課的做法是先一起把事情做對，再請 Claude 存成技能。這篇講怎麼把來回改很久的對話整理成紀錄，再變成 Skills，附可複製的提示詞。",
+    tags: {
+      topic: ["AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章", "Claude 官方教學系列"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["my-ai-editor-skill-basic", "ai-check-your-prompt-4d", "let-ai-review-itself"],
+    cover: { wide: "images/articles/ai-save-the-back-and-forth-cover.jpg" }
+  },
+
+  {
     id: "from-like-save-to-like-apply",
     url: "articles/from-like-save-to-like-apply/",
     date: "2026-12-31",
@@ -229,6 +267,25 @@ window.ARTICLES = [
     external: { threads: null, vocus: null },
     related: ["three-skills-2027-lauren-tan", "claude-in-chrome-upload-video", "ai-checks-line-oa-inbox", "how-to-use-my-articles"],
     cover: { wide: "images/articles/from-like-save-to-like-apply-cover.jpg" }
+  },
+
+  {
+    id: "teach-ai-to-fact-check",
+    url: "articles/teach-ai-to-fact-check/",
+    date: "2026-12-31",
+    updated: "2026-12-31",
+    title: "Claude 給的數字，怎麼確定是對的？｜先問來源，再請另一家 AI 檢查，哪些還要自己看",
+    problem: "AI 給的數字看起來很合理，不知道能不能相信。",
+    audience: "會用 AI 整理資料、寫報告的人。",
+    summary: "Claude 給的數字看起來很合理，怎麼確定是對的？官方課教我們先問來源、打開來核對。這篇講怎麼請 AI 自己核實、再找另一家 AI 檢查，你只看有問題的那幾個，附可複製的提示詞。",
+    tags: {
+      topic: ["AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章", "Claude 官方教學系列"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["let-ai-review-itself", "cross-ai-review-both-wrong", "ai-check-your-prompt-4d"],
+    cover: { wide: "images/articles/teach-ai-to-fact-check-cover.jpg" }
   },
 
   {
