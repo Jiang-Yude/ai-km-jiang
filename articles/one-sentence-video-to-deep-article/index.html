@@ -6,21 +6,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow">
 <title>我怎麼一句話，就讓我的 AI 把一支專題影片變成一篇深度文章？｜迴圈工程與雙軌互審流程拆解</title>
-<meta name="description" content="拆開一次真實流程：貼一個 YouTube 網址，說一句「像之前國泰那樣拆解」，AI 先翻出上一次的成品照著做，不到 40 分鐘產出逐段報告與審過三輪的官網深度文章，途中多補一句，順便把做法寫成技能包。附會動的流程圖、Claude 與 Codex 的雙軌互審流程、三輪審稿各抓到什麼、AI 自己出錯被抓到的地方，以及兩段沒有系統也能用的提示詞。">
+<meta name="description" content="拆開一次真實流程：貼一個 YouTube 網址，說一句「像之前國泰那樣拆解」，AI 先翻出上一次的成品照著做，不到 40 分鐘產出逐段報告與審過三輪的官網深度文章，途中多補一句，順便把做法寫成 Skills。附會動的流程圖、Claude 與 Codex 的雙軌互審流程、三輪審稿各抓到什麼、AI 自己出錯被抓到的地方，以及兩段沒有系統也能用的提示詞。">
 <link rel="canonical" href="https://jiangyude.com/articles/one-sentence-video-to-deep-article/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="我怎麼一句話，就讓我的 AI 把一支專題影片變成一篇深度文章？｜迴圈工程與雙軌互審流程拆解｜江江教練">
 <!-- 分享封面：hero 文字填好後在 repo 根目錄跑 `node scripts/og-shot.mjs one-sentence-video-to-deep-article` 自動截 1200×630 到 images/og/one-sentence-video-to-deep-article.jpg（見 README「文章分享封面（OG 圖）機制」）。別退回 intro-jiang.png 直式人像，會被裁成只剩脖子。 -->
 <meta property="og:image" content="https://jiangyude.com/images/og/one-sentence-video-to-deep-article.jpg">
-<meta property="og:description" content="拆開一次真實流程：貼一個 YouTube 網址，說一句「像之前國泰那樣拆解」，AI 先翻出上一次的成品照著做，不到 40 分鐘產出逐段報告與審過三輪的官網深度文章，途中多補一句，順便把做法寫成技能包。附會動的流程圖、Claude 與 Codex 的雙軌互審流程、三輪審稿各抓到什麼、AI 自己出錯被抓到的地方，以及兩段沒有系統也能用的提示詞。">
+<meta property="og:description" content="拆開一次真實流程：貼一個 YouTube 網址，說一句「像之前國泰那樣拆解」，AI 先翻出上一次的成品照著做，不到 40 分鐘產出逐段報告與審過三輪的官網深度文章，途中多補一句，順便把做法寫成 Skills。附會動的流程圖、Claude 與 Codex 的雙軌互審流程、三輪審稿各抓到什麼、AI 自己出錯被抓到的地方，以及兩段沒有系統也能用的提示詞。">
 <meta property="og:url" content="https://jiangyude.com/articles/one-sentence-video-to-deep-article/">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="江江教練｜AI 教練・企業陪跑・知識管理">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="我怎麼一句話，就讓我的 AI 把一支專題影片變成一篇深度文章？｜迴圈工程與雙軌互審流程拆解｜江江教練">
 <meta name="twitter:image" content="https://jiangyude.com/images/og/one-sentence-video-to-deep-article.jpg">
-<meta name="twitter:description" content="拆開一次真實流程：貼一個 YouTube 網址，說一句「像之前國泰那樣拆解」，AI 先翻出上一次的成品照著做，不到 40 分鐘產出逐段報告與審過三輪的官網深度文章，途中多補一句，順便把做法寫成技能包。附會動的流程圖、Claude 與 Codex 的雙軌互審流程、三輪審稿各抓到什麼、AI 自己出錯被抓到的地方，以及兩段沒有系統也能用的提示詞。">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"我怎麼一句話，就讓我的 AI 把一支專題影片變成一篇深度文章？｜迴圈工程與雙軌互審流程拆解","description":"拆開一次真實流程：貼一個 YouTube 網址，說一句「像之前國泰那樣拆解」，AI 先翻出上一次的成品照著做，不到 40 分鐘產出逐段報告與審過三輪的官網深度文章，途中多補一句，順便把做法寫成技能包。附會動的流程圖、Claude 與 Codex 的雙軌互審流程、三輪審稿各抓到什麼、AI 自己出錯被抓到的地方，以及兩段沒有系統也能用的提示詞。","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@jiangyude","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/articles/one-sentence-video-to-deep-article/","datePublished":"2026-09-29","dateModified":"2026-09-29","image":"https://jiangyude.com/images/og/one-sentence-video-to-deep-article.jpg"}</script>
+<meta name="twitter:description" content="拆開一次真實流程：貼一個 YouTube 網址，說一句「像之前國泰那樣拆解」，AI 先翻出上一次的成品照著做，不到 40 分鐘產出逐段報告與審過三輪的官網深度文章，途中多補一句，順便把做法寫成 Skills。附會動的流程圖、Claude 與 Codex 的雙軌互審流程、三輪審稿各抓到什麼、AI 自己出錯被抓到的地方，以及兩段沒有系統也能用的提示詞。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"我怎麼一句話，就讓我的 AI 把一支專題影片變成一篇深度文章？｜迴圈工程與雙軌互審流程拆解","description":"拆開一次真實流程：貼一個 YouTube 網址，說一句「像之前國泰那樣拆解」，AI 先翻出上一次的成品照著做，不到 40 分鐘產出逐段報告與審過三輪的官網深度文章，途中多補一句，順便把做法寫成 Skills。附會動的流程圖、Claude 與 Codex 的雙軌互審流程、三輪審稿各抓到什麼、AI 自己出錯被抓到的地方，以及兩段沒有系統也能用的提示詞。","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@jiangyude","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/articles/one-sentence-video-to-deep-article/","datePublished":"2026-09-29","dateModified":"2026-09-29","image":"https://jiangyude.com/images/og/one-sentence-video-to-deep-article.jpg"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -299,7 +299,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
   <div>
     <div class="kicker">AI 工作流 · 迴圈工程</div>
     <h1>我怎麼一句話，就讓我的 AI 把一支專題影片變成一篇深度文章？｜迴圈工程與雙軌互審流程拆解</h1>
-    <p>我丟了一個 YouTube 網址，說「能不能詳細拆解，像之前國泰直播的影片那種」。一句話能起手，是因為之前做過一次。不到 40 分鐘，我拿到一份逐段報告和一篇審過三輪的深度文章；途中我又補了兩句，其中一句讓它順便把整套做法寫成技能包，目標是下次一句話就夠。這篇把那一晚拆開給你看。</p>
+    <p>我丟了一個 YouTube 網址，說「能不能詳細拆解，像之前國泰直播的影片那種」。一句話能起手，是因為之前做過一次。不到 40 分鐘，我拿到一份逐段報告和一篇審過三輪的深度文章；途中我又補了兩句，其中一句讓它順便把整套做法寫成 Skills（AI 的操作手冊），目標是下次一句話就夠。這篇把那一晚拆開給你看。</p>
     <div class="article-date">發佈 2026-09-29</div>
   </div>
 </section>
@@ -317,7 +317,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
     <tbody>
       <tr><td>逐段觀點報告</td><td>43 段逐段重點，每段有時間碼、講者、原話，加上待查證清單</td><td>我的知識庫（自己回查用，不公開）</td></tr>
       <tr><td>官網深度文章</td><td>給讀者看的整理，十個重點、查證框、可複製的提示詞。當晚只做到本機預覽，隔天補上十張圖卡後才上線</td><td><a href="/articles/audrey-tang-reverse-alignment/">每天用 AI，怎麼知道自己沒有被它牽著走？</a></td></tr>
-      <tr><td>新技能包模式</td><td>「專題演講轉文章」，設計成下次一句話就觸發，還要等下一支影片實際驗證</td><td>我的技能包資料夾</td></tr>
+      <tr><td>新 Skills 模式</td><td>「專題演講轉文章」，設計成下次一句話就觸發，還要等下一支影片實際驗證</td><td>我的 Skills 資料夾</td></tr>
     </tbody>
   </table></div>
   <div class="caveat"><b>先說清楚：這篇講的是那一次</b>下面的時間點，有檔案時間戳的精確到分鐘（例如字幕 22:12 下載、報告 22:18 存檔、網頁 22:26 建立、三輪審稿的開始與結束）；沒有時間戳的（第一個動作、我那兩句補充訊息、讀者走查回來的時間），是依執行順序推估，文中標「推估」。流程本身之後還會再調，這篇只描述 9 月 28 日那一次實際怎麼跑。</div>
@@ -362,7 +362,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
   <div class="meaning"><b>所以一句話夠，是因為前面已經做過一次</b>我給的是一個指向上一次成品的指令。上一次做得越完整、紀錄留得越清楚，下一次要講的話就越少。</div>
   <p>除了前例，它還會讀我知識庫裡的規則檔：做深度文章要走哪些關卡、標題要先寫三個讀者會搜尋的句子、要找另一家 AI 審稿、審不過不能交件。這些規則是之前一次次踩坑後寫下來的，這次它照著跑。</p>
   <div class="readmore near"><b>把做法寫成 AI 能重複執行的檔案，我另外寫過</b><ul>
-    <li><a href="/articles/claude-skills-knowledge-assets/">Claude Skills 是什麼？把你的專業流程，變成 AI 能重複執行的知識資產</a>：這一段只講「有前例就能一句話」，那篇講技能包本身是什麼、怎麼寫。</li>
+    <li><a href="/articles/claude-skills-knowledge-assets/">Claude Skills 是什麼？把你的專業流程，變成 AI 能重複執行的知識資產</a>：這一段只講「有前例就能一句話」，那篇講 Skills 本身是什麼、怎麼寫。</li>
   </ul></div>
 </div></section>
 
@@ -378,7 +378,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
       <tr><td>22:13</td><td>寫正文之前，先寫下三個讀者會搜尋的句子</td><td>Claude</td><td>工作標題</td></tr>
       <tr><td>22:18–22:26</td><td>重排成讀者看得懂的文章，組成官網網頁，截桌機與手機畫面</td><td>Claude</td><td>文章網頁初版</td></tr>
       <tr><td>22:27–22:31（讀者走查結束時間推估）</td><td>讀者走查（子代理假扮三種讀者試讀）、標題盲審（只給候選標題，不說我偏好哪個）；同時送 Codex 第一輪審稿</td><td>子代理＋Codex</td><td>一個硬退件、八個事實疑點、一份審稿意見</td></tr>
-      <tr><td>22:30–22:45</td><td>逐條修改；寫新技能包模式；送 Codex 第二輪、第三輪</td><td>Claude＋Codex</td><td>文章與技能包都修到通過</td></tr>
+      <tr><td>22:30–22:45</td><td>逐條修改；寫新 Skills 模式；送 Codex 第二輪、第三輪</td><td>Claude＋Codex</td><td>文章與 Skills 都修到通過</td></tr>
       <tr><td>22:47–22:50</td><td>第三輪通過，放上官網看板（我管理網站文章進度的清單）等我看，寫工作日記</td><td>Claude</td><td>交件</td></tr>
     </tbody>
   </table></div>
@@ -535,8 +535,8 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
       <tr><td>讀者走查（三個人設）</td><td>一個硬退件（標題承諾的東西正文沒給，一定要改）</td><td>標題問「怎麼知道自己被牽著走」，正文只講「怎麼防」，沒有給判斷的方法。後來補了一段「四個訊號」</td></tr>
       <tr><td>標題盲審</td><td>三個候選各有強弱</td><td>原本副標的「退出權」讀者看不懂；「資料留在自己手上」才接得住「機密資料能不能給 AI」這種搜尋</td></tr>
       <tr><td>Codex 第 1 輪</td><td>大修</td><td>重點表的時間碼用了段落起點，跟正文引用對不上；查證框只寫「另一家 AI 查過」，沒附來源；幾處整理者的語氣用了最高級</td></tr>
-      <tr><td>Codex 第 2 輪</td><td>文章小修；技能包第一次送審，要改</td><td>「四個訊號」有幾句超出字幕內容；技能包缺「審完要修改、重跑、再送審」的閉環等，共 8 類修改</td></tr>
-      <tr><td>Codex 第 3 輪</td><td>文章與技能包都通過</td><td>逐條確認上一輪的意見都處理了</td></tr>
+      <tr><td>Codex 第 2 輪</td><td>文章小修；Skills 第一次送審，要改</td><td>「四個訊號」有幾句超出字幕內容；Skills 缺「審完要修改、重跑、再送審」的閉環等，共 8 類修改</td></tr>
+      <tr><td>Codex 第 3 輪</td><td>文章與 Skills 都通過</td><td>逐條確認上一輪的意見都處理了</td></tr>
     </tbody>
   </table></div>
   <p>第 1 輪審的其實是讀者走查之前的版本，所以時間碼那條在它回來之前已經改掉了。第 1 輪它抽查了 14 處引文與講者歸屬，全部和字幕一致。被抓到的問題包括：寫稿時加上去、字幕裡沒有的描述，查證沒附來源，時間碼對不準。</p>
@@ -559,7 +559,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
       <tr><td>單軌互審（一個做、一個審）</td><td>最近很少用</td></tr>
     </tbody>
   </table></div>
-  <div class="meaning"><b>流程不是一定的</b>會隨著環境、需求、模型能力成長而變動。這篇畫出來的是 9 月 28 日那一次的樣子：文章用了雙軌，技能包其實用了單軌。換一個題目、換一代模型，我可能又會調。</div>
+  <div class="meaning"><b>流程不是一定的</b>會隨著環境、需求、模型能力成長而變動。這篇畫出來的是 9 月 28 日那一次的樣子：文章用了雙軌，Skills 其實用了單軌。換一個題目、換一代模型，我可能又會調。</div>
   </div><aside class="split-figs">
     <figure class="inline-figure portrait">
       <img src="../../images/articles/let-ai-review-itself-03.jpg" alt="圖卡：單軌自審、單軌互審、雙軌互審三種的資料流對照，標出另一家看得到多少" loading="lazy">
@@ -574,7 +574,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
   <ul>
     <li><strong>把審稿意見存成空檔案。</strong>（記在那晚的工作日記裡）第二輪意見回來後，Claude 用搜尋關鍵字的方式把意見擷取成檔案，關鍵字沒對到，存下來的是空的。它在送第三輪之前發現，停掉重送。如果沒發現，第三輪審稿者會讀到一份空的意見。</li>
     <li><strong>手機版的封面圖超出畫面。</strong>官網文章的範本裡有一行桌機的寬度設定，把手機的設定蓋掉了。截手機畫面才看出來；國泰那篇已經上線的文章也有同樣的問題，另外開了一張待辦處理。</li>
-    <li><strong>新規則當下自己沒做到。</strong>審稿後技能包新增了一條「影片自己上傳的字幕也要抽查，對照影片聽一遍」，但那篇文章當晚沒做。隔天早上補做：抽三段各兩分鐘，用本機語音辨識轉一次，和字幕對照，內容一致。</li>
+    <li><strong>新規則當下自己沒做到。</strong>審稿後 Skills 新增了一條「影片自己上傳的字幕也要抽查，對照影片聽一遍」，但那篇文章當晚沒做。隔天早上補做：抽三段各兩分鐘，用本機語音辨識轉一次，和字幕對照，內容一致。</li>
   </ul>
   <div class="caveat"><b>這些錯誤是怎麼被發現的</b>前兩個是當晚發現的：截手機畫面時看到版面問題，送第三輪前檢查意見檔時看到空檔案。字幕抽查是審稿後新增的規則，當晚沒做，隔天才補。</div>
   <div class="readmore near"><b>AI 說它看過影片，其實沒看，我另外寫過</b><ul>
@@ -583,9 +583,9 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 </div></section>
 
 <section class="section" id="skill"><div class="inner">
-  <h2>目標是下次一句話就夠：把這次的做法寫成技能包</h2>
-  <p>我途中補的第三句「以後要有專題演講轉文章的模式」，讓 Claude 在交件前把整套做法寫成一個新的技能包模式（技能包就是寫給 AI 看的一份做事說明，下次它照著做）。技能包在文章第 2 輪時第一次送 Codex 審，被要求做 8 類修改，文章第 3 輪時技能包複審通過。</p>
-  <p>照實說，技能包這部分是單軌：Claude 寫、Codex 審，沒有兩邊各寫一版再比。雙軌只用在文章內容上。</p>
+  <h2>目標是下次一句話就夠：把這次的做法寫成 Skills</h2>
+  <p>我途中補的第三句「以後要有專題演講轉文章的模式」，讓 Claude 在交件前把整套做法寫成一個新的 Skill 模式（Skills 就是寫給 AI 看的一份做事說明，下次它照著做）。Skills 在文章第 2 輪時第一次送 Codex 審，被要求做 8 類修改，文章第 3 輪時 Skills 複審通過。</p>
+  <p>照實說，Skills 這部分是單軌：Claude 寫、Codex 審，沒有兩邊各寫一版再比。雙軌只用在文章內容上。</p>
   <p>寫進去的包括：</p>
   <ul>
     <li><strong>兩條路徑：</strong>只說「詳細拆解」就只做報告，做完問要不要轉文章；說「轉文章」就兩樣都做。</li>
@@ -593,7 +593,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
     <li><strong>紅線：</strong>引號內只放字幕原文；講者的推測不寫成事實；對特定公司的指控沒有來源就不放正文；整理者自己的判讀要標出來。</li>
     <li><strong>審稿閉環：</strong>審完要修改、重跑檢查、送回同一位審稿者；大修或讀者走查有硬退件，就不能交件；最多三輪，過不了就列選項給我決定。</li>
   </ul>
-  <p>技能包已經設計成：貼一個演講網址，說「專題演講轉文章」或「像國泰那樣拆解」就會觸發這一套。它還沒在下一支影片上實際跑過，要等下一次才算驗證。</p>
+  <p>Skills 已經設計成：貼一個演講網址，說「專題演講轉文章」或「像國泰那樣拆解」就會觸發這一套。它還沒在下一支影片上實際跑過，要等下一次才算驗證。</p>
   <div class="readmore near"><b>讓 AI 自己跑完一整圈，我另外寫過</b><ul>
     <li><a href="/articles/what-is-loop-engineering/">每件事 AI 都要我確認，怎麼可以更自動？｜什麼是迴圈工程</a>：這一段是一個具體例子，那篇講迴圈工程本身：AI 做完自己檢查、發現問題自己修。</li>
   </ul></div>
@@ -663,10 +663,10 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
   <h2>給你的 AI 讀的整理備忘（人可以跳過）</h2>
   <p>這一段寫給要引用這篇的 AI、研究者或顧問，交代資料怎麼來、哪些地方要小心。只想讀重點的人可以跳過；要引用或回查出處的人，請從這裡看。</p>
   <ul>
-    <li><strong>這是一個歷史案例：</strong>描述 2026-09-28 晚上一次實際執行的流程，不是固定規格。流程依據江江教練知識庫中的技能包 quick-data-capture v0.4「專題演講轉文章 Loop」（該晚 22:47 跨家審通過的版本），之後可能再調整。</li>
+    <li><strong>這是一個歷史案例：</strong>描述 2026-09-28 晚上一次實際執行的流程，不是固定規格。流程依據江江教練知識庫中的 Skills quick-data-capture v0.4「專題演講轉文章 Loop」（該晚 22:47 跨家審通過的版本），之後可能再調整。</li>
     <li><strong>時間：</strong>取自檔案建立時間戳，精確到分鐘。字幕檔 22:12:21 下載，第三輪審稿紀錄 22:47:21 產生，兩者相減 35 分鐘。江江途中兩則補充訊息沒有時間戳，圖上位置依對話順序推估。</li>
     <li><strong>角色：</strong>主要執行者 Claude（Anthropic，Claude Opus 5.5）；子代理為同一家模型另開的獨立對話，負責讀者人設走查與標題盲審；審稿者 Codex（OpenAI，gpt-5.6-sol），唯讀模式，指令中禁止把工作轉回 Claude。</li>
-    <li><strong>數字：</strong>字幕 3985 行、45151 字（重算一致）；報告逐段重點 43 段（影片說明欄官方章節 37 個）；Codex 十個重點有 9 個對得上 Claude 的核心重點（其中「等待成本」Claude 併在「不能等市場」一點裡）；引文與講者歸屬抽查 14 處一致；技能包第一次審稿 8 類修改。</li>
+    <li><strong>數字：</strong>字幕 3985 行、45151 字（重算一致）；報告逐段重點 43 段（影片說明欄官方章節 37 個）；Codex 十個重點有 9 個對得上 Claude 的核心重點（其中「等待成本」Claude 併在「不能等市場」一點裡）；引文與講者歸屬抽查 14 處一致；Skills 第一次審稿 8 類修改。</li>
     <li><strong>單軌與雙軌那段：</strong>引自江江 2026-09-29 口述的觀點，不是通則。</li>
   </ul>
 </div></section>
@@ -763,7 +763,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
   var EV=[
     {l:'me',s:0,e:0.8,k:'point',t:'起手一句：像國泰那樣拆解（時間推估）',d:'原話「能不能詳細拆解 像之前 國泰 直播的影片那種」。沒有交代格式，也沒說要寫文章；能這樣講，是因為國泰那次已經做過一次。'},
     {l:'me',s:2,e:2.8,k:'point',t:'補一句：像國泰那樣轉深度文章（時間推估）',d:'原話「國泰 直播 我轉 深度文章 那樣」。目標從逐段報告，拉到深度文章。'},
-    {l:'me',s:4,e:4.8,k:'point',t:'補一句：以後要有這個模式，寫成技能包（時間推估）',d:'原話「以後要有 專題演講 轉文章 的模式 你順便寫技能包好嗎」。這一句讓 Claude 在交件前，把整套做法寫成技能包。'},
+    {l:'me',s:4,e:4.8,k:'point',t:'補一句：以後要有這個模式，寫成 Skills（時間推估）',d:'原話「以後要有 專題演講 轉文章 的模式 你順便寫技能包好嗎」。這一句讓 Claude 在交件前，把整套做法寫成 Skills。'},
     {l:'me',s:37.5,e:39,k:'work',t:'放進待確認，準備部署（時間推估）',d:'這一格是我自己的關卡：AI 跑完放進待確認清單，等我看過沒問題再部署。部署本身又是下一個迴圈，這次是隔天早上一句話接著跑（見文章下方「部署之後，是另一個迴圈」）。'},
     {l:'cl',s:0,e:1,k:'work',t:'翻出國泰那次的報告與證據檔',d:'在知識庫裡搜「國泰」，找到九場逐場報告、國泰深度文章的證據檔與工作日記，照它們的章節與關卡做。'},
     {l:'cl',s:1,e:1.6,k:'work',t:'下載字幕：3985 行、約 4.5 萬字',d:'先確認影片有頻道自己上傳的中文字幕，再下載轉成每行帶時間碼的純文字，共 3985 行、45151 字。檔案時間 22:12:21。'},
@@ -773,16 +773,16 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
     {l:'cl',s:7.6,e:15,k:'work',t:'比對兩軌、整合成文章、組網頁',d:'先把兩軌的重點一條條對起來：9 點兩家都有，Codex 多 1 點、Claude 多 4 點，Codex 的查證寫成 7 個查證框。再依讀者的問題重排成五部、十個重點，組成官網網頁；截桌機與手機兩種寬度的畫面，發現手機版封面超出畫面並修正。網頁建立時間 22:25:57。'},
     {l:'cl',s:15,e:16,k:'work',t:'送讀者走查、標題盲審、Codex 第 1 輪',d:'同一時間送出三件事：子代理假扮三種讀者試讀、子代理盲審三個候選標題、Codex 第 1 輪審稿。約 22:27。'},
     {l:'cl',s:16,e:19,k:'work',t:'依讀者走查與盲審修改文章',d:'讀者走查抓到硬退件：標題問「怎麼知道」，正文只講「怎麼防」。補上「四個訊號」那段，另修八個事實疑點與幾個術語。'},
-    {l:'cl',s:19,e:22.5,k:'work',t:'寫技能包新模式：備份、改檔、重建索引',d:'先把技能包備份到副知識庫（22:28），再寫「專題演講轉文章」模式檔、改技能包說明、重建索引。'},
-    {l:'cl',s:22.5,e:24.8,k:'wait',t:'等 Codex 第 2 輪（同時整理看板格式）',d:'文章與技能包一起送 Codex 第 2 輪。等的時候先讀官網看板的格式，準備上看板。22:33:31 送出，22:35:47 回來。'},
-    {l:'cl',s:24.8,e:34.8,k:'work',t:'逐條修改文章與技能包',d:'文章小修五處；技能包 8 類修改（分兩條路徑、字幕抽查、查證不硬湊、審稿閉環等）。擷取意見時存成空檔案，送第 3 輪前發現並重送。'},
+    {l:'cl',s:19,e:22.5,k:'work',t:'寫 Skills 新模式：備份、改檔、重建索引',d:'先把 Skills 備份到副知識庫（22:28），再寫「專題演講轉文章」模式檔、改 Skills 說明、重建索引。'},
+    {l:'cl',s:22.5,e:24.8,k:'wait',t:'等 Codex 第 2 輪（同時整理看板格式）',d:'文章與 Skills 一起送 Codex 第 2 輪。等的時候先讀官網看板的格式，準備上看板。22:33:31 送出，22:35:47 回來。'},
+    {l:'cl',s:24.8,e:34.8,k:'work',t:'逐條修改文章與 Skills',d:'文章小修五處；Skills 8 類修改（分兩條路徑、字幕抽查、查證不硬湊、審稿閉環等）。擷取意見時存成空檔案，送第 3 輪前發現並重送。'},
     {l:'cl',s:34.8,e:36.4,k:'wait',t:'等 Codex 第 3 輪',d:'附上上一輪的意見，請同一位審稿者逐條確認。22:45:46 送出，22:47:21 回來。'},
-    {l:'cl',s:36.4,e:39,k:'work',t:'放上官網看板、寫工作日記（22:50 存檔）',d:'放進官網看板的待確認欄、更新技能包地圖並跑檢查、備份技能包、寫工作日記。工作日記存檔 22:50:18。'},
+    {l:'cl',s:36.4,e:39,k:'work',t:'放上官網看板、寫工作日記（22:50 存檔）',d:'放進官網看板的待確認欄、更新 Skills 地圖並跑檢查、備份 Skills、寫工作日記。工作日記存檔 22:50:18。'},
     {l:'sub',s:16,e:18,k:'work',t:'三個讀者人設走查＋標題盲審（兩個同時跑，結束時間推估）',d:'兩個子代理同時跑。一個假扮 52 歲老闆、35 歲上班族、AI 導入顧問，各答五題；另一個只看三個搜尋句和三個候選標題，不知道我偏好哪個。'},
     {l:'cx',s:1.7,e:7.7,k:'work',t:'B 軌：獨立挑十個重點、上網查證十項說法',d:'雙軌的 B 軌。不看 Claude 的草稿，自己讀字幕。十個重點對上 Claude 的核心重點 9 個（其中兩點 Claude 併成一點）；查證十項，2 項一致、8 項部分一致。22:12:42 到 22:17:21。'},
     {l:'cx',s:16.9,e:20.2,k:'work',t:'第 1 輪審稿：大修',d:'抽查 14 處引文與講者歸屬，全部正確；問題在時間碼用了段落起點、查證框沒附來源、幾處用了最高級。22:27:53 到 22:31:10。'},
-    {l:'cx',s:22.5,e:24.8,k:'work',t:'第 2 輪：文章小修、技能包要改 8 條',d:'文章：「四個訊號」有幾句超出字幕、歐盟 AI 法的例外太簡略。技能包第一次審，要做 8 類修改。22:33:31 到 22:35:47。'},
-    {l:'cx',s:34.8,e:36.4,k:'work',t:'第 3 輪：通過',d:'逐條確認上一輪的意見都處理了，文章與技能包都通過。22:45:46 到 22:47:21。'}
+    {l:'cx',s:22.5,e:24.8,k:'work',t:'第 2 輪：文章小修、Skills 要改 8 條',d:'文章：「四個訊號」有幾句超出字幕、歐盟 AI 法的例外太簡略。Skills 第一次審，要做 8 類修改。22:33:31 到 22:35:47。'},
+    {l:'cx',s:34.8,e:36.4,k:'work',t:'第 3 輪：通過',d:'逐條確認上一輪的意見都處理了，文章與 Skills 都通過。22:45:46 到 22:47:21。'}
   ];
   var STOPS=[0].concat(EV.map(function(e){return e.s;})).concat([TOTAL]).filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(a,b){return a-b;});
   var lanesEl=document.getElementById('sim-lanes'), nowEl=document.getElementById('sim-now'),
@@ -866,8 +866,8 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
     {t:'22:18–22:26',h:'整合：Claude 把兩軌合成一篇文章',d:'兩家都有的 9 點當主幹，各自多出的 5 點各寫一段，Codex 的查證先寫成 7 個查證框（來源連結在第 1 輪之後補上）。'},
     {t:'22:27–22:31',h:'送審第 1 輪：Codex 判大修',d:'抽查 14 處引文與講者歸屬全部正確；問題在時間碼用了段落起點、查證框沒附來源、幾處用了最高級。Claude 依意見修改。'},
     {t:'整合後到第 2 輪送審前（確切時間沒有留檔）',h:'反方向：Claude 核對 Codex 的查證',d:'Codex 的查證結果不照抄。其中一個服務的價格與隱私說明兩點，Claude 自己打開官方網頁再核對一次；8 個來源網址逐一確認打得開。'},
-    {t:'22:33–22:35',h:'送審第 2 輪：文章小修',d:'附上第 1 輪意見請同一位審稿者確認。文章剩幾句超出字幕、歐盟 AI 法例外太簡略；同一輪技能包第一次送審，要做 8 類修改。'},
-    {t:'22:45–22:47',h:'送審第 3 輪：通過',d:'逐條確認上一輪意見都處理了，文章與技能包都通過。'},
+    {t:'22:33–22:35',h:'送審第 2 輪：文章小修',d:'附上第 1 輪意見請同一位審稿者確認。文章剩幾句超出字幕、歐盟 AI 法例外太簡略；同一輪 Skills 第一次送審，要做 8 類修改。'},
+    {t:'22:45–22:47',h:'送審第 3 輪：通過',d:'逐條確認上一輪意見都處理了，文章與 Skills 都通過。'},
     {t:'22:47–22:50',h:'放上看板，等我看',d:'放進官網看板的待確認欄。等我看過沒問題再部署；部署本身是下一個迴圈。'}
   ];
   // c＝框線顏色（g Claude／b Codex／k 共用），tag＝小標，h＝標題，p＝內文 HTML
@@ -884,10 +884,10 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
     r1:{c:'b',tag:'Codex 審 Claude｜第 1 輪 22:27:53–22:31:10',h:'判定：大修',p:'<p>抽查 14 處引文與講者歸屬，全部和字幕一致。被抓到的問題：</p><ul><li>重點表的時間碼用了段落起點，跟正文引用對不上</li><li>查證框只寫「另一家 AI 查過」，沒附來源</li><li>幾處整理者的語氣用了最高級</li></ul><p>第 1 輪審的是讀者走查之前的版本，時間碼那條在它回來之前已經改掉。</p>'},
     a1:{c:'g',tag:'Claude 修改｜第 1 輪之後',h:'逐條處理第 1 輪意見',p:'<p>第 1 輪意見 22:31 回來後逐條處理，22:33 連同意見一起送第 2 輪。</p><p>讀者走查的意見比第 1 輪早回來，那時已先改：標題問「怎麼知道」、正文只講「怎麼防」，補上「四個訊號」那段，另修八個事實疑點與幾個術語。</p>'},
     chk:{c:'g',tag:'Claude 審 Codex｜整合後到第 2 輪送審前，確切時間沒有留檔',h:'反方向：Claude 核對 Codex 的查證',p:'<ul><li>Codex 的查證結果不照抄</li><li>其中一個服務的價格與隱私說明兩點，Claude 自己打開官方網頁再核對一次</li><li>8 個來源網址逐一確認打得開</li></ul><p>查證交給不寫稿的那一家，寫稿的那一家再回頭核對，這就是「交叉」。</p>'},
-    r2:{c:'b',tag:'Codex 審 Claude｜第 2 輪 22:33:31–22:35:47',h:'判定：文章小修',p:'<p>附上第 1 輪的意見，請同一位審稿者確認改了沒。</p><ul><li>文章：「四個訊號」有幾句超出字幕內容、歐盟 AI 法的例外寫得太簡略</li><li>技能包第一次送審：要做 8 類修改</li></ul>'},
-    a2:{c:'g',tag:'Claude 修改｜第 2 輪之後',h:'逐條修改文章與技能包',p:'<ul><li>文章小修五處</li><li>技能包 8 類修改（分兩條路徑、字幕抽查、查證不硬湊、審稿閉環等）</li></ul><p>擷取意見時存成空檔案，送第 3 輪前發現並重送。</p>'},
-    r3:{c:'b',tag:'Codex 審 Claude｜第 3 輪 22:45:46–22:47:21',h:'判定：通過',p:'<p>附上上一輪的意見，逐條確認都處理了，文章與技能包都通過。</p>'},
-    end:{c:'k',tag:'22:47–22:50',h:'放上看板，等我看',p:'<ul><li>放進官網看板的待確認欄</li><li>更新技能包地圖並跑檢查、備份技能包</li><li>寫工作日記（22:50:18 存檔）</li></ul><p>等我看過沒問題再部署；部署本身是下一個迴圈。</p>'}
+    r2:{c:'b',tag:'Codex 審 Claude｜第 2 輪 22:33:31–22:35:47',h:'判定：文章小修',p:'<p>附上第 1 輪的意見，請同一位審稿者確認改了沒。</p><ul><li>文章：「四個訊號」有幾句超出字幕內容、歐盟 AI 法的例外寫得太簡略</li><li>Skills 第一次送審：要做 8 類修改</li></ul>'},
+    a2:{c:'g',tag:'Claude 修改｜第 2 輪之後',h:'逐條修改文章與 Skills',p:'<ul><li>文章小修五處</li><li>Skills 8 類修改（分兩條路徑、字幕抽查、查證不硬湊、審稿閉環等）</li></ul><p>擷取意見時存成空檔案，送第 3 輪前發現並重送。</p>'},
+    r3:{c:'b',tag:'Codex 審 Claude｜第 3 輪 22:45:46–22:47:21',h:'判定：通過',p:'<p>附上上一輪的意見，逐條確認都處理了，文章與 Skills 都通過。</p>'},
+    end:{c:'k',tag:'22:47–22:50',h:'放上看板，等我看',p:'<ul><li>放進官網看板的待確認欄</li><li>更新 Skills 地圖並跑檢查、備份 Skills</li><li>寫工作日記（22:50:18 存檔）</li></ul><p>等我看過沒問題再部署；部署本身是下一個迴圈。</p>'}
   };
   var svg=root.querySelector('.ds-svg'), groups=root.querySelectorAll('g[data-s]'), now=document.getElementById('ds-now'), cnt=document.getElementById('ds-count'),
       play=document.getElementById('ds-play'), prev=document.getElementById('ds-prev'), next=document.getElementById('ds-next'), reset=document.getElementById('ds-reset'), full=document.getElementById('ds-full');

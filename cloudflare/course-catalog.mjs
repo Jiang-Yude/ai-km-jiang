@@ -23,7 +23,7 @@ export const TIPS = [
   { id: '2026-12-16-oa-bulk-invite', topic: 'line-ai', date: '2026-12-16', title: '官方帳號拉進大量群組的方法' },
 ];
 
-const FORMAT = '影片（講清楚概念與流程）＋互動網頁簡報＋提示詞與技能包（可交給自己的 AI 照著做）';
+const FORMAT = '影片（講清楚概念與流程）＋互動網頁簡報＋提示詞與 Skills（可交給自己的 AI 照著做）';
 
 export const UNITS = [
   { id: 'line-ai-01-basic', topic: 'line-ai', no: '01', title: 'LINE 基礎串接', level: 0,

@@ -474,12 +474,12 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.ok(!about.includes('合作夥伴') && !guest.includes('合作夥伴') && !guest.includes('只有你和江江') && !free.includes('只有你和江江')); // 江江 2026-12-21：介紹頁不放合作夥伴，紀錄那段拿掉
     const row = wide.slice(wide.indexOf('<th scope="row">會員專屬影片')); // 只有付費會員與陪跑客戶有
     assert.deepEqual([...row.slice(0, row.indexOf('</tr>')).matchAll(/<td>(.*?)<\/td>/g)].map(m => m[1].includes('✅')), [false, true, false, true]);
-    assert.deepEqual([...wide.matchAll(/<th scope="row">([^<]+)/g)].map(m => m[1]), ['官網文章、公開技能包', '留言、收藏、閱讀紀錄', '免費講座直播、免費 LINE 群', '技能包更新', '進階文章', '會員專屬影片', '線上讀書會', '付費會員群', '系列課程', '專案討論群', '客製化工作流', '自己的陪跑頁']);
+    assert.deepEqual([...wide.matchAll(/<th scope="row">([^<]+)/g)].map(m => m[1]), ['官網文章、公開 Skills', '留言、收藏、閱讀紀錄', '免費講座直播、免費 LINE 群', 'Skills 更新', '進階文章', '會員專屬影片', '線上讀書會', '付費會員群', '系列課程', '專案討論群', '客製化工作流', '自己的陪跑頁']);
     // 陪跑客戶（最後一欄）每一列都有，專案頁那列寫陪跑頁
     const last = [...wide.slice(wide.indexOf('<tbody>'), wide.indexOf('</tbody>')).matchAll(/<td>((?:(?!<td>).)*)<\/td><\/tr>/g)].map(m => m[1]);
     assert.ok(last.length === 12 && last.every(c => c.includes('✅')) && last[9] === '✅ 陪跑群' && last[11] === '✅ 陪跑頁', last.join('|'));
     assert.equal(h.split('<table').length, 2); // 總表只有一張，不收合
-    for (const [k0, single] of [['進階文章（每月 4 篇）', false], ['線上讀書會（每月 1 場）', false], ['技能包更新（skill）', true], ['付費會員群（準備中）', false], ['專案討論群（準備中）', true]]) {
+    for (const [k0, single] of [['進階文章（每月 4 篇）', false], ['線上讀書會（每月 1 場）', false], ['Skills 更新', true], ['付費會員群（準備中）', false], ['專案討論群（準備中）', true]]) {
       const k = k0.replace(/（(.+?)）/, '<small style="display:block;white-space:nowrap;font-weight:400">$1</small>');
       const rw = wide.slice(wide.indexOf(`<th scope="row">${k}</th>`)); assert.ok(wide.includes(`<th scope="row">${k}</th>`), k);
       assert.deepEqual([...rw.slice(0, rw.indexOf('</tr>')).matchAll(/<td>(.*?)<\/td>/g)].map(m => m[1].includes('✅')), [false, k0 !== '專案討論群（準備中）', single, true], k);
@@ -499,13 +499,13 @@ await t('會員頁五區順序：免費會員與訪客 Hero 後直接接五區�
     assert.ok(faq.includes('付費會員怎麼加入？在哪裡付款？') && faq.includes('現在還不能加入，也還沒有付款的地方') && !faq.includes('自動扣'));
     assert.ok(![sec(1), faq].some(x => x.includes('<details class="fold" open'))); // 全部預設收合
     // 精簡後規則一條都不能掉，而且整頁只寫一次
-    for (const k of ['技能包和會員專屬影片，有更新就放。進階文章每月 4 篇、線上讀書會每月 1 場（分享這個月 AI 的機制與概念，也可以帶問題來問）。另外有付費會員群，可以在裡面聊天，內容隨時更新，每月 1 號和 16 號出一份 AI 雙週看，群裡會貼一句重點和連結，通知你回來看（準備中）。先從這些開始，之後慢慢追加。',
-      '其他身分是往上加的', '只有<b>你買的那個系列</b>用的技能包。', '你拿到的是<b>平常工作用得到的技能包</b>，不用買課就有。', '第一批開放哪幾個，定了會列在這裡。', '是陪跑期間的權限',
-      '用公開技能包、參加免費講座直播、加入免費 LINE 群。留言、收藏、閱讀紀錄都能用。', '不含系列課程，課程要另外買。', '到期前會提醒你，不會自動扣款。', '開放前不收錢', '費用和加入方式定了，會寫在',
+    for (const k of ['Skills 和會員專屬影片，有更新就放。進階文章每月 4 篇、線上讀書會每月 1 場（分享這個月 AI 的機制與概念，也可以帶問題來問）。另外有付費會員群，可以在裡面聊天，內容隨時更新，每月 1 號和 16 號出一份 AI 雙週看，群裡會貼一句重點和連結，通知你回來看（準備中）。先從這些開始，之後慢慢追加。',
+      '其他身分是往上加的', '只有<b>你買的那個系列</b>用的 Skills。', '你拿到的是<b>平常工作用得到的 Skills</b>，不用買課就有。', '第一批開放哪幾個，定了會列在這裡。', '是陪跑期間的權限',
+      '用公開 Skills、參加免費講座直播、加入免費 LINE 群。留言、收藏、閱讀紀錄都能用。', '不含系列課程，課程要另外買。', '到期前會提醒你，不會自動扣款。', '開放前不收錢', '費用和加入方式定了，會寫在',
       '還有這堂課的專案討論群', '部分課程會附相關的進階文章，例如剪輯課。', '買了課程，不等於加入付費會員。', '<b>買進階版，簡易版也能用</b>', '用 Muse AI，NT$1,200', '上架，價格也寫在那裡。',
       '沒有觀看期限', '會自動給你、通知你，不用再付錢', '不會自動給，也不會通知', '跟付費會員的費用是分開的', '不續訂，原本拿到的照樣可以看', '到 2028 年 2 月底前', '不用整堂重買，買過舊版的人有升級價', '不管你是上個月買還是前年買，內容重疊多少，就少付多少', '由江江判斷，改版時會公布', '不想升級，原本買的照樣可以一直看', '你只付二代版一半的價格',
       '不用另外付月費', '和你們自己的陪跑群組。', '從正式開課第一天起算', '2 月到 12 月 31 日，保留付費會員的內容，不含系列課程。', '送你 2027 年一整年的付費會員，不含系列課程。']) assert.ok(notes.includes(k) && h.split(k).length === 2, k);
-    assert.ok(!/讀書交流會|助教|線上問答|最新技能包|課程群(?!組)|向下兼容|整理中|還在整理/.test(h) && !h.includes('課程現在就能'));
+    assert.ok(!/讀書交流會|助教|線上問答|最新技能包|最新 Skills|課程群(?!組)|向下兼容|整理中|還在整理/.test(h) && !h.includes('課程現在就能'));
     const who = k => { const i = table.indexOf(`<i><b>${k}</b></i>`); assert.ok(i > 0, k); return table.slice(i, table.indexOf('</th>', i)); };
     assert.ok(!who('買哪個系列，就拿哪個系列。').includes('讀書會'));
     assert.ok(!/5,000|500 元|[五七八]折/.test(h)); // 江江舉例的金額折數沒定價，不能上頁面

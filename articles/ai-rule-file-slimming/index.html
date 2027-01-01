@@ -195,7 +195,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 </div></div></section>
 <section class="section" id="s"><div class="inner"><h2>一份沒人讀完的規則檔，每次對話都要重讀一遍</h2>
 <p>先說清楚這份檔案是什麼，因為它跟一般的文件不一樣。</p>
-<p>我用 AI 工作的方式，是把我所有的規矩寫成一份檔案，放在知識庫最上層。它的檔名叫 <code>AGENTS.md</code>，如果你用的是 Claude Code，同一個角色的檔案叫 <code>CLAUDE.md</code>，兩者作用一樣。每次我開一個新對話，不管是 Claude、Codex 還是 Gemini，它都會先把整份讀進去，然後才看我要它做什麼。裡面有安全規則（哪些指令絕對不准跑）、有工作習慣（檔名怎麼取、標籤怎麼掛）、有路由（遇到什麼情況該去讀哪個技能包）。</p>
+<p>我用 AI 工作的方式，是把我所有的規矩寫成一份檔案，放在知識庫最上層。它的檔名叫 <code>AGENTS.md</code>，如果你用的是 Claude Code，同一個角色的檔案叫 <code>CLAUDE.md</code>，兩者作用一樣。每次我開一個新對話，不管是 Claude、Codex 還是 Gemini，它都會先把整份讀進去，然後才看我要它做什麼。裡面有安全規則（哪些指令絕對不准跑）、有工作習慣（檔名怎麼取、標籤怎麼掛）、有路由（遇到什麼情況該去讀哪個 Skill（AI 的操作手冊））。</p>
 <p>這份檔案有個特性：它不是給人讀的。沒有人會從頭讀完它。它的唯一讀者是 AI，而 AI 每一輪對話都要重讀一次。</p>
 <p>所以它每長一個字，我每次對話都要多付一次。36,000 字的中文，大概是三萬個 token（AI 計費與計算長度的單位，一個中文字差不多一個 token）。我問一句「今天天氣如何」，也要先付這三萬。</p>
 <p>但真正的代價不是錢。是<strong>注意力被稀釋</strong>。</p>
@@ -216,19 +216,19 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 <p>人（或 AI）在那個當下的心理狀態是「我剛踩到一個坑，我要補一條規則不要再踩」。這時候跳出三個問題，答案早就準備好了：重要、還沒涵蓋、靠自覺但代價很高。三題全過，加。</p></div></section>
 <section class="section" id="s"><div class="inner"><h2>規則長太長只是症狀，真正的病是同一份資料維護兩次</h2>
 <p>我本來以為問題是「條文寫得太囉嗦」，準備逐條精簡。量完各段字數之後，發現不是。</p>
-<div class="tablewrap"><table><thead><tr><th>段落</th><th>字數</th><th>該不該常駐</th></tr></thead><tbody><tr><td>憲法（硬規則、安全紅線）</td><td>7,346</td><td>該。每輪都要</td></tr><tr><td>路由（遇到什麼情況去讀哪個技能包）</td><td>22,638</td><td><strong>問題在這</strong></td></tr><tr><td>其他</td><td>5,976</td><td>該</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>段落</th><th>字數</th><th>該不該常駐</th></tr></thead><tbody><tr><td>憲法（硬規則、安全紅線）</td><td>7,346</td><td>該。每輪都要</td></tr><tr><td>路由（遇到什麼情況去讀哪個 Skill）</td><td>22,638</td><td><strong>問題在這</strong></td></tr><tr><td>其他</td><td>5,976</td><td>該</td></tr></tbody></table></div>
 <p>路由段佔了六成。而我自己在這份檔案的開頭就寫著一句話：</p>
-<div class="meaning">操作細節一律放技能包，這裡只放路由。</div>
-<p>結果路由段裡面，「網頁部署」那一塊 4,856 字，完整寫著 C 網怎麼部署、指令要帶什麼參數、驗收要看什麼、哪些能力還沒補上。那些內容在技能包裡<strong>本來就有一份</strong>。</p>
+<div class="meaning">操作細節一律放 Skills，這裡只放路由。</div>
+<p>結果路由段裡面，「網頁部署」那一塊 4,856 字，完整寫著 C 網怎麼部署、指令要帶什麼參數、驗收要看什麼、哪些能力還沒補上。那些內容在 Skills 裡<strong>本來就有一份</strong>。</p>
 <p>再往下挖，挖到真正的問題。</p>
-<p>我有 114 個技能包，每一個都有一份 SKILL.md。我去數了一下：其中 108 個，檔案最上方都寫了一段 <code>description</code>，內容是「什麼情況該用我、什麼情況不該用我」。</p>
+<p>我有 114 個 Skills，每一個都有一份 SKILL.md。我去數了一下：其中 108 個，檔案最上方都寫了一段 <code>description</code>，內容是「什麼情況該用我、什麼情況不該用我」。</p>
 <p>那就是路由資訊。我早就寫好了，108 份。</p>
-<p>而我在規則檔裡，另外<strong>手寫了一張 6,506 字的表格</strong>，內容也是「什麼情況該用哪個技能包」。</p>
-<p>同一件事，維護了兩次。一次是自動可讀的（每個技能包自己帶著），一次是手寫的（塞在常駐檔案裡，每次新增技能包都要記得回來改）。</p>
+<p>而我在規則檔裡，另外<strong>手寫了一張 6,506 字的表格</strong>，內容也是「什麼情況該用哪個 Skill」。</p>
+<p>同一件事，維護了兩次。一次是自動可讀的（每個 Skill 自己帶著），一次是手寫的（塞在常駐檔案裡，每次新增 Skills 都要記得回來改）。</p>
 <p>我自己的規則裡有一條叫「真相分身禁令」，寫的就是禁止同一份事實在多處人工重複維護。我違反了自己寫的規則，而且違反的地點就在那條規則的下面兩千字。</p>
 <p>這件事還有一個外部證據。我派 Codex 幫我做跨家審查的時候，它的執行紀錄裡跳出一行警告：</p>
 <div class="meaning">Skill descriptions were shortened to fit the 2% skills context budget.</div>
-<p>翻成白話：Codex 這套系統本來就有「技能包描述最多佔 2% 上下文」的預算限制，而我那 108 份描述已經肥到被它自動截短了。</p>
+<p>翻成白話：Codex 這套系統本來就有「Skills 描述最多佔 2% 上下文」的預算限制，而我那 108 份描述已經肥到被它自動截短了。</p>
 <p>我那 108 份描述加起來 39,736 字。<strong>比整份規則檔還大。</strong></p>
 <p>所以這件事有兩層：我維護了兩份路由，而且那份自動的，本身也太肥。</p>
 <div class="readmore near"><b>延伸閱讀</b><ul><li><a href="../rule-file-rebound/">規則檔越寫越長，AI 有照做嗎？：你寫的規則大部分沒在執行</a><br>這篇是它的續集。那篇盤點出 220 條規則只有 24 條真的有機械在執行，並且裝上了本文說的那個攔截器；你正在讀的這篇，寫的是那個攔截器 52 天後失敗了怎麼修。</li></ul></div></div></section>
@@ -246,7 +246,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 <section class="section" id="s"><div class="inner"><h2>把「想加就加」翻成「想加就先搬走等量」</h2>
 <p>先講最有效的那一刀，因為它最簡單。</p>
 <p>我把原本那個「跳出三個問題」的攔截器，改成<strong>字數預算</strong>：</p>
-<ul><li>設一個上限，就設成瘦身後的實際字數，不留餘裕。</li><li>每次要改這份檔案時，算「改完之後會是幾個字」。</li><li>超過上限，而且這次改動不會讓它變短，就<strong>直接擋下來，不讓改</strong>。</li><li>被擋的時候給三個出路：這條規則放去技能包、先搬走等量的文字再回來加、或是當次明確授權（授權要在工作日記留一筆為什麼）。</li></ul>
+<ul><li>設一個上限，就設成瘦身後的實際字數，不留餘裕。</li><li>每次要改這份檔案時，算「改完之後會是幾個字」。</li><li>超過上限，而且這次改動不會讓它變短，就<strong>直接擋下來，不讓改</strong>。</li><li>被擋的時候給三個出路：這條規則放去 Skills、先搬走等量的文字再回來加、或是當次明確授權（授權要在工作日記留一筆為什麼）。</li></ul>
 <p>關鍵在「不留餘裕」這四個字。上限就等於現況，意思是<strong>這份檔案從今天起是零和的</strong>：你想加一條新規則，就得先找出一條舊的搬走。</p>
 <p>這一刀之所以有效，是因為它不需要判斷「這條規則重不重要」。重要性是主觀的，每個人在當下都覺得自己要加的那條很重要。字數是客觀的，機器數得出來。</p>
 <p>實作上有兩個細節是被 Codex 抓出來才補的，我原本都寫錯：</p>
@@ -254,17 +254,17 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 <p>第二，要涵蓋所有的修改方式。我原本只擋了兩種寫入方式，Codex 指出還有第三種可以整批修改的方式沒擋，從那邊進去就繞過去了。</p></div></section>
 <section class="section" id="s"><div class="inner"><h2>讓路由自己長出來，不要手寫第二份</h2>
 <p>第二刀處理「維護兩次」。</p>
-<p>做法是寫一支小程式，去讀那 108 個技能包各自的描述，加上我從舊表格轉出來的關鍵詞，自動產生一份機器可讀的索引檔（一份 JSON）。</p>
+<p>做法是寫一支小程式，去讀那 108 個 Skills 各自的描述，加上我從舊表格轉出來的關鍵詞，自動產生一份機器可讀的索引檔（一份 JSON）。</p>
 <p>重點在三件事：</p>
-<ol><li><strong>不改任何一個技能包。</strong> 那 108 份描述保持原樣，程式只是去讀它。</li><li><strong>索引是生成物，不是手寫物。</strong> 任何人改了技能包的描述，索引自動重生，不需要記得回來改規則檔。</li><li><strong>所有 AI 都讀得到。</strong> 它是純 JSON，Claude 有專屬的程式去讀它，Codex 和 Gemini 用一行搜尋指令也能查。</li></ol>
+<ol><li><strong>不改任何一個 Skill。</strong> 那 108 份描述保持原樣，程式只是去讀它。</li><li><strong>索引是生成物，不是手寫物。</strong> 任何人改了 Skills 的描述，索引自動重生，不需要記得回來改規則檔。</li><li><strong>所有 AI 都讀得到。</strong> 它是純 JSON，Claude 有專屬的程式去讀它，Codex 和 Gemini 用一行搜尋指令也能查。</li></ol>
 <p>然後規則檔裡那張 6,506 字的表格就退場了，換成一段大約 500 字的協議：說明索引在哪裡、怎麼查、查不到的時候去哪裡找備援。</p>
 <p>我另外保留了一份<strong>領域地圖</strong>，只有二十行，寫「寫作類找哪個包、部署類找哪個包」。這是 Codex 堅持要留的，理由我後面會講。</p></div></section>
 <section class="section" id="s"><div class="inner"><h2>每輪對話只注入路標，不注入內容</h2>
-<p>第三刀回答的是我自己最初的問題：能不能不要全部常駐（常駐＝不管你問什麼，它每次都先整份載入），改成遇到情境才把對應的技能包找出來。</p>
+<p>第三刀回答的是我自己最初的問題：能不能不要全部常駐（常駐＝不管你問什麼，它每次都先整份載入），改成遇到情境才把對應的 Skills 找出來。</p>
 <p>可以，但有一個前提要先講清楚，否則會出事。</p>
 <p>我做的版本是這樣：每次你送出一句話，一支小程式會先攔下來，拿你的話去比對那份索引。命中了就在你的訊息上方插一行提示，長這樣：</p>
 <div class="meaning">🧭 情境路由（關鍵字命中，會漏；動手前先讀 SKILL.md，判斷不合就不用）：<br>- spring-editor ← 命中「深度文章」「文章」 → \_agent/skills/spring-editor/SKILL.md</div>
-<p>它只給路標，不把技能包內容塞進來。要不要真的去讀，AI 自己判斷。</p>
+<p>它只給路標，不把 Skills 內容塞進來。要不要真的去讀，AI 自己判斷。</p>
 <p>另外兩個設計：</p>
 <ul><li><strong>碰到高風險的字（部署、刪除、金鑰、發文、改規則）就多插一行安全提示</strong>，這一行不靠猜，只要字出現就一定插。因為這幾件事猜錯的代價太高。</li><li><strong>沒有命中也要印一行</strong>，告訴 AI 「沒找到，需要的話自己去查索引」。這一行是 Codex 要求加的，原因下一段講。</li></ul></div></section>
 <section class="section" id="s"><div class="inner"><h2>換掉手寫表格最危險的地方，是沒命中就安靜</h2>
@@ -273,7 +273,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 <p>Codex 第一輪審查把它退回來，理由是：</p>
 <div class="meaning">刪掉手寫的語意表之後，hook 漏詞就靜默，Codex、Gemini 更沒有 hook，「與現況等價」不成立。</div>
 <p>它說的是這件事：關鍵字比對<strong>一定會漏</strong>。讀者問「幫我把這段錄音轉成文字」，我的索引裡寫的是「轉錄」「逐字稿」，字面上沒有一個對得上，就漏了。這不是假設，是我自己寫的測試第一次跑就踩到的，補了別名才過。</p>
-<p>而原本那張手寫的表格，雖然肥，但它<strong>一直在那裡</strong>。AI 讀得到全文，就算沒有任何提示，它掃過去也可能想起來「喔這件事有個技能包」。</p>
+<p>而原本那張手寫的表格，雖然肥，但它<strong>一直在那裡</strong>。AI 讀得到全文，就算沒有任何提示，它掃過去也可能想起來「喔這件事有個 Skill」。</p>
 <p>把表格拿掉又讓提示靜默，等於從「看得到但被稀釋」變成「完全看不到」。那是退步，不是進步。</p>
 <p>所以最後的版本有三層保底：</p>
 <div class="tablewrap"><table><thead><tr><th>層</th><th>做什麼</th><th>蓋到誰</th></tr></thead><tbody><tr><td>路由提示</td><td>命中就給路標</td><td>只有 Claude</td></tr><tr><td>無命中提示</td><td>印一行「自己去查索引」</td><td>只有 Claude</td></tr><tr><td>領域地圖</td><td>規則檔裡留二十行的領域對照</td><td>所有 AI，包含沒有 hook 的</td></tr></tbody></table></div>
@@ -282,7 +282,7 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 <p>我的規則裡有一條：改規則主檔、改攔截程式，屬於最高風險等級，必須找<strong>另一家公司的 AI</strong> 來審。同一家的模型審自己，等於沒審。</p>
 <p>這次的分工是 Claude 提案與施工，Codex 審查。三輪。</p>
 <p><strong>第一輪，退回。</strong></p>
-<p>最重要的一項是這個：我原本打算把搬出來的條文，放進一個新建的檔案裡。Codex 指出那會製造<strong>第三份</strong>真相：新檔案一份、原本的技能包一份、規則檔指向新檔案又是一份。我在解決真相分身的過程中，正在製造一個新的真相分身。</p>
+<p>最重要的一項是這個：我原本打算把搬出來的條文，放進一個新建的檔案裡。Codex 指出那會製造<strong>第三份</strong>真相：新檔案一份、原本的 Skills 一份、規則檔指向新檔案又是一份。我在解決真相分身的過程中，正在製造一個新的真相分身。</p>
 <p>改法是把那 24 段條文<strong>逐字併回它們原本該在的 14 個檔案</strong>，每一段標記「這是從規則檔搬進來的，跟本檔既有內容重複的地方待去重」。</p>
 <p><strong>第二輪，還是退回。</strong></p>
 <p>這輪三項全部是同一種錯：我寫好了程式，但<strong>沒有真的掛上去</strong>。</p>
@@ -303,16 +303,16 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 <p><strong>做完不等於做對。</strong> 這是第四次驗收才抓到的東西。</p>
 <div class="readmore near"><b>延伸閱讀</b><ul><li><a href="../how-to-verify-ai-rule-changes/">改完規則，怎麼知道 AI 到底有沒有變乖？｜改完當下看不出來的東西，要當病人觀察不能當程式碼驗</a><br>這一段說機器驗得了總量、驗不了品質。那篇處理的正是剩下那半：規則改完之後，靠自覺的那部分要怎麼驗。</li></ul></div></div></section>
 <section class="section" id="openai"><div class="inner"><h2>OpenAI 說規則檔可以為新模型升級，改之前先看你主力跑哪個模型</h2>
-<p>就在我做完這次瘦身的同一週，OpenAI 發了一篇文章：<a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra" target="_blank" rel="noopener">Rethinking skills and prompts for GPT-6 Astra ↗</a>，提醒大家：換到 GPT-6 Astra，很多人的 <code>AGENTS.md</code> 跟技能包都可以升級了。GPT-6 Astra 是 OpenAI 這次推出的新模型。</p>
+<p>就在我做完這次瘦身的同一週，OpenAI 發了一篇文章：<a href="https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra" target="_blank" rel="noopener">Rethinking skills and prompts for GPT-6 Astra ↗</a>，提醒大家：換到 GPT-6 Astra，很多人的 <code>AGENTS.md</code> 跟 Skills 都可以升級了。GPT-6 Astra 是 OpenAI 這次推出的新模型。</p>
 <p>它提的幾個重點，跟這篇前面講的事情對得上：</p>
-<ul><li>技能包的描述太長、裝太多，Codex 會自動把描述縮短，模型看到的變少，反而更難選對。我在前面貼的那行 Codex 警告，就是這件事。</li><li>技能包的主檔寫成路標就好，細節放在分頁，用到才讀。</li><li>不要寫「每次動手前都先讀這幾份文件」，改成「做哪件事的時候讀哪一份」。</li><li>以前因為舊模型沒經過同意就代你做事，而寫得很硬的邊界，換成 Astra 之後可能要放軟，不然它會停在你其實希望它繼續做的地方。</li></ul>
+<ul><li>Skills 的描述太長、裝太多，Codex 會自動把描述縮短，模型看到的變少，反而更難選對。我在前面貼的那行 Codex 警告，就是這件事。</li><li>Skills 的主檔寫成路標就好，細節放在分頁，用到才讀。</li><li>不要寫「每次動手前都先讀這幾份文件」，改成「做哪件事的時候讀哪一份」。</li><li>以前因為舊模型沒經過同意就代你做事，而寫得很硬的邊界，換成 Astra 之後可能要放軟，不然它會停在你其實希望它繼續做的地方。</li></ul>
 <p>我覺得概念很好。但務實來看，我是 100 的訂閱額度，其實不太可能全部都用 Astra 去跑，我的主力還是 Sol（GPT-5.6 Sol）。這篇文章裡的三輪跨家審，也都是用 Sol 跑的。</p>
 <p>所以這件事要斟酌。那篇是在提醒大家可以針對 Astra 優化，其實每個模型都可以優化，但不是每個人都可以一直跑。<strong>大家不要無腦去改，還是要先評估自己實際的工作環境跟狀況。</strong></p>
 <p>OpenAI 那篇自己也提到一點：放在專案裡的規則，也會被其他人的 AI 讀到，那些 AI 用的不一定是同一個模型，對 Sol 有幫助的寫法，可能會把 Astra 綁得太緊。而我的規則檔，本來就同時給 Claude、Codex、Gemini 三家讀。</p></div></section>
 <section class="section" id="s"><div class="inner"><h2>今天就能開始：找出你手上維護兩次的那份資料</h2>
 <p>如果你手邊有一份越長越長的文件（給 AI 的規則、團隊的守則、客戶的 SOP），三個步驟：</p>
 <p><strong>第一步，量一下各段字數，不要憑印象。</strong></p>
-<p>我本來以為要逐條精簡，量完才發現六成集中在一段，而那一段的內容技能包裡本來就有。憑印象你會砍錯地方。</p>
+<p>我本來以為要逐條精簡，量完才發現六成集中在一段，而那一段的內容 Skills 裡本來就有。憑印象你會砍錯地方。</p>
 <p><strong>第二步，問這一題：這份文件裡，有哪一段的內容在別的地方也有一份？</strong></p>
 <p>這題比「這條重不重要」好用太多。重要性人人都覺得自己那條重要，重複是客觀事實。找到重複的，決定哪一份是正本，另一份改成指向它。</p>
 <p><strong>第三步，給它一個零和的上限。</strong></p>
@@ -329,19 +329,19 @@ nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px
 <p>三個實作要點：</p>
 <ol><li>算的是<strong>寫入後</strong>的字數，不是寫入前。判寫入前的話，檔案在上限邊緣時可以一次寫進大量內容，因為寫之前還沒超過。</li><li>要涵蓋<strong>所有寫入路徑</strong>。以 Claude Code 為例，至少要蓋到 Edit、Write、MultiEdit 三種，只擋前兩種會從第三種繞過去。用指令列寫檔的路徑量不到增量，只能提示不能硬擋，而且<strong>不應該硬擋</strong>，因為還原用的指令本身也會經過那裡，擋了會把自己的退路堵死。</li><li>上限設成整理完的實際字數，不留餘裕。留了餘裕，餘裕就會被填滿。</li></ol>
 <p><strong>路由索引的生成邏輯</strong></p>
-<div class="codeblock"><pre>對每個技能包資料夾：
+<div class="codeblock"><pre>對每個 Skill 資料夾：
   讀 SKILL.md 最上方的 frontmatter
   取 description 欄位
   觸發詞 = description 裡「」引號內的詞
          + 「當使用者說 A、B、C」這類頓號串拆出來的詞
          + 別名檔裡手動補的詞
-         + 技能包自己的名字
+         + Skills 自己的名字
   短描述 = description 截前 120 字
 輸出成一份 JSON</pre></div>
 <p>兩個設計決定：</p>
 <ul><li><strong>不改任何一個 SKILL.md</strong>。描述保持原樣，生成器只讀不寫。改了就會變成「為了做索引而動到 108 個檔案」，風險與工作量都不值得。</li><li><strong>別名檔是手動的，而且必須手動</strong>。從描述自動抽出來的詞覆蓋不了口語講法（「轉錄」抽得到，「錄音轉成文字」抽不到），別名檔就是補這一塊的。它會過期，所以要靠用量紀錄定期回頭補。</li></ul>
 <p><strong>路由提示的注入原則</strong></p>
-<ul><li>只注入「技能包名稱 + 檔案路徑」，不注入技能包內容。注入內容等於把肥的東西換個地方塞回來。</li><li>分數排序用「命中詞的總長度 + 命中數量」，長詞比短詞可信。名稱完全命中給額外加權。</li><li><strong>沒命中也要輸出一行</strong>。靜默是這套機制最大的風險：關鍵字一定會漏，漏了又不出聲，AI 就完全不知道有這個東西存在。</li><li>高風險詞（部署、刪除、金鑰、發文、改規則）獨立一條規則，只要字出現就注入安全提示，不參與分數排序。</li></ul>
+<ul><li>只注入「Skills 名稱 + 檔案路徑」，不注入 Skills 內容。注入內容等於把肥的東西換個地方塞回來。</li><li>分數排序用「命中詞的總長度 + 命中數量」，長詞比短詞可信。名稱完全命中給額外加權。</li><li><strong>沒命中也要輸出一行</strong>。靜默是這套機制最大的風險：關鍵字一定會漏，漏了又不出聲，AI 就完全不知道有這個東西存在。</li><li>高風險詞（部署、刪除、金鑰、發文、改規則）獨立一條規則，只要字出現就注入安全提示，不參與分數排序。</li></ul>
 <p><strong>測試怎麼寫才有意義</strong></p>
 <p>測試句一定要包含這三類，只測命中的等於沒測：</p>
 <div class="tablewrap"><table><thead><tr><th>類型</th><th>例子</th><th>要驗什麼</th></tr></thead><tbody><tr><td>同義改寫</td><td>「幫我把這段錄音轉成文字」</td><td>索引裡寫的是「轉錄」，這句字面上一個都對不上</td></tr><tr><td>無命中</td><td>「今天天氣如何」</td><td>要靜默還是要印提示，這是設計決定不是 bug</td></tr><tr><td>多包衝突</td><td>「把逐字稿整理成會議記錄」</td><td>同時命中五個包，排序對不對</td></tr></tbody></table></div>
