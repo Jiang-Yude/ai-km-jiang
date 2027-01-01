@@ -42,7 +42,7 @@ body:has(.mkw-launcher) .dg-launch{bottom:96px} /* 右下角已有咪卡客服�
 @media (prefers-reduced-motion:reduce){.dg-launch{animation:none}}
 .dg-launch[hidden],.dg-dora[hidden]{display:none}
 .dg-dora{position:absolute;z-index:9000;width:${MW}px;height:${MH}px;pointer-events:none}
-.dg-dora>img{position:relative;z-index:1;width:${MW}px;height:${MH}px;display:block;filter:drop-shadow(.8px 0 0 #fff) drop-shadow(-.8px 0 0 #fff) drop-shadow(0 .8px 0 #fff) drop-shadow(0 -.8px 0 #fff) drop-shadow(3px 5px 4px #00000040) drop-shadow(8px 12px 14px #18312b4d)}
+.dg-dora>img{position:relative;z-index:1;width:${MW}px;height:${MH}px;display:block;filter:drop-shadow(.8px 0 0 #fff) drop-shadow(-.8px 0 0 #fff) drop-shadow(0 .8px 0 #fff) drop-shadow(0 -.8px 0 #fff) drop-shadow(3px 5px 4px #00000040)}
 .dg-dora::before{content:"";position:absolute;left:14px;right:14px;bottom:-5px;height:14px;border-radius:50%;background:radial-gradient(closest-side,#0000004d,#0000)}
 .dg-dora.dg-jump{animation:dgJump .38s cubic-bezier(.2,.9,.3,1.3) both}
 @keyframes dgJump{0%{opacity:0;transform:translateY(-22px) scale(.92)}60%{opacity:1}100%{opacity:1;transform:none}}
@@ -101,6 +101,10 @@ body.dg-stage > :not(.dg-ui):not(.dg-urlhint):not(.dg-win){transform:scale(.9);t
 .dg-win .wi .tip{position:absolute;left:14px;top:-30px;background:#1a1612;color:#fff;border-radius:6px;padding:2px 10px;font-size:13px;font-weight:700;animation:dgOut .4s 1.6s forwards}
 @keyframes dgWin{from{transform:scale(.85)}to{transform:none}}
 @keyframes dgIn{to{opacity:1}}@keyframes dgOut{to{opacity:0}}
+html:has(body.dg-stage){overflow-x:clip}
+.dg-win{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+.dg-win .dg-grip{position:absolute;right:0;bottom:0;width:34px;height:34px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,#0000 0 52%,#8b8578 52% 58%,#0000 58% 68%,#8b8578 68% 74%,#0000 74% 84%,#8b8578 84% 90%,#0000 90%);border-bottom-right-radius:12px}
+.dg-win .dg-hint{display:block;text-align:center;font-size:12px;line-height:1.4;color:#8b8578;padding:0 36px 8px}
 @media (prefers-reduced-motion:reduce){.dg-win,.dg-win *{animation:none!important;opacity:1!important}.dg-win .tip{display:none}body.dg-stage > *{transition:none!important}}
 .dg-top{display:flex;align-items:center;gap:6px;margin:-2px -4px 4px 0}
 .dg-top b{flex:1;font-size:13px}
@@ -144,7 +148,7 @@ body.dg-stage > :not(.dg-ui):not(.dg-urlhint):not(.dg-win){transform:scale(.9);t
       : k === 3 ? hi + inp('<div class="tx"><span class="u now">' + WU + '</span><span class="q">' + WQ + '</span></div>', 1)
       : k === 5 ? hi + inp('<div class="tx"><span class="u now">' + WA + '</span><span class="q">' + WQ + '</span></div>', 1)
       : '<div class="wc"><span class="me">' + WU + '<br>' + WQ + '</span><span class="ai">我在這個網站找到一篇文章：<b>〈AI 寫的東西每次都要重改，怎麼讓它下次別再犯？〉</b><br>照你的狀況，可以這樣做…</span></div>' + inp('<div class="tx"><span class="ph">詢問任何問題</span></div>', 0, 1);
-    win.innerHTML = head + body;
+    win.innerHTML = head + body + '<span class="dg-hint">可以拖著移動，拖右下角放大縮小</span><i class="dg-grip"></i>';
     if (win.hidden) {
       const w = Math.min(380, document.documentElement.clientWidth - 24);
       win.style.width = w + 'px'; win.style.left = Math.round((document.documentElement.clientWidth - w) / 2) + 'px';
@@ -198,8 +202,39 @@ body.dg-stage > :not(.dg-ui):not(.dg-urlhint):not(.dg-win){transform:scale(.9);t
     document.querySelectorAll('.hero img, main img').forEach(im => { if (im === skip) return; const r = doc(im.getBoundingClientRect()); if (r.w < 1 || r.y + r.h < y0 || r.y > y1) return; r.wt = 2; r.s = '［圖］' + (im.getAttribute('src') || ''); out.push(r); });
     return out;
   }
+  /* 對話視窗那幾步：視窗、朵拉、氣泡整組可以拖著移動、拖右下角放大縮小（2027-01-01 江江：「這整組能不能放大縮小，就是拖旁邊」）。
+     用 translate／scale 兩個獨立屬性，不碰 transform（朵拉跳一下的動畫在用）；兩個元素共用同一個縮放中心，所以整組一起動。 */
+  let uS = 0, uX = 0, uY = 0, gO = null;
+  function grp(on) {
+    for (const e of [win, dora]) { e.style.translate = ''; e.style.scale = ''; e.style.transformOrigin = ''; }
+    if (!on || win.hidden || !lastPlace) { gO = null; return; }
+    const U = union(union(lastPlace.dora, lastPlace.say), lastPlace.target);
+    gO = { x: U.x + U.w / 2, y: U.y };
+    if (!uS) { // 第一次：畫面夠寬就先放大一點，放大後超出左右邊就整組移回來
+      const W = document.documentElement.clientWidth; uS = Math.max(1, Math.min(1.3, (W - 48) / U.w));
+      const L = gO.x - U.w / 2 * uS, R = gO.x + U.w / 2 * uS; uX = R > W - 12 ? W - 12 - R : L < 12 ? 12 - L : 0;
+    }
+    for (const e of [win, dora]) {
+      e.style.transformOrigin = (gO.x - parseFloat(e.style.left)) + 'px ' + (gO.y - parseFloat(e.style.top)) + 'px';
+      e.style.scale = uS; e.style.translate = uX + 'px ' + uY + 'px';
+    }
+  }
+  win.addEventListener('pointerdown', e => {
+    if (!gO || e.button > 0) return;
+    const rs = !!e.target.closest('.dg-grip'), px = e.pageX, py = e.pageY, x0 = uX, y0 = uY, s0 = uS;
+    const d0 = Math.max(40, Math.hypot(px - gO.x - uX, py - gO.y - uY));
+    e.preventDefault(); try { win.setPointerCapture(e.pointerId); } catch (_) {}
+    const mv = v => {
+      if (rs) uS = Math.max(.6, Math.min(2.2, s0 * Math.hypot(v.pageX - gO.x - uX, v.pageY - gO.y - uY) / d0));
+      else { uX = x0 + v.pageX - px; uY = y0 + v.pageY - py; }
+      for (const el of [win, dora]) { el.style.scale = uS; el.style.translate = uX + 'px ' + uY + 'px'; }
+    };
+    const up = () => { win.removeEventListener('pointermove', mv); win.removeEventListener('pointerup', up); win.removeEventListener('pointercancel', up); };
+    win.addEventListener('pointermove', mv); win.addEventListener('pointerup', up); win.addEventListener('pointercancel', up);
+  });
   function place(jump, scroll) {
     if (!open) return;
+    grp(false);
     const st = STEPS[i], { el: tEl, r: T } = targetRect(st), W = document.documentElement.clientWidth;
     const aimEl = st.aim && document.querySelector(st.aim), aimR = aimEl ? doc(aimEl.getBoundingClientRect()) : T;
     const ax = aimR.x + aimR.w / 2, ay = aimR.y + aimR.h / 2, tcx = T.x + T.w / 2;
@@ -239,6 +274,7 @@ body.dg-stage > :not(.dg-ui):not(.dg-urlhint):not(.dg-win){transform:scale(.9);t
     say.style.left = pick[0] + 'px'; say.style.top = pick[1] + 'px';
     if (jump) { dora.classList.remove('dg-jump'); void dora.offsetWidth; dora.classList.add('dg-jump'); }
     lastPlace = { dora: best, say: pr, target: T, covered: rects.filter(q => ov(best, q) > 0).map(q => q.s) };
+    grp(!!st.win);
     if (scroll) {
       // 捲到朵拉、氣泡、目標都看得到；目標太高放不下時，朵拉和氣泡一定在畫面裡
       const top = nav ? Math.max(0, nav.getBoundingClientRect().bottom) + 10 : 10;
@@ -333,7 +369,7 @@ body.dg-stage > :not(.dg-ui):not(.dg-urlhint):not(.dg-win){transform:scale(.9);t
   function close() {
     if (!open) return; open = false; gen++; hush(); setTalk(false);
     if (spotEl) { spotEl.classList.remove('dg-spot'); spotEl = null; }
-    dora.hidden = true; launch.hidden = true; lastPlace = null; urlHint.hidden = true; showWin(0); card.hidden = false;
+    uS = 0; uX = uY = 0; dora.hidden = true; launch.hidden = true; lastPlace = null; urlHint.hidden = true; showWin(0); card.hidden = false;
     window.scrollTo({ top: back, behavior: 'instant' }); // 關掉後回到原本看的位置
   }
   // 入口只在朵拉卡片捲出畫面後才出現，不跟卡片重複、也不壓到開頭
