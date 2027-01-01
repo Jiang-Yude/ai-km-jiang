@@ -61,6 +61,25 @@ window.ARTICLES = [
   },
 
   {
+    id: "how-to-use-my-articles",
+    url: "articles/how-to-use-my-articles/",
+    date: "2027-01-01",
+    updated: "2027-01-01",
+    title: "我的文章，可以直接拿給 AI 用｜複製網址、貼給你的 AI、直接問你遇到的問題",
+    problem: "看到江江教練的文章，不知道怎麼用在自己的工作上，也不知道從哪一篇看起。",
+    audience: "第一次來官網、會用 ChatGPT、Gemini 或 Muse 聊天視窗，不會寫程式的新手。",
+    summary: "江江教練官網有三百多篇文章，而且有做 AXO，整個網站特別優化過，AI 很好讀取。這篇教你最簡單的用法：複製網址、貼給你的 AI、直接問你遇到的問題。附實測：只貼官網網址試了四個 AI，兩個自己找到對的那篇，不順的地方也照實寫。",
+    tags: {
+      topic: ["AI工作流", "提示詞"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["from-like-save-to-like-apply", "make-ai-stop-repeating-mistakes", "ai-era-websites-for-agents"],
+    cover: { wide: "images/articles/how-to-use-my-articles-cover.jpg" }
+  },
+
+  {
     id: "qr-code-art-generator",
     url: "articles/qr-code-art-generator/",
     date: "2027-01-01",
@@ -189,7 +208,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["three-skills-2027-lauren-tan", "claude-in-chrome-upload-video", "ai-checks-line-oa-inbox"],
+    related: ["three-skills-2027-lauren-tan", "claude-in-chrome-upload-video", "ai-checks-line-oa-inbox", "how-to-use-my-articles"],
     cover: { wide: "images/articles/from-like-save-to-like-apply-cover.jpg" }
   },
 
@@ -303,7 +322,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-memory-not-shared-agents-md", "rules-need-an-engine", "caught-ai-slacking-into-rules", "learn-mechanism-not-tools", "ai-editor-thinking-engine", "teach-your-own-ai-well"],
+    related: ["ai-memory-not-shared-agents-md", "rules-need-an-engine", "caught-ai-slacking-into-rules", "learn-mechanism-not-tools", "ai-editor-thinking-engine", "teach-your-own-ai-well", "how-to-use-my-articles"],
     cover: { wide: "images/articles/make-ai-stop-repeating-mistakes-cover.jpg" }
   },
 
@@ -3640,7 +3659,7 @@ window.ARTICLES = [
       content_type: ["趨勢文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["webmcp-day-one", "agent-web-turning-point", "web-chat-ai-vs-desktop-agent", "a2a-agent-protocol", "five-loops-content-line", "one-sentence-ai-website-workflow", "claude-in-chrome-upload-video"],
+    related: ["webmcp-day-one", "agent-web-turning-point", "web-chat-ai-vs-desktop-agent", "a2a-agent-protocol", "five-loops-content-line", "one-sentence-ai-website-workflow", "claude-in-chrome-upload-video", "how-to-use-my-articles"],
     cover: { wide: "images/articles/ai-era-websites-for-agents-cover.jpg" }
   },
 

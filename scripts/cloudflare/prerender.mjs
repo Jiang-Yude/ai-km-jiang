@@ -10,7 +10,7 @@ import vm from 'node:vm';
 
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // 只在瀏覽器有意義的腳本（統計、咪卡浮鈕），打包時不跑。其餘腳本出錯一律擋下，不吞錯。
-const SKIP_SCRIPTS = ['/views.js', 'views.js', '/mika-chat-widget.js', 'mika-chat-widget.js'];
+const SKIP_SCRIPTS = ['/views.js', 'views.js', '/mika-chat-widget.js', 'mika-chat-widget.js', '/dora-guide/guide.js'];
 
 function fakeElement(id) {
   return {
