@@ -3,6 +3,9 @@
    維護：新文章上稿時補一條；訪客搜尋 log 發現沒接住的問法，第一線修法＝來這裡補別名。
    key＝articles-data.js 的文章 id。 */
 window.SEARCH_ALIASES = {
+  "ai-automation-augmentation-agency": ["自動化 增強 代理", "Automation Augmentation Agency", "AI 自動化", "程式自動化", "審查標準", "三家投票", "AI 小編", "AI 員工帳號", "用 AI 的六個階段", "Claude 官方課程", "Claude Academy", "Claude 讀書會"],
+  "ai-fluency-let-ai-learn-you": ["AI 流暢度", "AI Fluency", "AI 流暢度是什麼", "Claude 官方課程", "Claude Academy", "AI 工具學不完", "讓 AI 來學我", "AI 翻譯", "實習生用 AI", "年輕人比較會用 AI 嗎", "Claude 讀書會"],
+  "ai-check-your-prompt-4d": ["4D 框架", "Claude 4D", "委派 描述 辨別 審慎", "AI 流暢度", "AI Fluency", "Claude 官方課程", "Claude Academy", "檢查提示詞", "指令怎麼改", "AI 伴讀", "Claude 讀書會", "把 AI 當夥伴"],
   "teach-your-own-ai-well": ["把自己的 AI 員工教好", "一人公司 AI 員工", "一人公司怎麼訓練 AI 員工", "訓練 AI 助理", "AI 味太重", "人味不足", "AI 味太重是人味太少", "AI 假人", "AI 自動留言", "AI 自動海巡", "自動回覆留言", "AI 寫的東西不像我", "怎麼教 AI 我的語氣", "怎麼讓 AI 學我講話", "AI 小編", "改稿紀錄", "草稿跟定稿對照", "用 AI 放大自己", "把 AI 教好", "攝影師手動調光圈快門", "底片換數位"],
   "ai-3d-character-four-attempts": ["2D 變 3D", "2D 角色變 3D", "AI 可以把 2D 角色變成 3D 模型嗎", "AI 做 3D 角色", "AI 做 3D 模型", "AI 生成 3D", "AI 生成的 3D 臉怪怪的", "VTuber 3D 模型可以叫 AI 做嗎", "AI 做公仔", "TRELLIS", "TRELLIS.2", "Pixal3D", "VRoid", "VRoid 底模", "VRM", "盲測", "AI 盲測", "Blender 建模", "三視圖 Blender", "maquette", "朵拉 3D"],
   "who-owns-coaching-work": ["工作坊做出來的成品算誰的", "請老師開工作坊 成品 版權", "上課的簡報版權是誰的", "講師簡報可以留嗎", "請老師來上課能不能錄影", "企業內訓 簡報 版權", "公司派員工上課 做的東西歸誰", "學員作品算誰的", "陪跑做出來的工具算誰的", "接案 著作權 歸誰", "著作權歸屬", "外聘老師 報價單", "教材 可以轉傳嗎", "AI 做的東西有沒有著作權"],

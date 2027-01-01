@@ -17,6 +17,9 @@ window.ARTICLE_ENTRIES = [
       "prompt-to-loop-map",                            // 跟 AI 合作該從哪裡學起？
     ],
     ids: [
+      "ai-fluency-let-ai-learn-you",                   // Claude 說的 AI 流暢度是什麼？
+      "ai-automation-augmentation-agency",             // Claude 說的自動化、增強、代理差在哪？
+      "ai-check-your-prompt-4d",                       // Claude 4D 框架是什麼？
       "ai-employee-experienced-managers",              // AI 員工誰帶得好？有經驗的主管可能更有優勢
       "ai-agent-gap-fde",                              // AI 跑很快，企業跟很慢，中間的落差誰來補？
       "hormozi-stop-chasing-ai",                       // AI 時代創業，什麼才是別人拿不走的護城河？
