@@ -118,6 +118,63 @@ window.ARTICLES = [
   },
 
   {
+    id: "ai-automation-augmentation-agency",
+    url: "articles/ai-automation-augmentation-agency/",
+    date: "2026-12-31",
+    updated: "2026-12-31",
+    title: "Claude 說的自動化、增強、代理差在哪？｜程式自動化和 AI 自動化先分開，順序從增強開始",
+    problem: "想把工作全自動交給 AI，卻做不起來，或 AI 每一步都停下來問。",
+    audience: "想把工作交給 AI、但不知道從哪一步開始放手的人。",
+    summary: "Claude 官方免費課的自動化、增強、代理三種合作方式差在哪？用白話講清楚第 2 課，再補充江江教練的看法：程式自動化和 AI 自動化要分開、把審查標準寫給 AI、AI 只能增強你已有的、順序是增強到代理再到自動化，附可複製的提示詞。",
+    tags: {
+      topic: ["AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-fluency-let-ai-learn-you", "ai-check-your-prompt-4d", "ai-only-small-tasks"],
+    cover: { wide: "images/articles/ai-automation-augmentation-agency-cover.jpg" }
+  },
+
+  {
+    id: "ai-check-your-prompt-4d",
+    url: "articles/ai-check-your-prompt-4d/",
+    date: "2026-12-31",
+    updated: "2026-12-31",
+    title: "Claude 4D 框架是什麼？｜委派、描述、辨別、審慎，請 AI 照這四項檢查你平常下的指令",
+    problem: "看教學的時候覺得很厲害，回到自己的工作卻不知道怎麼用。",
+    audience: "看了很多 AI 教學，想用在自己工作上的人。",
+    summary: "Claude 官方免費課的 4D 框架是什麼？委派、描述、辨別、審慎，加上自動化、增強、代理三種合作方式，用白話講清楚。再示範怎麼把課程網址貼給 AI，請它用 4D 檢查你平常下的指令，附可複製的提示詞。",
+    tags: {
+      topic: ["AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-only-small-tasks", "ai-prompt-to-partner-five-stages", "my-ai-editor-skill-basic"],
+    cover: { wide: "images/articles/ai-check-your-prompt-4d-cover.jpg" }
+  },
+
+  {
+    id: "ai-fluency-let-ai-learn-you",
+    url: "articles/ai-fluency-let-ai-learn-you/",
+    date: "2026-12-31",
+    updated: "2026-12-31",
+    title: "Claude 說的 AI 流暢度是什麼？｜AI 工具學不完，先整理自己做事的方式，讓 AI 來學你",
+    problem: "AI 工具一直出新的，怎麼學都學不完。",
+    audience: "覺得 AI 工具學不完、想找到不會過時的學法的人。",
+    summary: "Claude 官方免費課說的 AI 流暢度是什麼？用有效、高效、合乎道德、安全的方式跟 AI 合作。這篇用白話講清楚第 1 課，再補充江江教練的做法：AI 工具學不完，就整理自己做事的方式讓 AI 來學，附可複製的提示詞。",
+    tags: {
+      topic: ["AI工作流"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-check-your-prompt-4d", "ai-automation-augmentation-agency", "ai-prompt-to-partner-five-stages"],
+    cover: { wide: "images/articles/ai-fluency-let-ai-learn-you-cover.jpg" }
+  },
+
+  {
     id: "from-like-save-to-like-apply",
     url: "articles/from-like-save-to-like-apply/",
     date: "2026-12-31",
