@@ -29,10 +29,10 @@ const PEOPLE = [['wen', '張惠雯', '老闆', '早上用一頁看完三家店�
   ['shan', '吳佩珊', '生產主管', '照訂單和前一天的銷量，排出每日生產表', '已經在用'], ['qi', '許家齊', '行銷主管', '用新品照片寫貼文草稿', '第 3 次上課一起做']];
 const TEAM = () => `<div class="team">${PEOPLE.map(([f, n, role, job, st]) => `<div class="card"><img src="/images/members-demo/${f}.jpg" alt="" width="72" height="72" loading="lazy"><div><b>${n}</b><small>${role}</small><p>${job}</p><span class="tag" style="margin:6px 0 0">${st}</span></div></div>`).join('')}</div>`;
 // 順序跟會員總表一樣：技能包更新 → 進階文章（會員頁自己畫）→ 會員專屬影片 → 線上讀書會 → 付費會員群
-const paidBlocks = sec('技能包更新', list([li('示範技能包：會議記錄整理', '示範更新：2027 年 3 月 5 日，多了待辦清單')]), `有更新就放上來。${SOON}`);
+const paidBlocks = sec('Skills 更新', list([li('示範 Skills：會議記錄整理', '示範更新：2027 年 3 月 5 日，多了待辦清單')]), `有更新就放上來。${SOON}`);
 const paidAfter = sec('會員專屬影片', list([li('示範影片：AI 員工怎麼開始', '只有會員看得到')]), `有更新就放上來。${SOON}`)
   + sec('這個月的線上讀書會', list([li('示範主題：AI 員工怎麼分工', '示範時間：2027 年 3 月 18 日（四）晚上 8 點，線上')]), `每月一場，可以帶問題來問。${SOON}`)
-  + sec('付費會員群', `<h3 class="h3s">示範：3 月 16 日，AI 雙週看</h3>` + list([li('技能包「會議記錄整理」更新了'), li('3 月 18 日（四）晚上 8 點，線上讀書會'), `<li>${link('secretary')}</li>`]), `可以在群裡聊天。內容隨時更新，每月 1 號和 16 號出一份 AI 雙週看。${SOON}`);
+  + sec('付費會員群', `<h3 class="h3s">示範：3 月 16 日，AI 雙週看</h3>` + list([li('Skill「會議記錄整理」更新了'), li('3 月 18 日（四）晚上 8 點，線上讀書會'), `<li>${link('secretary')}</li>`]), `可以在群裡聊天。內容隨時更新，每月 1 號和 16 號出一份 AI 雙週看。${SOON}`);
 
 export const DEMOS = {
   free: { name: '免費會員', user: { name: '林小晴', nick: '小晴', picture: '/images/members-demo/qing.jpg' }, who: '在公司做行政，剛開始學 AI。沒有買過課。',
@@ -42,7 +42,7 @@ export const DEMOS = {
     legacy: [{ t: 'LINE AI 應用：基礎課程二合一', d: '2026-11-08' }, { t: 'AI 圖文設計工作坊', d: '2026-03-14' }],
     blocks: sec('打造你的 AI 剪輯台：你拿到的內容', list([
       li('課程教材', '簡報、步驟、上課用的範例檔'),
-      li('這個系列的技能包更新', '示範更新：2027 年 2 月 20 日，字幕不會再壓到臉。買課後一年內，這一版的更新都會給你'),
+      li('這個系列的 Skills 更新', '示範更新：2027 年 2 月 20 日，字幕不會再壓到臉。買課後一年內，這一版的更新都會給你'),
       li('這堂課的專案討論群', '只討論這堂課，上完課有問題在這裡問', SOON),
       `<li>${link('story')}<small>剪輯課附的進階文章</small></li>`]), '示範購買日：2027 年 1 月 10 日。課程內容可以一直看。', 'demo-course'),
     reco: reco({ done: ['edit', 'pick'], half: [['line', 55]], saved: ['edit'], liked: ['edit'], recs: [['story', '你買的剪輯課附這篇'], ['secretary', '你上過 LINE 的課']] }) },
