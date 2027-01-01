@@ -269,19 +269,25 @@ export const PAID_ARTICLES = [
 export const PAID_VIDEOS = [
   ['/members/videos/muse-1227/', 'Muse AI 可以用嗎？先想清楚，你拿什麼去換｜2026/12/27 講座，影片分四章', Date.parse('2027-01-06T00:00:00+08:00')],
 ];
+// AI 雙週看：每一期一行，新的放最上面（江江 2026-12-29：會員專區列出以前每一期；試驗期免費公開，所以大家都看得到）。快訊會自動放最新一期
+export const BIWEEKLY = [
+  ['/articles/ai-biweekly-001/', '創刊號｜2026.12.15 到 12.31', 'Muse AI 的權限要一項一項開、被說 AI 取代的 19 家公司、2027 年只需要三個 Skill 嗎'],
+];
+const biweeklyHtml = () => `<section class="sec" id="biweekly"><h2>AI 雙週看</h2><p>每月 1 號和 16 號出一期，整理這兩週的重點。</p>${cap(BIWEEKLY.map(([h, x, n]) => `<li><a href="${esc(h)}">${esc(x)}</a><small>${esc(n)}</small></li>`), 5)}</section>`;
 // 快訊（2026-12-29 江江：「小小的公告區…兩三個…你要去學會認會員」）：看身分挑，最多三則
 //   for：course:xxx＝有那堂課標籤的人；paid＝付費會員；free＝沒登入與免費會員；all＝大家。排在前面的優先；from、until 是台灣時間的毫秒，過期自動不出現
-//   新課預告、雙週看要江江確認過才加進來
+//   新課預告要江江確認過才加進來；雙週看自動帶 BIWEEKLY 最新一期
 const DAY = 86400000, tpDay = ms => new Date(ms + 8 * 3600000).toISOString().slice(0, 10), md = d => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 // 讀書會場次照 /courses/2026-12-10-claude-academy-reading/ 的課表，每週四晚上 8 點到 9 點；改課表兩邊要一起改
 const READING = [['2026-12-31', '為什麼需要 AI 流暢度、4D 框架'], ['2027-01-07', '委派與描述，把任務交代清楚'], ['2027-01-14', '辨識與盡責，加測驗'], ['2027-01-21', 'Claude Code 101：安裝、日常流程、上下文管理'], ['2027-01-28', 'Claude Code 101：CLAUDE.md、技能包、Hook，加測驗']];
 const paidSet = () => new Set(PAID_ARTICLES.map(([h]) => h));
 const NEWS = (now, ups) => {
-  const next = READING.find(([d]) => now < Date.parse(d + 'T21:00:00+08:00')), fresh = (ups || []).find(u => !u.skill && !paidSet().has(u.url));
+  const next = READING.find(([d]) => now < Date.parse(d + 'T21:00:00+08:00')), fresh = (ups || []).find(u => !u.skill && !BIWEEKLY.some(([h]) => h === u.url) && !paidSet().has(u.url));
   return [
     { for: ['course:ai-editing-desk', 'course:ai-editing-desk-muse'], kind: '剪輯課', title: PAID_ARTICLES.find(([h]) => h.includes('storybook-storyboard-station'))[1].split('｜')[0], href: '/articles/storybook-storyboard-station/', note: '剪輯課學員看得到全文，附貼給 AI 就能用的技能 Skills' },
     ...PAID_VIDEOS.filter(v => v[2]).map(([h, x, u]) => ({ for: ['free'], kind: '限時免費', title: x.split('｜')[0], href: h, note: `講座回放看到 ${endZh(u - 60e3)}（台灣時間），用 Google 登入就能看`, until: u })),
     { for: ['paid'], kind: '進階文章', title: PAID_ARTICLES[0][1].split('｜')[0], href: PAID_ARTICLES[0][0], note: '付費會員看得到全文' },
+    { for: ['all'], kind: 'AI 雙週看', title: BIWEEKLY[0][1], href: BIWEEKLY[0][0], note: BIWEEKLY[0][2] },
     ...(next ? [{ for: ['all'], kind: '接下來上課', title: 'Claude 官方免費課直播讀書會', href: '/courses/2026-12-10-claude-academy-reading/', note: `${md(next[0])}（四）晚上 8 點，YouTube 直播，免費。這次讀：${next[1]}` }] : []),
     ...(fresh ? [{ for: ['all'], kind: '最新文章', title: fresh.title.split('｜')[0], href: fresh.url, note: `${md(fresh.date)} 發布` }] : []),
   ];
@@ -942,13 +948,13 @@ async function membersInner(context, deps) {
       const linkLogin = !id.user && id.link ? `<section class="sec trust"><h2 style="margin:0;font-size:19px">想要推薦文章與閱讀紀錄？</h2><p style="margin:6px 0 12px;font-size:16px">用 Google 登入，就會記住你讀到哪，並依你按的讚、收藏、難度推薦文章。</p>${gBtn('/members/')}</section>` : '';
       if (demo) return show(head + userBody + userTail);
       if (!hasIdentity(id)) {
-        if (id.user) return show(head + newsHtml(id, now, ups) + userBody + oldStudent(oldKind, hasOwn) + userTail);
+        if (id.user) return show(head + newsHtml(id, now, ups) + userBody + biweeklyHtml() + oldStudent(oldKind, hasOwn) + userTail);
         return showcasePage(show, newsHtml(null, now, ups));
       }
       const names = { notice: '該你注意的', doc: '該你看的', recommend: '推薦你看的', todo: '你要做的' };
       const render = list => Object.entries(list).filter(([, v]) => v.length).map(([k2, v]) => `<h3>${names[k2]}</h3><ul>${v.map(x =>
         `<li><a href="${esc(x.href)}">${esc(x.title)}</a>${x.status ? ` <small>${esc(x.status)}</small>` : ''}${x.purpose.length ? ` <small>可拿去：${esc(x.purpose.join('、'))}</small>` : ''}</li>`).join('')}</ul>`).join('') || '<p>目前沒有項目。</p>';
-      if (!id.admin) return show((head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${nowSec}</section>`) + newsHtml(id, now, ups) + userBody + oldStudent(oldKind, hasOwn) + (userTail || ABOUT_ENTRY) + linkLogin);
+      if (!id.admin) return show((head || `<section class="hero" style="display:block"><h1 style="margin:0">會員專區</h1><p style="margin:8px 0 0">${esc(w.label || '你好')}${w.masked ? ` <small>${esc(w.masked)}</small>` : ''}</p>${nowSec}</section>`) + newsHtml(id, now, ups) + userBody + biweeklyHtml() + oldStudent(oldKind, hasOwn) + (userTail || ABOUT_ENTRY) + linkLogin);
       // 最高管理者（江江 2026-12-29：「讓我的界面跟大家看起來一樣，只是多一塊最高管理者專區」）：?as=標籤 只給管理員用，模擬那個標籤的人看到的清單
       const tagsIn = prefix => [...new Set(items.flatMap(i => i.allow).filter(t => t.startsWith(prefix)))].sort();
       const as = url.searchParams.get('as') || '';
@@ -978,7 +984,7 @@ async function membersInner(context, deps) {
         + fold('看合作夥伴、陪跑客戶登入後的樣子', `<p><small>選一個夥伴，看對方看到什麼。</small></p>${pick('org:', '夥伴')}`, sim.startsWith('org:'))
         + (readersHtml ? fold('讀者閱讀紀錄', readersHtml, !!rq) : '') + (aggHtml ? fold('讀者回饋', aggHtml) : '')
         + fold('舊學員購課紀錄', `<p>${counts}</p>`) + fold('會員區全部項目', render(listFor(items, id)));
-      return show(head + newsHtml(id, now, ups) + block(BLOCKS[0], topInner) + userBody + oldStudent(oldKind, true) + userTail);
+      return show(head + newsHtml(id, now, ups) + block(BLOCKS[0], topInner) + userBody + biweeklyHtml() + oldStudent(oldKind, true) + userTail);
     }
     if (!hasIdentity(id)) {
       const isHtml = parsed.rel.endsWith('/') || parsed.rel.endsWith('.html');
