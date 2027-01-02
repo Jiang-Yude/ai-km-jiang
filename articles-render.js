@@ -37,6 +37,9 @@
   var entry = null;           // 目前選到的入口（物件）
   var byId = {};
   articles.forEach(function (a) { byId[a.id] = a; });
+  // ★ 江江常講：資料標籤是「江江精選」，畫面顯示「江江常講」。要加減文章，改那篇 article.json 的 topic 就好。
+  // 網址 articles.html?star=1 直接打開這一組，江江上課、陪跑時快速叫出來用。
+  var STAR_TAG = "江江精選", STAR_NAME = "★ 江江常講", STAR_KEY = "topic::" + STAR_TAG;
   ENTRIES.forEach(function (e) {
     e._set = {};
     (e.ids || []).forEach(function (id) { e._set[id] = 2; });      // 主入口
@@ -175,7 +178,7 @@
         var chip = document.createElement("button");
         chip.type = "button";
         chip.className = "achip" + (selected.has(key) ? " on" : "") + (n === 0 && !selected.has(key) ? " dim" : "");
-        chip.innerHTML = esc(tag) + ' <span class="c">' + n + "</span>";
+        chip.innerHTML = esc(tag === STAR_TAG ? STAR_NAME : tag) + ' <span class="c">' + n + "</span>";
         chip.addEventListener("click", function () { toggle(key); });
         chips.appendChild(chip);
       });
@@ -195,7 +198,7 @@
     if (entry) html += '<button type="button" class="sel-tag" data-entry="1">' + esc(entry.label) + " ×</button>";
     selected.forEach(function (key) {
       var tag = key.slice(key.indexOf("::") + 2);
-      html += '<button type="button" class="sel-tag" data-key="' + esc(key) + '">' + esc(tag) + ' ×</button>';
+      html += '<button type="button" class="sel-tag" data-key="' + esc(key) + '">' + esc(tag === STAR_TAG ? STAR_NAME : tag) + ' ×</button>';
     });
     elSelected.innerHTML = html;
     elSelected.querySelectorAll(".sel-tag").forEach(function (b) {
@@ -225,7 +228,13 @@
     queueQueryLog(n);
   }
 
-  function refresh() { renderFilter(); renderSelected(); renderCards(); }
+  function renderStar() {
+    var b = document.getElementById("star-btn"); if (!b) return;
+    var on = selected.has(STAR_KEY), n = countWith("topic", STAR_TAG);
+    b.hidden = !n && !on; b.className = "achip star" + (on ? " on" : ""); b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.innerHTML = STAR_NAME + ' <span class="c">' + n + "</span>";
+  }
+  function refresh() { renderFilter(); renderSelected(); renderStar(); renderCards(); }
 
   // 入口區：沒選時推「第一次來先看」（ENTRIES 裡 starter: true 那個入口的 picks）；選了就推該入口的 picks
   function pickHTML(a) {
@@ -325,7 +334,7 @@
     var type = (a.tags && a.tags.content_type && a.tags.content_type[0]) || "";
     var badge = TYPE_BADGE[type] || "planning";
     var topics = ((a.tags && a.tags.topic) || []).map(function (t) {
-      return '<span class="atag">' + esc(t) + "</span>";
+      return t === STAR_TAG ? '<span class="atag star">' + STAR_NAME + "</span>" : '<span class="atag">' + esc(t) + "</span>";
     }).join("");
     var line = CARD_LINE === "problem"
       ? '<p class="card-problem"><b>解決：</b>' + esc(a.problem) + "</p>"
@@ -360,6 +369,8 @@
 
     elGrid.innerHTML = articles.map(cardHTML).join("");
     elClear.addEventListener("click", clearAll);
+    var starBtn = document.getElementById("star-btn");
+    if (starBtn) starBtn.addEventListener("click", function () { toggle(STAR_KEY); });
     renderEntries();
 
     if (elSearch) {
@@ -381,6 +392,7 @@
 
     // 網址帶 ?type=類型名 就先選好那個類型（系列對照頁連過來用，2027-01-01）
     try { var qt = new URLSearchParams(location.search).get("type"); if (qt) selected.add("content_type::" + qt); } catch (e) {}
+    try { if (new URLSearchParams(location.search).get("star") === "1") selected.add(STAR_KEY); } catch (e) {}
 
     refresh();
   });
