@@ -78,6 +78,7 @@ export function portalyClient({ apiKey, fetchImpl, host = PORTALY_HOST }) {
     return data?.data ?? data;
   };
   return {
+    call,
     createSession: body => call('POST', '/checkout-sessions', body),
     getSession: id => call('GET', '/checkout-sessions/' + encodeURIComponent(id)),
     listPlans: () => call('GET', '/plans'),

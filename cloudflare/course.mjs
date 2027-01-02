@@ -57,7 +57,10 @@ export function courseConfig(env) {
     apiKey, mode,
     callbackSecret: String(env.PORTALY_CALLBACK_SECRET || ''),
     browse: env.COURSE_ENABLED === '1' && !!db,
-    sell: env.COURSE_ENABLED === '1' && !!db && !!mode && !!env.PORTALY_CALLBACK_SECRET,
+    // 收通知、補查、退款：有金鑰就要照常處理
+    pay: env.COURSE_ENABLED === '1' && !!db && !!mode && !!env.PORTALY_CALLBACK_SECRET,
+    // 賣不賣另外看（2027-01-02）：月費跟線上課共用同一把金鑰，正式金鑰要再加 COURSE_SELL_ENABLED="1" 才開賣課；測試金鑰照舊可買
+    sell: env.COURSE_ENABLED === '1' && !!db && !!mode && !!env.PORTALY_CALLBACK_SECRET && (mode === 'test' || env.COURSE_SELL_ENABLED === '1'),
   };
 }
 
@@ -108,7 +111,7 @@ export async function courseOverview(env, user, cat = CATALOG, now = Date.now())
   const { units, offers, sellable } = catalogTools(cat);
   const acc = await accessOf(env, cfg, user, cat, now);
   const owned = acc.owned;
-  const mode = cfg.mode;
+  const mode = cfg.sell ? cfg.mode : '';
   const row = u => ({ unit: u.id, title: u.title, topic: u.topic, minutes: u.minutes, playable: !!u.video, source: acc.bought.has(u.id) ? 'bought' : acc.member.has(u.id) ? 'member' : '' });
   const forSale = [...offers.values()].filter(o => sellable(o, mode));
   return {
@@ -326,7 +329,7 @@ export async function handleCourse(context, deps = {}) {
   try {
     if (path === '/member/course/portaly-callback') {
       if (method !== 'POST') return json({ error: 'method not allowed' }, 405);
-      if (!cfg.sell) return json({ error: '線上課尚未開賣' }, 503);
+      if (!cfg.pay) return json({ error: '線上課尚未開賣' }, 503);
       return await handleCallback(request, cfg, now);
     }
 
@@ -355,7 +358,7 @@ export async function handleCourse(context, deps = {}) {
       const units = cat.UNITS.filter(u => u.status !== 'hidden' && inTopic(u.id)).map(u => ({ id: u.id, no: u.no || '', title: u.title,
         outcome: u.outcome || '', check: u.check || '', needs: u.needs || '', format: u.format || '', minutes: u.minutes || 0, prereq: u.prereq || [], owned: owned.has(u.id), member: acc.member.has(u.id), live: u.status === 'live' }));
       const offers = cat.OFFERS.filter(o => o.status !== 'hidden' && o.units.some(inTopic))
-        .map(o => ({ id: o.id, kind: o.kind || 'unit', listed: o.listed !== false, title: o.title, scenario: o.scenario || '', price: o.price, forSale: tools.sellable(o, cfg.mode),
+        .map(o => ({ id: o.id, kind: o.kind || 'unit', listed: o.listed !== false, title: o.title, scenario: o.scenario || '', price: o.price, forSale: cfg.sell && tools.sellable(o, cfg.mode),
           units: o.units.map(id => ({ id, no: tools.units.get(id).no || '', title: tools.units.get(id).title, owned: owned.has(id) })),
           ownedAll: o.units.every(id => owned.has(id)) }));
       const future = (cat.FUTURE || []).filter(f => !f.hide).map(f => ({ id: f.id, title: f.title, outcome: f.outcome }));
@@ -562,7 +565,7 @@ export async function handleCourse(context, deps = {}) {
       if (!intent) return json({ error: 'not found' }, 404);
       let status = intent.status;
       // 待付款、或過期但 24 小時內的單，都會向傳送門補查（晚回來的人付了錢也拿得到課）
-      if ((status === 'pending' || status === 'expired') && cfg.sell && now - intent.updated_at >= RECHECK_AFTER && await claimRecheck(cfg.db, intent, now)) {
+      if ((status === 'pending' || status === 'expired') && cfg.pay && now - intent.updated_at >= RECHECK_AFTER && await claimRecheck(cfg.db, intent, now)) {
         status = await reconcileIntent(cfg, intent, { fetchImpl, now }).catch(() => status);
       }
       const units = status === 'paid' ? JSON.parse(intent.units_json) : [];

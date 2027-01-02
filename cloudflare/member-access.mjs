@@ -16,6 +16,7 @@
 
 import { DEMOS, DEMO_SITES, DEMO_CSS } from './member-demo.mjs';
 import { memberConfig, redisClient, currentUser, isAdmin, readCookie, memberDisplay, claimNick, checkNick } from './member.mjs';
+import { paidMember, hasSubscription, subConfig, PLAN } from './subscription.mjs';
 import { landingData, aggTop, recentReaders, readerDetail } from './member-reco.mjs';
 
 const LINK_COOKIE = '__Host-jy_link';
@@ -211,6 +212,32 @@ const plusPage = () => membersPage(`<section class="hero" style="display:block">
 <p>費用和加入方式定了，會直接放在這一頁。</p>
 <p>現在可以先登入，成為免費會員，不用付錢。預計會有哪些內容，看<a class="lk" href="/members/about/#guide">四種會員差在哪</a>。</p>
 <p><a class="gbtn" href="/members/">回會員專區</a></p></section>`);
+// 月費開賣後的付費會員頁（2027-01-02）：內容由伺服器寫好，按鈕與我的訂閱由 /member-plus.js 顯示；沒開賣時照舊是上面的佔位頁
+const plusOpenPage = ({ user, other, sell }) => page('付費會員', `<h1>付費會員</h1>
+<section class="card" style="max-width:640px;padding:22px 24px"><p style="margin:0"><b style="font-size:36px">NT$${PLAN.price}</b>／每月</p>
+<ul><li>進階文章，每月 4 篇</li><li>會員專屬影片，含講座回放</li><li>Skills 更新</li><li>線上讀書會，每月 1 場</li><li>付費會員群（準備中）</li></ul>
+<p>不含系列課程，課程要另外買。</p>
+${other ? '<p><b>你已經有付費會員身分，不用再付款。</b></p>' : !user ? `<p>${sell ? '先登入，再加入付費會員。' : ''}</p><p>${gBtn('/members/plus/')}</p>` : '<div id="jy-plus" aria-live="polite"><p>載入中…</p></div><noscript><p>這一頁要開啟 JavaScript 才能付款。</p></noscript>'}
+</section>
+<h2>付款、取消和退費</h2><ul><li>每月自動扣 ${PLAN.price} 元，從付款那天起算一個月。</li><li>隨時可以在這一頁取消。取消後，這一期照樣看到期滿，下個月不再扣款。</li><li>第一次付款後 7 天內，不用說明原因，都可以全額退費。退費後，付費會員的內容會收回。</li><li>過了 7 天再取消，就看到這一期期滿，不退當月的費用。</li><li>要退費，${LINE_LINK}，附上付款用的 Email。</li></ul>
+<p>想先看差在哪，看<a class="lk" href="/members/about/#guide">四種會員比較</a>。</p><p><a href="/members/">回會員專區</a></p>${user && !other ? '<script src="/member-plus.js?v=20270102" defer></script>' : ''}`, 200, { 'Content-Security-Policy': PROFILE_CSP });
+// 開賣後，各會員頁上「還不能加入」的字一起換掉；每一句都有測試盯著，改原文時要一起改
+export const OPEN_TEXT = [
+  ['<b>付費會員區</b><span>規劃中</span>', `<b>付費會員</b><span>每月 ${PLAN.price} 元，看內容與加入</span>`],
+  ['<b>還在規劃中，現在還不能加入。</b>', `<b>每月 ${PLAN.price} 元，自動扣款，隨時可以取消。</b>`],
+  ['開放前不收錢。費用和加入方式定了，會寫在', '加入、取消和退費，都在'],
+  ['付費會員還在規劃中，現在還不能加入，也還沒有付款的地方。', `每月 ${PLAN.price} 元，登入後在付費會員區付款。`],
+  ['費用和加入方式定了，會放在', '付款和取消都在'],
+  ['。現在先用免費會員，登入就是，不用付錢。', '。還在看看的話，先用免費會員，不用付錢。'],
+  ['<small>付費會員還在規劃中，現在還不能加入。</small>', `<small>每月 ${PLAN.price} 元，到<a class="lk" href="/members/plus/">付費會員區</a>加入。</small>`],
+  ['想持續跟上 AI 的變化，等付費會員開放。', '想持續跟上 AI 的變化，加入付費會員。'],
+];
+async function openText(env, res) {
+  if (!subConfig(env).sell || !/^text\/html/.test(res.headers.get('Content-Type') || '')) return res;
+  let h = await res.text();
+  for (const [a, b] of OPEN_TEXT) h = h.replaceAll(a, b);
+  return new Response(h, { status: res.status, headers: res.headers });
+}
 const membersPage = (body, title = '會員專區') => page(title, `${body}<script>${COPY_JS}</script>`, 200, { 'Content-Security-Policy': HTML_CSP.replace("script-src 'none'", `script-src '${COPY_HASH}'`) });
 const COPY_BOX = `<div class="copy"><p><b>私訊時照這樣填，貼給我就可以：</b></p><pre>我以前上過：＿＿＿（課名或截圖）
 當初買課的 Email（忘了可以留空）：＿＿＿
@@ -347,7 +374,7 @@ export function areaConfig(env, host) {
   const secret = String(env.ACCESS_SECRET || '');
   const files = env.MEMBER_FILES;
   const enabled = base.enabled && env.MEMBERS_AREA_ENABLED === '1' && secret.length >= 32 && !!files && typeof files.get === 'function';
-  return { ...base, enabled, files };
+  return { ...base, enabled, files, env };
 }
 
 // 「你正在進行的」進度（2026-12-20 江江：登入後第一區塊就是我現在正在進行的）：manifest 選填 progress {done,total,next}
@@ -487,6 +514,10 @@ export async function resolveIdentity(request, redis, cfg, now) {
       id.tags = [...new Set([...id.tags, ...pt.map(p => p.t)])];
       if (!id.label) id.label = [...new Set(pt.map(p => String(p.l || '')).filter(Boolean))].join('、');
     }
+  }
+  // 傳送門付費會員（2026-12-21）：月費還沒到期就等於有付費會員標籤；查不到就當沒有，不影響其他權限
+  if (u && !id.tags.includes(PAID_TAG) && cfg.env) {
+    try { if (await paidMember(cfg.env, u.sub, { fetchImpl: cfg.fetchImpl, now })) id.tags = [...id.tags, PAID_TAG]; } catch { /* 表還沒建或資料庫暫時讀不到 */ }
   }
   const lsid = readCookie(request, LINK_COOKIE);
   if (/^[A-Za-z0-9_-]{43}$/.test(lsid)) {
@@ -806,7 +837,7 @@ export async function handleMembers(context, deps = {}) {
   if (request.method === 'GET' && !navUser.has(request) && res.status === 200 && readCookie(request, '__Host-jy_sess')) {
     try { const cfg = areaConfig(env, new URL(request.url).hostname), u = cfg.enabled && await currentUser(request, redisClient(cfg, deps.fetch || fetch)); if (u) navUser.set(request, u); } catch {}
   }
-  return withNav(request, await withReturn(request, res));
+  return withNav(request, await withReturn(request, await openText(env, res)));
 }
 // 從別頁點「會員登入」過來（/members/?return=原本那頁）：登入後回到原本在看的那一頁（2026-12-29 江江）
 export function returnPath(value) {
@@ -859,7 +890,13 @@ async function membersInner(context, deps) {
     // 五分鐘說明的網頁版已下架（改做影片），發出去過的舊網址轉到會員頁的說明段
     if (parsed.rel === 'guide' || parsed.rel === 'guide/') return new Response(null, { status: 302, headers: secureHeaders({ Location: '/members/about/#why-system' }) });
     if (parsed.rel === 'plus') return new Response(null, { status: 301, headers: secureHeaders({ Location: '/members/plus/' }) });
-    if (parsed.rel === 'plus/') return plusPage();
+    if (parsed.rel === 'plus/') {
+      const sc = subConfig(env);
+      if (!sc.ready) return plusPage();
+      const id = await resolveIdentity(request, redis, cfg, now), mine = !!id.user && await hasSubscription(env, id.user.sub);
+      if (!sc.sell && !mine) return plusPage();
+      return plusOpenPage({ user: id.user, sell: sc.sell, other: !mine && id.tags.includes(PAID_TAG) });
+    }
     // 預覽分頁已收回會員頁最底下，舊網址轉到同一個人展開的位置
     if (/^preview(\/|$)/.test(parsed.rel)) {
       const want = parsed.rel.slice(8).replace(/\/$/, '') || url.searchParams.get('as') || '';
