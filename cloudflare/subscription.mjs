@@ -67,6 +67,10 @@ const log = (cfg, key, event, row, sid, result, now) => cfg.db.prepare('INSERT O
 const claim = async (db, row, now, gap) => changes(await db.prepare('UPDATE member_subscriptions SET checked_at = ? WHERE id = ? AND checked_at <= ?').bind(now, row.id, now - gap).run()) > 0;
 
 // ── 到期日 ──
+// 取消通知先到、付款通知漏接：還不知道到底有沒有付，三十天內要繼續查付款頁
+const unsure = (r, now) => r.status === 'canceled' && !r.paid_at && now - r.created_at < 30 * DAY;
+// checked_at 存負數＝上次查退款沒查成，十分鐘後要再查，不等到隔天
+const owed = r => r.checked_at < 0;
 const isOpen = r => ['active', 'past_due'].includes(r.status);
 export function coverage(rows, now) {
   const months = rows.filter(r => isOpen(r) || r.status === 'canceled' || (r.status === 'refunded' && !POLICY.refundRevokesNow));
@@ -161,11 +165,18 @@ async function reconcile(cfg, row, fetchImpl, now) {
 // 順便補查（每筆 10 分鐘最多一次）：付了錢但通知遺失的待付款、過了扣款日還沒收到續扣通知的；查不到就照手上資料
 async function load(cfg, sub, fetchImpl, now) {
   let rows = await listRows(cfg, sub);
-  const due = !cfg.ready ? [] : rows.filter(r => r.session_id && now - r.checked_at >= SYNC_GAP && ((r.status === 'pending' && now - r.created_at >= 60_000) || (isOpen(r) && r.paid_until <= now)));
-  for (const r of due) if (await claim(cfg.db, r, now, SYNC_GAP)) { try { await (r.status === 'pending' ? reconcile : sync)(cfg, r, fetchImpl, now); const f = await byId(cfg.db, r.id); if (f.paid_until > now && f.status !== 'refunded') await checkRefund(cfg, f, fetchImpl, now); } catch { /* 照手上資料 */ } }
+  const due = !cfg.ready ? [] : rows.filter(r => r.session_id && now - Math.abs(r.checked_at) >= SYNC_GAP && ((r.status === 'pending' && now - r.created_at >= 60_000) || unsure(r, now) || (owed(r) && r.status !== 'refunded') || (isOpen(r) && r.paid_until <= now)));
+  const later = r => cfg.db.prepare("UPDATE member_subscriptions SET checked_at = ? WHERE id = ? AND status <> 'pending'").bind(-now, r.id).run().catch(() => {});
+  for (const r of due) if (await claim(cfg.db, r, now, SYNC_GAP)) {
+    try {
+      await (r.status === 'pending' || unsure(r, now) ? reconcile : sync)(cfg, r, fetchImpl, now);
+      const f = await byId(cfg.db, r.id);
+      if (f.paid_until > now && f.status !== 'refunded') await checkRefund(cfg, f, fetchImpl, now);
+    } catch { await later(r); /* 先照手上資料 */ }
+  }
   // 還在有效期的，每天最多對一次帳：取消、退款通知都漏接時，靠這裡發現
-  const audit = !cfg.ready ? [] : rows.filter(r => r.session_id && !due.includes(r) && (isOpen(r) || r.status === 'canceled') && r.paid_until > now && now - Math.max(r.checked_at, r.updated_at) >= DAY);
-  for (const r of audit) if (await claim(cfg.db, r, now, DAY)) { try { if (isOpen(r)) await sync(cfg, r, fetchImpl, now); await checkRefund(cfg, await byId(cfg.db, r.id), fetchImpl, now); } catch { /* 照手上資料，明天再對 */ } }
+  const audit = !cfg.ready ? [] : rows.filter(r => r.session_id && !due.includes(r) && (isOpen(r) || r.status === 'canceled') && r.paid_until > now && now - Math.max(Math.abs(r.checked_at), r.updated_at) >= DAY);
+  for (const r of audit) if (await claim(cfg.db, r, now, DAY)) { try { if (isOpen(r)) await sync(cfg, r, fetchImpl, now); await checkRefund(cfg, await byId(cfg.db, r.id), fetchImpl, now); } catch { await later(r); } }
   if (due.length || audit.length) rows = await listRows(cfg, sub);
   return rows;
 }
@@ -230,9 +241,14 @@ async function handleCallback(request, cfg, fetchImpl, now) {
   if (ev === 'payment.refund_failed') return done('anomaly:refund-failed', true);
   if (ev === 'payment.refunded') {
     if (p.subscriptionCanceledByRefund === false) {
-      // 可能本來就已取消或停訂：問傳送門；還在續訂的（例如退的是以前某一期）不自動收，記異常由江江決定
-      let s; try { s = await client(cfg, fetchImpl).call('GET', subPath(row)); } catch { return retry(); }
-      if (s?.status !== 'canceled' && !s?.cancelAtPeriodEnd) return done('anomaly:refund-but-still-active', true);
+      // 這次退款沒有連帶取消訂閱：退的可能是以前某一期。先對齊現況，再看最近這期有沒有退；不是這期就不收，記異常由江江決定
+      try {
+        if (row.status === 'pending' || unsure(row, now)) await reconcile(cfg, row, fetchImpl, now); else await sync(cfg, row, fetchImpl, now);
+        const f = await byId(db, row.id);
+        if (isOpen(f) && !f.cancel_at_end) return done('anomaly:refund-but-still-active', true); // 還在續訂：不自動收
+        if (f.status !== 'refunded' && !(await checkRefund(cfg, f, fetchImpl, now))) return done('anomaly:refund-not-current-period', true);
+      } catch { return retry(); }
+      return done('revoked');
     }
     // 退款通知可能比付款通知先到，所以不管現在什麼狀態都標退款，之後的付款通知開不回來
     await db.prepare("UPDATE member_subscriptions SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, row.id).run();
