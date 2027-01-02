@@ -20,7 +20,7 @@ const stmt = (sql, a = []) => ({ bind: (...b) => stmt(sql, b), first: async () =
 const D1 = { prepare: q => stmt(q) };
 const kv = new Map();
 const goodPlans = () => ({ [PM]: { status: 'active', billingPeriod: 'monthly', amount: 250, currency: 'TWD' } });
-const P = { plans: {}, sessions: new Map(), subs: new Map(), created: [], refunds: [], calls: 0, down: false, cancelNoop: false };
+const P = { plans: {}, sessions: new Map(), subs: new Map(), created: [], refunds: [], calls: 0, down: false, cancelNoop: false, ordersDown: false };
 const fetchImpl = async (u, o = {}) => {
   u = String(u);
   if (u === 'https://redis.test/pipeline') return Response.json(JSON.parse(o.body).map(([c, k]) => ({ result: c === 'GET' ? kv.get(k) ?? null : 1 })));
@@ -28,7 +28,7 @@ const fetchImpl = async (u, o = {}) => {
   const p = u.replace('https://portaly.ai/api/creator-subscription', '');
   if (P.hook) await P.hook(p);
   if (P.down) return Response.json({}, { status: 500 });
-  if (p.startsWith('/orders?')) { const q = new URLSearchParams(p.slice(8)); assert.equal(q.get('status'), 'refund'); return Response.json({ data: P.refunds }); }
+  if (p.startsWith('/orders?')) { P.duringOrders?.(); if (P.ordersDown) return new Response('x', { status: 503 }); const q = new URLSearchParams(p.slice(8)); assert.equal(q.get('status'), 'refund'); return Response.json({ data: P.refunds }); }
   if (p.startsWith('/plans/')) return Response.json({ data: P.plans[p.slice(7)] });
   if (p === '/checkout-sessions') { const b = JSON.parse(o.body); P.created.push(b); const sessionId = 's' + P.created.length, amount = P.plans[b.planId].amount;
     P.sessions.set(sessionId, { sessionId, status: 'checkout_ready', amount, currency: 'TWD', mode: 'test' });
@@ -57,7 +57,7 @@ const hook = async (type, body, { secret = SECRET, e = env } = {}) => {
 const row = id => raw.prepare('SELECT * FROM member_subscriptions WHERE id = ?').get(id);
 const paid = (sub, e = env) => paidMember(e, sub, { fetchImpl, now: clock });
 const results = () => raw.prepare('SELECT result FROM payment_events').all().map(r => r.result);
-const t = async (name, fn) => { clock = T0; P.down = P.cancelNoop = false; P.refunds = []; P.plans = goodPlans(); await fn(); pass++; console.log('  ✅', name); };
+const t = async (name, fn) => { clock = T0; P.down = P.cancelNoop = P.ordersDown = false; P.refunds = []; P.plans = goodPlans(); await fn(); pass++; console.log('  ✅', name); };
 // 開單並付第一期
 async function join(sub) {
   const cookie = login(sub), o = await call('checkout', { cookie, body: { agree: true } });
@@ -146,6 +146,55 @@ await t('退款、取消通知都漏接：隔天對帳就收回；一天只多�
   const a = await join('hugo'); P.refunds = [{ creatorSubscriptionId: a.sid, refundedAt: iso(clock) }]; clock += 2 * DAY;
   assert.equal(await paid('hugo'), false); assert.equal(row(a.id).status, 'refunded');
   await join('hope'); clock += 2 * DAY; assert.equal(await paid('hope'), true); const n = P.calls; await paid('hope'); assert.equal(P.calls, n);
+});
+await t('取消通知比付款通知先到、錢沒退成：這期照樣開通；真的退了就不開', async () => {
+  for (const [sub, refunds, want] of [['jan', () => [], true], ['jim', sid => [{ creatorSubscriptionId: sid, refundedAt: iso(clock), paidAt: iso(clock) }], false]]) {
+    const r = await call('checkout', { cookie: login(sub), body: { agree: true } }); assert.equal(r.status, 200, sub + JSON.stringify(r)); const sid = row(r.id).session_id;
+    P.refunds = refunds(sid);
+    await hook('canceled', { subscriptionId: sid, status: 'canceled', canceledAt: iso(clock) });
+    await hook('checkout.completed', { sessionId: sid, merchantOrderNumber: r.id, status: 'completed', completedAt: iso(clock) });
+    assert.equal(await paid(sub), want, sub);
+  }
+});
+await t('退的是以前那期、現在這期已續扣：不收回', async () => {
+  const a = await join('kay'); Object.assign(P.subs.get(a.sid), { status: 'active', lastChargedAt: iso(M(T0)), nextBillingAt: iso(M(M(T0))) });
+  P.refunds = [{ creatorSubscriptionId: a.sid, refundedAt: iso(M(T0)), paidAt: iso(T0) }]; clock = M(T0) + 2 * DAY;
+  assert.equal(await paid('kay'), true); assert.equal(row(a.id).status, 'active');
+});
+await t('取消通知先到、付款通知整個漏接：下次進站查付款頁補開', async () => {
+  const c = login('lea'), r = await call('checkout', { cookie: c, body: { agree: true } }), sid = row(r.id).session_id;
+  P.subs.set(sid, { id: sid, planId: PM, status: 'canceled', cancelAtPeriodEnd: true });
+  Object.assign(P.sessions.get(sid), { status: 'completed', completedAt: iso(clock) });
+  await hook('canceled', { subscriptionId: sid, status: 'canceled', canceledAt: iso(clock) });
+  clock += 11 * 60_000; assert.equal(await paid('lea'), true); assert.equal(row(r.id).status, 'canceled');
+});
+await t('已預約停訂，晚到的是舊那期的退款通知：新這期不收回；退的是這期才收', async () => {
+  const a = await join('max'); clock = M(T0) + DAY;
+  Object.assign(P.subs.get(a.sid), { status: 'active', cancelAtPeriodEnd: true, cancelEffectiveAt: iso(M(M(T0))), lastChargedAt: iso(M(T0)), nextBillingAt: iso(M(M(T0))) });
+  P.refunds = [{ creatorSubscriptionId: a.sid, refundedAt: iso(clock), paidAt: iso(T0) }];
+  await hook('payment.refunded', { subscriptionId: a.sid, orderId: 'old', subscriptionCanceledByRefund: false }); assert.equal(await paid('max'), true);
+  P.refunds = [{ creatorSubscriptionId: a.sid, refundedAt: iso(clock), paidAt: iso(M(T0)) }];
+  await hook('payment.refunded', { subscriptionId: a.sid, orderId: 'new', subscriptionCanceledByRefund: false }); assert.equal(await paid('max'), false);
+});
+await t('續扣後查退款剛好失敗：十分鐘後再查，不用等一天', async () => {
+  const a = await join('ned'); clock = M(T0) + DAY;
+  Object.assign(P.subs.get(a.sid), { status: 'active', lastChargedAt: iso(M(T0)), nextBillingAt: iso(M(M(T0))) });
+  P.refunds = [{ creatorSubscriptionId: a.sid, refundedAt: iso(clock), paidAt: iso(M(T0)) }]; P.ordersDown = true;
+  assert.equal(await paid('ned'), true); const n = P.calls; clock += 60_000; await paid('ned'); assert.equal(P.calls, n, '十分鐘內不重查');
+  P.ordersDown = false; clock += 10 * 60_000; assert.equal(await paid('ned'), false);
+});
+await t('續扣通知漏接、接著取消：已付的那期照樣看到期滿', async () => {
+  const a = await join('olga'); clock = M(T0) + DAY;
+  Object.assign(P.subs.get(a.sid), { status: 'canceled', lastChargedAt: iso(M(T0)), nextBillingAt: null });
+  await hook('canceled', { subscriptionId: a.sid, status: 'canceled', canceledAt: iso(clock) });
+  assert.equal(await paid('olga'), true); assert.equal(row(a.id).paid_until, M(M(T0)));
+});
+await t('查舊期退款的途中剛好續扣入帳：不收回新這期', async () => {
+  const a = await join('paco'); clock = T0 + 20 * DAY; await call('cancel', { cookie: a.cookie, body: {} });
+  P.refunds = [{ creatorSubscriptionId: a.sid, refundedAt: iso(clock), paidAt: iso(T0) }];
+  P.duringOrders = () => raw.prepare('UPDATE member_subscriptions SET last_charged_at = ?, paid_until = ? WHERE id = ?').run(clock, M(clock), a.id);
+  const r = await hook('payment.refunded', { subscriptionId: a.sid, orderId: 'race', subscriptionCanceledByRefund: false }); P.duringOrders = null;
+  assert.equal(r.status, 503); assert.equal(await paid('paco'), true);
 });
 await t('查方案的空檔另一個分頁剛付完：不會再給第二張付款頁', async () => {
   const c = login('ivan'); let b = null;
@@ -238,6 +287,7 @@ await t('氖哥複查：同步失敗回 503 等重送、不吞掉；停訂後退
   P.down = true; assert.equal((await hook('payment.succeeded', n)).status, 503); P.down = false;
   assert.equal((await hook('payment.succeeded', n)).status, 200); assert.equal(row(a.id).cancel_at_end, 0);
   await call('cancel', { cookie: a.cookie, body: {} });
+  P.refunds = [{ creatorSubscriptionId: a.sid, refundedAt: iso(clock), paidAt: iso(clock) }];
   await hook('payment.refunded', { subscriptionId: a.sid, orderId: 'o9', subscriptionCanceledByRefund: false }); assert.equal(await paid('vic'), false);
 });
 await t('陪跑、人工開通、密語給的付費會員，不受月訂退款影響', async () => {
