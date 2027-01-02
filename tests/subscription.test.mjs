@@ -28,7 +28,7 @@ const fetchImpl = async (u, o = {}) => {
   const p = u.replace('https://portaly.ai/api/creator-subscription', '');
   if (P.hook) await P.hook(p);
   if (P.down) return Response.json({}, { status: 500 });
-  if (p.startsWith('/orders?')) { if (P.ordersDown) return new Response('x', { status: 503 }); const q = new URLSearchParams(p.slice(8)); assert.equal(q.get('status'), 'refund'); return Response.json({ data: P.refunds }); }
+  if (p.startsWith('/orders?')) { P.duringOrders?.(); if (P.ordersDown) return new Response('x', { status: 503 }); const q = new URLSearchParams(p.slice(8)); assert.equal(q.get('status'), 'refund'); return Response.json({ data: P.refunds }); }
   if (p.startsWith('/plans/')) return Response.json({ data: P.plans[p.slice(7)] });
   if (p === '/checkout-sessions') { const b = JSON.parse(o.body); P.created.push(b); const sessionId = 's' + P.created.length, amount = P.plans[b.planId].amount;
     P.sessions.set(sessionId, { sessionId, status: 'checkout_ready', amount, currency: 'TWD', mode: 'test' });
@@ -182,6 +182,19 @@ await t('續扣後查退款剛好失敗：十分鐘後再查，不用等一天',
   P.refunds = [{ creatorSubscriptionId: a.sid, refundedAt: iso(clock), paidAt: iso(M(T0)) }]; P.ordersDown = true;
   assert.equal(await paid('ned'), true); const n = P.calls; clock += 60_000; await paid('ned'); assert.equal(P.calls, n, '十分鐘內不重查');
   P.ordersDown = false; clock += 10 * 60_000; assert.equal(await paid('ned'), false);
+});
+await t('續扣通知漏接、接著取消：已付的那期照樣看到期滿', async () => {
+  const a = await join('olga'); clock = M(T0) + DAY;
+  Object.assign(P.subs.get(a.sid), { status: 'canceled', lastChargedAt: iso(M(T0)), nextBillingAt: null });
+  await hook('canceled', { subscriptionId: a.sid, status: 'canceled', canceledAt: iso(clock) });
+  assert.equal(await paid('olga'), true); assert.equal(row(a.id).paid_until, M(M(T0)));
+});
+await t('查舊期退款的途中剛好續扣入帳：不收回新這期', async () => {
+  const a = await join('paco'); clock = T0 + 20 * DAY; await call('cancel', { cookie: a.cookie, body: {} });
+  P.refunds = [{ creatorSubscriptionId: a.sid, refundedAt: iso(clock), paidAt: iso(T0) }];
+  P.duringOrders = () => raw.prepare('UPDATE member_subscriptions SET last_charged_at = ?, paid_until = ? WHERE id = ?').run(clock, M(clock), a.id);
+  const r = await hook('payment.refunded', { subscriptionId: a.sid, orderId: 'race', subscriptionCanceledByRefund: false }); P.duringOrders = null;
+  assert.equal(r.status, 503); assert.equal(await paid('paco'), true);
 });
 await t('查方案的空檔另一個分頁剛付完：不會再給第二張付款頁', async () => {
   const c = login('ivan'); let b = null;

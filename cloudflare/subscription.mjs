@@ -67,8 +67,8 @@ const log = (cfg, key, event, row, sid, result, now) => cfg.db.prepare('INSERT O
 const claim = async (db, row, now, gap) => changes(await db.prepare('UPDATE member_subscriptions SET checked_at = ? WHERE id = ? AND checked_at <= ?').bind(now, row.id, now - gap).run()) > 0;
 
 // ── 到期日 ──
-// 取消通知先到、付款通知漏接：還不知道到底有沒有付，三十天內要繼續查付款頁
-const unsure = (r, now) => r.status === 'canceled' && !r.paid_at && now - r.created_at < 30 * DAY;
+// 取消通知先到、付款通知漏接：還不知道到底有沒有付，兩個月內要繼續查付款頁（最長一期 31 天，過了也沒權限可開）
+const unsure = (r, now) => r.status === 'canceled' && !r.paid_at && now - r.created_at < 62 * DAY;
 // checked_at 存負數＝上次查退款沒查成，十分鐘後要再查，不等到隔天
 const owed = r => r.checked_at < 0;
 const isOpen = r => ['active', 'past_due'].includes(r.status);
@@ -96,12 +96,18 @@ async function checkRefund(cfg, row, fetchImpl, now) {
   const list = await client(cfg, fetchImpl).call('GET', '/orders?' + q);
   if (!Array.isArray(list)) throw new Error('orders format');
   if (!list.some(o => o.creatorSubscriptionId === row.session_id && ms(o.refundedAt) && (ms(o.paidAt || o.createdAt) || from) >= from)) return false;
-  await cfg.db.prepare("UPDATE member_subscriptions SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, row.id).run();
+  // 查的這段時間剛好又續扣成功：這次查到的是舊那期，不收，丟回去重查
+  if (!changes(await cfg.db.prepare("UPDATE member_subscriptions SET status = 'refunded', updated_at = ? WHERE id = ? AND last_charged_at = ?").bind(now, row.id, row.last_charged_at).run())) throw new Error('charged meanwhile');
   return true;
 }
-async function markCanceled(cfg, row, fetchImpl, now) {
-  await setCanceled(cfg.db, row, now);
-  if (row.paid_until > now) await checkRefund(cfg, row, fetchImpl, now);
+async function markCanceled(cfg, row, fetchImpl, now, known) {
+  await setCanceled(cfg.db, row, now); // 先記取消，後面查不到就請傳送門重送
+  const s = known || await client(cfg, fetchImpl).call('GET', subPath(row));
+  // 續扣通知漏接、後來又取消：傳送門記的扣款比我們新，已付的那期要補上（沒付過的走付款頁補查，不在這裡開）
+  const at = ms(s?.lastChargedAt);
+  if (row.paid_at > 1 && at > row.last_charged_at) await cfg.db.prepare("UPDATE member_subscriptions SET paid_until = MAX(paid_until, ?), last_charged_at = ? WHERE id = ? AND status = 'canceled' AND last_charged_at < ?").bind(addMonths(at, 1), at, row.id, at).run();
+  const f = await byId(cfg.db, row.id);
+  if (f.paid_until > now && f.status !== 'refunded') await checkRefund(cfg, f, fetchImpl, now);
 }
 const markUnpaid = (db, id, st, now) => db.prepare("UPDATE member_subscriptions SET status = ?, updated_at = ? WHERE id = ? AND status = 'pending'").bind(st, now, id).run();
 
@@ -126,7 +132,7 @@ async function activate(cfg, row, pay, fetchImpl) {
 async function sync(cfg, row, fetchImpl, now) {
   const s = await client(cfg, fetchImpl).call('GET', subPath(row));
   if (!s || String(s.id || s.subscriptionId || row.session_id) !== row.session_id || (s.planId && s.planId !== row.plan_id)) throw new Error('subscription mismatch');
-  if (s.status === 'canceled') return markCanceled(cfg, row, fetchImpl, now);
+  if (s.status === 'canceled') return markCanceled(cfg, row, fetchImpl, now, s);
   if (!['active', 'past_due'].includes(s.status)) return null;
   const cancel = s.cancelAtPeriodEnd ? 1 : 0;
   const until = s.status === 'active' ? (cancel && ms(s.cancelEffectiveAt)) || ms(s.nextBillingAt) : 0;
