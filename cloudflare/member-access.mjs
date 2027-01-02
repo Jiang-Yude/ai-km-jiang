@@ -361,7 +361,7 @@ ${news}
 ${whySystem()}
 ${guideHtml()}
 ${WHY_JOIN}
-<section class="sec"><p style="margin:0"><small>線上課準備中，還沒開賣。拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p></section>
+<section class="sec"><p style="margin:0"><small>線上課「LINE 接 AI」可以買了，到<a class="lk" href="/online-course/">線上課</a>看內容和價格。拿到專屬連結的人，直接點連結就能進來，不用登入。</small></p></section>
 <section class="sec" style="text-align:center"><h2>把下一次閱讀，接回這一次</h2><p>${gBtn('/members/')}</p></section>`);
 }
 // 會員區裡要登入才看得到的頁（私密項目、暱稱頁）：維持 401，給登入鈕，另附會員能做什麼的連結

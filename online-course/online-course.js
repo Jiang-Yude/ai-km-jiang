@@ -29,7 +29,7 @@
   };
   var Q_COPY = {
     goal: { text: '你想讓 LINE 群組幫你做什麼？', sub: '可以選好幾個', opts: {
-      secretary: ['記住約定', '群組講好的約，自動排進行事曆，早晚提醒我'],
+      secretary: ['記住約定', '群組講好的約，自動排進行事曆，早晚整理成清單'],
       backup: ['留住照片和檔案', '群組的照片、檔案，自動存進雲端硬碟'],
       video: ['照片變影片', '活動照片丟群組，自動剪成影片'],
       sheet: ['留住訊息', '群組訊息自動存進 Google 試算表'] } },
@@ -505,7 +505,7 @@
         else if (d.status === 'refunded') box.textContent = '這筆訂單已經退款，課程權限已收回。';
         else if (d._status === 404 || d._status === 400) box.textContent = '找不到這筆訂單。請確認登入的是付款時同一個 Google 帳號；有問題請聯絡江江。';
         else if (d._status === 503) box.textContent = '線上課暫時無法使用，請稍後重新整理這頁。';
-        else if (d._status === 401) { box.textContent = '請先用付款時同一個 Google 帳號登入，才看得到這筆訂單。 '; box.appendChild(loginLink()); }
+        else if (d._status === 401) { box.textContent = '請先用付款時同一個 Google 帳號登入，才看得到這筆訂單。已經付款的話，不要再付一次。 '; var back = loginLink(); back.href = '/member/login?return=' + encodeURIComponent('/online-course/?paid=' + paid); box.appendChild(back); }
         else if (tries < 40) setTimeout(poll, tries < 10 ? 3000 : 6000);
         else box.textContent = '銀行還在確認這筆付款。可以先離開，稍後重新整理這頁，網站會再確認一次；超過一小時還沒開通，請聯絡江江並附上付款時間。';
       }).catch(function () { if (tries < 40) setTimeout(poll, 6000); });

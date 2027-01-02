@@ -2,7 +2,7 @@
 // 用法：node tests/member-access.test.mjs
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { returnPath, PAID_ARTICLES, handleMembers, handleMy, validateManifest, parseMemberPath, findItem, tagMatches, sha256 } from '../cloudflare/member-access.mjs';
+import { returnPath, PAID_ARTICLES, BIWEEKLY, handleMembers, handleMy, validateManifest, parseMemberPath, findItem, tagMatches, sha256 } from '../cloudflare/member-access.mjs';
 import { accessKey } from '../cloudflare/member.mjs';
 
 const ORIGIN = 'https://jiangyude.com';
@@ -583,7 +583,7 @@ await t('付費文章清單：跟 functions/articles 的付費閘門一致', asy
   const root = new URL('../functions/articles/', import.meta.url);
   const gated = readdirSync(root, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name)
     .filter(d => existsSync(new URL(d + '/[[path]].js', root)) && readFileSync(new URL(d + '/[[path]].js', root), 'utf8').includes('role:member:p3000')).map(d => `/articles/${d}/`).sort();
-  assert.deepEqual(PAID_ARTICLES.map(a => a[0]).sort(), gated);
+  assert.deepEqual([...PAID_ARTICLES, ...BIWEEKLY].map(a => a[0]).sort(), gated);
 });
 await t('為什麼要加入會員：沒登入的介紹頁看得到免費更新、向下兼容；登入後只留說明連結', async () => {
   const pub = own(await (await get('/members/')).text());
