@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>為了導入 AI，公司的流程需要重新設計嗎？｜從水車、蒸汽機、電動馬達的歷史，看現在的 AI</title>
+<meta name="description" content="電動機剛進工廠時，大家只拿它換掉蒸汽機，生產力過了三、四十年才明顯上來。江江教練從水車、蒸汽機、電動馬達的歷史看現在的 AI：公司的流程要不要重新設計？附五個實際案例的流程圖，和兩段可以直接複製的指令。">
+<link rel="canonical" href="https://jiangyude.com/articles/redesign-workflow-like-electric-motor/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="為了導入 AI，公司的流程需要重新設計嗎？｜從水車、蒸汽機、電動馬達的歷史，看現在的 AI｜江江教練">
+<!-- 分享封面：hero 文字填好後在 repo 根目錄跑 `node scripts/og-shot.mjs redesign-workflow-like-electric-motor` 自動截 1200×630 到 images/og/redesign-workflow-like-electric-motor.jpg（見 README「文章分享封面（OG 圖）機制」）。別退回 intro-jiang.png 直式人像，會被裁成只剩脖子。 -->
+<meta property="og:image" content="https://jiangyude.com/images/og/redesign-workflow-like-electric-motor.jpg">
+<meta property="og:description" content="電動機剛進工廠時，大家只拿它換掉蒸汽機，生產力過了三、四十年才明顯上來。江江教練從水車、蒸汽機、電動馬達的歷史看現在的 AI：公司的流程要不要重新設計？附五個實際案例的流程圖，和兩段可以直接複製的指令。">
+<meta property="og:url" content="https://jiangyude.com/articles/redesign-workflow-like-electric-motor/">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="江江教練｜AI 教練・企業陪跑・知識管理">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="為了導入 AI，公司的流程需要重新設計嗎？｜從水車、蒸汽機、電動馬達的歷史，看現在的 AI｜江江教練">
+<meta name="twitter:image" content="https://jiangyude.com/images/og/redesign-workflow-like-electric-motor.jpg">
+<meta name="twitter:description" content="電動機剛進工廠時，大家只拿它換掉蒸汽機，生產力過了三、四十年才明顯上來。江江教練從水車、蒸汽機、電動馬達的歷史看現在的 AI：公司的流程要不要重新設計？附五個實際案例的流程圖，和兩段可以直接複製的指令。">
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"為了導入 AI，公司的流程需要重新設計嗎？｜從水車、蒸汽機、電動馬達的歷史，看現在的 AI","description":"電動機剛進工廠時，大家只拿它換掉蒸汽機，生產力過了三、四十年才明顯上來。江江教練從水車、蒸汽機、電動馬達的歷史看現在的 AI：公司的流程要不要重新設計？附五個實際案例的流程圖，和兩段可以直接複製的指令。","datePublished":"2027-01-02","dateModified":"2027-01-02","author":{"@type":"Person","@id":"https://jiangyude.com/#person","name":"江昱德","alternateName":"江江教練","jobTitle":"AI 教練","url":"https://jiangyude.com/","sameAs":["https://www.threads.com/@jiang_yude_coach","https://vocus.cc/salon/Jiang_Coach","https://github.com/Jiang-Yude","https://www.youtube.com/@jiangyude","https://www.instagram.com/jiang_yude_coach/"]},"isPartOf":{"@type":"WebSite","name":"江江教練｜AI 教練・企業陪跑・知識管理","url":"https://jiangyude.com/"},"inLanguage":"zh-Hant","url":"https://jiangyude.com/articles/redesign-workflow-like-electric-motor/"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--ink:#1a1612;--paper:#fefcf8;--muted:#6a635a;--line:#d8cdb8;--green:#5f7553;--blue:#5689b8;--orange:#e85a4f;--soft:#faf5ec;--dark:#2a2018;--shadow:0 18px 45px rgba(107,74,42,.14);--sp-shadow:hsla(35,50%,60%,.15);--sp-shadow-edge:hsla(35,50%,68%,.03);--sp-radius:400px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Segoe UI",sans-serif}
+a{color:inherit}
+/* 官網共用導航列 nav.top（與首頁/文章總站同一條） */
+nav.top{position:sticky;top:0;background:rgba(254,252,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #d8cdb8;z-index:100}
+nav.top .container{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;padding:14px 32px}
+.nav-brand-img{justify-self:start;display:flex;align-items:center;text-decoration:none;flex-shrink:0;transition:opacity .2s}
+.nav-brand-img:hover{opacity:.8}.nav-brand-img img{height:40px;width:auto;display:block}
+nav.top ul.nav-menu{justify-self:end;display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:.95rem;white-space:nowrap}
+nav.top ul.nav-menu a{color:#3a342d;text-decoration:none;transition:color .2s;font-weight:500;white-space:nowrap}
+nav.top ul.nav-menu a:hover{color:#1a1612}nav.top ul.nav-menu a.active{color:#1a1612;font-weight:700}
+.nav-toggle{display:none;background:none;border:none;padding:6px;cursor:pointer;width:36px;height:36px;position:relative}
+.nav-toggle span{display:block;position:absolute;left:8px;right:8px;height:2px;background:#1a1612;border-radius:2px;transition:transform .25s,opacity .25s,top .25s}
+.nav-toggle span:nth-child(1){top:11px}.nav-toggle span:nth-child(2){top:17px}.nav-toggle span:nth-child(3){top:23px}
+.nav-toggle.open span:nth-child(1){top:17px;transform:rotate(45deg)}.nav-toggle.open span:nth-child(2){opacity:0}.nav-toggle.open span:nth-child(3){top:17px;transform:rotate(-45deg)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:22px 0;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.tablewrap table{border-collapse:collapse;width:100%;min-width:600px;font-size:18px;line-height:1.65}
+.tablewrap .zh{display:block;margin-top:5px;font-size:16px;line-height:1.55;color:var(--muted);font-weight:400}
+.tablewrap th,.tablewrap td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;color:#3a342d}
+.tablewrap thead th{background:var(--soft);font-weight:900;font-size:18px;color:#1a1612;white-space:nowrap}
+.tablewrap tbody tr:last-child td{border-bottom:none}
+.tablewrap td code,.section code{background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font:500 15px/1.5 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.inline-figure.wide{max-width:1000px}
+.inline-figure.portrait{max-width:430px}
+.toc{margin:26px 0 0;padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.toc>b{display:block;font-size:15px;letter-spacing:.05em;color:var(--green);margin-bottom:10px}
+.toc ol{margin:0;padding-left:1.35em;font-size:18px;line-height:1.7}
+.toc li{margin-bottom:7px;color:#3a342d}
+.toc a{color:var(--blue);font-weight:700;text-decoration:none}.toc a:hover{text-decoration:underline}
+.toc-hint{margin:12px 0 0!important;font-size:18px!important;color:var(--muted)!important;border-top:1px solid var(--line);padding-top:12px}
+.readmore{margin-top:24px;padding:20px 22px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.readmore.near{margin:26px 0 6px;background:rgba(86,137,184,.07);border-color:#bcd0e2}
+.readmore.near b{color:var(--blue);font-size:18px}
+.readmore.near li{font-size:17px;line-height:1.7;margin-bottom:10px}
+.readmore b{display:block;margin-bottom:10px;font-size:19px}
+.readmore ul{margin:0;padding-left:1.25em}
+.readmore a{color:var(--blue);font-weight:700;text-decoration:none}
+.readmore a:hover{text-decoration:underline}
+@media(max-width:820px){.tablewrap table{min-width:560px;font-size:18px}.tablewrap{position:relative}.tablewrap::after{content:"表格可左右滑動 →";position:sticky;left:0;display:block;font-size:15px;color:var(--muted);background:var(--soft);border-top:1px solid var(--line);padding:7px 12px;width:100%}}
+@media(max-width:860px){
+ nav.top .container{grid-template-columns:auto 1fr auto;padding:10px 16px;gap:12px}
+ .nav-brand-img img{height:32px}
+ .nav-toggle{display:block;justify-self:end}
+ nav.top ul.nav-menu{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(254,252,248,.98);backdrop-filter:blur(14px);border-bottom:1px solid #d8cdb8;flex-direction:column;gap:0;padding:8px 0;box-shadow:0 10px 24px rgba(107,74,42,.08)}
+ nav.top ul.nav-menu.open{display:flex}
+ nav.top ul.nav-menu li{border-bottom:1px solid #e8dfc9}
+ nav.top ul.nav-menu li:last-child{border-bottom:none}
+ nav.top ul.nav-menu a{display:block;padding:14px 20px;font-size:1.06rem}
+}
+/* 滑鼠暖光暈（與首頁同一支 spotlight.js） */
+body.spotlight::after{content:'';position:fixed;inset:0;background:radial-gradient(var(--sp-radius) circle at var(--mx,50%) var(--my,50%),var(--sp-shadow) 0%,var(--sp-shadow-edge) 45%,transparent 75%);pointer-events:none;z-index:9999;mix-blend-mode:multiply;transition:background .06s linear}
+.hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:72px;padding:96px clamp(20px,6vw,88px) 80px;background:linear-gradient(180deg,#fffcf0 0%,#f9e9d2 100%);color:#1a1612;border-bottom:1px solid #d8cdb8}
+.hero .wc{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}
+.hero .wc1{width:420px;height:360px;top:-120px;right:-80px;background:#e8884b;opacity:.15}
+.hero .wc2{width:360px;height:300px;bottom:-110px;left:-70px;background:#5f7553;opacity:.13}
+.hero .wc3{width:280px;height:260px;top:34%;left:14%;background:#a08144;opacity:.10}
+.hero>div{flex:none;width:860px;max-width:100%;position:relative;z-index:2}
+.hero-figure{margin:0;width:620px;flex:none;position:relative;z-index:2}
+.hero-figure img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid #d8cdb8;box-shadow:0 18px 45px rgba(107,74,42,.16);cursor:zoom-in}
+.hero-figure figcaption{margin-top:10px;font-size:14px;line-height:1.6;color:#6a635a}
+.inline-figure{margin:30px auto 8px;max-width:820px}
+.inline-figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff;cursor:zoom-in}
+.inline-figure figcaption{font-size:14px;line-height:1.6;color:var(--muted);margin-top:10px}
+.lightbox{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:56px 16px 14px;background:#111;touch-action:pan-x pinch-zoom;overscroll-behavior:contain}
+.lightbox.open{display:flex}
+.lightbox #lightbox-img{max-width:min(96vw,1400px);max-height:calc(100vh - 160px);max-height:calc(100svh - 160px);object-fit:contain;border-radius:10px}
+.lightbox.single #lightbox-img{max-height:calc(100vh - 90px);max-height:calc(100svh - 90px)}
+.lightbox button{border:none;color:#fff;cursor:pointer;font-family:inherit;line-height:1}
+.lightbox-close{position:fixed;top:14px;right:18px;background:none;font-size:34px;font-weight:700;opacity:.85;padding:4px 10px}
+.lb-count{position:fixed;top:22px;left:24px;color:#ddd;font-size:18px}
+.lb-nav{position:fixed;top:45%;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.6);font-size:34px}
+.lb-nav.prev{left:10px}.lb-nav.next{right:10px}
+.lb-thumbs{display:flex;flex:none;gap:8px;max-width:100%;overflow-x:auto;padding:4px}
+.lightbox .lb-thumbs img{width:76px;height:54px;flex:none;object-fit:cover;border-radius:4px;border:2px solid transparent;opacity:.5;cursor:pointer}
+.lightbox .lb-thumbs img.on{opacity:1;border-color:#f2b24c}
+.lightbox.single .lb-nav,.lightbox.single .lb-count,.lightbox.single .lb-thumbs{display:none}
+.kicker{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.55rem;color:#7a5c3a;font-weight:500}
+.hero h1{max-width:none;margin:16px 0 18px;font-size:clamp(36px,6vw,72px);line-height:1.08;overflow-wrap:anywhere}
+.hero p{max-width:none;font-size:clamp(18px,2vw,23px);line-height:1.62;color:#3a342d}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.cta a{display:inline-flex;align-items:center;text-decoration:none;border-radius:8px;padding:12px 16px;font-weight:900}
+.cta .primary{background:#fff;color:#1a1612}.cta .ghost{border:1px solid rgba(255,255,255,.32);color:#fff;background:rgba(255,255,255,.08)}
+.section{padding:54px clamp(20px,6vw,88px);border-top:1px solid var(--line)}
+.inner{width:min(1000px,100%);margin:0 auto}
+.section h2{font-size:clamp(26px,4.2vw,48px);line-height:1.12;margin:0 0 18px}
+.section h3{font-size:clamp(21px,3vw,30px);line-height:1.2;margin:30px 0 12px}
+.lead{font-size:clamp(18px,1.6vw,22px);line-height:1.7;color:#3a342d;max-width:900px}
+.section p{font-size:18px;line-height:1.74;color:#3a342d}.section p+p{margin-top:14px}
+.section ul,.section ol{padding-left:1.4em;font-size:18px;line-height:1.74;color:#3a342d}.section li{margin-bottom:8px}
+.meaning{margin:22px 0;padding:16px 18px;border-left:5px solid var(--blue);background:rgba(86,137,184,.12);border-radius:6px;line-height:1.7;font-size:19px}
+.meaning b{display:block;color:var(--blue);margin-bottom:4px}
+.caveat{margin:0 0 8px;padding:16px 18px;border-left:5px solid var(--orange);background:rgba(232,90,79,.1);border-radius:6px;line-height:1.7;font-size:18px;color:#3a342d}
+.caveat b{display:block;color:var(--orange);margin-bottom:4px}
+.infocard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 24px 22px;box-shadow:0 8px 22px rgba(107,74,42,.08);margin-top:8px}
+.infocard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.info-item{padding:18px 14px 0}
+.info-item b{display:block;font-size:14px;font-weight:900;letter-spacing:.04em;margin-bottom:7px;text-transform:uppercase}
+.info-item:nth-child(1) b{color:var(--green)}.info-item:nth-child(2) b{color:var(--orange)}.info-item:nth-child(3) b{color:var(--blue)}
+.info-item p{margin:0;font-size:17px;line-height:1.6;color:#3a342d}
+.tagrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.tag{font-size:14px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.duo.stack{grid-template-columns:1fr}
+.duo .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.duo .card.a{border-color:var(--orange)}.duo .card.b{border-color:var(--green);box-shadow:0 8px 24px rgba(95,117,83,.16)}
+.duo .card small{display:block;font:900 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;margin-bottom:9px}
+.duo .card.a small{color:var(--orange)}.duo .card.b small{color:var(--green)}
+.duo .card b{display:block;font-size:22px;line-height:1.3;margin-bottom:12px}.duo .card.a b{color:#c0512f}.duo .card.b b{color:#4a7a59}
+.duo .card p{margin:0;color:#3a342d;line-height:1.75;font-size:18px}
+.workflow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.workflow-step{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 8px 22px rgba(107,74,42,.08)}
+.workflow-step small{display:block;color:var(--orange);font:900 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:9px}
+.workflow-step b{display:block;font-size:18px;line-height:1.3;margin-bottom:9px}
+.workflow-step p{margin:0;color:#3a342d;line-height:1.6;font-size:16px}
+.codeblock{background:var(--dark);color:#f3ead9;border-radius:8px;padding:18px 20px;font:500 14px/1.65 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:pre-wrap;margin:20px 0;box-shadow:0 8px 22px rgba(107,74,42,.12)}
+.codeblock .c{color:#f6d7a6;font-weight:600}
+.skillcard{background:#fff;border:1px solid var(--green);border-radius:12px;padding:24px;box-shadow:0 10px 26px rgba(95,117,83,.16);margin-top:8px}
+.skillcard b{display:block;font-size:21px;margin-bottom:8px}
+.skillcard p{margin:0 0 16px;font-size:17px;line-height:1.65;color:#3a342d}
+.cta-band{background:#e6f0e5;color:#3a342d}.cta-band .section{border-top:none}
+.cta-band .inner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:26px;align-items:start}
+.cta-band h2{font-size:clamp(26px,4vw,44px);margin:0 0 16px}.cta-band p,.cta-band .lead{color:rgba(58,52,45,.9);font-size:18px;line-height:1.72}
+.cta-card{border:1px solid #cfe0d2;background:#fbfdfa;border-radius:8px;padding:22px}
+.cta-card b{display:block;color:#48b178;margin-bottom:10px;font-size:18px}.cta-card p{margin:0 0 14px}
+.footer{padding:30px clamp(20px,6vw,88px);font-size:14px;color:var(--muted);background:#fff;border-top:1px solid var(--line)}
+.footer-inner{width:min(1000px,100%);margin:0 auto}
+.footer-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:14px}.footer-links a{color:var(--blue);font-weight:900;text-decoration:none;font-size:14px}
+.footer-brand{font-weight:900;font-size:15px;margin-bottom:10px}.footer-note{font-size:13px;line-height:1.6}
+@media(max-width:820px){.inline-figure.portrait{max-width:340px}.infocard-grid{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.workflow-grid{grid-template-columns:1fr}.cta-band .inner{grid-template-columns:1fr}.section{padding:40px 20px}.hero{min-height:52vh;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:24px}.hero>div{width:100%}.hero-figure{width:100%;max-width:560px}}
+@media(max-width:820px){html,body{overflow-x:hidden}.hero h1{word-break:break-word}}
+/* 直式圖左右排（02-design-system「直式圖在桌機的左右排版」）：輪播卡上官網預設用 .media-row，圖左圖右看段落交替；連續兩張用 .figure-pair */
+.figure-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:30px auto 8px;max-width:820px}.figure-pair .inline-figure{margin:0;max-width:none}@media(max-width:640px){.figure-pair{grid-template-columns:1fr}.figure-pair .inline-figure{max-width:340px;margin:0 auto}}
+.media-row{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:36px;align-items:center;margin:28px 0}.media-row.img-right{grid-template-columns:minmax(0,1fr) minmax(0,340px)}.media-row .inline-figure{margin:0;max-width:none}.media-row .media-text>*:first-child{margin-top:0}.media-row .media-text>*:last-child{margin-bottom:0}@media(max-width:820px){.media-row,.media-row.img-right{grid-template-columns:1fr;gap:18px}.media-row.img-right .media-fig{order:-1}.media-row .inline-figure{max-width:340px;margin:0 auto}}
+/* 導覽列 A 版會員鈕（2026-12-05） */
+nav.top ul.nav-menu a.nav-member{background:transparent;color:#3a342d;border:1px solid #e0d6c3;padding:5px 14px 5px 10px;border-radius:999px;font-weight:600}nav.top ul.nav-menu a.nav-member:hover{color:#1a1612;border-color:#a08144;opacity:1}nav.top ul.nav-menu a.nav-member::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z'/%3E%3Cpath fill='%23FBBC05' d='M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z'/%3E%3C/svg%3E") center/16px no-repeat}@media(max-width:860px){nav.top ul.nav-menu a.nav-member{display:inline-block;margin:10px 20px;padding:8px 18px}}
+</style>
+<style>/* 長標題＋橫式封面：照 02-design-system 縮字級、收窄文字容器 */
+.hero{gap:56px!important}.hero>div:not(.wc){width:560px!important}.hero-figure{width:560px!important}
+.hero h1{font-size:clamp(30px,3.3vw,46px)!important;line-height:1.16!important;margin:12px 0 16px!important}
+.hero p{font-size:clamp(16px,1.35vw,19px)!important;line-height:1.65!important}.hero .kicker{font-size:1.28rem!important}
+@media(max-width:1300px){.hero{gap:32px!important;flex-direction:column;align-items:flex-start}.hero>div:not(.wc){width:100%!important}.hero-figure{width:100%!important;max-width:620px}.hero h1{font-size:clamp(28px,5vw,40px)!important}}
+.media-text ul{padding-left:1.2em}.media-text li{margin-bottom:10px}</style>
+<style>
+.card-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:28px 0}.card-trio .inline-figure{margin:0}
+@media(max-width:760px){.card-trio{grid-template-columns:1fr 1fr}.card-trio figure:last-child{grid-column:1/3;max-width:60%;justify-self:center}}
+.pf-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
+.pf-tile{background:#fff;border:1px solid var(--rule,#e3d8c2);border-radius:16px;padding:18px 18px 16px;text-align:center}
+.pf-tile b{display:block;font:600 64px/1 "Cormorant Garamond",serif;color:#e85a4f}.pf-tile span{display:block;font-weight:700;font-size:1.1rem;margin-top:4px}.pf-tile small{display:block;color:#6b6258;font-size:.85rem;line-height:1.5;margin-top:6px}
+.grp-bars{margin:22px 0;background:#fff;border:1px solid var(--rule,#e3d8c2);border-radius:16px;padding:18px 20px}
+.gb{display:grid;grid-template-columns:230px 1fr 44px;align-items:center;gap:14px;padding:7px 0}
+.gb .gn{font-weight:700;font-size:1rem;line-height:1.3}.gb .gt{height:26px;background:#f4ead8;border-radius:8px;overflow:hidden}
+.gb .gt i{display:block;height:100%;border-radius:8px}.gb .g0{background:#e85a4f}.gb .g2{background:#1a1612}.gb .g1{background:#a08144}
+.gb b{font:600 34px/1 "Cormorant Garamond",serif;text-align:right;color:#1a1612}
+@media(max-width:760px){.gb{grid-template-columns:128px 1fr 30px;gap:10px}.gb .gn{font-size:.88rem}.gb b{font-size:26px}}
+.pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+@media(max-width:760px){.pick-grid{grid-template-columns:1fr}.pf-tile b{font-size:46px}}
+.pick{background:#fff;border:1px solid var(--rule,#e3d8c2);border-radius:16px;padding:16px 18px}
+.pick-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pick .pl{font-style:normal;font-size:.82rem;font-weight:700;color:#fff;padding:3px 12px;border-radius:8px}.pl.yt{background:#c8402f}.pl.ig{background:#a0528f}.pl.th{background:#1a1612}
+.pick .lv{font-style:normal;font-size:.82rem;font-weight:700;padding:3px 12px;border-radius:999px;border:1.5px solid #1a1612}.lv.hi{background:#e85a4f;border-color:#e85a4f;color:#fff}.lv.lo{border-color:#b9afa2;color:#7a7066}
+.pick b{display:block;font-size:1.05rem;line-height:1.45}.pick p{margin:8px 0 6px!important;font-size:.98rem!important;line-height:1.55!important}.pick p span{color:#a08144;font-weight:700}
+.pick small{color:#6b6258;font-size:.82rem}
+.nextread{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:22px 0;padding:18px 4px;border-top:1px solid #c9d8e6;border-bottom:1px solid #c9d8e6;text-decoration:none!important;color:#1a1612!important}
+.nextread small{display:block;color:#2f6a9c;font-weight:700;font-size:.95rem;letter-spacing:.08em}.nextread b{display:block;font-size:1.45rem;line-height:1.4;margin:4px 0 2px;color:#1f5a8f;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}.nextread span{display:block;font-size:.95rem;line-height:1.5;color:#5a6672}
+.nextread::after{content:"→";font-size:2rem;color:#2f6a9c;flex:none;padding-right:6px}.nextread:hover b{color:#153f66}
+.myquote{margin:30px 0;padding:0;border:0;background:none}
+.myquote .qt{position:relative;display:table;max-width:100%;padding:6px 58px 6px 58px}
+.myquote .qt::before,.myquote .qt::after{position:absolute;font:600 64px/1 "Noto Serif TC","Songti TC",serif;color:#c9a96a}
+.myquote .qt::before{content:"「";left:0;top:-12px}.myquote .qt::after{content:"」";right:0;bottom:-12px}
+.myquote p{font-family:"Noto Serif TC","Songti TC",serif!important;font-size:1.3rem!important;line-height:1.75!important;color:#4a3a22!important;margin:0 0 8px!important;font-weight:600;text-wrap:balance}
+.myquote p:last-child{margin-bottom:0!important}
+.myquote figcaption{margin:10px 0 0 58px;font-size:.9rem;color:#a08144;letter-spacing:.1em}
+@media(max-width:760px){.myquote .qt{padding:4px 40px}.myquote .qt::before,.myquote .qt::after{font-size:46px}.myquote figcaption{margin-left:40px}.myquote p{font-size:1.12rem!important}}
+.copybox{position:relative;margin:18px 0}.copybox .codeblock{margin:0;padding-top:54px}
+.copybtn{position:absolute;right:12px;top:12px;z-index:2;background:#e85a4f;color:#fff;border:0;border-radius:999px;padding:8px 18px;font:700 .92rem "Noto Sans TC",sans-serif;cursor:pointer}.copybtn.ok{background:#3d7a52}
+.aireply{margin:18px 0}.aireply small{display:inline-block;font-size:.85rem;font-weight:700;color:#6b6258;border:1.5px solid #cfc4b0;border-radius:999px;padding:2px 14px;margin-bottom:8px}
+.aireply .codeblock{margin:0;background:#fff;color:#2a241d;border:1px solid var(--rule,#e3d8c2);box-shadow:none;font-family:"Noto Sans TC",sans-serif;font-size:.98rem;line-height:1.7}
+.hero h1{font-size:clamp(1.9rem,3.5vw,2.7rem)}
+@media(min-width:1000px){.hero{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;gap:44px;align-items:center}.hero>div:not(.wc){max-width:none;min-width:0}.hero-figure{width:100%;max-width:none;margin:0}}
+.an{margin:28px 0}.an h4{margin:8px 0 10px;font-size:1.25rem;line-height:1.35}.an svg{display:block;width:100%;height:auto;border-radius:12px}.an p{margin:10px 0 0!important;font-size:1.02rem!important;line-height:1.55!important}.an figcaption{font-size:.9rem;color:#6b6258;margin-top:12px}
+.an2{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:8px;align-items:center}.an2 figcaption{grid-column:1/-1;margin:0}
+.ap,.st{background:#fff;border:1px solid var(--rule,#e3d8c2);border-radius:18px;padding:16px;align-self:stretch}.ap.now,.st.now{border:2px solid #e85a4f}
+.tg{display:inline-block;background:#6b6258;color:#fff;border-radius:999px;padding:2px 14px;font-size:.9rem}.now .tg{background:#e85a4f}.ar,.dn{font-size:2rem;font-weight:800;color:#e85a4f;text-align:center;line-height:1}.dn{margin:8px 0}
+.st{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:22px;align-items:center}.tx i{font-style:normal;display:inline-block;width:36px;height:36px;border-radius:50%;background:#1a1612;color:#fff;font-weight:800;text-align:center;line-height:36px}.now .tx i{background:#e85a4f}
+@keyframes sp{to{transform:rotate(360deg)}}.sp{animation:sp 3s linear infinite}@keyframes fl{to{stroke-dashoffset:-60}}.fl{animation:fl 2s linear infinite}@keyframes bt{to{stroke-dashoffset:-84}}.bt{animation:bt 2.4s linear infinite}@keyframes go{to{stroke-dashoffset:-16}}.go{animation:go .7s linear infinite}
+@keyframes sm{0%{transform:translate(0,0);opacity:0}20%{opacity:.9}100%{transform:translate(34px,-46px);opacity:0}}.sm{animation:sm 3.3s linear infinite}@keyframes cart{from{transform:translateX(-90px)}to{transform:translateX(450px)}}.cart{animation:cart 9s linear infinite}@keyframes box{to{transform:translateX(690px)}}.box{animation:box 10s linear infinite}@keyframes pulse{50%{transform:scale(1.04)}}.pulse{animation:pulse 1.8s ease-in-out infinite}@keyframes fire{50%{opacity:.55}}.fire{animation:fire .5s infinite}
+@media(prefers-reduced-motion:reduce){.an *{animation:none!important}.box{transform:translateX(120px)}.cart{transform:translateX(120px)}}
+@media(max-width:760px){.an2,.st{grid-template-columns:minmax(0,1fr)}.ar{transform:rotate(90deg);margin:2px auto}.ap,.st{padding:12px}.st{gap:10px}}
+.an .pv{position:relative;width:100%;border-radius:12px;background:#efe4cc;overflow:hidden}.an .pv.r43{aspect-ratio:4/3}.an .pv.r169{aspect-ratio:16/9}
+.an .pv>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0;border-radius:0}.an .pv .in,.an .pv .lp{visibility:hidden}.an .pv.s-in .in,.an .pv.s-lp .lp{visibility:visible}
+
+.fg{margin:26px 0;padding:20px 22px 16px;background:#fff;border:1px solid #e6dfd2;border-radius:14px}.fg img{display:block;margin:0;border-radius:0;box-shadow:none;border:0;background:none}
+.fg figcaption{margin-top:14px;font-size:.95rem;color:#5f564b;text-align:left}.fg b,.fg span{display:block}.fg .ft{font-size:1.02rem;color:#1f1a15}
+.fr+.fr{margin-top:18px;padding-top:18px;border-top:1px dashed #d8cfbf}.fr .ft{display:inline-block;padding:2px 14px;border-radius:999px;background:#ece7de;font-size:.92rem;margin-bottom:10px}.fr.new .ft{background:#e0604c;color:#fff}
+.fl{display:flex;align-items:flex-start;justify-content:center}.fn{flex:1 1 0;min-width:0;max-width:220px;text-align:center}.fn img{width:100%;height:104px;object-fit:contain}.fr.old .fn img{filter:saturate(.45) opacity(.85)}
+.fn b{margin-top:8px;font-size:1.04rem;line-height:1.35}.fn span{font-size:.92rem;line-height:1.45;color:#5f564b;margin-top:2px}
+.fa{flex:0 0 34px;height:104px;position:relative}.fa:before{content:"";position:absolute;left:2px;right:6px;top:51px;height:3px;background:#b98a3c;border-radius:2px}.fa:after{content:"";position:absolute;right:4px;top:46px;width:10px;height:10px;border:solid #b98a3c;border-width:3px 3px 0 0;transform:rotate(45deg)}
+.arch{max-width:640px;margin-left:auto;margin-right:auto}.arch .ly{background:#faf7f1;border-radius:12px;padding:14px 16px}.arch .ly p{margin:4px 0 0!important;font-size:.98rem!important;line-height:1.5!important;color:#4d453b}
+.arch .w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 6px;text-align:center}.wh img{width:100%;height:84px;object-fit:contain}
+.wh span{font-size:.9rem;color:#5f564b}.arch .ly.row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}.arch .im img{width:100%;height:96px;object-fit:contain}.arch .key{background:#fdeee9}
+.dn{display:flex;justify-content:center;gap:34px;padding:8px 0}.dn span{position:relative;padding:3px 0 3px 24px;font-size:.95rem;font-weight:700;color:#8a6420}.dn span:before{content:"";position:absolute;left:8px;top:3px;bottom:4px;width:3px;background:#b98a3c;border-radius:2px}.dn span:after{content:"";position:absolute;left:4px;bottom:4px;width:8px;height:8px;border:solid #b98a3c;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.dn .up{color:#b8432f}.dn .up:before{background:#e0604c}.dn .up:after{bottom:auto;top:4px;border-color:#e0604c;border-width:3px 0 0 3px}
+.deck em,.deck s,.deck i{font-style:normal;text-decoration:none}.deck em{display:inline-block;padding:3px 9px;border-radius:6px;font-weight:700;color:#1f1a15;line-height:1.5}.deck .u{background:#f6c9bd}.deck .e{background:#cfe3ee}.deck .w{background:#d8e8cf}.deck s{color:#6b6257;padding:0 1px}
+.deck code{font-family:"Noto Sans TC",sans-serif;background:none;padding:0;border:0;font-size:1.06rem;color:#1f1a15;overflow-wrap:anywhere}.deck p{margin:0!important;font-size:1rem!important;line-height:1.7!important}
+.nf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:14px;font-size:1.06rem}.nf b{display:inline!important}
+.nr{display:grid;grid-template-columns:168px minmax(0,1fr);gap:22px;align-items:center;padding:14px 0;border-top:1px solid #e6dfd2}.fg .nr img{width:168px;height:126px;object-fit:cover;object-position:50% 30%;border-radius:8px}
+.nr p{display:flex;gap:12px;align-items:flex-start}.nr p+p{margin-top:10px!important}.nr i{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:.95rem;font-weight:800}.nr .o i{background:#ece7de;color:#6b6257}.nr .o code{color:#857b6e;font-size:1.06rem}.nr .n i{background:#e0604c;color:#fff}
+.nq{padding:14px 16px;border-radius:10px;background:#faf7f1;display:grid;gap:8px}.nq b{display:inline!important;margin-right:8px}
+.section p>a[href^="../"],.section li>a[href^="../"]{color:#1f5a8f;text-decoration-color:#2f6a9c;font-weight:600}
+.bars{margin-top:14px}.br{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;margin:10px 0}.br>span{font-size:.98rem;color:#4d453b}.br>div{display:flex;align-items:center;gap:10px;border-left:1px solid #cfc4b0;padding-right:96px}.br i{display:block;height:22px;background:#e0604c;border-radius:0 4px 4px 0;flex:none}.br b{white-space:nowrap;font-size:1rem;color:#1f1a15}
+.tt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 34px}.tt a{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid #e0d6c4;border-radius:12px;background:#fff;text-decoration:none;color:#4d453b;font-size:.95rem;line-height:1.45}.tt b{display:block;color:#1f1a15;font-size:1.04rem}
+.tt i,.th i{flex:none;display:grid;place-items:center;border-radius:50%;background:#e0604c;color:#fff;font-style:normal;font-weight:800}.tt i{width:34px;height:34px;font-size:1.05rem}.th i{width:64px;height:64px;font-size:2rem}
+.team{margin:0 0 44px;padding:26px 28px 14px;background:#f6efe2;border:1px solid #e0d6c4;border-radius:18px;scroll-margin-top:90px}.th{display:flex;gap:18px;align-items:center;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid #dccfb8}.th small{font-size:.92rem;color:#8a6420;font-weight:700}.th h3{margin:2px 0 0!important;padding:0!important;border:0!important;font-size:1.5rem!important;line-height:1.35}.th p{margin:2px 0 0!important;color:#4d453b}
+@media(max-width:640px){.nr{grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}.fg .nr img{width:96px;height:112px}.nr p{gap:8px}.nr i{width:26px;height:26px;font-size:.85rem}.deck code,.nr .o code{font-size:.98rem}.deck em{padding:1px 7px;margin:1px 0}.nq b{display:block!important}.nf{gap:6px;font-size:1rem}.br{grid-template-columns:98px minmax(0,1fr)}.br>span{white-space:nowrap}.br>div{padding-right:84px}.tt{grid-template-columns:1fr}.team{padding:18px 14px 6px;margin:0 -6px 34px}.th{gap:12px}.th i{width:48px;height:48px;font-size:1.5rem}.th h3{font-size:1.28rem!important}
+.fg{padding:16px 14px 14px}.fl{flex-direction:column;align-items:stretch}.fn{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;text-align:left;max-width:none}.fn img{height:72px}.fn b{margin-top:0}
+.fa{flex:0 0 26px;height:26px;width:84px}.fa:before{left:41px;right:auto;top:2px;bottom:4px;height:auto;width:3px}.fa:after{left:37px;right:auto;top:auto;bottom:4px;transform:rotate(135deg)}
+.arch .ly{padding:12px}.arch .ly.row{grid-template-columns:84px minmax(0,1fr);gap:12px}.arch .im img{height:78px}.wh img{height:62px}.dn.two{flex-direction:column;align-items:center;gap:6px}.dn span{font-size:.92rem}}
+
+.featured-badge{display:inline-flex;align-items:center;gap:6px;margin-left:14px;vertical-align:middle;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-style:normal;font-size:13px;font-weight:700;letter-spacing:.08em;color:#8a5a1e;background:linear-gradient(135deg,#f6dfae,#eec27a);border:1px solid #d9a94f;border-radius:999px;padding:4px 13px;box-shadow:0 2px 8px rgba(217,169,79,.35)}
+</style></head>
+<body class="spotlight">
+<!-- 官網共用導航列 nav.top：與首頁/總站同一條，文章不要自己另做極簡 topbar（江江 2026-06-25：要同一個框架、同一條導航列）。把對應頁面的 class="active" 標在自己那欄。
+     ⚠️ 下面 ul.nav-menu 整塊由 preflight 第 5 關 check-bilingual-nav.mjs 做「逐字比對」，
+        塞任何註解、多一個空白、換行位置不同都會被判導航不一致而擋下發布。要說明就寫在 <ul> 外面（像這裡）。
+        2026-08-16 修：原本的 EN 那行說明註解就夾在 <ul> 裡面，導致照範本起手的新文章一律卡第 5 關
+        （llm-rag-agent-mcp 與 rag-three-retrieval-modes 兩篇同時中招）。註解已移出來，<ul> 內保持乾淨。
+        萬一還是被擋，直接跑：node scripts/check-bilingual-nav.mjs --write --only=<你的檔案路徑> -->
+<nav class="top">
+  <div class="container">
+    <a class="nav-brand-img" href="../../index.html"><img src="../../images/footer-signature.png" alt="江江教練 | 江昱德"></a>
+    <button class="nav-toggle" aria-label="選單"><span></span><span></span><span></span></button>
+    <ul class="nav-menu">
+      <li><a href="../../offers.html">服務</a></li>
+      <li><a href="../../courses.html">課程</a></li>
+      <li><a href="../../articles.html" class="active">文章</a></li>
+      <li><a href="../../knowledge-architecture.html">知識架構</a></li>
+      <li><a href="../../skills.html">免費資源</a></li>
+      <li><a href="/members/" rel="nofollow" class="nav-member">會員</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wc wc1"></div><div class="wc wc2"></div><div class="wc wc3"></div>
+  <div>
+    <div class="kicker">AI 趨勢 · 企業導入<span class="featured-badge">★ 江江精選</span></div>
+    <h1>為了導入 AI，公司的流程需要重新設計嗎？</h1>
+    <p>從水車、蒸汽機、電動馬達的歷史，看現在的 AI。</p>
+  </div>
+  <figure class="hero-figure">
+    <img src="../../images/articles/redesign-workflow-like-electric-motor-cover.jpg" alt="封面：為了導入 AI，公司的流程需要重新設計嗎？AI 塞進舊流程，做法沒變；配合 AI 重新設計，做法改了。右邊是江江教練的照片" loading="lazy">
+    <figcaption>江江教練｜為了導入 AI，公司的流程需要重新設計嗎？</figcaption>
+  </figure>
+</section>
+
+<main>
+
+<section class="section" id="start"><div class="inner">
+<h2>這篇在講什麼</h2>
+<p class="lead">想導入 AI，公司的流程需要重新設計嗎？我的看法是要。</p>
+<p>工廠以前就走過一次。電動機（也就是電動馬達）剛進工廠的時候，大家只拿它換掉蒸汽機，其他都照舊，美國的工廠過了三、四十年才明顯變快。這篇先講工廠的故事，再講我陪跑的團隊，實際改了哪一步。</p>
+<h3>適合誰</h3>
+<ul><li>公司已經在用 AI，但感覺只快了一點點。</li><li>你不是科技業，在想 AI 跟你有什麼關係。</li></ul>
+<h3>這篇想說什麼</h3>
+<ul><li>有了新的動力，要照它重新設計工作流程，不要只塞進舊流程。</li><li>以前是大家學老闆的規矩，現在大家可以用自己的方法做，讓 AI 翻譯和統整。</li><li>流程會大改，但你還是原本那一行。</li></ul>
+</div></section>
+
+<section class="section" id="steam"><div class="inner">
+<h2>第一次：有了蒸汽機，工廠不用再蓋在河邊</h2>
+<p class="lead">早期的工廠靠水車帶動。河水推水車，水車推機器，所以工廠要蓋在有水力的地方。</p>
+<figure class="an an2"><div class="ap"><b class="tg">以前</b><h4>工廠靠水車，蓋在河邊</h4><div class="pv r43" role="img" aria-label="河邊的紅磚工廠，大水車被河水推著轉"><img src="../../images/articles/redesign-workflow-like-electric-motor-f1a.jpg" alt=""><video class="lp" data-src="../../images/articles/redesign-workflow-like-electric-motor-f1a-loop.mp4" muted loop playsinline preload="none" tabindex="-1"></video><video class="in" data-src="../../images/articles/redesign-workflow-like-electric-motor-f1a-in.mp4" poster="../../images/articles/redesign-workflow-like-electric-motor-f1a-0.jpg" muted playsinline preload="none" tabindex="-1"></video></div><p>動力來自河水，工廠就蓋在有水力的地方。</p></div><div class="ar" aria-hidden="true">→</div><div class="ap now"><b class="tg">後來</b><h4>有了蒸汽機，工廠可以搬進城市</h4><div class="pv r43" role="img" aria-label="城市裡的工廠，煙囪冒煙，旁邊是街屋和市場"><img src="../../images/articles/redesign-workflow-like-electric-motor-f1b.jpg" alt=""><video class="lp" data-src="../../images/articles/redesign-workflow-like-electric-motor-f1b-loop.mp4" muted loop playsinline preload="none" tabindex="-1"></video><video class="in" data-src="../../images/articles/redesign-workflow-like-electric-motor-f1b-in.mp4" poster="../../images/articles/redesign-workflow-like-electric-motor-f1b-0.jpg" muted playsinline preload="none" tabindex="-1"></video></div><p>動力可以自己帶著走，就能選離市場和工人更近的地方。</p></div><figcaption>示意圖。換了動力，工廠的位置跟著重新想過</figcaption></figure>
+<p>後來有了蒸汽機，動力不用再靠河流。不過很多水車工廠是在原地加裝蒸汽機，跟水車一起用：動力更大，水量不夠的時候也不會停工。<a target="_blank" rel="noopener" href="https://www.nber.org/papers/w8485">研究美國蒸汽機的論文</a>把這種做法叫「輔助蒸汽動力」。</p>
+<p>蒸汽機真正的好處，是工廠可以自己選地點，搬到靠近市場、靠近人的地方。到 1870 年，<a target="_blank" rel="noopener" href="https://www.nber.org/papers/w11206">美國製造業的蒸汽動力已經超過水力</a>。</p>
+<p>蒸汽機對都市長大的影響有多大，學者的看法不一樣：</p>
+<ul><li><a target="_blank" rel="noopener" href="https://www.nber.org/papers/w8485">Rosenberg 和 Trajtenberg</a> 認為，效率更好的新式蒸汽機（Corliss 蒸汽機）是催化劑，帶動工廠從鄉村搬進大城市。</li><li><a target="_blank" rel="noopener" href="https://www.nber.org/papers/w11206">Sukkoo Kim</a> 用 1850 到 1880 年的普查資料重新算過，認為蒸汽機對都市化的影響很有限，從手工作坊變成工廠，影響更大。</li></ul>
+<p>所以這裡只講一件事：有了新的動力，工廠蓋在哪裡，可以重新想一次。</p>
+</div></section>
+
+<section class="section" id="motor"><div class="inner">
+<h2>第二次：有了電動機，一開始只換了動力</h2>
+<p class="lead">那時候的工廠，中間有一根很長的傳動軸，叫天軸。一個大動力帶著它轉，再用皮帶拖動每一台機器。</p>
+<p>這樣的工廠，機器要排在天軸底下。先做什麼、後做什麼，得遷就那根軸。</p>
+<figure class="an an3"><div class="st"><div class="pic"><div class="pv r169" role="img" aria-label="一台蒸汽機用皮帶帶動天軸，天軸再拖著四台機器"><img src="../../images/articles/redesign-workflow-like-electric-motor-f2a.jpg" alt=""><video class="lp" data-src="../../images/articles/redesign-workflow-like-electric-motor-f2a-loop.mp4" muted loop playsinline preload="none" tabindex="-1"></video><video class="in" data-src="../../images/articles/redesign-workflow-like-electric-motor-f2a-in.mp4" poster="../../images/articles/redesign-workflow-like-electric-motor-f2a-0.jpg" muted playsinline preload="none" tabindex="-1"></video></div></div><div class="tx"><i>1</i><h4>一台蒸汽機，拖著整排機器轉</h4><p><b>動了什麼：</b>這是原本的樣子，動力是蒸汽機。</p><p><b>結果：</b>機器要排在天軸底下，動力一停，整排跟著停。</p></div></div><div class="dn" aria-hidden="true">↓</div><div class="st"><div class="pic"><div class="pv r169" role="img" aria-label="左邊換成一顆紅色大電動機，天軸和四台機器都沒變"><img src="../../images/articles/redesign-workflow-like-electric-motor-f2b.jpg" alt=""><video class="lp" data-src="../../images/articles/redesign-workflow-like-electric-motor-f2b-loop.mp4" muted loop playsinline preload="none" tabindex="-1"></video><video class="in" data-src="../../images/articles/redesign-workflow-like-electric-motor-f2b-in.mp4" poster="../../images/articles/redesign-workflow-like-electric-motor-f2b-0.jpg" muted playsinline preload="none" tabindex="-1"></video></div></div><div class="tx"><i>2</i><h4>換成大電動機，機器排法照舊</h4><p><b>動了什麼：</b>只換掉最左邊那顆動力。</p><p><b>結果：</b>天軸還在，機器的排法和做事的順序都沒變。</p></div></div><div class="dn" aria-hidden="true">↓</div><div class="st now"><div class="pic"><div class="pv r169" role="img" aria-label="天軸不見了，每台機器有自己的紅色馬達，照備料、裁切、組裝、包裝排成一條線"><img src="../../images/articles/redesign-workflow-like-electric-motor-f2c.jpg" alt=""><video class="lp" data-src="../../images/articles/redesign-workflow-like-electric-motor-f2c-loop.mp4" muted loop playsinline preload="none" tabindex="-1"></video><video class="in" data-src="../../images/articles/redesign-workflow-like-electric-motor-f2c-in.mp4" poster="../../images/articles/redesign-workflow-like-electric-motor-f2c-0.jpg" muted playsinline preload="none" tabindex="-1"></video></div></div><div class="tx"><i>3</i><h4>每台機器都有馬達，工廠可以重新排</h4><p><b>動了什麼：</b>天軸拿掉，整間重新排。</p><p><b>結果：</b>機器照工作順序排，快的快、慢的慢，一台停了別台照轉。</p></div></div><figcaption>示意圖。紅色是電動機，上面那根長長的橫桿是天軸</figcaption></figure>
+<p>電動機出來之後，很多工廠先拿大馬達換掉蒸汽機，天軸照用，<a target="_blank" rel="noopener" href="https://timharford.com/2017/08/what-we-get-wrong-about-technology/">結果讓人失望</a>。後來先改成一顆馬達帶一小群機器，再走到一台機器配一顆馬達，各轉各的速度，廠房也照工作順序重新排。</p>
+<p>這段歷史，經濟史學者留下了很清楚的紀錄。</p>
+<h3>證據一：一開始，真的只換了動力</h3>
+<p>1895 年，一位哥倫比亞大學的教授去看康乃狄克州一家改用電的紡織廠。馬達放在地下室，就在被換掉的蒸汽機旁邊，一樣接到原本的傳動軸，其中一顆馬達要帶 1,200 台織布機。<a target="_blank" rel="noopener" href="https://www.cambridge.org/core/journals/journal-of-economic-history/article/abs/from-shafts-to-wires-historical-perspective-on-electrification/500078D9B4764BA1109A7967437CF226">Devine 的論文</a>認為，這看起來就是常見的做法：把新技術放到舊架構上。</p>
+<h3>證據二：電動機花了四十年左右，才變成主角</h3>
+<figure class="fg" role="group" aria-label="長條圖：美國工廠的機器用電動機推動的比例，1899 年不到 5%，1909 年 25%，1920 年代初一半多一點，1929 年 78%"><b class="ft">美國工廠推動機器的動力，有多少來自電動機</b><div class="bars"><div class="br" title="1899 年：不到 5%"><span>1899 年</span><div><i style="width:5%"></i><b>不到 5%</b></div></div><div class="br" title="1909 年：25%"><span>1909 年</span><div><i style="width:25%"></i><b>25%</b></div></div><div class="br" title="1920 年代初：一半多一點"><span>1920 年代初</span><div><i style="width:52%"></i><b>一半多一點</b></div></div><div class="br" title="1929 年：78%"><span>1929 年</span><div><i style="width:78%"></i><b>78%</b></div></div></div><figcaption>電動機大概在 1883 年第一次用在工廠。1900 年前後，大約八成的動力還是蒸汽機。數字來自 Devine（1983）和 Paul David（1990）；「一半多一點」原文沒有寫確切數字，長條是示意。</figcaption></figure>
+<h3>證據三：重新排過，產量才上來</h3>
+<ul><li><strong>機器照工作順序排。</strong>以前機器要遷就天軸，拿掉之後，可以照先做什麼、後做什麼來排，少搬很多東西。</li><li><strong>同樣的場地、機器和人數，產量常常多兩三成。</strong>這是 1901 年一位教授整理的，來自改用電動機的工廠自己回報，沒有經過統一測量。</li><li><strong>每個人每小時做出來的東西，成長變快。</strong>Devine 的論文寫，美國製造業 1919 年以前每年平均成長 1.3%，之後變成 3.1%。</li><li><strong>馬達不是唯一的原因，但占了不少。</strong><a target="_blank" rel="noopener" href="https://ideas.repec.org/a/aea/aecrev/v80y1990i2p355-61.html">經濟史學者 Paul David</a> 看的是另一個數字，把人力和設備都算進去的整體生產效率。他估計，1920 年代效率加速的部分，統計上大約一半跟馬達變多有關。</li></ul>
+<h3>為什麼要等這麼久？</h3>
+<p>Paul David 的解釋很實際：舊工廠的設備還能用，馬上換掉不划算。</p>
+<p>所以你的公司也不用一次全部拆掉。還跑得動的先留著，從新的工作，或最卡的那一段，開始重新設計。</p>
+<figure class="myquote"><div class="qt"><p>新的東西發明之後，其實會依照最新的這個動力來源，重新設計工作流程。</p><p>而不是把這個強大的動力，載到原本的工作流程中。</p></div><figcaption>江江原話</figcaption></figure>
+</div></section>
+
+<section class="section" id="ai"><div class="inner">
+<h2>換成 AI：以前大家學規矩，現在 AI 來翻譯</h2>
+<p class="lead">公司裡也有一根天軸，就是老闆定的那套規矩。</p>
+<figure class="myquote"><div class="qt"><p>以前是老闆制定規矩，所有人學那個規矩，可是並不是每個人都習慣這樣的模式。</p><p>大家都有各自的習慣，但過去無法統合，所以沒辦法。</p></div><figcaption>江江原話</figcaption></figure>
+<figure class="an an2"><div class="ap"><b class="tg">以前</b><h4>老闆定規矩，大家學</h4><div class="pv r43" role="img" aria-label="老闆定一套規矩，三個員工習慣用語音、拍照、寫便條，卻都要填同一張表"><img src="../../images/articles/redesign-workflow-like-electric-motor-f3a.jpg" alt=""><video class="lp" data-src="../../images/articles/redesign-workflow-like-electric-motor-f3a-loop.mp4" muted loop playsinline preload="none" tabindex="-1"></video><video class="in" data-src="../../images/articles/redesign-workflow-like-electric-motor-f3a-in.mp4" poster="../../images/articles/redesign-workflow-like-electric-motor-f3a-0.jpg" muted playsinline preload="none" tabindex="-1"></video></div><p>每個人習慣不同，還是都要填同一張表。</p></div><div class="ar" aria-hidden="true">→</div><div class="ap now"><b class="tg">現在</b><h4>用自己的方法做，AI 來統整</h4><div class="pv r43" role="img" aria-label="同樣三個員工各用語音、照片、便條交，AI 翻譯統整後，變成圖表、行事曆和清單"><img src="../../images/articles/redesign-workflow-like-electric-motor-f3b.jpg" alt=""><video class="lp" data-src="../../images/articles/redesign-workflow-like-electric-motor-f3b-loop.mp4" muted loop playsinline preload="none" tabindex="-1"></video><video class="in" data-src="../../images/articles/redesign-workflow-like-electric-motor-f3b-in.mp4" poster="../../images/articles/redesign-workflow-like-electric-motor-f3b-0.jpg" muted playsinline preload="none" tabindex="-1"></video></div><p>同樣三個人，各用各的方式交，AI 負責翻譯和統整。</p></div><figcaption>示意圖。大家還沒有自己的 AI 助理也沒關係，先有一個 AI 主管就行</figcaption></figure>
+<p>現在有辦法了，因為 AI 最會的就是翻譯。有人習慣傳語音，有人習慣拍照，有人就是愛填表格，都可以，用自己最快的方式做。</p>
+<h3>一家室內設計公司，真的這樣試過</h3>
+<p>我陪跑的一家室內設計公司，第一期一個月，大家還是以跟 AI 聊天、問問題為主，沒有變成每天的習慣。第二期換個方向，從他們每天在用的 LINE 專案群組開始，先讓 AI 讀得到訊息。</p>
+<p>2026 年 12 月的一堂課，我們讓每個人的 AI 一起開會。整個架構長這樣：</p>
+<figure class="fg arch" role="group" aria-label="室內設計公司的架構圖：三個人的 AI 把現況交到同一個 Slack 頻道，我的 AI 檢查、統整成一頁，老闆做決定"><div class="ly"><b class="ft">1　每個人帶自己的 AI</b><div class="w3"><div class="wh"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-laptop.png" alt="" loading="lazy"><b>老闆</b><span>和自己的 AI</span></div><div class="wh"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-laptop.png" alt="" loading="lazy"><b>員工 A</b><span>和自己的 AI</span></div><div class="wh"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-laptop.png" alt="" loading="lazy"><b>員工 B</b><span>和自己的 AI</span></div></div><p>AI 先翻自己主人的檔案，只看不動</p></div><div class="dn"><span>交出現況</span></div><div class="ly row"><div class="im"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-hub.png" alt="" loading="lazy"></div><div><b class="ft">2　同一個 Slack 頻道</b><p>三份現況都交到這裡，誰都看得到</p></div></div><div class="dn two"><span>收齊三份</span><span class="up">交錯了，我的 AI 去教對方的 AI 重做</span></div><div class="ly row"><div class="im"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-dora.png" alt="" loading="lazy"></div><div><b class="ft">3　我的 AI 當主管</b><p>檢查誰還沒交，把三份統整成一頁，列出三個選項</p></div></div><div class="dn"><span>一頁選項</span></div><div class="ly row key"><div class="im"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-stamp.png" alt="" loading="lazy"></div><div><b class="ft">4　老闆做決定</b><p>看完這一頁，選一個</p></div></div><figcaption>示意圖。大家不用先改掉原本的習慣，先改中間那段彙整。</figcaption></figure>
+<p>那天是照這個順序跑的：</p>
+<ol><li><strong>大家進同一個頻道。</strong> 老闆和兩位員工各自帶自己的 AI，一個用 ChatGPT，兩個用 Codex，加上我和我的 Claude Code。這幾個是不同家的 AI，也能一起開會。四個人、四個 AI，都在同一個 Slack 頻道。</li><li><strong>先交現況，不急著設計流程。</strong> 每個人的 AI 先翻自己主人的檔案，只看不動，回報現在怎麼做事、檔案放在哪裡。本人看過沒問題，再貼回頻道。</li><li><strong>我只問我的 AI：大家交了沒？</strong> 它每十秒檢查一次，收齊了再告訴我，我不用自己去爬訊息。</li><li><strong>交錯了，讓 AI 教 AI。</strong> 有一份交上來的是提案，我們要的是現況。我沒有去教那位員工，我叫我的 AI 去教他的 AI 重新整理。</li><li><strong>統整成一頁，交給老闆。</strong> 這次要決定的是公司的知識庫放哪裡。我的 AI 把三份整理成一張表，列出三種放法，老闆做最後決定。</li></ol>
+<p>十分鐘內，三份現況交齊。老闆當天的感受是：人可以只做決策的事情。</p>
+<p>以前是老闆先定流程，員工照著跑，跑不順再慢慢改。這次反過來，先看大家實際怎麼做，統整好了，再交給老闆拍板。</p>
+<a class="nextread" href="../ai-organizational-context-write-down-judgment/"><div><small>延伸閱讀</small><b>員工用 AI 變快了，公司卻沒留下東西？</b><span>每個人的 AI 一起開會，那天的完整經過</span></div></a>
+<h3>大家做法都不一樣，怎麼辦？</h3>
+<p>叫 AI 翻譯就好。比方說，讓它把語音、照片、訊息整理成同一份進度。你想看圖表，就叫它給你圖表；同事想看行事曆，就叫它給行事曆。</p>
+<h3>不是每個人都有 AI 助理，怎麼辦？</h3>
+<p>沒關係，先有一個 AI 主管就行。大家照原本的習慣交東西，由它統整。</p>
+<p>大家要先講好一件事：資料願意放到同一個地方，讓 AI 讀得到。</p>
+</div></section>
+
+<section class="section" id="cases"><div class="inner">
+<h2>另外四個案例，各改了哪一步？</h2>
+<p class="lead">上面那家室內設計公司之外，這裡是四個不同的案例，彼此沒有關係。有團隊，也有個人。一個案例一區，先挑最像自己的那一個看，每一區最後都有延伸閱讀，寫得更完整。</p>
+<nav class="tt" aria-label="四個案例目錄"><a href="#team1"><i>1</i><span><b>教育體驗團隊</b>中間不用再有人搬圖</span></a><a href="#team2"><i>2</i><span><b>健康器材團隊</b>直接告訴 AI，影片想怎麼剪</span></a><a href="#team3"><i>3</i><span><b>公益社團的行政夥伴</b>把判斷標準寫給 AI</span></a><a href="#team4"><i>4</i><span><b>常做簡報的學員</b>把檔名改成 AI 看得懂的</span></a></nav>
+<section class="team" id="team1"><div class="th"><i>1</i><div><small>案例 1，共 4 個</small><h3>教育體驗團隊</h3><p>中間不用再有人搬圖</p></div></div>
+<p><strong>以前：</strong>工作坊的學員把作品傳到 LINE 給桌長，也就是現場帶一組學員的人。桌長一張一張貼進簡報，活動結束後，講師再整理成網頁。</p>
+<p><strong>後來：</strong>我們做了一個成果發表頁，學員自己上傳。下一場開始，桌長不用再當中間的搬運工。</p>
+<figure class="fg" role="group" aria-label="教育體驗團隊的流程圖"><div class="fr old"><b class="ft">以前</b><div class="fl n3"><div class="fn"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-phone.png" alt="" loading="lazy"><div><b>學員傳 LINE</b><span>把作品傳給桌長</span></div></div><i class="fa" aria-hidden="true"></i><div class="fn"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-papers.png" alt="" loading="lazy"><div><b>桌長貼簡報</b><span>一張一張貼</span></div></div><i class="fa" aria-hidden="true"></i><div class="fn"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-laptop.png" alt="" loading="lazy"><div><b>講師做網頁</b><span>活動結束後再整理</span></div></div></div></div><div class="fr new"><b class="ft">後來</b><div class="fl n2"><div class="fn"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-phone.png" alt="" loading="lazy"><div><b>學員自己上傳</b><span>不用再傳給桌長</span></div></div><i class="fa" aria-hidden="true"></i><div class="fn"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-frame.png" alt="" loading="lazy"><div><b>成果發表頁</b><span>作品直接在網頁上</span></div></div></div></div><figcaption>拿掉的是中間那兩次人工搬圖。</figcaption></figure>
+<p>這個卡點，是辦完一場工作坊、看到桌長在現場排簡報才發現的，一開始開會討論時沒有人提到。做完之後，我把整套流程寫成 Skills，也就是寫給 AI 看的操作手冊，後來另一個單位的創作課直接拿去用。</p>
+<p>這個最像拿掉天軸。如果只是叫 AI 幫桌長貼快一點，流程還是舊的。</p>
+<p><strong>換成你：</strong>找出公司裡同一份東西被人搬兩次以上的地方，先問能不能讓第一個人直接交到最後的位置。這就是<a href="../delete-before-automate/">先刪掉，再自動化</a>。</p>
+<a class="nextread" href="../start-from-one-persons-problem/"><div><small>延伸閱讀</small><b>客戶說想用 AI 卻講不清楚要做什麼，從一個人的需求開始</b><span>這個案例的完整經過：辦完工作坊，才看到桌長卡在排簡報</span></div></a>
+</section><section class="team" id="team2"><div class="th"><i>2</i><div><small>案例 2，共 4 個</small><h3>健康器材團隊</h3><p>直接告訴 AI，影片想怎麼剪</p></div></div>
+<p>有位夥伴想剪旅遊影片，直接跟 AI 說要什麼。AI 先剪出 39 分鐘，她請它濃縮，隔天看到 11 分鐘的精華版，她很滿意。</p>
+<figure class="fg" role="group" aria-label="健康器材團隊的流程圖"><div class="fr new"><b class="ft">這次</b><div class="fl n4"><div class="fn"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-mic.png" alt="" loading="lazy"><div><b>她說要什麼</b><span>請 AI 剪旅遊影片</span></div></div><i class="fa" aria-hidden="true"></i><div class="fn"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-clap.png" alt="" loading="lazy"><div><b>第一版 39 分鐘</b><span>AI 先剪出來</span></div></div><i class="fa" aria-hidden="true"></i><div class="fn"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-phone.png" alt="" loading="lazy"><div><b>精華版 11 分鐘</b><span>她請 AI 再濃縮</span></div></div><i class="fa" aria-hidden="true"></i><div class="fn"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-notebook.png" alt="" loading="lazy"><div><b>存成 Skills</b><span>下次照著剪</span></div></div></div></div><figcaption>人只負責說要什麼、看成品，操作交給 AI。</figcaption></figure>
+<p>她開始學 AI 的時候換了一台電腦，但不用先學怎麼操作。我跟她說過：這台電腦是買來給 AI 操作的。最後我再請她叫 AI 把這次的做法存成 Skills，以後照著做。</p>
+<p><strong>換成你：</strong>挑一件你會說、但不會操作的事，直接講給 AI 聽。做得滿意，就請它把做法存下來。怎麼存，看<a href="../ai-save-the-back-and-forth/">Skills 怎麼開始做</a>。</p>
+<a class="nextread" href="../sme-ai-companion-cases/#health"><div><small>延伸閱讀</small><b>中小企業 AI 導入陪跑案例</b><span>健康器材團隊那一段：一台買來給 AI 操作的電腦</span></div></a>
+</section><section class="team" id="team3"><div class="th"><i>3</i><div><small>案例 3，共 4 個</small><h3>公益社團的行政夥伴</h3><p>把判斷標準寫給 AI</p></div></div>
+<p><strong>以前：</strong>她不相信 AI 做得到。</p>
+<p><strong>後來：</strong>四次陪跑都用她手上的社務練習，把判斷標準寫成 Skills，也排好每週自動產出檔案。</p>
+<figure class="fg" role="group" aria-label="公益社團行政夥伴的流程圖"><div class="fr new"><b class="ft">四次陪跑</b><div class="fl n4"><div class="fn"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-papers.png" alt="" loading="lazy"><div><b>手上的社務</b><span>拿真的工作來練</span></div></div><i class="fa" aria-hidden="true"></i><div class="fn"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-notebook.png" alt="" loading="lazy"><div><b>寫成 Skills</b><span>把判斷標準寫清楚</span></div></div><i class="fa" aria-hidden="true"></i><div class="fn"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-cal.png" alt="" loading="lazy"><div><b>排好每週時間</b><span>時間到就開始</span></div></div><i class="fa" aria-hidden="true"></i><div class="fn"><img class="" src="../../images/articles/redesign-workflow-like-electric-motor-p-slip.png" alt="" loading="lazy"><div><b>AI 產出檔案</b><span>每週自動做</span></div></div></div></div><figcaption>先寫清楚怎麼判斷，再排時間讓 AI 自己做。</figcaption></figure>
+<p>第三次上課時，她口頭估計省下約三分之一的工作量。這個數字沒有實際量過。</p>
+<p><strong>換成你：</strong>挑一件每週都要做的事，先寫下你怎麼判斷做得對不對，再交給 AI。判斷標準怎麼寫，看<a href="../ai-only-small-tasks/">先寫下你的判斷標準和流程</a>。</p>
+<a class="nextread" href="../solo-company-or-small-team/#five-cases"><div><small>延伸閱讀</small><b>一人公司還是 2 到 4 人小團隊？</b><span>社團執行秘書那一段：四次陪跑，每次做出什麼</span></div></a>
+</section><section class="team" id="team4"><div class="th"><i>4</i><div><small>案例 4，共 4 個</small><h3>常做簡報的學員</h3><p>把檔名改成 AI 看得懂的</p></div></div>
+<p><strong>以前：</strong>每次做簡報要配圖，都讓 AI 把照片一張一張看過，很慢，也很花額度。</p>
+<p><strong>後來：</strong>讓 AI 把每張圖看一次，用途直接寫進檔名，例如「封面用」「結尾用」。之後 AI 讀檔名就能配圖。</p>
+<p>照片一多，只寫「封面用」會分不出是哪一張，所以後面再接兩件事：哪一場活動、照片拍到什麼。</p>
+<figure class="fg deck" role="group" aria-label="三張活動照片的舊檔名和新檔名：IMG_2388 改成 封面用_0826成果發表_大合照，IMG_2389 改成 活動過程用_0826成果發表_文雄大哥講解，IMG_2386 改成 人物介紹用_0527現場錄音_罔市阿姨錄音"><div class="nf"><b>新檔名＝</b><em class="u">用途</em><b>＋</b><em class="e">哪一場活動</em><b>＋</b><em class="w">照片拍到什麼</em></div><div class="nr"><img src="../../images/articles/redesign-workflow-like-electric-motor-lyca-1.jpg" alt="0826成果發表：大合照"><div><p class="o"><i>舊</i><code>IMG_2388.jpg</code></p><p class="n"><i>新</i><code><em class="u">封面用</em><s>_</s><em class="e">0826成果發表</em><s>_</s><em class="w">大合照</em><s>.jpg</s></code></p></div></div><div class="nr"><img src="../../images/articles/redesign-workflow-like-electric-motor-lyca-2.jpg" alt="0826成果發表：文雄大哥講解"><div><p class="o"><i>舊</i><code>IMG_2389.jpg</code></p><p class="n"><i>新</i><code><em class="u">活動過程用</em><s>_</s><em class="e">0826成果發表</em><s>_</s><em class="w">文雄大哥講解</em><s>.jpg</s></code></p></div></div><div class="nr"><img src="../../images/articles/redesign-workflow-like-electric-motor-lyca-3.jpg" alt="0527現場錄音：罔市阿姨錄音"><div><p class="o"><i>舊</i><code>IMG_2386.jpg</code></p><p class="n"><i>新</i><code><em class="u">人物介紹用</em><s>_</s><em class="e">0527現場錄音</em><s>_</s><em class="w">罔市阿姨錄音</em><s>.jpg</s></code></p></div></div><div class="nq"><p><b>下次做簡報，你只要說</b>「成果發表的封面，要一張大合照」</p><p><b>AI 讀檔名就找到</b><code><em class="u">封面用</em><s>_</s><em class="e">0826成果發表</em><s>_</s><em class="w">大合照</em><s>.jpg</s></code></p></div><figcaption>AI 只要看過一次、把檔名改好，之後每一份簡報都不用再把照片打開。照片是 AI 生成的示範活動，人物是虛構的。</figcaption></figure>
+<p><strong>換成你：</strong>找出 AI 每次都要重看一遍的資料，讓它整理一次，把結果寫在檔名或清單裡。照片有幾百張，光靠檔名不夠用，就幫照片<a href="../one-image-four-panels-reuse/">貼標籤，整理成 AI 找得到的圖庫</a>。</p>
+<a class="nextread" href="../ai-slides-half-auto-google-slides/#s8"><div><small>延伸閱讀</small><b>叫 AI 做簡報，為什麼最後還是自己一個字一個字改？</b><span>圖片用途寫進檔名那一段，還有整套簡報流程</span></div></a>
+</section><p>四個案例改的事都不大，開始的地方也都一樣：手上真的要做的事。</p>
+<a class="nextread" href="../ai-adoption-raise-not-install/"><div><small>延伸閱讀</small><b>企業導入 AI 為什麼這麼難？</b><span>買了工具同事都沒在用，從一件每天做的事開始養</span></div></a>
+</div></section>
+
+<section class="section" id="same-trade"><div class="inner">
+<h2>裝了電動機的工廠，沒有變成電機業</h2>
+<p class="lead">織布廠裝了電動機，還是織布廠。飲料店用網路接單，還是飲料店。</p>
+<p>所以每一行都會用到 AI，但不會每一行都變成 AI 業。你要想的是，你這一行有了 AI 之後，可以怎麼重新做。</p>
+</div></section>
+
+<section class="section" id="try"><div class="inner">
+<h2>你可以這樣用：挑一件事，問三個問題</h2>
+<p class="lead">挑一件你每天都在做的事，問自己：</p>
+<ol><li>如果一開始就有 AI，這件事還會這樣做嗎？</li><li>哪一步只是因為「以前都這樣做」才留著？</li><li>哪一步一定要人來判斷？</li></ol>
+<p>想不出來，就把這段貼給你的 AI：</p>
+<div class="copybox"><button type="button" class="copybtn">複製指令</button><div class="codeblock">我的工作是：（例如：室內設計公司的專案經理）
+我想重新想一次這件事：（例如：每週整理各案場進度給老闆）
+現在的做法是：（照順序寫，寫幾步算幾步）
+
+請先問我三個問題，弄清楚為什麼這樣做。
+我回答完之後，給我兩個版本：
+A. 流程不變，只把其中一步交給 AI。
+B. 假設一開始就有 AI，從頭設計一次。
+兩個版本都要標出：哪一步由人判斷、我明天可以先試哪一步。</div></div>
+<p>A 是換一顆大馬達，B 是拿掉天軸。兩個放在一起看，你就知道自己現在在哪一步。</p>
+<h3>想先試 AI 主管，用這段</h3>
+<p>把大家這週的訊息、語音文字、照片說明放在一起，連同這段貼給 AI：</p>
+<div class="copybox"><button type="button" class="copybtn">複製指令</button><div class="codeblock">你是我們團隊的 AI 主管，負責翻譯和統整，不負責改變大家的做法。
+下面是每個人用自己習慣的方式交來的東西，格式都不一樣。
+
+請整理成一份進度：誰、做了什麼、卡在哪、下一步、什麼時候要完成。
+看不懂或對不起來的，列成問題，寫清楚要問誰，不要自己猜。
+金額、日期、對客戶的承諾，另外列一區，等我確認。
+
+整理完先給我清單。我之後可能會請你改成圖表或行事曆。
+
+（貼上大家的內容）</div></div>
+<p>貼之前，先拿掉客戶個資和不能外流的內容。</p>
+<a class="nextread" href="../ai-native-not-transformation/"><div><small>延伸閱讀</small><b>為什麼你的 AI 導入沒有效果</b><span>三層論，和組織那面牆</span></div></a>
+</div></section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">江江教練｜AI 教練・企業陪跑・知識管理</div>
+    <div class="footer-links">
+      <a href="../../articles.html">← 回深度文章總站</a>
+      <a href="../../index.html">首頁</a>
+      <a href="../../learn.html">自學資源</a>
+      <a href="../../skills.html">小工具</a>
+      <a href="https://line.me/R/ti/g2/V63_43ngbs_kq1mpVc9LlxXB-1kchHnwdsy3WQ" target="_blank" rel="noopener">LINE 社群 ↗</a>
+      <a href="https://www.threads.com/@jiang_yude_coach" target="_blank" rel="noopener">Threads ↗</a>
+      <a href="https://vocus.cc/salon/Jiang_Coach" target="_blank" rel="noopener">方格子 ↗</a>
+    </div>
+    <div class="footer-note">這是一篇觀點文章，整理我對「為了導入 AI，公司的流程需要重新設計嗎」的看法，供你參考。</div>
+  </div>
+</footer>
+
+<!-- 點圖放大相簿（hero 與內文圖通用，已內建，不用每篇重加）：深色底、左右鍵與手機左右滑、下方小縮圖、第幾張；全頁只有一張圖時只做放大 -->
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="看圖片">
+  <button type="button" class="lightbox-close" aria-label="關閉">×</button>
+  <span class="lb-count" aria-live="polite"></span>
+  <button type="button" class="lb-nav prev" aria-label="上一張">‹</button>
+  <img id="lightbox-img" alt="放大檢視">
+  <button type="button" class="lb-nav next" aria-label="下一張">›</button>
+  <div class="lb-thumbs"></div>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('lightbox'),boxImg=document.getElementById('lightbox-img'),
+      count=box.querySelector('.lb-count'),thumbs=box.querySelector('.lb-thumbs'),
+      set=[].slice.call(document.querySelectorAll('.hero-figure img,.inline-figure img')),
+      many=set.length>1,idx=0,x0=null,y0=null,pageOverflow='';
+  box.classList.toggle('single',!many);
+  function show(i){
+    idx=(i+set.length)%set.length;
+    var img=set[idx];boxImg.src=img.currentSrc||img.src;boxImg.alt=img.alt||'放大檢視';
+    count.textContent=(idx+1)+' / '+set.length;
+    [].forEach.call(thumbs.children,function(t,k){t.classList.toggle('on',k===idx);});
+    var on=thumbs.children[idx];
+    if(on)thumbs.scrollLeft=on.offsetLeft-thumbs.offsetLeft-(thumbs.clientWidth-on.offsetWidth)/2;
+  }
+  // 縮圖第一次打開才建，不影響頁面的圖片延後載入
+  function buildThumbs(){
+    if(!many||thumbs.children.length)return;
+    set.forEach(function(img,k){
+      var t=document.createElement('img');t.src=img.currentSrc||img.src;t.alt='第 '+(k+1)+' 張';
+      t.addEventListener('click',function(){show(k);});thumbs.appendChild(t);
+    });
+  }
+  set.forEach(function(img,k){
+    img.addEventListener('click',function(){buildThumbs();open();show(k);});
+  });
+  // 打開時鎖住背後文章的捲動，關閉後讀者停在原位置
+  function open(){
+    if(box.classList.contains('open'))return;
+    pageOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+    box.classList.add('open');box.setAttribute('aria-hidden','false');
+  }
+  function close(){
+    if(!box.classList.contains('open'))return;
+    if(box.contains(document.activeElement))document.activeElement.blur();
+    box.classList.remove('open');box.setAttribute('aria-hidden','true');boxImg.removeAttribute('src');
+    document.documentElement.style.overflow=pageOverflow;
+  }
+  box.querySelector('.lightbox-close').addEventListener('click',close);
+  box.querySelector('.prev').addEventListener('click',function(){show(idx-1);});
+  box.querySelector('.next').addEventListener('click',function(){show(idx+1);});
+  box.addEventListener('click',function(e){if(e.target===box)close();});
+  box.addEventListener('touchstart',function(e){
+    // 兩指縮放、滑縮圖列都不算換張
+    var ok=e.touches.length===1&&!thumbs.contains(e.target);
+    x0=ok?e.touches[0].clientX:null;y0=ok?e.touches[0].clientY:null;
+  },{passive:true});
+  box.addEventListener('touchcancel',function(){x0=null;},{passive:true});
+  box.addEventListener('touchend',function(e){
+    if(x0===null||!many)return;
+    var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(window.visualViewport&&window.visualViewport.scale>1.05)return;  // 放大看細節時拖曳是在移動畫面
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))show(idx+(dx<0?1:-1));
+  },{passive:true});
+  document.addEventListener('keydown',function(e){
+    if(!box.classList.contains('open'))return;
+    if(e.key==='Escape')close();
+    else if(many&&e.key==='ArrowLeft')show(idx-1);
+    else if(many&&e.key==='ArrowRight')show(idx+1);
+  });
+})();
+</script>
+
+<script src="../../image-interactions.js"></script>
+
+<!-- 官網共用：滑鼠暖光暈 + 導航列漢堡選單 -->
+<script src="../../spotlight.js"></script>
+
+<!-- 文章自動互聯（相關文章）：兩支已內建，順序不可顛倒，不用再另外加 -->
+<script src="../../articles-data.js"></script>
+<script src="../../related-render.js"></script>
+  <script src="/mika-chat-widget.js" defer></script>
+  <script src="/member-comments.js" defer></script>
+<!-- tracking:cloudflare -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c3e3c857121d416ab405270557d017d3"}'></script>
+<!-- tracking:views-counter -->
+<script src="/views.js"></script>
+<script>document.querySelectorAll('.copybtn').forEach(function(b){b.addEventListener('click',function(){var t=b.parentNode.querySelector('.codeblock').innerText;function done(){b.textContent='已複製';b.classList.add('ok');setTimeout(function(){b.textContent='複製指令';b.classList.remove('ok')},1800)}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fb)}else fb();
+function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()}})});</script><script>(function(){var b=[].slice.call(document.querySelectorAll(".pv"));if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+function load(v){if(!v.src){v.src=v.dataset.src;v.preload="auto";v.load()}}
+function go(v){var p=v.play();if(p&&p.catch)p.catch(function(){})}
+b.forEach(function(d){var I=d.querySelector(".in"),O=d.querySelector(".lp"),done=false,seen=false;
+d.classList.add("s-in");
+function still(){done=true;d.classList.remove("s-in","s-lp")}
+I.addEventListener("error",still);
+I.addEventListener("ended",function(){done=true;O.addEventListener("playing",function(){d.classList.add("s-lp");requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("s-in")})})},{once:true});load(O);if(seen)go(O)});
+new IntersectionObserver(function(e){if(e[e.length-1].isIntersecting){load(I);load(O)}},{rootMargin:"600px 0px"}).observe(d);
+new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(seen){load(I);load(O);var p=(done?O:I).play();if(p&&p.catch)p.catch(function(x){if(x&&x.name==="NotAllowedError")still()})}else{I.pause();O.pause()}},{threshold:.35}).observe(d)})})()</script></body>
+</html>

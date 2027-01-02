@@ -42,6 +42,25 @@ window.ARTICLES = [
   },
 
   {
+    id: "redesign-workflow-like-electric-motor",
+    url: "articles/redesign-workflow-like-electric-motor/",
+    date: "2027-01-02",
+    updated: "2027-01-02",
+    title: "為了導入 AI，公司的流程需要重新設計嗎？｜從水車、蒸汽機、電動馬達的歷史，看現在的 AI",
+    problem: "公司已經在用 AI，卻感覺只快了一點點，不知道流程要不要跟著改。",
+    audience: "公司已經在用 AI、但只快了一點點的老闆和主管；不是科技業也適合。",
+    summary: "電動機剛進工廠時，大家只拿它換掉蒸汽機，生產力過了三、四十年才明顯上來。江江教練從水車、蒸汽機、電動馬達的歷史看現在的 AI：公司的流程要不要重新設計？附五個實際案例的流程圖，和兩段可以直接複製的指令。",
+    tags: {
+      topic: ["江江精選", "AI趨勢", "數位轉型", "企業", "陪跑"],
+      level: ["基礎"],
+      content_type: ["觀點文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["ai-adoption-raise-not-install", "ai-organizational-context-write-down-judgment", "ai-native-not-transformation", "start-from-one-persons-problem", "sme-ai-companion-cases", "solo-company-or-small-team", "ai-slides-half-auto-google-slides"],
+    cover: { wide: "images/articles/redesign-workflow-like-electric-motor-cover.jpg" }
+  },
+
+  {
     id: "ai-biweekly-001",
     url: "articles/ai-biweekly-001/",
     date: "2027-01-01",
@@ -607,7 +626,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["team-ai-plan-hook", "ai-define-beautiful-reusable-assets"],
+    related: ["team-ai-plan-hook", "ai-define-beautiful-reusable-assets", "redesign-workflow-like-electric-motor"],
     cover: { wide: "images/articles/ai-organizational-context-write-down-judgment-cover.jpg" }
   },
 
@@ -1328,7 +1347,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["personal-studio-vs-solo-company", "ai-employee-experienced-managers", "ai-adoption-raise-not-install", "how-to-train-your-ai-employee", "ai-agent-gap-fde", "company-shape-is-the-moat", "ai-replaced-19-companies-checked"],
+    related: ["personal-studio-vs-solo-company", "ai-employee-experienced-managers", "ai-adoption-raise-not-install", "how-to-train-your-ai-employee", "ai-agent-gap-fde", "company-shape-is-the-moat", "ai-replaced-19-companies-checked", "redesign-workflow-like-electric-motor"],
     cover: { wide: "images/articles/solo-company-or-small-team-cover.jpg" }
   },
 
@@ -1631,7 +1650,7 @@ window.ARTICLES = [
       content_type: ["案例文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["goh-social-worker-ai-training", "thu-usr-teacher-ai-agent-workshop", "chiayi-youth-startup-ai-course", "senior-ai-course-for-community", "ai-five-ways-camera"],
+    related: ["goh-social-worker-ai-training", "thu-usr-teacher-ai-agent-workshop", "chiayi-youth-startup-ai-course", "senior-ai-course-for-community", "ai-five-ways-camera", "redesign-workflow-like-electric-motor"],
     cover: { wide: "images/articles/sme-ai-companion-cases-cover.jpg" }
   },
 
@@ -3051,7 +3070,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["ai-adoption-start-with-one-workflow", "caught-ai-slacking-into-rules", "let-ai-review-itself", "delete-before-automate", "ai-employee-experienced-managers", "solo-company-or-small-team"],
+    related: ["ai-adoption-start-with-one-workflow", "caught-ai-slacking-into-rules", "let-ai-review-itself", "delete-before-automate", "ai-employee-experienced-managers", "solo-company-or-small-team", "redesign-workflow-like-electric-motor"],
     cover: { wide: "images/articles/ai-adoption-raise-not-install-cover.jpg" }
   },
 
@@ -3165,7 +3184,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["harness-to-loop", "let-ai-review-itself", "questionnaire-to-slides-agent-workflow", "dual-track-planning-loop", "notebooklm-real-photo-slides", "how-to-train-your-ai-employee", "slides-by-audience-sop"],
+    related: ["harness-to-loop", "let-ai-review-itself", "questionnaire-to-slides-agent-workflow", "dual-track-planning-loop", "notebooklm-real-photo-slides", "how-to-train-your-ai-employee", "slides-by-audience-sop", "redesign-workflow-like-electric-motor"],
     cover: { wide: "images/articles/ai-slides-half-auto-google-slides-cover.jpg" }
   },
 
@@ -3336,7 +3355,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["vibe-coding-ten-half-products", "ai-mvp-validation-before-product", "how-to-train-your-ai-employee", "dont-learn-ai-tools", "company-shape-is-the-moat", "first-principles-money-soup", "ai-five-ways-camera"],
+    related: ["vibe-coding-ten-half-products", "ai-mvp-validation-before-product", "how-to-train-your-ai-employee", "dont-learn-ai-tools", "company-shape-is-the-moat", "first-principles-money-soup", "ai-five-ways-camera", "redesign-workflow-like-electric-motor"],
     cover: { wide: "images/articles/start-from-one-persons-problem-cover.jpg" }
   },
 
@@ -4662,7 +4681,7 @@ window.ARTICLES = [
       content_type: ["觀點文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["ten-year-anchor", "teach-ai-not-learn-ai", "timing-and-forecast", "one-on-one-questions", "ai-employee-four-levels", "use-more-ai-not-enough", "focus-vampire"]
+    related: ["ten-year-anchor", "teach-ai-not-learn-ai", "timing-and-forecast", "one-on-one-questions", "ai-employee-four-levels", "use-more-ai-not-enough", "focus-vampire", "redesign-workflow-like-electric-motor"]
   },
 
   {

@@ -132,6 +132,7 @@ window.SEARCH_ALIASES = {
   "long-document-review-layers": ["長文件AI檢查","150頁簡報AI審","AI改十幾次還是有錯","換一家模型才抓到","PDF PPT要先清理","分區塊檢查","兩種切法","規範版本引用錯","標準搞混","教材檢查AI","換一次骰子"],
   "how-to-use-my-articles": ["文章怎麼用","江江教練的文章怎麼用","網址貼給 AI","文章網址丟給 ChatGPT","第一次來從哪裡看","怎麼叫 AI 讀網頁","AXO","朵拉導覽"],
   "ai-that-does-work-skill-mcp-api": ["Skill MCP API 差在哪","Skill 是什麼","MCP 是什麼","API 是什麼","怎麼讓 AI 做事","AI 只會回答不會做事","MCP USB 集線器","AI 操作手冊","一分鐘搞懂","要會做事才行"],
+  "redesign-workflow-like-electric-motor": ["水車 蒸汽機 電動馬達","蒸汽機","電動機","電動馬達","天軸","工業革命 AI","工廠 電氣化","導入 AI 要改流程嗎","重新設計工作流程","流程再造","公司用了 AI 為什麼沒有變快","不是科技業需要用 AI 嗎","AI 主管","生產力悖論"],
   "from-like-save-to-like-apply": ["點讚應用","按讚收藏沒在看","收藏了也不會看","請 AI 整理我按過的讚","AI 找回按讚紀錄","Threads 按讚清單整理","IG 珍藏整理","YouTube 按讚影片整理","AI 接管瀏覽器","ego lite 是什麼"],
   "three-skills-2027-lauren-tan": ["2027 只需要三個 Skill","土豆姐是誰","Lauren Tan 三個 Skill","poteto 三個技能","設計原則 專案目標 實證研究","Skill 是不是越少越好","AI 的說明檔沒被讀完","記憶索引太長","社群版三個 Skill 可以下載嗎","三個 Skill 實測有用嗎"],
   "ai-replaced-19-companies-checked": ["哪些公司被 AI 衝擊","被 AI 取代的公司 財報與報導","科大訊飛 跟 AI 取代有關嗎","線上課 被 AI 取代","AI 取代了哪些公司","被 AI 取代的公司圖卡是真的嗎","Chegg 為什麼跌","Zoom 股價跌跟 AI 有關嗎","AI 會影響線上課程嗎","市值跌不等於營收在縮","哪些做法在掉哪些在長","Fiverr 買家變少","Getty Images 編輯素材","搜尋沒有點擊","看到 AI 衝擊圖卡先問四個問題"],
