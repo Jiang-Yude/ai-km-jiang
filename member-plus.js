@@ -68,6 +68,8 @@
       if (d._status === 200 && d.payment === 'active') { history.replaceState(null, '', '/members/plus/'); draw(d, '付款完成，你已經是付費會員'); return; }
       if (d._status === 200 && ['failed', 'expired'].indexOf(d.payment) >= 0) { history.replaceState(null, '', '/members/plus/'); draw(d, '', '這次付款沒有完成，可以再試一次'); return; }
       if (d._status === 404) { api('my').then(function (m) { draw(m); }); return; }
+      if (d._status === 401) { box.textContent = ''; box.appendChild(say('登入過期了，重新登入就能看到付款結果。已經付款的話，不要再付一次。', true));
+        var a = el('a', '重新登入', MAIN + ';display:inline-block;text-decoration:none'); a.href = '/member/login?return=' + encodeURIComponent('/members/plus/?sub=' + payId); box.appendChild(a); return; }
       if (++tries < 24) { setTimeout(poll, 5000); return; }
       box.textContent = ''; box.appendChild(say('付款還在確認，請先不要重複付款。過幾分鐘再重新整理這一頁。'));
     });

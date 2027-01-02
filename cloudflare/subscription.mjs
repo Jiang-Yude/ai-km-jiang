@@ -83,10 +83,21 @@ async function markPaid(db, row, { chargedAt, until, now }) {
   return changes(await db.prepare(`UPDATE member_subscriptions SET status = 'active', paid_at = CASE WHEN paid_at = 0 THEN ? ELSE paid_at END, paid_until = MAX(paid_until, ?), last_charged_at = MAX(last_charged_at, ?), updated_at = ?
     WHERE id = ? AND status NOT IN ('canceled','refunded')`).bind(chargedAt, until, chargedAt, now, row.id).run()) > 0;
 }
-// 離期滿還有一天以上就變成「已取消」，只會是退款造成的，才縮短期限（跟退款規則同一個開關）；
-// 正常期滿的取消不動期限
-const markCanceled = (db, row, at, now) => db.prepare(`UPDATE member_subscriptions SET status = 'canceled', paid_until = CASE WHEN paid_until > ? THEN MIN(paid_until, ?) ELSE paid_until END, updated_at = ?
-  WHERE id = ? AND status NOT IN ('canceled','refunded')`).bind(now + DAY, POLICY.refundRevokesNow ? at || now : Number.MAX_SAFE_INTEGER, now, row.id).run();
+// 取消只代表不再續扣，已付的這期照樣看到期滿；要提早收回，只認「錢真的退了」（退款可能失敗，取消不能當退款的證據）
+const setCanceled = (db, row, now) => db.prepare("UPDATE member_subscriptions SET status = 'canceled', updated_at = ? WHERE id = ? AND status NOT IN ('canceled','refunded')").bind(now, row.id).run();
+// 問傳送門：這筆訂閱最近一次扣款有沒有退成功（只看最近那期，退很久以前某一期不收回現在的權限）；有就收回
+async function checkRefund(cfg, row, fetchImpl, now) {
+  const q = new URLSearchParams({ planId: row.plan_id, status: 'refund', startDate: new Date(Math.max(row.last_charged_at, row.created_at) - DAY).toISOString(), limit: '100' });
+  const list = await client(cfg, fetchImpl).call('GET', '/orders?' + q);
+  if (!Array.isArray(list)) throw new Error('orders format');
+  if (!list.some(o => o.creatorSubscriptionId === row.session_id && ms(o.refundedAt))) return false;
+  await cfg.db.prepare("UPDATE member_subscriptions SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, row.id).run();
+  return true;
+}
+async function markCanceled(cfg, row, fetchImpl, now) {
+  await setCanceled(cfg.db, row, now);
+  if (row.paid_until > now) await checkRefund(cfg, row, fetchImpl, now);
+}
 const markUnpaid = (db, id, st, now) => db.prepare("UPDATE member_subscriptions SET status = ?, updated_at = ? WHERE id = ? AND status = 'pending'").bind(st, now, id).run();
 
 // 收到錢但這個人已有另一筆在扣：立刻把後面這筆停止續扣（不讓他每月被扣兩次），記異常由江江退款
@@ -94,7 +105,7 @@ async function activate(cfg, row, pay, fetchImpl) {
   try { return await markPaid(cfg.db, row, pay); }
   catch (e) { if (!/UNIQUE|constraint/i.test(String(e?.message))) throw e; }
   await client(cfg, fetchImpl).call('POST', subPath(row) + '/cancel', { reason: 'other', reasonNote: 'duplicate subscription' });
-  await markCanceled(cfg.db, row, pay.now, pay.now); // 標成已取消，不留在待付款，免得日後補查時被誤開權限
+  await setCanceled(cfg.db, row, pay.now); // 標成已取消，不留在待付款，免得日後補查時被誤開權限
   return 'double';
 }
 
@@ -102,7 +113,7 @@ async function activate(cfg, row, pay, fetchImpl) {
 async function sync(cfg, row, fetchImpl, now) {
   const s = await client(cfg, fetchImpl).call('GET', subPath(row));
   if (!s || String(s.id || s.subscriptionId || row.session_id) !== row.session_id || (s.planId && s.planId !== row.plan_id)) throw new Error('subscription mismatch');
-  if (s.status === 'canceled') return markCanceled(cfg.db, row, ms(s.canceledAt) || ms(s.cancelEffectiveAt), now);
+  if (s.status === 'canceled') return markCanceled(cfg, row, fetchImpl, now);
   if (!['active', 'past_due'].includes(s.status)) return null;
   const cancel = s.cancelAtPeriodEnd ? 1 : 0;
   const until = s.status === 'active' ? (cancel && ms(s.cancelEffectiveAt)) || ms(s.nextBillingAt) : 0;
@@ -143,7 +154,10 @@ async function load(cfg, sub, fetchImpl, now) {
   let rows = await listRows(cfg, sub);
   const due = !cfg.ready ? [] : rows.filter(r => r.session_id && now - r.checked_at >= SYNC_GAP && ((r.status === 'pending' && now - r.created_at >= 60_000) || (isOpen(r) && r.paid_until <= now)));
   for (const r of due) if (await claim(cfg.db, r, now, SYNC_GAP)) { try { await (r.status === 'pending' ? reconcile : sync)(cfg, r, fetchImpl, now); } catch { /* 照手上資料 */ } }
-  if (due.length) rows = await listRows(cfg, sub);
+  // 還在有效期的，每天最多對一次帳：取消、退款通知都漏接時，靠這裡發現
+  const audit = !cfg.ready ? [] : rows.filter(r => r.session_id && !due.includes(r) && (isOpen(r) || r.status === 'canceled') && r.paid_until > now && now - Math.max(r.checked_at, r.updated_at) >= DAY);
+  for (const r of audit) if (await claim(cfg.db, r, now, DAY)) { try { if (isOpen(r)) await sync(cfg, r, fetchImpl, now); await checkRefund(cfg, r, fetchImpl, now); } catch { /* 照手上資料，明天再對 */ } }
+  if (due.length || audit.length) rows = await listRows(cfg, sub);
   return rows;
 }
 // 會員頁要不要顯示「我的訂閱」：停賣後，已經訂的人仍要看得到、停得了
@@ -153,6 +167,7 @@ export async function hasSubscription(env, sub) {
   try { return (await listRows(cfg, sub)).some(r => r.status !== 'pending'); } catch { return false; }
 }
 export async function paidMember(env, sub, { fetchImpl = fetch, now = Date.now() } = {}) {
+  if (env.MEMBER_SUB_ENABLED === undefined) return false; // 這個站還沒啟用過月費，不多查一次資料庫；停賣是設 "0"，已訂的人照常
   const cfg = subConfig(env);
   return !!cfg.db && !!sub && coverage(await load(cfg, sub, fetchImpl, now), now).member;
 }
@@ -216,12 +231,12 @@ async function handleCallback(request, cfg, fetchImpl, now) {
   }
   if (ev === 'payment.failed') {
     const at = ms(p.failedAt) || now;
-    if ((p.willCancel === true || p.status === 'canceled') && row.last_charged_at < at) { await markCanceled(db, row, at, now); return done('canceled'); }
+    if ((p.willCancel === true || p.status === 'canceled') && row.last_charged_at < at) { await setCanceled(db, row, now); return done('canceled'); }
     // 舊的失敗通知晚到、後來已經扣成功的，不倒退
     await db.prepare("UPDATE member_subscriptions SET status = 'past_due', updated_at = ? WHERE id = ? AND status = 'active' AND last_charged_at < ?").bind(now, row.id, at).run();
     return done('past-due');
   }
-  if (ev === 'canceled') { await markCanceled(db, row, ms(p.canceledAt), now); return done('canceled'); }
+  if (ev === 'canceled') { try { await markCanceled(cfg, row, fetchImpl, now); } catch { return retry(); } return done('canceled'); }
   if (ev === 'active' || ev === 'cancel_requested') {
     // 這兩種可能重複、順序顛倒，不信通知內容，直接問傳送門現在的狀態；還沒收到付款通知的，先查那張付款頁是不是真的付了
     try {
@@ -312,8 +327,11 @@ export async function handleSubscription(context, deps = {}) {
     if (!plan || plan.status !== 'active' || plan.billingPeriod !== PLAN.period || (plan.pricingType && plan.pricingType !== 'fixed') || Number(plan.amount) !== PLAN.price || (plan.currency || 'TWD') !== 'TWD') return json({ error: '付費會員尚未開賣' }, 503);
     const id = newId();
     try {
-      await cfg.db.prepare('INSERT INTO member_subscriptions (id, member_sub, plan_id, amount, mode, terms_version, agreed_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(id, user.sub, planId, PLAN.price, cfg.mode, TERMS_VERSION, now, now, now).run();
+      // 寫入的同時再確認一次沒有進行中的訂閱：查方案那段時間，另一個分頁可能剛付完
+      const ins = await cfg.db.prepare(`INSERT INTO member_subscriptions (id, member_sub, plan_id, amount, mode, terms_version, agreed_at, created_at, updated_at) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
+        WHERE NOT EXISTS (SELECT 1 FROM member_subscriptions WHERE member_sub = ? AND mode = ? AND status IN ('pending','active','past_due'))`)
+        .bind(id, user.sub, planId, PLAN.price, cfg.mode, TERMS_VERSION, now, now, now, user.sub, cfg.mode).run();
+      if (changes(ins) !== 1) return json({ error: '你已經有一筆訂閱或付款正在處理，請重新整理這一頁再看' }, 409);
     } catch (e) {
       if (/UNIQUE|constraint/i.test(String(e?.message))) return json({ error: '你有另一筆正在處理，請過幾秒再按一次' }, 409);
       throw e;
