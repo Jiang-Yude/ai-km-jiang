@@ -87,10 +87,11 @@ async function markPaid(db, row, { chargedAt, until, now }) {
 const setCanceled = (db, row, now) => db.prepare("UPDATE member_subscriptions SET status = 'canceled', updated_at = ? WHERE id = ? AND status NOT IN ('canceled','refunded')").bind(now, row.id).run();
 // 問傳送門：這筆訂閱最近一次扣款有沒有退成功（只看最近那期，退很久以前某一期不收回現在的權限）；有就收回
 async function checkRefund(cfg, row, fetchImpl, now) {
-  const q = new URLSearchParams({ planId: row.plan_id, status: 'refund', startDate: new Date(Math.max(row.last_charged_at, row.created_at) - DAY).toISOString(), limit: '100' });
+  const from = Math.max(row.last_charged_at, row.created_at) - 3600_000;
+  const q = new URLSearchParams({ planId: row.plan_id, status: 'refund', startDate: new Date(from).toISOString(), limit: '100' });
   const list = await client(cfg, fetchImpl).call('GET', '/orders?' + q);
   if (!Array.isArray(list)) throw new Error('orders format');
-  if (!list.some(o => o.creatorSubscriptionId === row.session_id && ms(o.refundedAt))) return false;
+  if (!list.some(o => o.creatorSubscriptionId === row.session_id && ms(o.refundedAt) && (ms(o.paidAt || o.createdAt) || from) >= from)) return false;
   await cfg.db.prepare("UPDATE member_subscriptions SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, row.id).run();
   return true;
 }
@@ -102,10 +103,18 @@ const markUnpaid = (db, id, st, now) => db.prepare("UPDATE member_subscriptions 
 
 // 收到錢但這個人已有另一筆在扣：立刻把後面這筆停止續扣（不讓他每月被扣兩次），記異常由江江退款
 async function activate(cfg, row, pay, fetchImpl) {
+  // 取消通知比第一次付款通知先到：錢有收，這期照樣給看；是不是已經退款，再問一次傳送門
+  if (row.status === 'canceled' && !row.paid_at) {
+    await cfg.db.prepare("UPDATE member_subscriptions SET paid_at = ?, paid_until = MAX(paid_until, ?), last_charged_at = MAX(last_charged_at, ?), updated_at = ? WHERE id = ? AND status = 'canceled' AND paid_at = 0").bind(pay.chargedAt, pay.until, pay.chargedAt, pay.now, row.id).run();
+    await checkRefund(cfg, await byId(cfg.db, row.id), fetchImpl, pay.now);
+    return true;
+  }
   try { return await markPaid(cfg.db, row, pay); }
   catch (e) { if (!/UNIQUE|constraint/i.test(String(e?.message))) throw e; }
   await client(cfg, fetchImpl).call('POST', subPath(row) + '/cancel', { reason: 'other', reasonNote: 'duplicate subscription' });
-  await setCanceled(cfg.db, row, pay.now); // 標成已取消，不留在待付款，免得日後補查時被誤開權限
+  await setCanceled(cfg.db, row, pay.now);
+  await cfg.db.prepare('UPDATE member_subscriptions SET paid_at = MAX(paid_at, 1) WHERE id = ?').bind(row.id).run(); // 記成「付過但不算」，下面的晚到付款補登不會動到它
+  // 標成已取消，不留在待付款，免得日後補查時被誤開權限
   return 'double';
 }
 
@@ -153,10 +162,10 @@ async function reconcile(cfg, row, fetchImpl, now) {
 async function load(cfg, sub, fetchImpl, now) {
   let rows = await listRows(cfg, sub);
   const due = !cfg.ready ? [] : rows.filter(r => r.session_id && now - r.checked_at >= SYNC_GAP && ((r.status === 'pending' && now - r.created_at >= 60_000) || (isOpen(r) && r.paid_until <= now)));
-  for (const r of due) if (await claim(cfg.db, r, now, SYNC_GAP)) { try { await (r.status === 'pending' ? reconcile : sync)(cfg, r, fetchImpl, now); } catch { /* 照手上資料 */ } }
+  for (const r of due) if (await claim(cfg.db, r, now, SYNC_GAP)) { try { await (r.status === 'pending' ? reconcile : sync)(cfg, r, fetchImpl, now); const f = await byId(cfg.db, r.id); if (f.paid_until > now && f.status !== 'refunded') await checkRefund(cfg, f, fetchImpl, now); } catch { /* 照手上資料 */ } }
   // 還在有效期的，每天最多對一次帳：取消、退款通知都漏接時，靠這裡發現
   const audit = !cfg.ready ? [] : rows.filter(r => r.session_id && !due.includes(r) && (isOpen(r) || r.status === 'canceled') && r.paid_until > now && now - Math.max(r.checked_at, r.updated_at) >= DAY);
-  for (const r of audit) if (await claim(cfg.db, r, now, DAY)) { try { if (isOpen(r)) await sync(cfg, r, fetchImpl, now); await checkRefund(cfg, r, fetchImpl, now); } catch { /* 照手上資料，明天再對 */ } }
+  for (const r of audit) if (await claim(cfg.db, r, now, DAY)) { try { if (isOpen(r)) await sync(cfg, r, fetchImpl, now); await checkRefund(cfg, await byId(cfg.db, r.id), fetchImpl, now); } catch { /* 照手上資料，明天再對 */ } }
   if (due.length || audit.length) rows = await listRows(cfg, sub);
   return rows;
 }
@@ -211,7 +220,7 @@ async function handleCallback(request, cfg, fetchImpl, now) {
     const bad = mismatch(row, p, cfg, first) || (first && mon !== row.id ? 'order' : '');
     if (bad) return done('anomaly:' + bad, true);
     const chargedAt = ms(p.chargedAt || p.completedAt) || now;
-    const ok = await activate(cfg, row, { chargedAt, until: ms(p.nextBillingAt) || addMonths(chargedAt, 1), now }, fetchImpl);
+    let ok; try { ok = await activate(cfg, row, { chargedAt, until: ms(p.nextBillingAt) || addMonths(chargedAt, 1), now }, fetchImpl); } catch { return retry(); }
     if (ok === 'double') return done('anomaly:double-subscription', true);
     // 停訂後又被扣款＝可能恢復過續訂，照傳送門的狀態顯示
     if (ok && row.cancel_at_end) { try { await sync(cfg, row, fetchImpl, now); } catch { return retry(); } }

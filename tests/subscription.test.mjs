@@ -147,6 +147,20 @@ await t('退款、取消通知都漏接：隔天對帳就收回；一天只多�
   assert.equal(await paid('hugo'), false); assert.equal(row(a.id).status, 'refunded');
   await join('hope'); clock += 2 * DAY; assert.equal(await paid('hope'), true); const n = P.calls; await paid('hope'); assert.equal(P.calls, n);
 });
+await t('取消通知比付款通知先到、錢沒退成：這期照樣開通；真的退了就不開', async () => {
+  for (const [sub, refunds, want] of [['jan', () => [], true], ['jim', sid => [{ creatorSubscriptionId: sid, refundedAt: iso(clock), paidAt: iso(clock) }], false]]) {
+    const r = await call('checkout', { cookie: login(sub), body: { agree: true } }); assert.equal(r.status, 200, sub + JSON.stringify(r)); const sid = row(r.id).session_id;
+    P.refunds = refunds(sid);
+    await hook('canceled', { subscriptionId: sid, status: 'canceled', canceledAt: iso(clock) });
+    await hook('checkout.completed', { sessionId: sid, merchantOrderNumber: r.id, status: 'completed', completedAt: iso(clock) });
+    assert.equal(await paid(sub), want, sub);
+  }
+});
+await t('退的是以前那期、現在這期已續扣：不收回', async () => {
+  const a = await join('kay'); Object.assign(P.subs.get(a.sid), { status: 'active', lastChargedAt: iso(M(T0)), nextBillingAt: iso(M(M(T0))) });
+  P.refunds = [{ creatorSubscriptionId: a.sid, refundedAt: iso(M(T0)), paidAt: iso(T0) }]; clock = M(T0) + 2 * DAY;
+  assert.equal(await paid('kay'), true); assert.equal(row(a.id).status, 'active');
+});
 await t('查方案的空檔另一個分頁剛付完：不會再給第二張付款頁', async () => {
   const c = login('ivan'); let b = null;
   P.hook = async p => { if (p.startsWith('/plans/') && !b) { b = 1; P.hook = null; b = await join('ivan'); } };
