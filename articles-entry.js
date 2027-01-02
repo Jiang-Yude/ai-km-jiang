@@ -18,6 +18,7 @@ window.ARTICLE_ENTRIES = [
     ],
     ids: [
       "how-to-use-my-articles",
+      "redesign-workflow-like-electric-motor",         // 為了導入 AI，公司的流程需要重新設計嗎？
       "ai-fluency-let-ai-learn-you",                   // Claude 說的 AI 流暢度是什麼？
       "ai-automation-augmentation-agency",             // Claude 說的自動化、增強、代理差在哪？
       "claude-official-course-reading-guide",          // Claude 官方免費課程怎麼讀？
