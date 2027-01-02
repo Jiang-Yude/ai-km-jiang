@@ -23,6 +23,25 @@ window.ARTICLE_TAGS = {
 
 window.ARTICLES = [
   {
+    id: "ai-that-does-work-skill-mcp-api",
+    url: "articles/ai-that-does-work-skill-mcp-api/",
+    date: "2027-01-02",
+    updated: "2027-01-02",
+    title: "只會問答的 AI 不夠用了，要會做事才行｜到底如何讓 AI 做事？Skill、MCP、API 一次講清楚",
+    problem: "問 AI 問題它答得很好，但複製、貼上、上傳這些事還是自己在做。",
+    audience: "平常只用 AI 問答、想讓 AI 真的幫忙把事情做完，又分不清 Skill、MCP、API 的人。",
+    summary: "到底如何讓 AI 做事？Skill 是給 AI 的操作手冊，MCP 就像接上工具的 USB 集線器，API 是工具的接單窗口。用做一支短影音當例子，一次講清楚，附一分鐘的歌和短影音、判斷少了哪一個的對照圖，以及兩段可以直接複製給 AI 的指令。",
+    tags: {
+      topic: ["AI工作流", "AIAgent"],
+      level: ["基礎"],
+      content_type: ["教學文章"]
+    },
+    external: { threads: null, vocus: null },
+    related: ["cli-api-mcp-computer-use", "claude-skills-knowledge-assets", "google-flow-free-ai-video", "before-installing-others-skill"],
+    cover: { wide: "images/articles/ai-that-does-work-skill-mcp-api/cover.jpg" }
+  },
+
+  {
     id: "ai-biweekly-001",
     url: "articles/ai-biweekly-001/",
     date: "2027-01-01",
@@ -1385,7 +1404,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["google-ai-pro-colab-flow-short-video", "test-new-tools-on-colab", "cli-api-mcp-computer-use", "ai-video-more-ways", "my-2026-ai-tools-one-agent"],
+    related: ["google-ai-pro-colab-flow-short-video", "test-new-tools-on-colab", "cli-api-mcp-computer-use", "ai-video-more-ways", "my-2026-ai-tools-one-agent", "ai-that-does-work-skill-mcp-api"],
     cover: { wide: "images/articles/google-flow-free-ai-video-cover.jpg" }
   },
 
@@ -3184,7 +3203,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: "https://www.threads.com/@jiang_yude_coach", vocus: null },
-    related: ["how-ai-connects-software", "ai-capability-tiers", "how-to-train-your-ai-employee", "openrouter-deepseek-data-routing", "grok-bot-galaxy-day2-workshops", "ai-customer-service-api-cost", "chatgpt-web-codex-console", "claude-multiple-google-accounts", "test-new-tools-on-colab"],
+    related: ["how-ai-connects-software", "ai-capability-tiers", "how-to-train-your-ai-employee", "openrouter-deepseek-data-routing", "grok-bot-galaxy-day2-workshops", "ai-customer-service-api-cost", "chatgpt-web-codex-console", "claude-multiple-google-accounts", "test-new-tools-on-colab", "ai-that-does-work-skill-mcp-api"],
     cover: { tall: "images/articles/cli-api-mcp-computer-use-cover.jpg" }
   },
 
@@ -4515,7 +4534,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["after-ai-says-remembered", "long-document-review-layers", "dual-track-planning-loop", "copied-mechanism-is-no-mechanism", "ai-user-testing", "ai-employee-tests-new-tools", "claude-beat-synced-video", "ai-voice-clone-taiwan-accent", "three-skills-2027-lauren-tan"]
+    related: ["after-ai-says-remembered", "long-document-review-layers", "dual-track-planning-loop", "copied-mechanism-is-no-mechanism", "ai-user-testing", "ai-employee-tests-new-tools", "claude-beat-synced-video", "ai-voice-clone-taiwan-accent", "three-skills-2027-lauren-tan", "ai-that-does-work-skill-mcp-api"]
   },
 
   {
@@ -6168,7 +6187,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["semantic-rules-before-prompt-templates", "ai-data-organization-usable-system", "manage-ai-with-management-knowledge", "chatgpt-work-skills-web-version", "old-prompts-intent-first-loop-engineering", "ai-employee-four-levels", "use-more-ai-not-enough", "ai-adoption-start-with-one-workflow", "one-sentence-ai-website-workflow", "one-sentence-video-to-deep-article", "ai-retrieval-pages-backlinks", "skill-pack-three-layers", "claude-beat-synced-video", "tacit-knowledge-to-your-own-ai", "ai-memory-not-shared-agents-md", "ai-define-beautiful-reusable-assets"]
+    related: ["semantic-rules-before-prompt-templates", "ai-data-organization-usable-system", "manage-ai-with-management-knowledge", "chatgpt-work-skills-web-version", "old-prompts-intent-first-loop-engineering", "ai-employee-four-levels", "use-more-ai-not-enough", "ai-adoption-start-with-one-workflow", "one-sentence-ai-website-workflow", "one-sentence-video-to-deep-article", "ai-retrieval-pages-backlinks", "skill-pack-three-layers", "claude-beat-synced-video", "tacit-knowledge-to-your-own-ai", "ai-memory-not-shared-agents-md", "ai-define-beautiful-reusable-assets", "ai-that-does-work-skill-mcp-api"]
   },
 
   {
