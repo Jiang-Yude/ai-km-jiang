@@ -101,7 +101,7 @@ export const ADVISOR = {
     title: 'LINE 接 AI 應用',
     questions: [
       { id: 'goal', text: '你這次想做到什麼？（可複選）', multi: true, options: [
-        { value: 'secretary', label: '群組裡講好的約，AI 幫我排進行事曆、早晚提醒', wants: ['secretary'] },
+        { value: 'secretary', label: '群組裡講好的約，AI 幫我排進行事曆、早晚整理成清單', wants: ['secretary'] },
         { value: 'backup', label: '群組照片、檔案自動存進雲端硬碟', wants: ['drive-backup'] },
         { value: 'video', label: '活動照片丟群組，自動剪成影片', wants: ['drive-backup'],
           note: '自動剪片要等剪輯台「照片快速套版」上線（之後另外加購）；現在能先做到照片自動存好' },

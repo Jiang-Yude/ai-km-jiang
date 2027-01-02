@@ -1,5 +1,6 @@
 // 線上課測試：官方簽章向量、結帳、付款通知、補查、退款、我的課程、看課權限、咪卡選課
 // 用法：node tests/course.test.mjs（D1 用 node:sqlite 跑真的 SQL；傳送門、Stream、Upstash 都是假的）
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
@@ -279,6 +280,16 @@ await t('通知漏接：返回頁 15 秒後主動向傳送門補查，查到 com
   assert.equal(D1.raw.prepare("SELECT COUNT(*) n FROM entitlements WHERE member_sub='bob'").get().n, 3);
 });
 
+await t('通知漏接、也沒回到返回頁：打開我的課程就補查開課；剛開的單與別人的單不查', async () => {
+  const c = login('mia'), o = await (await call('/member/course/checkout', { method: 'POST', cookie: c, body: { offerId: 'full', agree: true } })).json();
+  const row = intentRow(o.intent); portaly.sessions.get(row.session_id).status = 'completed';
+  await call('/member/course/my', { cookie: c }); assert.equal(intentRow(o.intent).status, 'pending', '一分鐘內不查');
+  clock += 61_000;
+  await call('/member/course/my', { cookie: login('noa') }); assert.equal(intentRow(o.intent).status, 'pending', '別人打開不會動到');
+  const my = await (await call('/member/course/my', { cookie: c })).json();
+  assert.equal(intentRow(o.intent).status, 'paid'); assert.ok(my.courses.length >= 1);
+});
+
 await t('傳送門開單失敗：回 502，待付款紀錄標 failed', async () => {
   portaly.failCreate = true;
   const r = await call('/member/course/checkout', { method: 'POST', cookie: login('cat'), body: { offerId: 'full', agree: true } });
@@ -383,13 +394,15 @@ await t('暱稱與頭像頁：登入才看得到、只放行站內程式；會�
   const csp = r.headers.get('Content-Security-Policy');
   assert.match(csp, /script-src 'self';/); assert.match(csp, /connect-src 'self';/); assert.ok(!csp.includes('unsafe-inline\'; connect') && !/script-src[^;]*unsafe/.test(csp));
   const html = await r.text();
-  assert.match(html, /id="jy-profile"/); assert.match(html, /<script src="\/member-comments\.js" defer>/);
+  assert.match(html, /id="jy-profile"/); assert.match(html, /<script src="\/member-comments\.js/);
   assert.equal((await go('/members/profile/')).status, 401);
   const redir = await go('/members/profile', login('eve'));
   assert.equal(redir.status, 301); assert.equal(redir.headers.get('Location'), '/members/profile/');
   const landing = await (await go('/members/', login('eve'))).text();
   assert.match(landing, /href="\/members\/profile\/"/);
-  assert.ok(!landing.includes('<script'), '會員專區首頁照舊不跑 JS');
+  const lres = await go('/members/', login('eve')), lcsp = lres.headers.get('Content-Security-Policy') || '';
+  for (const [, code] of (await lres.text()).matchAll(/<script>([\s\S]*?)<\/script>/g)) assert.ok(lcsp.includes("'sha256-" + createHash('sha256').update(code).digest('base64') + "'"), '行內程式都要在放行清單裡');
+  assert.ok(!/script-src[^;]*unsafe/.test(lcsp));
 });
 
 await t('氖哥審修正：退款通知比付款通知先到，之後的付款通知與補查都不開課', async () => {

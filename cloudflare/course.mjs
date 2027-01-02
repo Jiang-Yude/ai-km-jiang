@@ -439,6 +439,12 @@ export async function handleCourse(context, deps = {}) {
       return json({ ...content, id, date, title, image: '/member/course/tip-img?id=' + id });
     }
 
+    // 付了錢但通知漏接、返回頁又沒查成的人：打開「我的課程」時，把一天內還沒結果的單補查一次（每筆照 claimRecheck 節流）
+    if (path === '/member/course/my' && method === 'GET' && cfg.pay) {
+      const open = (await cfg.db.prepare("SELECT * FROM purchase_intents WHERE member_sub = ? AND mode = ? AND status IN ('pending','expired') AND session_id IS NOT NULL AND created_at BETWEEN ? AND ? ORDER BY created_at DESC LIMIT 3")
+        .bind(user.sub, cfg.mode, now - 24 * 3600_000, now - 60_000).all())?.results || [];
+      for (const it of open) if (await claimRecheck(cfg.db, it, now)) await reconcileIntent(cfg, it, { fetchImpl, now }).catch(() => {});
+    }
     if (path === '/member/course/my' && method === 'GET') return json({ courses: await myCourses(env, user, cat, now) });
 
     if (path === '/member/course/checkout') {
