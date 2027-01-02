@@ -37,7 +37,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["cli-api-mcp-computer-use", "claude-skills-knowledge-assets", "google-flow-free-ai-video", "before-installing-others-skill"],
+    related: ["cli-api-mcp-computer-use", "claude-skills-knowledge-assets", "google-flow-free-ai-video", "before-installing-others-skill", "claude-connectors-mcp-usb-c", "ai-save-the-back-and-forth", "ai-customer-service-api-cost", "llm-rag-agent-mcp"],
     cover: { wide: "images/articles/ai-that-does-work-skill-mcp-api/cover.jpg" }
   },
 
@@ -265,7 +265,7 @@ window.ARTICLES = [
       content_type: ["教學文章", "Claude 官方教學系列"]
     },
     external: { threads: null, vocus: null },
-    related: ["my-ai-editor-skill-basic", "ai-check-your-prompt-4d", "let-ai-review-itself"],
+    related: ["my-ai-editor-skill-basic", "ai-check-your-prompt-4d", "let-ai-review-itself", "ai-that-does-work-skill-mcp-api"],
     cover: { wide: "images/articles/ai-save-the-back-and-forth-cover.jpg" }
   },
 
@@ -1119,7 +1119,7 @@ window.ARTICLES = [
       content_type: ["教學文章", "Claude 官方教學系列"]
     },
     external: { threads: null, vocus: null },
-    related: ["claude-first-conversation-brief", "claude-artifacts-share-temporary", "claude-where-you-work-test-copy"],
+    related: ["claude-first-conversation-brief", "claude-artifacts-share-temporary", "claude-where-you-work-test-copy", "ai-that-does-work-skill-mcp-api"],
     cover: { wide: "images/articles/claude-connectors-mcp-usb-c-cover.jpg" }
   },
 
@@ -3146,7 +3146,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["opus-luna-model-division", "cli-api-mcp-computer-use", "github-vercel-cloudflare-compare", "webnode-to-cloudflare-pages", "domain-and-account-ownership", "grok-bot-galaxy-day2-workshops", "token-money-worth-doing", "ai-customer-service-model-retest", "ai-avatar-three-layers"],
+    related: ["opus-luna-model-division", "cli-api-mcp-computer-use", "github-vercel-cloudflare-compare", "webnode-to-cloudflare-pages", "domain-and-account-ownership", "grok-bot-galaxy-day2-workshops", "token-money-worth-doing", "ai-customer-service-model-retest", "ai-avatar-three-layers", "ai-that-does-work-skill-mcp-api"],
     cover: { wide: "images/articles/ai-customer-service-api-cost-cover.jpg" }
   },
 
@@ -4169,7 +4169,7 @@ window.ARTICLES = [
       content_type: ["教學文章"]
     },
     external: { threads: null, vocus: null },
-    related: ["tag-wiki-method", "how-ai-connects-software", "a2a-agent-protocol", "rag-three-retrieval-modes", "why-ai-sounds-smart-but-gets-it-wrong"],
+    related: ["tag-wiki-method", "how-ai-connects-software", "a2a-agent-protocol", "rag-three-retrieval-modes", "why-ai-sounds-smart-but-gets-it-wrong", "ai-that-does-work-skill-mcp-api"],
     cover: { tall: "images/articles/llm-rag-agent-mcp-cover.jpg" }
   },
 
