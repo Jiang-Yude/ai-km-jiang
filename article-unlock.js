@@ -30,7 +30,7 @@
     open.onclick = function () {
       open.remove();
       if (!d.loggedIn) { box.appendChild(el('p', '先用 Google 登入，買過的文章會跟著你的帳號。', 'margin:0 0 10px')); box.appendChild(login(here + '?unlockopen=1', '登入後解鎖')); return; }
-      var lab = el('label', '', 'display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;cursor:pointer'), cb = el('input', '', 'width:22px;height:22px;flex:none;margin-top:3px'); cb.type = 'checkbox';
+      var lab = el('label', '', 'display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;cursor:pointer'), cb = el('input', '', 'width:22px;height:22px;flex:none;margin-top:3px;color-scheme:light;accent-color:#b5342b'); cb.type = 'checkbox';
       lab.appendChild(cb); lab.appendChild(el('span', '我了解付款後馬上能看全文。付款後 7 天內可以全額退費，退費後這一篇會再鎖起來。')); box.appendChild(lab);
       var err = el('div'), go = el('button', '前往付款 NT$' + d.price, GO); go.type = 'button'; box.appendChild(err); box.appendChild(go);
       go.onclick = function () {
