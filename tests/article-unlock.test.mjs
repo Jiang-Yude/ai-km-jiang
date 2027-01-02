@@ -39,7 +39,7 @@ const isFull = async (s, c, e) => (await (await read(s, c, e)).text()) === FULL(
 
 await t('沒買的人看到公開頁，頁尾多一支解鎖程式；沒開賣就跟原檔一字不差', async () => {
   const pub = readFileSync(new URL(`../articles/${A}/index.html`, import.meta.url), 'utf8');
-  for (const c of ['', login('a1')]) { const b = await (await read(A, c)).text(); assert.ok(b.includes(`src="/article-unlock.js?v=20270102" data-slug="${A}"`)); assert.ok(!b.includes('完整版 ')); }
+  for (const c of ['', login('a1')]) { const b = await (await read(A, c)).text(); assert.ok(b.includes(`src="/article-unlock.js?v=20270102b" data-slug="${A}"`)); assert.ok(!b.includes('完整版 ')); }
   const { ARTICLE_SELL_ENABLED: _, ...never } = env;
   for (const e of [never, { ...env, PORTALY_API_KEY: '' }]) assert.equal(await (await read(A, '', e)).text(), pub);
 });
@@ -83,6 +83,13 @@ await t('付款頁開好後才停賣：頁面仍會查單，通知漏接也打�
   assert.ok((await (await read(A, c, off)).text()).includes('article-unlock.js')); assert.equal((await api('state?slug=' + A, login('fay'), null, off)).sell, false);
   assert.equal((await api('status?id=' + r.intent, c, null, off)).status, 'paid'); assert.ok(await isFull(A, c, off));
   assert.equal((await api('checkout', login('fay'), { slug: A, agree: true }, { ...env, MEMBERS_AREA_ENABLED: '0' })).s, 503);
+});
+await t('隱藏試賣：一般網址的頁面跟原檔一字不差，帶 ?coffee=1 才有購買框，而且真的買得到', async () => {
+  const h = { ...env, ARTICLE_SELL_ENABLED: 'hidden' }, pub = readFileSync(new URL(`../articles/${B}/index.html`, import.meta.url), 'utf8'), c = login('gus');
+  assert.equal(await (await read(B, c, h)).text(), pub); assert.equal(await (await read(B, '', h)).text(), pub);
+  for (const q of ['?coffee=1', '?unlockopen=1', '?unlock=x', '?unlockcancel=x']) assert.ok((await (await read(B, c, h, q)).text()).includes('article-unlock.js'), q);
+  assert.equal((await api('state?slug=' + B, c, null, h)).sell, true);
+  const r = await api('checkout', c, { slug: B, agree: true }, h); assert.equal(r.s, 200); await pay(r.intent); assert.ok(await isFull(B, c, h));
 });
 await t('連按兩次是同一張付款頁', async () => { const c = login('dan'), x = await api('checkout', c, { slug: A, agree: true }), y = await api('checkout', c, { slug: A, agree: true }); assert.equal(x.intent, y.intent); });
 await t('付費會員不再收 100 元', async () => {

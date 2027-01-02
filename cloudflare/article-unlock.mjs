@@ -6,7 +6,7 @@
 //   GET  /member/article/status?id=<訂單>         → 付款返回時查結果
 // 收款、通知、補查、退款、防重複付款全部沿用線上課那套（cloudflare/course.mjs），每篇文章當成一張單買的卡，
 // 存同一組資料表（unit_id＝article-<網址代號>），通知也走 /member/course/portaly-callback。
-// 開關：ARTICLE_SELL_ENABLED="1" 加上方案編號 PORTALY_PLAN_ARTICLE 才賣；關掉後已經買的人照常看得到。
+// 開關：ARTICLE_SELL_ENABLED="1"（公開賣）或 "hidden"（只有拿到 ?coffee=1 網址的人看得到）加上方案編號 PORTALY_PLAN_ARTICLE 才賣；關掉後已經買的人照常看得到。
 import { handleCourse, courseConfig, ownedUnits } from './course.mjs';
 import { PAID_ARTICLES } from './member-access.mjs';
 import { memberConfig, redisClient, currentUser, headersBase } from './member.mjs';
@@ -23,7 +23,7 @@ const listed = slug => PAID_ARTICLES.some(([h]) => h === pathOf(slug));
 // 會員區關掉時沒有人看得到全文，所以那時也不收錢
 const areaOn = env => env.MEMBERS_AREA_ENABLED === '1' && !!env.ACCESS_SECRET && !!env.MEMBER_FILES;
 export function articleSell(env, slug) {
-  return courseConfig(env).pay && areaOn(env) && env.ARTICLE_SELL_ENABLED === '1' && !!env.PORTALY_PLAN_ARTICLE && listed(slug);
+  return courseConfig(env).pay && areaOn(env) && ['1', 'hidden'].includes(env.ARTICLE_SELL_ENABLED) && !!env.PORTALY_PLAN_ARTICLE && listed(slug);
 }
 const catalog = env => {
   const plan = String(env.PORTALY_PLAN_ARTICLE || '');
@@ -40,7 +40,9 @@ export async function articleUnlocked(env, sub, slug) {
 }
 
 // 付費框那一頁才載入的程式。停賣（設 "0"）時照放，讓停賣前開好付款頁的人付完仍查得到；從沒開賣過（沒設）就不放
-export const unlockScript = (env, slug) => env.ARTICLE_SELL_ENABLED !== undefined && courseConfig(env).pay && areaOn(env) && listed(slug) ? `<script src="/article-unlock.js?v=20270102" data-slug="${slug}" defer></script>` : '';
+// "hidden"＝隱藏試賣：一般讀者的頁面完全不變，網址帶 ?coffee=1 的人（或付款、登入回來的人）才看得到購買框
+const invited = url => ['coffee', 'unlock', 'unlockcancel', 'unlockopen'].some(k => url.searchParams.has(k));
+export const unlockScript = (env, slug, url) => env.ARTICLE_SELL_ENABLED !== undefined && (env.ARTICLE_SELL_ENABLED !== 'hidden' || invited(url)) && courseConfig(env).pay && areaOn(env) && listed(slug) ? `<script src="/article-unlock.js?v=20270102b" data-slug="${slug}" defer></script>` : '';
 
 export async function handleArticle(context, deps = {}) {
   const { request, env } = context;

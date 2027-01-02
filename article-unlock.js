@@ -24,12 +24,12 @@
     box.textContent = '';
     if (!d.sell) { if (note) { show(); box.appendChild(note); } return; }
     show(); if (note) box.appendChild(note);
-    box.appendChild(el('p', '只想看這一篇？', 'margin:0;font-weight:900;font-size:1.1em'));
-    box.appendChild(el('p', '付一次 ' + d.price + ' 元，只打開這一篇，不會每月扣款。想看全部的付費文章，加入每月 250 元的付費會員比較划算。', 'margin:4px 0 12px'));
-    var open = el('button', '解鎖這一篇 NT$' + d.price, BTN); open.type = 'button'; box.appendChild(open);
+    box.appendChild(el('p', '只想看這一篇？請江江喝一杯手沖咖啡', 'margin:0;font-weight:900;font-size:1.1em'));
+    box.appendChild(el('p', '請江江喝一杯手沖咖啡 ' + d.price + ' 元，這一篇就為你打開，只付一次，不會每月扣款。想看全部的付費文章，加入每月 250 元的付費會員比較划算。', 'margin:4px 0 12px'));
+    var open = el('button', '請江江喝一杯手沖咖啡 NT$' + d.price, BTN); open.type = 'button'; box.appendChild(open);
     open.onclick = function () {
       open.remove();
-      if (!d.loggedIn) { box.appendChild(el('p', '先用 Google 登入，買過的文章會跟著你的帳號。', 'margin:0 0 10px')); box.appendChild(login(here + '?unlockopen=1', '登入後解鎖')); return; }
+      if (!d.loggedIn) { box.appendChild(el('p', '先用 Google 登入，付款後打開的文章會跟著你的帳號。', 'margin:0 0 10px')); box.appendChild(login(here + '?unlockopen=1', '登入後繼續')); return; }
       var lab = el('label', '', 'display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;cursor:pointer'), cb = el('input', '', 'width:22px;height:22px;flex:none;margin-top:3px;color-scheme:light;accent-color:#b5342b'); cb.type = 'checkbox';
       lab.appendChild(cb); lab.appendChild(el('span', '我了解付款後馬上能看全文。付款後 7 天內可以全額退費，退費後這一篇會再鎖起來。')); box.appendChild(lab);
       var err = el('div'), go = el('button', '前往付款 NT$' + d.price, GO); go.type = 'button'; box.appendChild(err); box.appendChild(go);

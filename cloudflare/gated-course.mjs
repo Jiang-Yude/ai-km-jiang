@@ -92,7 +92,7 @@ export function gatedCourse({ prefix, r2Prefix, allow, joinSlug, joinUrl, public
       // 開放期間要換字：拿掉條件標頭，靜態層才不會回 304／206 讓人看到舊字
       const open = now < openUntil && openSwap.length > 0;
       // 有開單篇解鎖的付費文章，公開頁最後多放一支程式（限時免費期間不放）
-      const extra = now < openUntil || !slug ? '' : unlockScript(env, slug);
+      const extra = now < openUntil || !slug ? '' : unlockScript(env, slug, url);
       const swap = open || !!extra;
       let r;
       if (swap) { const q = new Headers(request.headers); for (const k of ['If-None-Match', 'If-Modified-Since', 'Range']) q.delete(k); r = await context.next(new Request(request.url, { method: request.method, headers: q })); }
