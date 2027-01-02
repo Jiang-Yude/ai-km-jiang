@@ -323,6 +323,9 @@ export async function handleCourse(context, deps = {}) {
   const path = url.pathname.replace(/\/+$/, '');
   const method = request.method;
   const cfg = courseConfig(env);
+  // 單篇文章解鎖（cloudflare/article-unlock.mjs）共用這支：換目錄、開關與付款後回到哪一頁
+  if (deps.sell !== undefined) cfg.sell = deps.sell;
+  const back = deps.returnPath || '/online-course/', okParam = deps.returnParam || 'paid', noParam = deps.returnParam ? deps.returnParam + 'cancel' : 'canceled';
   if (!cfg.browse) return json({ error: '線上課尚未開放' }, 503);
   const tools = catalogTools(cat);
 
@@ -541,8 +544,8 @@ export async function handleCourse(context, deps = {}) {
       try {
         s = await client.createSession({
           planId: offer.portalyPlanId[cfg.mode],
-          successRedirectUrl: `${url.origin}/online-course/?paid=${id}`,
-          cancelRedirectUrl: `${url.origin}/online-course/?canceled=${id}`,
+          successRedirectUrl: `${url.origin}${back}?${okParam}=${id}`,
+          cancelRedirectUrl: `${url.origin}${back}?${noParam}=${id}`,
           callbackUrl: `${url.origin}/member/course/portaly-callback`,
           merchantOrderNumber: id,
           metadata: { tracking: JSON.stringify({ i: id }) },

@@ -6,6 +6,7 @@
 // 權限：管理員、或身上有 allow 任一標籤（通關密語給的標籤、授權表給的標籤都算）
 import { areaConfig, resolveIdentity, tagMatches, secureHeaders } from './member-access.mjs';
 import { redisClient } from './member.mjs';
+import { articleUnlocked, unlockScript, slugOf } from './article-unlock.mjs';
 
 const TYPES = {
   html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json; charset=utf-8',
@@ -85,11 +86,14 @@ export function gatedCourse({ prefix, r2Prefix, allow, joinSlug, joinUrl, public
     if (url.pathname === prefix.replace(/\/$/, '')) return new Response(null, { status: 301, headers: secureHeaders({ Location: prefix + url.search }) });
     const rel = relPath(url.pathname, prefix);
     if (rel === null) return new Response('not found', { status: 404, headers: secureHeaders(PRIVATE) });
-    const index = rel === '' || rel === 'index.html';
+    const index = rel === '' || rel === 'index.html', slug = slugOf(prefix);
     const pub = async () => {
       // 公開課綱：repo 裡的 index.html；同一個網址會因人而異，所以不准任何快取
       // 開放期間要換字：拿掉條件標頭，靜態層才不會回 304／206 讓人看到舊字
-      const swap = now < openUntil && openSwap.length > 0;
+      const open = now < openUntil && openSwap.length > 0;
+      // 有開單篇解鎖的付費文章，公開頁最後多放一支程式（限時免費期間不放）
+      const extra = now < openUntil || !slug ? '' : unlockScript(env, slug, url);
+      const swap = open || !!extra;
       let r;
       if (swap) { const q = new Headers(request.headers); for (const k of ['If-None-Match', 'If-Modified-Since', 'Range']) q.delete(k); r = await context.next(new Request(request.url, { method: request.method, headers: q })); }
       else r = await context.next();
@@ -100,7 +104,8 @@ export function gatedCourse({ prefix, r2Prefix, allow, joinSlug, joinUrl, public
       for (const k of ['Content-Length', 'ETag', 'Last-Modified', 'Content-Encoding']) h.delete(k);
       if (r.status !== 200 || request.method !== 'GET') return new Response(r.body, { status: r.status, headers: h });
       let body = await r.text();
-      for (const [a, b] of openSwap) body = body.split(a).join(b);
+      if (open) for (const [a, b] of openSwap) body = body.split(a).join(b);
+      if (extra) { const i = body.lastIndexOf('</body>'); if (i >= 0) body = body.slice(0, i) + extra + body.slice(i); }
       return new Response(body, { status: r.status, headers: h });
     };
     const join = () => new Response(null, { status: 302, headers: secureHeaders({ ...PRIVATE, Location: joinUrl || '/members/join/?c=' + joinSlug }) });
@@ -110,6 +115,8 @@ export function gatedCourse({ prefix, r2Prefix, allow, joinSlug, joinUrl, public
     try {
       const id = await resolveIdentity(request, redisClient(cfg, fetchImpl), cfg, now);
       ok = id.admin || (id.tags.length > 0 && tagMatches(id.tags, allow)) || (!!id.user && now < openUntil);
+      // 單篇買過的人：只開這一篇
+      if (!ok && id.user && slug) ok = await articleUnlocked(env, id.user.sub, slug);
     } catch {
       return index ? pub() : new Response('暫時無法確認會員身分，請稍後再試', { status: 503, headers: secureHeaders({ ...PRIVATE, 'Content-Type': 'text/plain; charset=utf-8' }) });
     }
