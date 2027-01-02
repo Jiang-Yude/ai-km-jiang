@@ -40,7 +40,8 @@ const isFull = async (s, c, e) => (await (await read(s, c, e)).text()) === FULL(
 await t('沒買的人看到公開頁，頁尾多一支解鎖程式；沒開賣就跟原檔一字不差', async () => {
   const pub = readFileSync(new URL(`../articles/${A}/index.html`, import.meta.url), 'utf8');
   for (const c of ['', login('a1')]) { const b = await (await read(A, c)).text(); assert.ok(b.includes(`src="/article-unlock.js?v=20270102" data-slug="${A}"`)); assert.ok(!b.includes('完整版 ')); }
-  for (const e of [{ ...env, ARTICLE_SELL_ENABLED: '0' }, { ...env, PORTALY_PLAN_ARTICLE: '' }, { ...env, PORTALY_API_KEY: '' }]) assert.equal(await (await read(A, '', e)).text(), pub);
+  const { ARTICLE_SELL_ENABLED: _, ...never } = env;
+  for (const e of [never, { ...env, PORTALY_API_KEY: '' }]) assert.equal(await (await read(A, '', e)).text(), pub);
 });
 await t('限時免費那幾天不賣那一篇', async () => { const keep = clock; clock = Date.parse('2027-01-03T09:00:00+08:00'); assert.ok(!(await (await read('ai-photo-denoise-resize', '')).text()).includes('article-unlock.js')); clock = keep; });
 await t('沒登入、沒勾同意、跨站、不存在的文章、沒開賣都開不了單', async () => {
@@ -76,6 +77,12 @@ await t('退費後鎖回去；退費後晚到的付款通知打不開', async ()
 await t('通知漏接：回到那一頁就補查打開', async () => {
   const c = login('cat'), r = await api('checkout', c, { slug: A, agree: true }); sess.get(row(r.intent).session_id).status = 'completed'; clock += 61_000;
   assert.equal((await api('state?slug=' + A, c)).unlocked, true); assert.ok(await isFull(A, c));
+});
+await t('付款頁開好後才停賣：頁面仍會查單，通知漏接也打得開；會員區關掉時不收錢', async () => {
+  const c = login('eve'), r = await api('checkout', c, { slug: A, agree: true }), off = { ...env, ARTICLE_SELL_ENABLED: '0' }; sess.get(row(r.intent).session_id).status = 'completed'; clock += 20_000;
+  assert.ok((await (await read(A, c, off)).text()).includes('article-unlock.js')); assert.equal((await api('state?slug=' + A, login('fay'), null, off)).sell, false);
+  assert.equal((await api('status?id=' + r.intent, c, null, off)).status, 'paid'); assert.ok(await isFull(A, c, off));
+  assert.equal((await api('checkout', login('fay'), { slug: A, agree: true }, { ...env, MEMBERS_AREA_ENABLED: '0' })).s, 503);
 });
 await t('連按兩次是同一張付款頁', async () => { const c = login('dan'), x = await api('checkout', c, { slug: A, agree: true }), y = await api('checkout', c, { slug: A, agree: true }); assert.equal(x.intent, y.intent); });
 await t('付費會員不再收 100 元', async () => {

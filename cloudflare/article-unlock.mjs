@@ -20,8 +20,10 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 export const slugOf = prefix => (/^\/articles\/([a-z0-9][a-z0-9-]{1,70})\/$/.exec(String(prefix)) || [])[1] || '';
 const listed = slug => PAID_ARTICLES.some(([h]) => h === pathOf(slug));
 
+// 會員區關掉時沒有人看得到全文，所以那時也不收錢
+const areaOn = env => env.MEMBERS_AREA_ENABLED === '1' && !!env.ACCESS_SECRET && !!env.MEMBER_FILES;
 export function articleSell(env, slug) {
-  return courseConfig(env).pay && env.ARTICLE_SELL_ENABLED === '1' && !!env.PORTALY_PLAN_ARTICLE && listed(slug);
+  return courseConfig(env).pay && areaOn(env) && env.ARTICLE_SELL_ENABLED === '1' && !!env.PORTALY_PLAN_ARTICLE && listed(slug);
 }
 const catalog = env => {
   const plan = String(env.PORTALY_PLAN_ARTICLE || '');
@@ -37,8 +39,8 @@ export async function articleUnlocked(env, sub, slug) {
   try { return (await ownedUnits(db, sub)).has(unitId(slug)); } catch { return false; }
 }
 
-// 付費框那一頁才載入的程式；只有在賣的文章才放
-export const unlockScript = (env, slug) => articleSell(env, slug) ? `<script src="/article-unlock.js?v=20270102" data-slug="${slug}" defer></script>` : '';
+// 付費框那一頁才載入的程式。停賣（設 "0"）時照放，讓停賣前開好付款頁的人付完仍查得到；從沒開賣過（沒設）就不放
+export const unlockScript = (env, slug) => env.ARTICLE_SELL_ENABLED !== undefined && courseConfig(env).pay && areaOn(env) && listed(slug) ? `<script src="/article-unlock.js?v=20270102" data-slug="${slug}" defer></script>` : '';
 
 export async function handleArticle(context, deps = {}) {
   const { request, env } = context;
